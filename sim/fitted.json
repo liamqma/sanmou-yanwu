@@ -1,0 +1,6399 @@
+{
+ "generated": "fit.mjs on train split",
+ "constants": {
+  "K0": 2.66,
+  "C": 167.4,
+  "EXC": 0.1242,
+  "TROOP_CAP": 9100,
+  "F0": 9.06,
+  "F1": 1.415,
+  "COUNTER_ADV": 1.152,
+  "COUNTER_DIS": 0.853,
+  "MAG_DEF_ZL": 0.5,
+  "MAG_SCALE": 1.191,
+  "PEN_K": 1,
+  "FLAT_COEF": 1,
+  "FLAT_COUNTER": 0,
+  "DEALT_MODE": "add",
+  "TAKEN_MODE": "typeadd",
+  "HEAL_A": 1.41,
+  "HEAL_B": -71,
+  "HEAL2_ZL": 0.698,
+  "HEAL2_TS": 0.898,
+  "HEAL2_B": -51.1,
+  "HEAL_TROOPS": 1.28,
+  "FORBID_HEAL": 0.3,
+  "RESIST_ROUND": 0.75,
+  "AMBUSH_SHARE": 0.5,
+  "WOUND_RATE": 0.85
+ },
+ "skills": {
+  "201501|2015011": {
+   "name": "纵马横枪",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9152,
+   "useText": false,
+   "coef": 0.9152,
+   "n": 23,
+   "nEvents": 46,
+   "disp": 0.0181,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 1.8977,
+    "disp": 0.053
+   }
+  },
+  "800118|2012011": {
+   "name": "七进七出",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0061,
+   "useText": true,
+   "coef": 1.0061,
+   "n": 443,
+   "nEvents": 785,
+   "disp": 0.0249,
+   "descCoef": 0.9,
+   "altType": {
+    "coef": 1.8234,
+    "disp": 0.2968
+   }
+  },
+  "201701|2023012": {
+   "name": "子午奇谋",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.6,
+   "ratio": 1.0104,
+   "useText": true,
+   "coef": 0.6063,
+   "n": 5,
+   "nEvents": 12,
+   "disp": 0.0077,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 1.1403,
+    "disp": 0.025
+   }
+  },
+  "20780|": {
+   "name": "谋而后动",
+   "skillType": "追击",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0302,
+   "useText": false,
+   "coef": 1.0302,
+   "n": 1028,
+   "nEvents": 1129,
+   "disp": 0.036,
+   "descCoef": 0.4,
+   "altType": {
+    "coef": 2.6239,
+    "disp": 0.2532
+   }
+  },
+  "201701|2023013": {
+   "name": "子午奇谋",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 3,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "401001|4010010": {
+   "name": "鸩饮毒弑",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0085,
+   "useText": true,
+   "coef": 1.0085,
+   "n": 90,
+   "nEvents": 103,
+   "disp": 0.0194,
+   "descCoef": null,
+   "altType": {
+    "coef": 2.9882,
+    "disp": 0.1289
+   }
+  },
+  "20040|200401": {
+   "name": "断敌粮道",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.3101,
+   "ratio": 1.0085,
+   "useText": true,
+   "coef": 1.3212,
+   "n": 145,
+   "nEvents": 157,
+   "disp": 0.015,
+   "descCoef": 1.1,
+   "altType": {
+    "coef": 2.2858,
+    "disp": 0.1524
+   }
+  },
+  "20660|": {
+   "name": "冲锐巧变",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 3.6,
+   "ratio": 1.0043,
+   "useText": true,
+   "coef": 3.6153,
+   "n": 7,
+   "nEvents": 11,
+   "disp": 0.0067,
+   "descCoef": 3.6,
+   "altType": {
+    "coef": 4.4902,
+    "disp": 0.0352
+   }
+  },
+  "20420|": {
+   "name": "破军袭敌",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3,
+   "ratio": 1.0152,
+   "useText": true,
+   "coef": 3.0456,
+   "n": 27,
+   "nEvents": 35,
+   "disp": 0.0359,
+   "descCoef": 3,
+   "altType": {
+    "coef": 4.475,
+    "disp": 0.1347
+   }
+  },
+  "200301|2003012": {
+   "name": "草船借箭",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 1.0758,
+   "useText": false,
+   "coef": 1.025,
+   "n": 105,
+   "nEvents": 128,
+   "disp": 0.0206,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 2.275,
+    "disp": 0.1261
+   }
+  },
+  "200301|2003011": {
+   "name": "草船借箭",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 1.0695,
+   "useText": false,
+   "coef": 1.019,
+   "n": 200,
+   "nEvents": 228,
+   "disp": 0.0256,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 2.3233,
+    "disp": 0.1081
+   }
+  },
+  "20790|": {
+   "name": "黄天惑心",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6674,
+   "ratio": 1.0035,
+   "useText": true,
+   "coef": 1.6732,
+   "n": 94,
+   "nEvents": 120,
+   "disp": 0.0166,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 3.4957,
+    "disp": 0.1979
+   }
+  },
+  "400801|4008014": {
+   "name": "风急雨晦",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4292,
+   "ratio": 1.0044,
+   "useText": true,
+   "coef": 1.4356,
+   "n": 83,
+   "nEvents": 114,
+   "disp": 0.0146,
+   "descCoef": 1.2,
+   "altType": {
+    "coef": 3.3493,
+    "disp": 0.1185
+   }
+  },
+  "403401|4034013": {
+   "name": "太平授道",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.191,
+   "ratio": 0.9908,
+   "useText": true,
+   "coef": 1.18,
+   "n": 24,
+   "nEvents": 32,
+   "disp": 0.1334,
+   "descCoef": 1,
+   "altType": {
+    "coef": 2.3983,
+    "disp": 0.2775
+   }
+  },
+  "20640|": {
+   "name": "明其虚实",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6674,
+   "ratio": 1.0258,
+   "useText": true,
+   "coef": 1.7105,
+   "n": 37,
+   "nEvents": 44,
+   "disp": 0.0255,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 4.2453,
+    "disp": 0.2381
+   }
+  },
+  "21070|210703": {
+   "name": "筹策夺锋",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3.573,
+   "ratio": 1.0211,
+   "useText": true,
+   "coef": 3.6485,
+   "n": 44,
+   "nEvents": 63,
+   "disp": 0.0255,
+   "descCoef": 3,
+   "altType": {
+    "coef": 9.155,
+    "disp": 0.1226
+   }
+  },
+  "70020|": {
+   "name": "决水破敌",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.191,
+   "ratio": 0.998,
+   "useText": true,
+   "coef": 1.1886,
+   "n": 35,
+   "nEvents": 41,
+   "disp": 0.0104,
+   "descCoef": 1,
+   "altType": {
+    "coef": 1.9685,
+    "disp": 0.2342
+   }
+  },
+  "70020|700200": {
+   "name": "决水破敌",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.7146,
+   "ratio": 1.0063,
+   "useText": true,
+   "coef": 0.7191,
+   "n": 16,
+   "nEvents": 21,
+   "disp": 0.0109,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 1.2673,
+    "disp": 0.1532
+   }
+  },
+  "402101|4021011": {
+   "name": "威震塞外",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9891,
+   "useText": true,
+   "coef": 0.9891,
+   "n": 26,
+   "nEvents": 36,
+   "disp": 0.0204,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 0.9419,
+    "disp": 0.0626
+   }
+  },
+  "302001|3020011": {
+   "name": "横江破阵",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.989,
+   "useText": true,
+   "coef": 0.989,
+   "n": 231,
+   "nEvents": 255,
+   "disp": 0.0181,
+   "descCoef": 1,
+   "altType": {
+    "coef": 0.7496,
+    "disp": 0.1418
+   }
+  },
+  "20770|207702": {
+   "name": "智破千军",
+   "skillType": "追击",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.1438,
+   "ratio": 1.2062,
+   "useText": false,
+   "coef": 2.5858,
+   "n": 4,
+   "nEvents": 6,
+   "disp": 0.0109,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 2.5738,
+    "disp": 0.0527
+   }
+  },
+  "20770|207701": {
+   "name": "智破千军",
+   "skillType": "追击",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.1438,
+   "ratio": 1.0059,
+   "useText": true,
+   "coef": 2.1564,
+   "n": 4,
+   "nEvents": 8,
+   "disp": 0.0034,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 2.2561,
+    "disp": 0.1135
+   }
+  },
+  "20650|206500": {
+   "name": "烈火张天",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 1.0599,
+   "n": 57,
+   "nEvents": 63,
+   "disp": 0.1389,
+   "descCoef": null,
+   "altType": {
+    "coef": 1.0721,
+    "disp": 0.1766
+   }
+  },
+  "402701|4027015": {
+   "name": "僭号天子",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1.6,
+   "ratio": 0.8034,
+   "useText": false,
+   "coef": 1.2855,
+   "n": 113,
+   "nEvents": 148,
+   "disp": 0.033,
+   "descCoef": 1.6,
+   "altType": {
+    "coef": 1.1837,
+    "disp": 0.2058
+   }
+  },
+  "403301|4033010": {
+   "name": "驱兽御象",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 0.9895,
+   "useText": true,
+   "coef": 0.9428,
+   "n": 300,
+   "nEvents": 335,
+   "disp": 0.019,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.3484,
+    "disp": 0.1405
+   }
+  },
+  "400601|4006010": {
+   "name": "南疆烈刃",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0073,
+   "useText": true,
+   "coef": 1.0073,
+   "n": 275,
+   "nEvents": 476,
+   "disp": 0.0305,
+   "descCoef": 0.9,
+   "altType": {
+    "coef": 2.329,
+    "disp": 0.1905
+   }
+  },
+  "301201|3012011": {
+   "name": "苦肉计",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 2.6202,
+   "ratio": 1.0089,
+   "useText": true,
+   "coef": 2.6435,
+   "n": 16,
+   "nEvents": 28,
+   "disp": 0.0115,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 5.1667,
+    "disp": 0.1131
+   }
+  },
+  "20960|209601": {
+   "name": "诱敌深入",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": true,
+   "expect": 0.5,
+   "ratio": 0.7926,
+   "useText": false,
+   "coef": 0.3963,
+   "n": 31,
+   "nEvents": 31,
+   "disp": 0.5479,
+   "descCoef": 0.5,
+   "altType": {
+    "coef": 0.3778,
+    "disp": 0.5543
+   }
+  },
+  "20910|209102": {
+   "name": "掠阵破军",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "rule",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0126,
+   "useText": true,
+   "coef": 1.0126,
+   "n": 177,
+   "nEvents": 309,
+   "disp": 0.0353,
+   "descCoef": 0.5,
+   "altType": null
+  },
+  "505501|5055010": {
+   "name": "妖风大作",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9978,
+   "useText": true,
+   "coef": 0.9978,
+   "n": 76,
+   "nEvents": 98,
+   "disp": 0.0146,
+   "descCoef": 2.8,
+   "altType": {
+    "coef": 1.9612,
+    "disp": 0.2066
+   }
+  },
+  "20180|201801": {
+   "name": "五雷轰顶",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.9056,
+   "ratio": 1.3976,
+   "useText": false,
+   "coef": 2.6633,
+   "n": 13,
+   "nEvents": 13,
+   "disp": 0.0134,
+   "descCoef": 1.6,
+   "altType": {
+    "coef": 5.9803,
+    "disp": 0.148
+   }
+  },
+  "20180|201800": {
+   "name": "五雷轰顶",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.9056,
+   "ratio": 1.0024,
+   "useText": true,
+   "coef": 1.9102,
+   "n": 15,
+   "nEvents": 18,
+   "disp": 0.0037,
+   "descCoef": 1.6,
+   "altType": {
+    "coef": 4.0507,
+    "disp": 0.0174
+   }
+  },
+  "20520|205201": {
+   "name": "神略制变",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.9056,
+   "ratio": 1.0056,
+   "useText": true,
+   "coef": 1.9162,
+   "n": 39,
+   "nEvents": 41,
+   "disp": 0.0156,
+   "descCoef": 1.6,
+   "altType": {
+    "coef": 4.3604,
+    "disp": 0.1785
+   }
+  },
+  "400101|4001011": {
+   "name": "风袭逍遥",
+   "skillType": "被动",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": true,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 0.814,
+   "n": 111,
+   "nEvents": 113,
+   "disp": 0.526,
+   "descCoef": null,
+   "altType": {
+    "coef": 0.415,
+    "disp": 0.551
+   }
+  },
+  "20530|205301": {
+   "name": "摧坚克难",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.1,
+   "ratio": 0.981,
+   "useText": true,
+   "coef": 1.0791,
+   "n": 6,
+   "nEvents": 6,
+   "disp": 0.006,
+   "descCoef": 1.1,
+   "altType": {
+    "coef": 2.159,
+    "disp": 0.0333
+   }
+  },
+  "102301|1023010": {
+   "name": "刚烈",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.8,
+   "ratio": 1.9283,
+   "useText": false,
+   "coef": 1.5427,
+   "n": 95,
+   "nEvents": 102,
+   "disp": 0.0179,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.9894,
+    "disp": 0.1518
+   }
+  },
+  "20050|": {
+   "name": "料事如神",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 2.1438,
+   "ratio": 1.0042,
+   "useText": true,
+   "coef": 2.1529,
+   "n": 36,
+   "nEvents": 46,
+   "disp": 0.0094,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 3.2456,
+    "disp": 0.4172
+   }
+  },
+  "20700|": {
+   "name": "经天纬地",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3.0966,
+   "ratio": 1.0001,
+   "useText": true,
+   "coef": 3.097,
+   "n": 35,
+   "nEvents": 45,
+   "disp": 0.0118,
+   "descCoef": 2.6,
+   "altType": {
+    "coef": 7.7504,
+    "disp": 0.1929
+   }
+  },
+  "20350|203501": {
+   "name": "披坚执锐",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.993,
+   "useText": true,
+   "coef": 0.993,
+   "n": 50,
+   "nEvents": 62,
+   "disp": 0.0146,
+   "descCoef": 1,
+   "altType": {
+    "coef": 1.648,
+    "disp": 0.2265
+   }
+  },
+  "20920|209203": {
+   "name": "及锋而试",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6,
+   "ratio": 1.0172,
+   "useText": true,
+   "coef": 1.6276,
+   "n": 4,
+   "nEvents": 9,
+   "disp": 0.0028,
+   "descCoef": 1.6,
+   "altType": {
+    "coef": 2.5422,
+    "disp": 0.0081
+   }
+  },
+  "400401|4004011": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 0.75,
+   "ratio": 1.0032,
+   "useText": true,
+   "coef": 0.7524,
+   "n": 75,
+   "nEvents": 96,
+   "disp": 0.0455,
+   "descCoef": 0.75,
+   "altType": {
+    "coef": 0.8907,
+    "disp": 0.0525
+   }
+  },
+  "400401|4004012": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 0.75,
+   "ratio": 1.0768,
+   "useText": false,
+   "coef": 0.8076,
+   "n": 87,
+   "nEvents": 93,
+   "disp": 0.0948,
+   "descCoef": 0.75,
+   "altType": {
+    "coef": 0.8124,
+    "disp": 0.113
+   }
+  },
+  "400401|4004014": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 0.75,
+   "ratio": 0.9949,
+   "useText": true,
+   "coef": 0.7462,
+   "n": 64,
+   "nEvents": 91,
+   "disp": 0.0666,
+   "descCoef": 0.75,
+   "altType": {
+    "coef": 0.8805,
+    "disp": 0.0692
+   }
+  },
+  "70010|": {
+   "name": "疾行侧击",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.5,
+   "ratio": 0.9914,
+   "useText": true,
+   "coef": 1.487,
+   "n": 77,
+   "nEvents": 93,
+   "disp": 0.0127,
+   "descCoef": 1.5,
+   "altType": {
+    "coef": 1.661,
+    "disp": 0.4048
+   }
+  },
+  "20800|": {
+   "name": "断戈夺锋",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.2,
+   "ratio": 0.9994,
+   "useText": true,
+   "coef": 2.1986,
+   "n": 11,
+   "nEvents": 11,
+   "disp": 0.0053,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 1.4613,
+    "disp": 0.1482
+   }
+  },
+  "100901|1009012": {
+   "name": "鹰视狼顾",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0158,
+   "useText": true,
+   "coef": 1.0158,
+   "n": 52,
+   "nEvents": 74,
+   "disp": 0.0136,
+   "descCoef": 0.5,
+   "altType": {
+    "coef": 3.2166,
+    "disp": 0.1638
+   }
+  },
+  "20970|209700": {
+   "name": "未雨绸缪",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6674,
+   "ratio": 0.9999,
+   "useText": true,
+   "coef": 1.6672,
+   "n": 37,
+   "nEvents": 47,
+   "disp": 0.0117,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 2.9246,
+    "disp": 0.1832
+   }
+  },
+  "20370|": {
+   "name": "攻其不备",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.8,
+   "ratio": 0.9805,
+   "useText": true,
+   "coef": 2.7454,
+   "n": 8,
+   "nEvents": 10,
+   "disp": 0.022,
+   "descCoef": 2.8,
+   "altType": {
+    "coef": 3.833,
+    "disp": 0.1376
+   }
+  },
+  "402401|4024010": {
+   "name": "太平余响",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6674,
+   "ratio": 0.9972,
+   "useText": true,
+   "coef": 1.6627,
+   "n": 89,
+   "nEvents": 105,
+   "disp": 0.0264,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 3.1183,
+    "disp": 0.1521
+   }
+  },
+  "402601|4026011": {
+   "name": "陷阵蹈难",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 6,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "20130|201300": {
+   "name": "指点乾坤",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.8,
+   "ratio": 1.0107,
+   "useText": true,
+   "coef": 0.8086,
+   "n": 53,
+   "nEvents": 69,
+   "disp": 0.0426,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.1139,
+    "disp": 0.7265
+   }
+  },
+  "20130|201301": {
+   "name": "指点乾坤",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 1.002,
+   "useText": true,
+   "coef": 0.9547,
+   "n": 61,
+   "nEvents": 64,
+   "disp": 0.0415,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.3392,
+    "disp": 0.3326
+   }
+  },
+  "202201|2022032": {
+   "name": "星罗棋布",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 1.6726,
+   "n": 20,
+   "nEvents": 34,
+   "disp": 0.0477,
+   "descCoef": null,
+   "altType": {
+    "coef": 2.0508,
+    "disp": 0.0706
+   }
+  },
+  "20850|208501": {
+   "name": "潜龙在渊",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 5.0022,
+   "ratio": 0.8655,
+   "useText": false,
+   "coef": 4.3297,
+   "n": 14,
+   "nEvents": 18,
+   "disp": 0.0808,
+   "descCoef": 4.2,
+   "altType": {
+    "coef": 7.8856,
+    "disp": 0.6747
+   }
+  },
+  "400701|4007011": {
+   "name": "围师必阙",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0077,
+   "useText": true,
+   "coef": 1.0077,
+   "n": 107,
+   "nEvents": 138,
+   "disp": 0.0121,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 1.6212,
+    "disp": 0.1929
+   }
+  },
+  "21040|210400": {
+   "name": "暗渡阴平",
+   "skillType": "被动",
+   "type": null,
+   "typeSrc": null,
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 38,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "202101|2021013": {
+   "name": "九伐中原",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0246,
+   "useText": true,
+   "coef": 1.0246,
+   "n": 160,
+   "nEvents": 333,
+   "disp": 0.0406,
+   "descCoef": 0.4,
+   "altType": {
+    "coef": 1.0138,
+    "disp": 0.0439
+   }
+  },
+  "21040|209601": {
+   "name": "暗渡阴平",
+   "skillType": "被动",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": true,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 0.4295,
+   "n": 318,
+   "nEvents": 328,
+   "disp": 0.6796,
+   "descCoef": null,
+   "altType": {
+    "coef": 0.4682,
+    "disp": 0.6981
+   }
+  },
+  "202101|2021012": {
+   "name": "九伐中原",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0354,
+   "useText": false,
+   "coef": 1.0354,
+   "n": 41,
+   "nEvents": 86,
+   "disp": 0.0494,
+   "descCoef": 0.4,
+   "altType": {
+    "coef": 1.0387,
+    "disp": 0.0581
+   }
+  },
+  "202101|2021016": {
+   "name": "九伐中原",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": true,
+   "expect": 0.4,
+   "ratio": 10.9214,
+   "useText": false,
+   "coef": 4.3686,
+   "n": 47,
+   "nEvents": 51,
+   "disp": 0.3922,
+   "descCoef": 0.4,
+   "altType": {
+    "coef": 2.6218,
+    "disp": 0.4158
+   }
+  },
+  "20580|205801": {
+   "name": "奇正相生",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.7865,
+   "ratio": 0.8515,
+   "useText": false,
+   "coef": 1.5212,
+   "n": 11,
+   "nEvents": 14,
+   "disp": 0.2679,
+   "descCoef": 1.5,
+   "altType": {
+    "coef": 2.5355,
+    "disp": 0.2111
+   }
+  },
+  "403001|4030014": {
+   "name": "兵动若神",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0159,
+   "useText": true,
+   "coef": 1.0159,
+   "n": 40,
+   "nEvents": 46,
+   "disp": 0.0318,
+   "descCoef": 2.6,
+   "altType": {
+    "coef": 0.9309,
+    "disp": 0.2959
+   }
+  },
+  "202101|2021014": {
+   "name": "九伐中原",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0094,
+   "useText": true,
+   "coef": 1.0094,
+   "n": 113,
+   "nEvents": 229,
+   "disp": 0.0218,
+   "descCoef": 0.4,
+   "altType": {
+    "coef": 1.0203,
+    "disp": 0.0275
+   }
+  },
+  "20320|203200": {
+   "name": "狂风大作",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.191,
+   "ratio": 1.0076,
+   "useText": true,
+   "coef": 1.2001,
+   "n": 23,
+   "nEvents": 24,
+   "disp": 0.0227,
+   "descCoef": 1,
+   "altType": {
+    "coef": 2.0528,
+    "disp": 0.1158
+   }
+  },
+  "300801|3008010": {
+   "name": "火烧连营",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.6202,
+   "ratio": 1.0111,
+   "useText": true,
+   "coef": 2.6492,
+   "n": 31,
+   "nEvents": 44,
+   "disp": 0.0219,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 6.0492,
+    "disp": 0.1484
+   }
+  },
+  "20150|201500": {
+   "name": "出其不意",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9993,
+   "useText": true,
+   "coef": 0.9993,
+   "n": 30,
+   "nEvents": 44,
+   "disp": 0.0094,
+   "descCoef": 3.5,
+   "altType": {
+    "coef": 2.6318,
+    "disp": 0.1695
+   }
+  },
+  "300801|3008011": {
+   "name": "火烧连营",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.6202,
+   "ratio": 0.5519,
+   "useText": false,
+   "coef": 1.4462,
+   "n": 38,
+   "nEvents": 46,
+   "disp": 0.4538,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 3.3654,
+    "disp": 0.2768
+   }
+  },
+  "20320|203201": {
+   "name": "狂风大作",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3.3348,
+   "ratio": 0.9884,
+   "useText": true,
+   "coef": 3.2961,
+   "n": 5,
+   "nEvents": 5,
+   "disp": 0.0307,
+   "descCoef": 2.8,
+   "altType": {
+    "coef": 5.5438,
+    "disp": 0.0692
+   }
+  },
+  "20260|202600": {
+   "name": "烈火焚营",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 0.9968,
+   "useText": true,
+   "coef": 0.9497,
+   "n": 21,
+   "nEvents": 25,
+   "disp": 0.0159,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.9206,
+    "disp": 0.193
+   }
+  },
+  "20260|202601": {
+   "name": "烈火焚营",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.9528,
+   "ratio": 0.9942,
+   "useText": true,
+   "coef": 0.9473,
+   "n": 26,
+   "nEvents": 30,
+   "disp": 0.0151,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 2.3138,
+    "disp": 0.2166
+   }
+  },
+  "102501|1025014": {
+   "name": "怀锋献策",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0055,
+   "useText": true,
+   "coef": 1.0055,
+   "n": 39,
+   "nEvents": 40,
+   "disp": 0.0357,
+   "descCoef": 0.5,
+   "altType": {
+    "coef": 0.813,
+    "disp": 0.0467
+   }
+  },
+  "20390|203900": {
+   "name": "千里突袭",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 3,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "20230|202301": {
+   "name": "势如破竹",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4,
+   "ratio": 1.0099,
+   "useText": true,
+   "coef": 1.4139,
+   "n": 5,
+   "nEvents": 21,
+   "disp": 0.0251,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 3.5292,
+    "disp": 0.0766
+   }
+  },
+  "20900|209001": {
+   "name": "机变无穷",
+   "skillType": "被动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 0.7146,
+   "ratio": 0.9459,
+   "useText": false,
+   "coef": 0.6759,
+   "n": 27,
+   "nEvents": 32,
+   "disp": 0.0224,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 1.809,
+    "disp": 0.1531
+   }
+  },
+  "402301|4023014": {
+   "name": "闭月",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.2677,
+   "useText": false,
+   "coef": 1.2677,
+   "n": 24,
+   "nEvents": 34,
+   "disp": 0.0075,
+   "descCoef": 0.45,
+   "altType": {
+    "coef": 3.2727,
+    "disp": 0.1072
+   }
+  },
+  "400501|4005012": {
+   "name": "雄护南疆",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0167,
+   "useText": true,
+   "coef": 1.0167,
+   "n": 62,
+   "nEvents": 108,
+   "disp": 0.0432,
+   "descCoef": 0.9,
+   "altType": {
+    "coef": 1.8533,
+    "disp": 0.187
+   }
+  },
+  "20170|201700": {
+   "name": "奇门遁甲",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.9775,
+   "ratio": 1.1095,
+   "useText": false,
+   "coef": 3.3036,
+   "n": 5,
+   "nEvents": 6,
+   "disp": 0.1235,
+   "descCoef": 2.5,
+   "altType": {
+    "coef": 9.1191,
+    "disp": 0.279
+   }
+  },
+  "20810|208100": {
+   "name": "惩前毖后",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0333,
+   "useText": false,
+   "coef": 1.0333,
+   "n": 194,
+   "nEvents": 219,
+   "disp": 0.0336,
+   "descCoef": 0.9,
+   "altType": {
+    "coef": 2.5418,
+    "disp": 0.1507
+   }
+  },
+  "403201|4032013": {
+   "name": "诛凶殄逆",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.5,
+   "ratio": 1.0227,
+   "useText": true,
+   "coef": 1.5341,
+   "n": 199,
+   "nEvents": 220,
+   "disp": 0.0261,
+   "descCoef": 1.5,
+   "altType": {
+    "coef": 2.7338,
+    "disp": 0.1294
+   }
+  },
+  "300701|3007010": {
+   "name": "临机制胜",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.7146,
+   "ratio": 0.4934,
+   "useText": false,
+   "coef": 0.3526,
+   "n": 6,
+   "nEvents": 6,
+   "disp": 0.0377,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 0.8503,
+    "disp": 0.1033
+   }
+  },
+  "300701|3007011": {
+   "name": "临机制胜",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.7146,
+   "ratio": 0.4905,
+   "useText": false,
+   "coef": 0.3505,
+   "n": 4,
+   "nEvents": 4,
+   "disp": 0.0173,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 0.8665,
+    "disp": 0.016
+   }
+  },
+  "20440|204401": {
+   "name": "兵贵神速",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9992,
+   "useText": true,
+   "coef": 0.9992,
+   "n": 15,
+   "nEvents": 19,
+   "disp": 0.0235,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 1.216,
+    "disp": 0.1339
+   }
+  },
+  "20330|": {
+   "name": "战八方",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.3,
+   "ratio": 0.9763,
+   "useText": true,
+   "coef": 1.2692,
+   "n": 40,
+   "nEvents": 41,
+   "disp": 0.029,
+   "descCoef": 1.3,
+   "altType": {
+    "coef": 0.796,
+    "disp": 0.1875
+   }
+  },
+  "102001|1020010": {
+   "name": "巧策引锋",
+   "skillType": "被动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.191,
+   "ratio": 0.9931,
+   "useText": true,
+   "coef": 1.1828,
+   "n": 38,
+   "nEvents": 61,
+   "disp": 0.0153,
+   "descCoef": 1,
+   "altType": {
+    "coef": 3.6859,
+    "disp": 0.109
+   }
+  },
+  "102001|1020011": {
+   "name": "巧策引锋",
+   "skillType": "被动",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.191,
+   "ratio": 0.9972,
+   "useText": true,
+   "coef": 1.1876,
+   "n": 49,
+   "nEvents": 72,
+   "disp": 0.0163,
+   "descCoef": 1,
+   "altType": {
+    "coef": 3.7481,
+    "disp": 0.135
+   }
+  },
+  "201301|": {
+   "name": "红妆缭乱",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.2,
+   "ratio": 0.9981,
+   "useText": true,
+   "coef": 2.1958,
+   "n": 63,
+   "nEvents": 79,
+   "disp": 0.0198,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 3.6482,
+    "disp": 0.214
+   }
+  },
+  "70200|702000": {
+   "name": "文治武功",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0193,
+   "useText": true,
+   "coef": 1.0193,
+   "n": 46,
+   "nEvents": 48,
+   "disp": 0.0298,
+   "descCoef": 1,
+   "altType": {
+    "coef": 1.1412,
+    "disp": 0.0561
+   }
+  },
+  "800127|1015011": {
+   "name": "天下骁锐",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4,
+   "ratio": 0.9959,
+   "useText": true,
+   "coef": 1.3942,
+   "n": 131,
+   "nEvents": 157,
+   "disp": 0.0123,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 2.0682,
+    "disp": 0.2258
+   }
+  },
+  "201301|2013011": {
+   "name": "红妆缭乱",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.2,
+   "ratio": 0.9993,
+   "useText": true,
+   "coef": 2.1985,
+   "n": 42,
+   "nEvents": 52,
+   "disp": 0.0166,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 3.5877,
+    "disp": 0.1827
+   }
+  },
+  "20870|": {
+   "name": "虎步连环",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.1,
+   "ratio": 0.9972,
+   "useText": true,
+   "coef": 1.0969,
+   "n": 88,
+   "nEvents": 103,
+   "disp": 0.0146,
+   "descCoef": 1.1,
+   "altType": {
+    "coef": 2.0998,
+    "disp": 0.1508
+   }
+  },
+  "403101|4031012": {
+   "name": "誓死无退",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.6168,
+   "useText": false,
+   "coef": 1.6168,
+   "n": 42,
+   "nEvents": 52,
+   "disp": 0.3901,
+   "descCoef": 1,
+   "altType": {
+    "coef": 1.7119,
+    "disp": 0.384
+   }
+  },
+  "301501|3015012": {
+   "name": "旋略勇进",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.8,
+   "ratio": 0.994,
+   "useText": true,
+   "coef": 0.7952,
+   "n": 106,
+   "nEvents": 128,
+   "disp": 0.0127,
+   "descCoef": 0.8,
+   "altType": {
+    "coef": 1.0694,
+    "disp": 0.145
+   }
+  },
+  "301801|3018014": {
+   "name": "焰燎江天",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0353,
+   "useText": false,
+   "coef": 1.0353,
+   "n": 262,
+   "nEvents": 302,
+   "disp": 0.0303,
+   "descCoef": 0.52,
+   "altType": {
+    "coef": 2.7538,
+    "disp": 0.1549
+   }
+  },
+  "70160|701600": {
+   "name": "上兵伐谋",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9929,
+   "useText": true,
+   "coef": 0.9929,
+   "n": 39,
+   "nEvents": 43,
+   "disp": 0.0176,
+   "descCoef": 1.2,
+   "altType": {
+    "coef": 1.6919,
+    "disp": 0.1055
+   }
+  },
+  "20240|": {
+   "name": "上智为间",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3.573,
+   "ratio": 0.9982,
+   "useText": true,
+   "coef": 3.5664,
+   "n": 51,
+   "nEvents": 56,
+   "disp": 0.01,
+   "descCoef": 3,
+   "altType": {
+    "coef": 7.4731,
+    "disp": 0.2514
+   }
+  },
+  "201201|2012011": {
+   "name": "七进七出",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 0.9991,
+   "useText": true,
+   "coef": 0.9991,
+   "n": 21,
+   "nEvents": 22,
+   "disp": 0.0114,
+   "descCoef": 0.9,
+   "altType": {
+    "coef": 1.7389,
+    "disp": 0.1132
+   }
+  },
+  "20740|": {
+   "name": "十面埋伏",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": 1.5,
+   "ratio": 1.0221,
+   "useText": true,
+   "coef": 1.5332,
+   "n": 111,
+   "nEvents": 125,
+   "disp": 0.0177,
+   "descCoef": 1.5,
+   "altType": {
+    "coef": 2.4616,
+    "disp": 0.2402
+   }
+  },
+  "20240|202400": {
+   "name": "上智为间",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 3.573,
+   "ratio": 0.4982,
+   "useText": false,
+   "coef": 1.78,
+   "n": 5,
+   "nEvents": 6,
+   "disp": 0.0111,
+   "descCoef": 3,
+   "altType": {
+    "coef": 1.614,
+    "disp": 0.337
+   }
+  },
+  "201801|2018010": {
+   "name": "睹事知机",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4292,
+   "ratio": 1.0011,
+   "useText": true,
+   "coef": 1.4307,
+   "n": 7,
+   "nEvents": 9,
+   "disp": 0.0054,
+   "descCoef": 1.2,
+   "altType": {
+    "coef": 3.8282,
+    "disp": 0.0284
+   }
+  },
+  "200701|2007011": {
+   "name": "定军扬威",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.8,
+   "ratio": 1.0503,
+   "useText": false,
+   "coef": 1.8905,
+   "n": 12,
+   "nEvents": 12,
+   "disp": 0.0107,
+   "descCoef": 1.8,
+   "altType": {
+    "coef": 2.9854,
+    "disp": 0.0876
+   }
+  },
+  "20980|209801": {
+   "name": "恩威并行",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.5955,
+   "ratio": 1.4137,
+   "useText": false,
+   "coef": 0.8419,
+   "n": 6,
+   "nEvents": 9,
+   "disp": 0.0117,
+   "descCoef": 0.5,
+   "altType": {
+    "coef": 1.5271,
+    "disp": 0.1156
+   }
+  },
+  "402801|4028010": {
+   "name": "权倾朝野",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0088,
+   "useText": true,
+   "coef": 1.0088,
+   "n": 30,
+   "nEvents": 30,
+   "disp": 0.0599,
+   "descCoef": 0.6,
+   "altType": {
+    "coef": 0.928,
+    "disp": 0.0891
+   }
+  },
+  "101301|1013010": {
+   "name": "长驱直入",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0899,
+   "useText": false,
+   "coef": 1.0899,
+   "n": 10,
+   "nEvents": 12,
+   "disp": 0.0124,
+   "descCoef": 3.5,
+   "altType": {
+    "coef": 1.1946,
+    "disp": 0.032
+   }
+  },
+  "20140|": {
+   "name": "水淹七军",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.6,
+   "ratio": 1.0074,
+   "useText": true,
+   "coef": 2.6192,
+   "n": 8,
+   "nEvents": 8,
+   "disp": 0.0267,
+   "descCoef": 2.6,
+   "altType": {
+    "coef": 3.962,
+    "disp": 0.0274
+   }
+  },
+  "101901|1019010": {
+   "name": "勇冠贲育",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 2,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "101901|1019013": {
+   "name": "勇冠贲育",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 2,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "102201|1022012": {
+   "name": "千机重城",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 0.59,
+   "n": 19,
+   "nEvents": 21,
+   "disp": 0.016,
+   "descCoef": null,
+   "altType": {
+    "coef": 0.9268,
+    "disp": 0.5351
+   }
+  },
+  "200201|": {
+   "name": "万人之敌",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4,
+   "ratio": 1.009,
+   "useText": true,
+   "coef": 1.4126,
+   "n": 15,
+   "nEvents": 15,
+   "disp": 0.0078,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 1.9794,
+    "disp": 0.0501
+   }
+  },
+  "20110|201100": {
+   "name": "横扫千军",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.2,
+   "ratio": 1.0258,
+   "useText": true,
+   "coef": 1.2309,
+   "n": 11,
+   "nEvents": 11,
+   "disp": 0.014,
+   "descCoef": 1.2,
+   "altType": {
+    "coef": 1.9283,
+    "disp": 0.0569
+   }
+  },
+  "20220|": {
+   "name": "斩将夺旗",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 5,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "20010|": {
+   "name": "文武双全",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 2.2,
+   "ratio": 1.073,
+   "useText": false,
+   "coef": 2.3605,
+   "n": 7,
+   "nEvents": 9,
+   "disp": 0.0439,
+   "descCoef": 2.2,
+   "altType": {
+    "coef": 2.4036,
+    "disp": 0.1258
+   }
+  },
+  "301901|3019015": {
+   "name": "凤仪淑慎",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4292,
+   "ratio": 0.9809,
+   "useText": true,
+   "coef": 1.4018,
+   "n": 10,
+   "nEvents": 12,
+   "disp": 0.0175,
+   "descCoef": 1.2,
+   "altType": {
+    "coef": 2.6427,
+    "disp": 0.1119
+   }
+  },
+  "101701|1017010": {
+   "name": "荼蘼心计",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 0.8337,
+   "ratio": 1.0416,
+   "useText": false,
+   "coef": 0.8684,
+   "n": 18,
+   "nEvents": 21,
+   "disp": 0.0686,
+   "descCoef": 0.7,
+   "altType": {
+    "coef": 2.8421,
+    "disp": 0.1715
+   }
+  },
+  "100401|1004011": {
+   "name": "诡道玄机",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 1,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "101601|1016010": {
+   "name": "神速奔袭",
+   "skillType": "被动",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": 0.3064,
+   "n": 14,
+   "nEvents": 16,
+   "disp": 0.015,
+   "descCoef": null,
+   "altType": {
+    "coef": 0.618,
+    "disp": 0.0945
+   }
+  },
+  "20310|": {
+   "name": "巧利天灾",
+   "skillType": "主动",
+   "type": "mag",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.6674,
+   "ratio": 0.989,
+   "useText": true,
+   "coef": 1.649,
+   "n": 9,
+   "nEvents": 18,
+   "disp": 0.006,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 3.9804,
+    "disp": 0.2125
+   }
+  },
+  "20100|": {
+   "name": "铁骑横冲",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 1,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "20820|208201": {
+   "name": "万军辟易",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 1.4,
+   "ratio": 1.5307,
+   "useText": false,
+   "coef": 2.143,
+   "n": 7,
+   "nEvents": 9,
+   "disp": 0.0171,
+   "descCoef": 1.4,
+   "altType": {
+    "coef": 3.2769,
+    "disp": 0.0443
+   }
+  },
+  "20820|208203": {
+   "name": "万军辟易",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 3,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "20220|202200": {
+   "name": "斩将夺旗",
+   "skillType": "主动",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 1,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "200501|2005010": {
+   "name": "折节学问",
+   "skillType": "主动",
+   "type": null,
+   "typeSrc": null,
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 3,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  },
+  "102801|": {
+   "name": "恃勇克敌",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": 2.5,
+   "ratio": 1.0146,
+   "useText": true,
+   "coef": 2.5365,
+   "n": 6,
+   "nEvents": 7,
+   "disp": 0.0129,
+   "descCoef": 2.5,
+   "altType": {
+    "coef": 4.1879,
+    "disp": 0.0261
+   }
+  },
+  "102801|1028011": {
+   "name": "恃勇克敌",
+   "skillType": "追击",
+   "type": "phys",
+   "typeSrc": "description",
+   "rule": false,
+   "direct": false,
+   "expect": null,
+   "ratio": null,
+   "useText": false,
+   "coef": null,
+   "n": 0,
+   "nEvents": 2,
+   "disp": null,
+   "descCoef": null,
+   "altType": null
+  }
+ },
+ "heals": {
+  "201901|2019011": {
+   "name": "皇思淑仁",
+   "rate": 1.1951,
+   "mode": "zl",
+   "n": 13,
+   "nEvents": 28,
+   "disp": 0.001,
+   "descRate": 1.2
+  },
+  "300301|3003010": {
+   "name": "天香",
+   "rate": 2.4916,
+   "mode": "zl",
+   "n": 39,
+   "nEvents": 55,
+   "disp": 0.0013,
+   "descRate": 2.5
+  },
+  "20860|208601": {
+   "name": "御敌临前",
+   "rate": 1.4923,
+   "mode": "zl",
+   "n": 61,
+   "nEvents": 94,
+   "disp": 0.0872,
+   "descRate": 1.2
+  },
+  "20290|202900": {
+   "name": "忘私相助",
+   "rate": 0.4917,
+   "mode": "zlts",
+   "n": 377,
+   "nEvents": 646,
+   "disp": 0.0344,
+   "descRate": 0.5
+  },
+  "400801|4008011": {
+   "name": "风急雨晦",
+   "rate": 1.9946,
+   "mode": "zl",
+   "n": 31,
+   "nEvents": 45,
+   "disp": 0.0012,
+   "descRate": 2
+  },
+  "20670|206701": {
+   "name": "折冲御侮",
+   "rate": 3.5897,
+   "mode": "zl",
+   "n": 54,
+   "nEvents": 78,
+   "disp": 0.005,
+   "descRate": 3.6
+  },
+  "70240|702400": {
+   "name": "如沐春风",
+   "rate": null,
+   "mode": "zlts",
+   "n": 1,
+   "nEvents": 7
+  },
+  "21050|210501": {
+   "name": "保境安民",
+   "rate": 0.8044,
+   "mode": "zl",
+   "n": 54,
+   "nEvents": 60,
+   "disp": 0.011,
+   "descRate": 0.8
+  },
+  "400601|4006013": {
+   "name": "南疆烈刃",
+   "rate": 0.3986,
+   "mode": "share",
+   "n": 502,
+   "nEvents": 607,
+   "disp": 0.0305,
+   "descRate": null
+  },
+  "20520|205200": {
+   "name": "神略制变",
+   "rate": 0.9071,
+   "mode": "zl",
+   "n": 87,
+   "nEvents": 109,
+   "disp": 0.008,
+   "descRate": 0.9
+  },
+  "101201|1012011": {
+   "name": "屯田令",
+   "rate": 0.9958,
+   "mode": "zl",
+   "n": 54,
+   "nEvents": 102,
+   "disp": 0.0009,
+   "descRate": 1
+  },
+  "20350|203500": {
+   "name": "披坚执锐",
+   "rate": 0.962,
+   "mode": "zlts",
+   "n": 71,
+   "nEvents": 106,
+   "disp": 0.2973,
+   "descRate": 0.8
+  },
+  "102601|1026010": {
+   "name": "流风回雪",
+   "rate": 1.3943,
+   "mode": "zl",
+   "n": 46,
+   "nEvents": 65,
+   "disp": 0.002,
+   "descRate": 1.4
+  },
+  "20460|204602": {
+   "name": "横征暴敛",
+   "rate": 0.4756,
+   "mode": "zlts",
+   "n": 66,
+   "nEvents": 109,
+   "disp": 0.035,
+   "descRate": 0.4
+  },
+  "20930|209301": {
+   "name": "调和阴阳",
+   "rate": 0.2656,
+   "mode": "zl",
+   "n": 7,
+   "nEvents": 16,
+   "disp": 0.0007,
+   "descRate": 0.25
+  },
+  "20930|209302": {
+   "name": "调和阴阳",
+   "rate": 0.2527,
+   "mode": "zl",
+   "n": 15,
+   "nEvents": 28,
+   "disp": 0.0078,
+   "descRate": 0.25
+  },
+  "20990|209902": {
+   "name": "岿然不动",
+   "rate": 1.384,
+   "mode": "zlts",
+   "n": 15,
+   "nEvents": 23,
+   "disp": 0.1353,
+   "descRate": 0.6
+  },
+  "402401|4024012": {
+   "name": "太平余响",
+   "rate": 0.5342,
+   "mode": "share",
+   "n": 34,
+   "nEvents": 54,
+   "disp": 0.0037,
+   "descRate": null
+  },
+  "20690|206900": {
+   "name": "洗筋伐髓",
+   "rate": 2.0748,
+   "mode": "max",
+   "n": 24,
+   "nEvents": 81,
+   "disp": 0.0218,
+   "descRate": 2
+  },
+  "20580|205800": {
+   "name": "奇正相生",
+   "rate": 1.5281,
+   "mode": "zl",
+   "n": 11,
+   "nEvents": 18,
+   "disp": 0.0074,
+   "descRate": 1.5
+  },
+  "200901|2009011": {
+   "name": "木牛流马",
+   "rate": 2.1911,
+   "mode": "zl",
+   "n": 67,
+   "nEvents": 131,
+   "disp": 0.0011,
+   "descRate": 2.2
+  },
+  "301701|0": {
+   "name": "直谏固政",
+   "rate": 1.7926,
+   "mode": "zl",
+   "n": 3,
+   "nEvents": 6,
+   "disp": 0,
+   "descRate": 1.8
+  },
+  "300401|3004010": {
+   "name": "国色",
+   "rate": 1.7984,
+   "mode": "zl",
+   "n": 30,
+   "nEvents": 55,
+   "disp": 0.0021,
+   "descRate": 1.8
+  },
+  "502601|5026010": {
+   "name": "淑懿之德",
+   "rate": 3.0596,
+   "mode": "zl",
+   "n": 55,
+   "nEvents": 80,
+   "disp": 0.0072,
+   "descRate": 1.666
+  },
+  "20620|206200": {
+   "name": "同舟共济",
+   "rate": 0.9037,
+   "mode": "zlts",
+   "n": 239,
+   "nEvents": 303,
+   "disp": 0.0149,
+   "descRate": 0.9
+  },
+  "20810|208101": {
+   "name": "惩前毖后",
+   "rate": 0.5184,
+   "mode": "zl",
+   "n": 117,
+   "nEvents": 186,
+   "disp": 0.0176,
+   "descRate": 0.5
+  },
+  "20000|0": {
+   "name": "清风驱疾",
+   "rate": 1.8141,
+   "mode": "zl",
+   "n": 30,
+   "nEvents": 40,
+   "disp": 0.0036,
+   "descRate": 1.8
+  },
+  "300701|3007012": {
+   "name": "临机制胜",
+   "rate": null,
+   "mode": "zl",
+   "n": 1,
+   "nEvents": 3
+  },
+  "20300|0": {
+   "name": "青囊急救",
+   "rate": 2.5889,
+   "mode": "zl",
+   "n": 34,
+   "nEvents": 51,
+   "disp": 0.001,
+   "descRate": 2.6
+  },
+  "201801|2018010": {
+   "name": "睹事知机",
+   "rate": null,
+   "mode": "zl",
+   "n": 0,
+   "nEvents": 9
+  },
+  "400201|0": {
+   "name": "悲愤诗",
+   "rate": 1.1973,
+   "mode": "zl",
+   "n": 14,
+   "nEvents": 18,
+   "disp": 0.0004,
+   "descRate": 1.2
+  },
+  "400201|4002010": {
+   "name": "悲愤诗",
+   "rate": 0.4986,
+   "mode": "zl",
+   "n": 10,
+   "nEvents": 12,
+   "disp": 0.0007,
+   "descRate": 0.5
+  }
+ },
+ "props": {
+  "800118|42|+|self": {
+   "name": "七进七出",
+   "mode": 0,
+   "a": 3080,
+   "b": 0,
+   "n": 32,
+   "med": 0,
+   "p90": 0
+  },
+  "20720|11|-|enemy": {
+   "name": "挫锐折锋",
+   "mode": 3,
+   "a": 2547.699,
+   "b": 3.21273,
+   "n": 9,
+   "med": 0.0007,
+   "p90": 0.0013
+  },
+  "20720|12|-|enemy": {
+   "name": "挫锐折锋",
+   "mode": 3,
+   "a": 2547.699,
+   "b": 3.21273,
+   "n": 9,
+   "med": 0.0007,
+   "p90": 0.0013
+  },
+  "70060|13|-|self": {
+   "name": "避其锐气",
+   "mode": 0,
+   "a": 2600,
+   "b": 0,
+   "n": 36,
+   "med": 0,
+   "p90": 0.0003
+  },
+  "70060|13|-|ally": {
+   "name": "避其锐气",
+   "mode": 0,
+   "a": 2600,
+   "b": 0,
+   "n": 36,
+   "med": 0,
+   "p90": 0.0003
+  },
+  "201901|42|+|self": {
+   "name": "皇思淑仁",
+   "mode": 0,
+   "a": 2577,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.013
+  },
+  "201901|42|+|ally": {
+   "name": "皇思淑仁",
+   "mode": 0,
+   "a": 1493,
+   "b": 0,
+   "n": 7,
+   "med": 0.0268,
+   "p90": 0.4206
+  },
+  "20630|71|+|self": {
+   "name": "金城汤池",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 22,
+   "med": 0,
+   "p90": 0
+  },
+  "20630|71|+|ally": {
+   "name": "金城汤池",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 49,
+   "med": 0,
+   "p90": 0
+  },
+  "401001|128|+|enemy": {
+   "name": "鸩饮毒弑",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 131,
+   "med": 0,
+   "p90": 0
+  },
+  "20880|1|+|self": {
+   "name": "蹈锋饮血",
+   "mode": 1,
+   "a": 50087.636,
+   "b": 79.94488,
+   "n": 63,
+   "med": 0.0074,
+   "p90": 0.0123
+  },
+  "20880|13|+|enemy": {
+   "name": "蹈锋饮血",
+   "mode": 0,
+   "a": 861,
+   "b": 0,
+   "n": 53,
+   "med": 0.139,
+   "p90": 0.3006
+  },
+  "20730|12|+|self": {
+   "name": "运智铺谋",
+   "mode": 0,
+   "a": 700,
+   "b": 0,
+   "n": 154,
+   "med": 0,
+   "p90": 0.1071
+  },
+  "20780|71|-|enemy": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 28,
+   "med": 0,
+   "p90": 0
+  },
+  "20860|13|-|self": {
+   "name": "御敌临前",
+   "mode": 2,
+   "a": 1947.402,
+   "b": 0.41477,
+   "n": 94,
+   "med": 0.0096,
+   "p90": 0.1387
+  },
+  "20860|13|-|ally": {
+   "name": "御敌临前",
+   "mode": 5,
+   "a": 1797.712,
+   "b": 0.99344,
+   "n": 64,
+   "med": 0.0422,
+   "p90": 0.1372
+  },
+  "20410|71|+|ally": {
+   "name": "轻装驰援",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 36,
+   "med": 0,
+   "p90": 0
+  },
+  "20410|13|-|ally": {
+   "name": "轻装驰援",
+   "mode": 0,
+   "a": 1999.245,
+   "b": 0,
+   "n": 22,
+   "med": 0.0004,
+   "p90": 0.1197
+  },
+  "401001|71|-|enemy": {
+   "name": "鸩饮毒弑",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20410|71|+|self": {
+   "name": "轻装驰援",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 18,
+   "med": 0,
+   "p90": 0
+  },
+  "20410|13|-|self": {
+   "name": "轻装驰援",
+   "mode": 0,
+   "a": 1999.735,
+   "b": 0,
+   "n": 15,
+   "med": 0.0001,
+   "p90": 0.0005
+  },
+  "800118|71|-|enemy": {
+   "name": "七进七出",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 37,
+   "med": 0,
+   "p90": 0
+  },
+  "301401|132|+|self": {
+   "name": "不屈意志",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 77,
+   "med": 0,
+   "p90": 0
+  },
+  "20780|13|-|self": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 821.034,
+   "b": 0,
+   "n": 4,
+   "med": 0.0015,
+   "p90": 0.1968
+  },
+  "200301|57|+|self": {
+   "name": "草船借箭",
+   "mode": 2,
+   "a": 1398.16,
+   "b": 3.09953,
+   "n": 17,
+   "med": 0.0001,
+   "p90": 0.0088
+  },
+  "200301|71|-|enemy": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "401201|173|+|self": {
+   "name": "云行雨施",
+   "mode": 0,
+   "a": 100000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20670|13|-|self": {
+   "name": "折冲御侮",
+   "mode": 0,
+   "a": 2964.249,
+   "b": 0,
+   "n": 19,
+   "med": 0.0094,
+   "p90": 0.1138
+  },
+  "20670|13|-|ally": {
+   "name": "折冲御侮",
+   "mode": 0,
+   "a": 2964.249,
+   "b": 0,
+   "n": 46,
+   "med": 0.0025,
+   "p90": 0.0857
+  },
+  "401201|173|-|self": {
+   "name": "云行雨施",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 29,
+   "med": 0,
+   "p90": 0
+  },
+  "20790|37|-|enemy": {
+   "name": "黄天惑心",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 34,
+   "med": 0,
+   "p90": 0
+  },
+  "20790|38|-|enemy": {
+   "name": "黄天惑心",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 34,
+   "med": 0,
+   "p90": 0
+  },
+  "20790|71|-|enemy": {
+   "name": "黄天惑心",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20790|10|-|enemy": {
+   "name": "黄天惑心",
+   "mode": 0,
+   "a": 1600,
+   "b": 0,
+   "n": 32,
+   "med": 0,
+   "p90": 0.1071
+  },
+  "400801|3|-|enemy": {
+   "name": "风急雨晦",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 55,
+   "med": 0,
+   "p90": 0
+  },
+  "400801|52|+|ally": {
+   "name": "风急雨晦",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "20640|2|-|enemy": {
+   "name": "明其虚实",
+   "mode": 2,
+   "a": 226612.557,
+   "b": 256.4971,
+   "n": 30,
+   "med": 0.0036,
+   "p90": 0.0162
+  },
+  "20640|3|-|enemy": {
+   "name": "明其虚实",
+   "mode": 2,
+   "a": 226612.557,
+   "b": 256.4971,
+   "n": 30,
+   "med": 0.0036,
+   "p90": 0.0162
+  },
+  "20640|2|+|self": {
+   "name": "明其虚实",
+   "mode": 2,
+   "a": 226586.583,
+   "b": 256.40029,
+   "n": 33,
+   "med": 0.0034,
+   "p90": 0.0131
+  },
+  "20640|3|+|self": {
+   "name": "明其虚实",
+   "mode": 2,
+   "a": 220640.857,
+   "b": 250.72508,
+   "n": 33,
+   "med": 0.0033,
+   "p90": 0.0125
+  },
+  "21070|2|+|self": {
+   "name": "筹策夺锋",
+   "mode": 2,
+   "a": -0.501,
+   "b": 800.00094,
+   "n": 35,
+   "med": 0,
+   "p90": 0
+  },
+  "21070|10|-|enemy": {
+   "name": "筹策夺锋",
+   "mode": 2,
+   "a": 477.324,
+   "b": 1.71024,
+   "n": 64,
+   "med": 0.0189,
+   "p90": 0.0269
+  },
+  "21070|10|+|self": {
+   "name": "筹策夺锋",
+   "mode": 2,
+   "a": 565.868,
+   "b": 1.45714,
+   "n": 65,
+   "med": 0.0011,
+   "p90": 0.0039
+  },
+  "20540|13|-|ally": {
+   "name": "知人善任",
+   "mode": 2,
+   "a": 2507.538,
+   "b": 3.01139,
+   "n": 37,
+   "med": 0.0283,
+   "p90": 0.0564
+  },
+  "20540|71|+|ally": {
+   "name": "知人善任",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 119,
+   "med": 0,
+   "p90": 0
+  },
+  "400801|52|+|self": {
+   "name": "风急雨晦",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "400801|71|-|enemy": {
+   "name": "风急雨晦",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 27,
+   "med": 0,
+   "p90": 0
+  },
+  "20790|13|+|enemy": {
+   "name": "黄天惑心",
+   "mode": 4,
+   "a": 2429.377,
+   "b": -4.51115,
+   "n": 4,
+   "med": 0.1419,
+   "p90": 0.2207
+  },
+  "402701|3|+|self": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 975054,
+   "b": 0,
+   "n": 22,
+   "med": 0,
+   "p90": 0.0888
+  },
+  "402701|3|+|ally": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 1087067,
+   "b": 0,
+   "n": 45,
+   "med": 0.0148,
+   "p90": 0.129
+  },
+  "302001|191|+|enemy": {
+   "name": "横江破阵",
+   "mode": 0,
+   "a": 8500,
+   "b": 0,
+   "n": 139,
+   "med": 0,
+   "p90": 0
+  },
+  "302001|13|+|enemy": {
+   "name": "横江破阵",
+   "mode": 2,
+   "a": 306.243,
+   "b": 1.2698,
+   "n": 236,
+   "med": 0.0652,
+   "p90": 0.1766
+  },
+  "20650|2|-|enemy": {
+   "name": "烈火张天",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 23,
+   "med": 0,
+   "p90": 0
+  },
+  "402701|3|-|self": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 57,
+   "med": 0,
+   "p90": 0
+  },
+  "402701|3|-|ally": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 113,
+   "med": 0,
+   "p90": 0
+  },
+  "402701|10|+|ally": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 2286,
+   "b": 0,
+   "n": 25,
+   "med": 0.035,
+   "p90": 0.238
+  },
+  "402701|71|-|enemy": {
+   "name": "僭号天子",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20910|48|+|self": {
+   "name": "掠阵破军",
+   "mode": 0,
+   "a": 2998,
+   "b": 0,
+   "n": 21,
+   "med": 0,
+   "p90": 0
+  },
+  "100501|127|+|self": {
+   "name": "算无遗策",
+   "mode": 0,
+   "a": 7000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "100501|52|+|self": {
+   "name": "算无遗策",
+   "mode": 0,
+   "a": 600,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "100501|52|+|ally": {
+   "name": "算无遗策",
+   "mode": 0,
+   "a": 600,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "403301|2|-|enemy": {
+   "name": "驱兽御象",
+   "mode": 0,
+   "a": 216957,
+   "b": 0,
+   "n": 170,
+   "med": 0.0851,
+   "p90": 0.2635
+  },
+  "403301|13|+|enemy": {
+   "name": "驱兽御象",
+   "mode": 0,
+   "a": 800,
+   "b": 0,
+   "n": 357,
+   "med": 0,
+   "p90": 0.1111
+  },
+  "403301|13|-|self": {
+   "name": "驱兽御象",
+   "mode": 0,
+   "a": 798.809,
+   "b": 0,
+   "n": 358,
+   "med": 0.0013,
+   "p90": 0.1654
+  },
+  "20210|74|+|ally": {
+   "name": "无难之志",
+   "mode": 0,
+   "a": 4500,
+   "b": 0,
+   "n": 44,
+   "med": 0,
+   "p90": 0
+  },
+  "20210|56|+|ally": {
+   "name": "无难之志",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 44,
+   "med": 0,
+   "p90": 0
+  },
+  "400601|1|-|enemy": {
+   "name": "南疆烈刃",
+   "mode": 0,
+   "a": 308314,
+   "b": 0,
+   "n": 355,
+   "med": 0.0244,
+   "p90": 0.1728
+  },
+  "400601|3|-|enemy": {
+   "name": "南疆烈刃",
+   "mode": 1,
+   "a": 196163.861,
+   "b": 350.64399,
+   "n": 351,
+   "med": 0.0073,
+   "p90": 0.0273
+  },
+  "400601|1|+|self": {
+   "name": "南疆烈刃",
+   "mode": 1,
+   "a": 195868.337,
+   "b": 352.30836,
+   "n": 350,
+   "med": 0.0081,
+   "p90": 0.0279
+  },
+  "400601|3|+|self": {
+   "name": "南疆烈刃",
+   "mode": 1,
+   "a": 189172.994,
+   "b": 340.8596,
+   "n": 352,
+   "med": 0.0084,
+   "p90": 0.0269
+  },
+  "301201|13|-|self": {
+   "name": "苦肉计",
+   "mode": 4,
+   "a": 1871.494,
+   "b": 7.79401,
+   "n": 8,
+   "med": 0.0089,
+   "p90": 0.0803
+  },
+  "301201|2|-|enemy": {
+   "name": "苦肉计",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "301601|10|-|enemy": {
+   "name": "决堰倾涛",
+   "mode": 2,
+   "a": 113.738,
+   "b": 0.48274,
+   "n": 125,
+   "med": 0.0005,
+   "p90": 0.0068
+  },
+  "20910|506|+|self": {
+   "name": "掠阵破军",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 274,
+   "med": 0,
+   "p90": 0
+  },
+  "70020|3|-|enemy": {
+   "name": "决水破敌",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 23,
+   "med": 0,
+   "p90": 0
+  },
+  "20550|1|-|enemy": {
+   "name": "三军夺气",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 77,
+   "med": 0,
+   "p90": 0
+  },
+  "20550|2|-|enemy": {
+   "name": "三军夺气",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 83,
+   "med": 0,
+   "p90": 0
+  },
+  "20550|3|-|enemy": {
+   "name": "三军夺气",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 85,
+   "med": 0,
+   "p90": 0
+  },
+  "20910|506|-|self": {
+   "name": "掠阵破军",
+   "mode": 2,
+   "a": 42472.604,
+   "b": -150.16374,
+   "n": 101,
+   "med": 0.3357,
+   "p90": 1.3807
+  },
+  "20080|1|-|enemy": {
+   "name": "运筹帷幄",
+   "mode": 0,
+   "a": 313200,
+   "b": 0,
+   "n": 73,
+   "med": 0,
+   "p90": 0.0508
+  },
+  "20080|2|-|enemy": {
+   "name": "运筹帷幄",
+   "mode": 2,
+   "a": 251422.89,
+   "b": 269.35863,
+   "n": 73,
+   "med": 0,
+   "p90": 0.0004
+  },
+  "20080|3|-|enemy": {
+   "name": "运筹帷幄",
+   "mode": 2,
+   "a": 251422.89,
+   "b": 269.35863,
+   "n": 73,
+   "med": 0,
+   "p90": 0.0004
+  },
+  "20080|4|-|enemy": {
+   "name": "运筹帷幄",
+   "mode": 2,
+   "a": 251422.89,
+   "b": 269.35863,
+   "n": 73,
+   "med": 0,
+   "p90": 0.0004
+  },
+  "505501|4|-|enemy": {
+   "name": "妖风大作",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 49,
+   "med": 0,
+   "p90": 0
+  },
+  "505501|37|-|enemy": {
+   "name": "妖风大作",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 50,
+   "med": 0,
+   "p90": 0
+  },
+  "505501|38|-|enemy": {
+   "name": "妖风大作",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 50,
+   "med": 0,
+   "p90": 0
+  },
+  "301601|13|+|enemy": {
+   "name": "决堰倾涛",
+   "mode": 4,
+   "a": 1776.837,
+   "b": -3.57735,
+   "n": 12,
+   "med": 0.2,
+   "p90": 0.9892
+  },
+  "403301|3|-|enemy": {
+   "name": "驱兽御象",
+   "mode": 3,
+   "a": 832866.098,
+   "b": -3339.81853,
+   "n": 87,
+   "med": 0.1905,
+   "p90": 0.8029
+  },
+  "20910|71|-|enemy": {
+   "name": "掠阵破军",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 28,
+   "med": 0,
+   "p90": 0
+  },
+  "20540|13|-|self": {
+   "name": "知人善任",
+   "mode": 2,
+   "a": 3069.426,
+   "b": 0.81592,
+   "n": 19,
+   "med": 0.0483,
+   "p90": 0.071
+  },
+  "20540|71|+|self": {
+   "name": "知人善任",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 52,
+   "med": 0,
+   "p90": 0
+  },
+  "403301|4|-|enemy": {
+   "name": "驱兽御象",
+   "mode": 0,
+   "a": 202164,
+   "b": 0,
+   "n": 26,
+   "med": 0.0208,
+   "p90": 0.108
+  },
+  "20180|3|+|ally": {
+   "name": "五雷轰顶",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.0032
+  },
+  "20180|1|+|ally": {
+   "name": "五雷轰顶",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.0032
+  },
+  "400101|48|+|self": {
+   "name": "风袭逍遥",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "70300|10|+|ally": {
+   "name": "任人唯贤",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 21,
+   "med": 0,
+   "p90": 0
+  },
+  "70300|3|+|ally": {
+   "name": "任人唯贤",
+   "mode": 0,
+   "a": 250000,
+   "b": 0,
+   "n": 21,
+   "med": 0,
+   "p90": 0
+  },
+  "401601|71|+|ally": {
+   "name": "荐计阻敌",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "401601|1|+|ally": {
+   "name": "荐计阻敌",
+   "mode": 5,
+   "a": 419425.744,
+   "b": 948.55551,
+   "n": 6,
+   "med": 0.0003,
+   "p90": 0.0003
+  },
+  "401601|2|+|ally": {
+   "name": "荐计阻敌",
+   "mode": 5,
+   "a": 419425.744,
+   "b": 948.55551,
+   "n": 6,
+   "med": 0.0003,
+   "p90": 0.0003
+  },
+  "401601|4|+|ally": {
+   "name": "荐计阻敌",
+   "mode": 5,
+   "a": 419425.744,
+   "b": 948.55551,
+   "n": 6,
+   "med": 0.0003,
+   "p90": 0.0003
+  },
+  "401601|1|-|enemy": {
+   "name": "荐计阻敌",
+   "mode": 1,
+   "a": -4835893.3,
+   "b": 75408.30075,
+   "n": 6,
+   "med": 0.0444,
+   "p90": 0.1203
+  },
+  "401601|2|-|enemy": {
+   "name": "荐计阻敌",
+   "mode": 5,
+   "a": 419425.744,
+   "b": 948.55551,
+   "n": 6,
+   "med": 0.0003,
+   "p90": 0.0003
+  },
+  "401601|4|-|enemy": {
+   "name": "荐计阻敌",
+   "mode": 5,
+   "a": 419425.744,
+   "b": 948.55551,
+   "n": 6,
+   "med": 0.0003,
+   "p90": 0.0003
+  },
+  "101201|10|-|enemy": {
+   "name": "屯田令",
+   "mode": 0,
+   "a": 3500,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "101201|10|-|ally": {
+   "name": "屯田令",
+   "mode": 0,
+   "a": 3500,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "101201|10|-|self": {
+   "name": "屯田令",
+   "mode": 0,
+   "a": 3500,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20350|14|-|ally": {
+   "name": "披坚执锐",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 15,
+   "med": 0,
+   "p90": 0
+  },
+  "101201|31|+|ally": {
+   "name": "屯田令",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 68,
+   "med": 0,
+   "p90": 0
+  },
+  "101201|31|+|self": {
+   "name": "屯田令",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 34,
+   "med": 0,
+   "p90": 0
+  },
+  "20890|1|-|enemy": {
+   "name": "践墨随敌",
+   "mode": 4,
+   "a": 403974.528,
+   "b": 1272.10353,
+   "n": 105,
+   "med": 0.0808,
+   "p90": 0.6054
+  },
+  "20890|2|-|enemy": {
+   "name": "践墨随敌",
+   "mode": 3,
+   "a": 404345.237,
+   "b": 1167.98474,
+   "n": 114,
+   "med": 0.0388,
+   "p90": 0.1289
+  },
+  "102301|10|-|enemy": {
+   "name": "刚烈",
+   "mode": 0,
+   "a": 3000,
+   "b": 0,
+   "n": 26,
+   "med": 0,
+   "p90": 0
+  },
+  "20050|2|+|ally": {
+   "name": "料事如神",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20050|3|+|ally": {
+   "name": "料事如神",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20050|1|+|ally": {
+   "name": "料事如神",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "70010|13|+|enemy": {
+   "name": "疾行侧击",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 40,
+   "med": 0,
+   "p90": 0.1481
+  },
+  "21030|42|+|ally": {
+   "name": "乐不思蜀",
+   "mode": 1,
+   "a": 1322.883,
+   "b": -1.6137,
+   "n": 19,
+   "med": 0.1827,
+   "p90": 0.3975
+  },
+  "21030|42|+|self": {
+   "name": "乐不思蜀",
+   "mode": 3,
+   "a": 982.155,
+   "b": 2.15129,
+   "n": 25,
+   "med": 0.0033,
+   "p90": 0.0059
+  },
+  "102601|10|+|ally": {
+   "name": "流风回雪",
+   "mode": 0,
+   "a": 2500,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "503401|71|+|ally": {
+   "name": "百里疑城",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 22,
+   "med": 0,
+   "p90": 0
+  },
+  "400601|71|-|enemy": {
+   "name": "南疆烈刃",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "503401|71|+|self": {
+   "name": "百里疑城",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0
+  },
+  "20460|13|-|self": {
+   "name": "横征暴敛",
+   "mode": 0,
+   "a": 999.51,
+   "b": 0,
+   "n": 28,
+   "med": 0.0004,
+   "p90": 0.1267
+  },
+  "21020|2|+|self": {
+   "name": "拔刀相向",
+   "mode": 0,
+   "a": 100000,
+   "b": 0,
+   "n": 39,
+   "med": 0,
+   "p90": 0
+  },
+  "21020|10|+|self": {
+   "name": "拔刀相向",
+   "mode": 2,
+   "a": 770.007,
+   "b": 0.43145,
+   "n": 43,
+   "med": 0.0111,
+   "p90": 0.02
+  },
+  "100901|49|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|12|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 800,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "102601|35|+|ally": {
+   "name": "流风回雪",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 25,
+   "med": 0,
+   "p90": 0
+  },
+  "102601|36|+|ally": {
+   "name": "流风回雪",
+   "mode": 4,
+   "a": 8263.029,
+   "b": 10.54533,
+   "n": 25,
+   "med": 0.002,
+   "p90": 0.0653
+  },
+  "100901|36|-|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 8500,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0.15
+  },
+  "100901|35|-|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|57|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|3|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "503401|3|-|enemy": {
+   "name": "百里疑城",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|2|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|36|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|71|+|self": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|3|+|ally": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0.0421
+  },
+  "100901|1|+|ally": {
+   "name": "鹰视狼顾",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0.0421
+  },
+  "100901|2|+|ally": {
+   "name": "鹰视狼顾",
+   "mode": 4,
+   "a": 259146,
+   "b": 440,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "100901|4|+|ally": {
+   "name": "鹰视狼顾",
+   "mode": 4,
+   "a": 259146,
+   "b": 440,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20930|508|+|self": {
+   "name": "调和阴阳",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 15,
+   "med": 0,
+   "p90": 0.6667
+  },
+  "20930|508|+|ally": {
+   "name": "调和阴阳",
+   "mode": 4,
+   "a": 816.044,
+   "b": 122.94452,
+   "n": 18,
+   "med": 0.2222,
+   "p90": 0.8889
+  },
+  "20930|508|-|ally": {
+   "name": "调和阴阳",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 27,
+   "med": 0,
+   "p90": 0
+  },
+  "20930|11|-|enemy": {
+   "name": "调和阴阳",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "20930|508|-|self": {
+   "name": "调和阴阳",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 17,
+   "med": 0,
+   "p90": 0
+  },
+  "20930|12|-|enemy": {
+   "name": "调和阴阳",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 24,
+   "med": 0,
+   "p90": 0
+  },
+  "20970|71|+|self": {
+   "name": "未雨绸缪",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 23,
+   "med": 0,
+   "p90": 0
+  },
+  "20970|36|+|self": {
+   "name": "未雨绸缪",
+   "mode": 0,
+   "a": 1347,
+   "b": 0,
+   "n": 25,
+   "med": 0.0113,
+   "p90": 0.3268
+  },
+  "20970|38|+|self": {
+   "name": "未雨绸缪",
+   "mode": 0,
+   "a": 1347,
+   "b": 0,
+   "n": 25,
+   "med": 0.0113,
+   "p90": 0.3268
+  },
+  "20940|4|-|enemy": {
+   "name": "风助火势",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 39,
+   "med": 0,
+   "p90": 0
+  },
+  "20940|2|-|enemy": {
+   "name": "风助火势",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 64,
+   "med": 0,
+   "p90": 0.4798
+  },
+  "20970|38|-|self": {
+   "name": "未雨绸缪",
+   "mode": 2,
+   "a": -809.272,
+   "b": 7.88712,
+   "n": 10,
+   "med": 0.0004,
+   "p90": 0.1003
+  },
+  "20970|36|-|self": {
+   "name": "未雨绸缪",
+   "mode": 2,
+   "a": -809.272,
+   "b": 7.88712,
+   "n": 10,
+   "med": 0.0004,
+   "p90": 0.1003
+  },
+  "20940|1|-|enemy": {
+   "name": "风助火势",
+   "mode": 1,
+   "a": 217623.424,
+   "b": 142.81512,
+   "n": 25,
+   "med": 0.0118,
+   "p90": 0.0333
+  },
+  "20990|3|+|ally": {
+   "name": "岿然不动",
+   "mode": 4,
+   "a": 326056.123,
+   "b": -611.85016,
+   "n": 74,
+   "med": 0.0028,
+   "p90": 0.0066
+  },
+  "20990|298|+|ally": {
+   "name": "岿然不动",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 74,
+   "med": 0,
+   "p90": 0
+  },
+  "20990|3|+|self": {
+   "name": "岿然不动",
+   "mode": 4,
+   "a": 326056.123,
+   "b": -611.85016,
+   "n": 37,
+   "med": 0.0028,
+   "p90": 0.0066
+  },
+  "20990|298|+|self": {
+   "name": "岿然不动",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 37,
+   "med": 0,
+   "p90": 0
+  },
+  "20990|298|-|self": {
+   "name": "岿然不动",
+   "mode": 1,
+   "a": -106775.3,
+   "b": 780.57026,
+   "n": 15,
+   "med": 0.1333,
+   "p90": 0.3
+  },
+  "20990|298|-|ally": {
+   "name": "岿然不动",
+   "mode": 0,
+   "a": 30000,
+   "b": 0,
+   "n": 30,
+   "med": 0,
+   "p90": 2
+  },
+  "20040|71|-|enemy": {
+   "name": "断敌粮道",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "202202|3|+|ally": {
+   "name": "星罗棋布",
+   "mode": 2,
+   "a": 115380,
+   "b": 365.8,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "202202|3|+|self": {
+   "name": "星罗棋布",
+   "mode": 2,
+   "a": 115380,
+   "b": 365.8,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "202202|10|+|ally": {
+   "name": "星罗棋布",
+   "mode": 2,
+   "a": 862.5,
+   "b": 2.75,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "202201|15|-|self": {
+   "name": "星罗棋布",
+   "mode": 2,
+   "a": 1154.659,
+   "b": 2.33325,
+   "n": 6,
+   "med": 0,
+   "p90": 0.0001
+  },
+  "202201|15|-|ally": {
+   "name": "星罗棋布",
+   "mode": 2,
+   "a": 887.664,
+   "b": 1.79641,
+   "n": 12,
+   "med": 0.0001,
+   "p90": 0.0003
+  },
+  "403301|1|-|enemy": {
+   "name": "驱兽御象",
+   "mode": 5,
+   "a": 206840.525,
+   "b": 173.29981,
+   "n": 74,
+   "med": 0.0646,
+   "p90": 0.2716
+  },
+  "20600|1|+|self": {
+   "name": "胜敌益强",
+   "mode": 0,
+   "a": 174400,
+   "b": 0,
+   "n": 180,
+   "med": 0,
+   "p90": 0.0583
+  },
+  "70300|10|+|self": {
+   "name": "任人唯贤",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "70300|3|+|self": {
+   "name": "任人唯贤",
+   "mode": 0,
+   "a": 250000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "20850|570|+|self": {
+   "name": "潜龙在渊",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 44,
+   "med": 0,
+   "p90": 0
+  },
+  "20850|2|+|self": {
+   "name": "潜龙在渊",
+   "mode": 0,
+   "a": 40000,
+   "b": 0,
+   "n": 36,
+   "med": 0,
+   "p90": 0.1071
+  },
+  "21080|13|-|self": {
+   "name": "久砺成锋",
+   "mode": 2,
+   "a": 388.113,
+   "b": 0.55646,
+   "n": 269,
+   "med": 0.0624,
+   "p90": 0.1449
+  },
+  "21080|13|-|ally": {
+   "name": "久砺成锋",
+   "mode": 2,
+   "a": 367.843,
+   "b": 0.63014,
+   "n": 529,
+   "med": 0.0644,
+   "p90": 0.1814
+  },
+  "21080|74|+|ally": {
+   "name": "久砺成锋",
+   "mode": 2,
+   "a": 121.846,
+   "b": 0.86677,
+   "n": 341,
+   "med": 0.0042,
+   "p90": 0.0214
+  },
+  "21080|74|+|self": {
+   "name": "久砺成锋",
+   "mode": 2,
+   "a": 122.629,
+   "b": 0.86445,
+   "n": 177,
+   "med": 0.0037,
+   "p90": 0.0227
+  },
+  "505501|10|-|enemy": {
+   "name": "妖风大作",
+   "mode": 0,
+   "a": 700,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0.5333
+  },
+  "400601|13|+|enemy": {
+   "name": "南疆烈刃",
+   "mode": 3,
+   "a": 6694.92,
+   "b": -18.78604,
+   "n": 4,
+   "med": 0.0328,
+   "p90": 0.0971
+  },
+  "403001|13|-|self": {
+   "name": "兵动若神",
+   "mode": 3,
+   "a": 866.186,
+   "b": 5.19392,
+   "n": 21,
+   "med": 0.0014,
+   "p90": 0.0065
+  },
+  "403001|501|+|self": {
+   "name": "兵动若神",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 197,
+   "med": 0,
+   "p90": 0
+  },
+  "403001|3|+|ally": {
+   "name": "兵动若神",
+   "mode": 0,
+   "a": 257500,
+   "b": 0,
+   "n": 377,
+   "med": 0,
+   "p90": 0.03
+  },
+  "403001|3|+|self": {
+   "name": "兵动若神",
+   "mode": 0,
+   "a": 257500,
+   "b": 0,
+   "n": 197,
+   "med": 0,
+   "p90": 0.03
+  },
+  "20690|10|+|self": {
+   "name": "洗筋伐髓",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 77,
+   "med": 0,
+   "p90": 0
+  },
+  "200901|10|+|self": {
+   "name": "木牛流马",
+   "mode": 0,
+   "a": 3433,
+   "b": 0,
+   "n": 56,
+   "med": 0,
+   "p90": 0.0079
+  },
+  "200901|10|+|ally": {
+   "name": "木牛流马",
+   "mode": 0,
+   "a": 3433,
+   "b": 0,
+   "n": 110,
+   "med": 0,
+   "p90": 0.0079
+  },
+  "202101|174|+|self": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 737,
+   "med": 0,
+   "p90": 0
+  },
+  "20690|13|-|self": {
+   "name": "洗筋伐髓",
+   "mode": 0,
+   "a": 1998.817,
+   "b": 0,
+   "n": 95,
+   "med": 0.0006,
+   "p90": 0.2155
+  },
+  "20480|2|+|ally": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 74200,
+   "b": 0,
+   "n": 132,
+   "med": 0,
+   "p90": 0.06
+  },
+  "20480|1|+|ally": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 74200,
+   "b": 0,
+   "n": 139,
+   "med": 0,
+   "p90": 0.06
+  },
+  "20480|3|+|ally": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 74200,
+   "b": 0,
+   "n": 132,
+   "med": 0,
+   "p90": 0.06
+  },
+  "400701|3|-|enemy": {
+   "name": "围师必阙",
+   "mode": 0,
+   "a": 389992,
+   "b": 0,
+   "n": 65,
+   "med": 0.0311,
+   "p90": 0.0738
+  },
+  "400701|3|+|self": {
+   "name": "围师必阙",
+   "mode": 2,
+   "a": 120128.742,
+   "b": 277.04888,
+   "n": 58,
+   "med": 0.0083,
+   "p90": 0.0242
+  },
+  "400701|3|+|ally": {
+   "name": "围师必阙",
+   "mode": 0,
+   "a": 194996,
+   "b": 0,
+   "n": 47,
+   "med": 0.0236,
+   "p90": 0.0807
+  },
+  "400701|71|-|enemy": {
+   "name": "围师必阙",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "20600|2|+|self": {
+   "name": "胜敌益强",
+   "mode": 0,
+   "a": 174400,
+   "b": 0,
+   "n": 177,
+   "med": 0,
+   "p90": 0.0583
+  },
+  "21040|71|-|enemy": {
+   "name": "暗渡阴平",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "202101|71|-|enemy": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 15,
+   "med": 0,
+   "p90": 0
+  },
+  "20480|2|+|self": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 70000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "300801|2|+|enemy": {
+   "name": "火烧连营",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "300801|2|-|enemy": {
+   "name": "火烧连营",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "300801|129|+|enemy": {
+   "name": "火烧连营",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 63,
+   "med": 0,
+   "p90": 0
+  },
+  "20320|4|+|enemy": {
+   "name": "狂风大作",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20320|4|-|enemy": {
+   "name": "狂风大作",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "20320|4|-|ally": {
+   "name": "狂风大作",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "20320|4|-|self": {
+   "name": "狂风大作",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "301701|10|-|enemy": {
+   "name": "直谏固政",
+   "mode": 0,
+   "a": 2950,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20940|4|+|enemy": {
+   "name": "风助火势",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20940|2|+|enemy": {
+   "name": "风助火势",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "300401|13|+|enemy": {
+   "name": "国色",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 25,
+   "med": 0,
+   "p90": 0
+  },
+  "20500|10|+|ally": {
+   "name": "蓄势待发",
+   "mode": 0,
+   "a": 700,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "20260|2|-|enemy": {
+   "name": "烈火焚营",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "20760|13|-|ally": {
+   "name": "步步为营",
+   "mode": 3,
+   "a": 1543.23,
+   "b": 4.65863,
+   "n": 106,
+   "med": 0.0407,
+   "p90": 0.1368
+  },
+  "102501|538|+|ally": {
+   "name": "怀锋献策",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 86,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|538|-|ally": {
+   "name": "怀锋献策",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 84,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|48|+|ally": {
+   "name": "怀锋献策",
+   "mode": 4,
+   "a": 1062,
+   "b": 3.22388,
+   "n": 56,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|49|+|ally": {
+   "name": "怀锋献策",
+   "mode": 4,
+   "a": 1062,
+   "b": 3.22388,
+   "n": 56,
+   "med": 0,
+   "p90": 0
+  },
+  "20130|71|-|enemy": {
+   "name": "指点乾坤",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|49|-|ally": {
+   "name": "怀锋献策",
+   "mode": 4,
+   "a": 1062,
+   "b": 3.22388,
+   "n": 50,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|48|-|ally": {
+   "name": "怀锋献策",
+   "mode": 4,
+   "a": 1062,
+   "b": 3.22388,
+   "n": 50,
+   "med": 0,
+   "p90": 0
+  },
+  "20760|13|-|self": {
+   "name": "步步为营",
+   "mode": 0,
+   "a": 2924.742,
+   "b": 0,
+   "n": 127,
+   "med": 0.015,
+   "p90": 0.2024
+  },
+  "20360|14|-|self": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|27|-|self": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|28|-|self": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|14|-|ally": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|27|-|ally": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|28|-|ally": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1931.29,
+   "b": 1.31749,
+   "n": 19,
+   "med": 0.0004,
+   "p90": 0.001
+  },
+  "20360|15|-|self": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1932.073,
+   "b": 1.31358,
+   "n": 16,
+   "med": 0.0004,
+   "p90": 0.0009
+  },
+  "20360|29|-|self": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1932.073,
+   "b": 1.31358,
+   "n": 16,
+   "med": 0.0004,
+   "p90": 0.0009
+  },
+  "20360|15|-|ally": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1932.073,
+   "b": 1.31358,
+   "n": 16,
+   "med": 0.0004,
+   "p90": 0.0009
+  },
+  "20360|29|-|ally": {
+   "name": "以静制动",
+   "mode": 3,
+   "a": 1932.073,
+   "b": 1.31358,
+   "n": 16,
+   "med": 0.0004,
+   "p90": 0.0009
+  },
+  "20230|35|+|self": {
+   "name": "势如破竹",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20900|12|+|self": {
+   "name": "机变无穷",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 32,
+   "med": 0,
+   "p90": 0
+  },
+  "20250|48|+|self": {
+   "name": "锐不可当",
+   "mode": 1,
+   "a": 2150.396,
+   "b": -1.44974,
+   "n": 24,
+   "med": 0.003,
+   "p90": 0.0221
+  },
+  "20250|10|+|self": {
+   "name": "锐不可当",
+   "mode": 1,
+   "a": 4703.992,
+   "b": -3.1713,
+   "n": 24,
+   "med": 0.003,
+   "p90": 0.0221
+  },
+  "402301|122|+|self": {
+   "name": "闭月",
+   "mode": 0,
+   "a": 3921,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0.0063
+  },
+  "402301|11|+|ally": {
+   "name": "闭月",
+   "mode": 0,
+   "a": 1500,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "400501|14|-|self": {
+   "name": "雄护南疆",
+   "mode": 0,
+   "a": 1807,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0.0192
+  },
+  "400501|14|-|ally": {
+   "name": "雄护南疆",
+   "mode": 4,
+   "a": -7481.688,
+   "b": 51.45579,
+   "n": 19,
+   "med": 0.0034,
+   "p90": 0.1667
+  },
+  "800118|13|-|self": {
+   "name": "七进七出",
+   "mode": 4,
+   "a": -2238.299,
+   "b": 15.73335,
+   "n": 7,
+   "med": 0.0205,
+   "p90": 0.0734
+  },
+  "100801|36|+|ally": {
+   "name": "建计举人",
+   "mode": 2,
+   "a": 2740.742,
+   "b": 5.25024,
+   "n": 6,
+   "med": 0.0001,
+   "p90": 0.0001
+  },
+  "100801|49|+|ally": {
+   "name": "建计举人",
+   "mode": 2,
+   "a": 2740.742,
+   "b": 5.25024,
+   "n": 6,
+   "med": 0.0001,
+   "p90": 0.0001
+  },
+  "502601|12|+|ally": {
+   "name": "淑懿之德",
+   "mode": 2,
+   "a": 2040.47,
+   "b": 2.22857,
+   "n": 27,
+   "med": 0,
+   "p90": 0
+  },
+  "402701|2|+|ally": {
+   "name": "僭号天子",
+   "mode": 3,
+   "a": -2188176.123,
+   "b": 4513.82356,
+   "n": 5,
+   "med": 0.3143,
+   "p90": 1.2878
+  },
+  "202101|2|+|self": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 128970,
+   "b": 0,
+   "n": 13,
+   "med": 0.1402,
+   "p90": 1.5794
+  },
+  "202101|2|+|ally": {
+   "name": "九伐中原",
+   "mode": 2,
+   "a": -6001.307,
+   "b": 592.827,
+   "n": 11,
+   "med": 0.008,
+   "p90": 0.0144
+  },
+  "20950|13|+|enemy": {
+   "name": "瞋目横矛",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 128,
+   "med": 0,
+   "p90": 0.087
+  },
+  "403201|13|+|enemy": {
+   "name": "诛凶殄逆",
+   "mode": 0,
+   "a": 430,
+   "b": 0,
+   "n": 155,
+   "med": 0.0488,
+   "p90": 0.1026
+  },
+  "20000|13|-|ally": {
+   "name": "清风驱疾",
+   "mode": 1,
+   "a": -2116.595,
+   "b": 22.2458,
+   "n": 15,
+   "med": 0.1381,
+   "p90": 0.324
+  },
+  "20950|11|+|ally": {
+   "name": "瞋目横矛",
+   "mode": 0,
+   "a": 311,
+   "b": 0,
+   "n": 152,
+   "med": 0.022,
+   "p90": 0.0989
+  },
+  "20000|2|+|ally": {
+   "name": "清风驱疾",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.4794
+  },
+  "400701|2|+|ally": {
+   "name": "围师必阙",
+   "mode": 0,
+   "a": 308204,
+   "b": 0,
+   "n": 4,
+   "med": 0.016,
+   "p90": 0.0276
+  },
+  "400701|13|-|ally": {
+   "name": "围师必阙",
+   "mode": 0,
+   "a": 910.231,
+   "b": 0,
+   "n": 4,
+   "med": 0.0746,
+   "p90": 0.3368
+  },
+  "403201|11|-|enemy": {
+   "name": "诛凶殄逆",
+   "mode": 0,
+   "a": 318,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0.0225
+  },
+  "403201|13|-|ally": {
+   "name": "诛凶殄逆",
+   "mode": 3,
+   "a": 13172.732,
+   "b": -52.48709,
+   "n": 5,
+   "med": 0.06,
+   "p90": 0.2377
+  },
+  "102301|71|-|enemy": {
+   "name": "刚烈",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20000|3|+|ally": {
+   "name": "清风驱疾",
+   "mode": 3,
+   "a": 356175.433,
+   "b": -391.6878,
+   "n": 4,
+   "med": 0.0061,
+   "p90": 0.2281
+  },
+  "20910|13|-|ally": {
+   "name": "掠阵破军",
+   "mode": 0,
+   "a": 444.793,
+   "b": 0,
+   "n": 9,
+   "med": 0.0717,
+   "p90": 0.2006
+  },
+  "20440|4|+|self": {
+   "name": "兵贵神速",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "20330|13|-|enemy": {
+   "name": "战八方",
+   "mode": 2,
+   "a": -56.363,
+   "b": 5.56583,
+   "n": 22,
+   "med": 0.0809,
+   "p90": 0.2405
+  },
+  "20330|13|+|enemy": {
+   "name": "战八方",
+   "mode": 3,
+   "a": 905.087,
+   "b": 0.19819,
+   "n": 27,
+   "med": 0.0596,
+   "p90": 0.0832
+  },
+  "20950|13|-|enemy": {
+   "name": "瞋目横矛",
+   "mode": 1,
+   "a": 673.346,
+   "b": 2.62226,
+   "n": 37,
+   "med": 0.1617,
+   "p90": 0.3349
+  },
+  "20780|35|-|self": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "20780|36|-|self": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "102001|13|+|enemy": {
+   "name": "巧策引锋",
+   "mode": 0,
+   "a": 478,
+   "b": 0,
+   "n": 72,
+   "med": 0.0575,
+   "p90": 0.1039
+  },
+  "20780|2|-|self": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 50000,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "20200|13|-|self": {
+   "name": "坚如磐石",
+   "mode": 0,
+   "a": 2999.371,
+   "b": 0,
+   "n": 14,
+   "med": 0.0001,
+   "p90": 0.0002
+  },
+  "102001|35|-|self": {
+   "name": "巧策引锋",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "102001|36|-|self": {
+   "name": "巧策引锋",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20780|2|+|ally": {
+   "name": "谋而后动",
+   "mode": 4,
+   "a": -3254709.417,
+   "b": 19350.62285,
+   "n": 13,
+   "med": 0.0388,
+   "p90": 0.1255
+  },
+  "20780|3|+|ally": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20780|1|+|ally": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 300000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "505501|10|+|ally": {
+   "name": "妖风大作",
+   "mode": 0,
+   "a": 964,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.0917
+  },
+  "800118|11|-|enemy": {
+   "name": "七进七出",
+   "mode": 0,
+   "a": 311,
+   "b": 0,
+   "n": 10,
+   "med": 0.022,
+   "p90": 0.023
+  },
+  "202101|13|-|ally": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 598.129,
+   "b": 0,
+   "n": 9,
+   "med": 0.0074,
+   "p90": 0.0304
+  },
+  "202101|13|-|self": {
+   "name": "九伐中原",
+   "mode": 1,
+   "a": -13583.192,
+   "b": 63.73555,
+   "n": 5,
+   "med": 0.0041,
+   "p90": 0.0109
+  },
+  "20480|3|+|self": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 70000,
+   "b": 0,
+   "n": 24,
+   "med": 0,
+   "p90": 0
+  },
+  "70010|13|-|enemy": {
+   "name": "疾行侧击",
+   "mode": 4,
+   "a": 54.782,
+   "b": 4.47118,
+   "n": 5,
+   "med": 0.0418,
+   "p90": 0.1132
+  },
+  "101101|13|+|enemy": {
+   "name": "权御九锡",
+   "mode": 0,
+   "a": 1671,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "101101|13|-|self": {
+   "name": "权御九锡",
+   "mode": 0,
+   "a": 1671,
+   "b": 0,
+   "n": 7,
+   "med": 0.0002,
+   "p90": 0.0002
+  },
+  "101101|2|-|enemy": {
+   "name": "权御九锡",
+   "mode": 1,
+   "a": 112494.345,
+   "b": 97.25811,
+   "n": 44,
+   "med": 0.0005,
+   "p90": 0.0022
+  },
+  "101101|2|+|ally": {
+   "name": "权御九锡",
+   "mode": 1,
+   "a": 112494.345,
+   "b": 97.25811,
+   "n": 44,
+   "med": 0.0005,
+   "p90": 0.0022
+  },
+  "202101|2|-|enemy": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 126288,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0.0208
+  },
+  "400601|13|-|self": {
+   "name": "南疆烈刃",
+   "mode": 3,
+   "a": 18723.198,
+   "b": -68.79483,
+   "n": 6,
+   "med": 0.0209,
+   "p90": 0.06
+  },
+  "400601|13|-|ally": {
+   "name": "南疆烈刃",
+   "mode": 3,
+   "a": 35594.86,
+   "b": -132.66764,
+   "n": 6,
+   "med": 0.0165,
+   "p90": 0.0465
+  },
+  "400601|11|-|enemy": {
+   "name": "南疆烈刃",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 13,
+   "med": 0.0291,
+   "p90": 0.0536
+  },
+  "20810|3|-|enemy": {
+   "name": "惩前毖后",
+   "mode": 1,
+   "a": 302682.114,
+   "b": -581.49439,
+   "n": 22,
+   "med": 0,
+   "p90": 0
+  },
+  "20810|1|-|enemy": {
+   "name": "惩前毖后",
+   "mode": 0,
+   "a": 74200,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "20810|2|-|enemy": {
+   "name": "惩前毖后",
+   "mode": 0,
+   "a": 74200,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "202101|3|-|enemy": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 257500,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "20780|2|+|self": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 123474,
+   "b": 0,
+   "n": 4,
+   "med": 0.0426,
+   "p90": 0.0834
+  },
+  "20780|2|-|enemy": {
+   "name": "谋而后动",
+   "mode": 0,
+   "a": 123474,
+   "b": 0,
+   "n": 10,
+   "med": 0.0246,
+   "p90": 0.0834
+  },
+  "20350|14|-|self": {
+   "name": "披坚执锐",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "70070|71|+|ally": {
+   "name": "铸甲销戈",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 62,
+   "med": 0,
+   "p90": 0
+  },
+  "800127|10|+|ally": {
+   "name": "天下骁锐",
+   "mode": 5,
+   "a": 497.409,
+   "b": 0.67261,
+   "n": 217,
+   "med": 0.0079,
+   "p90": 0.0093
+  },
+  "201301|13|+|enemy": {
+   "name": "红妆缭乱",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 40,
+   "med": 0,
+   "p90": 0
+  },
+  "70070|71|+|self": {
+   "name": "铸甲销戈",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 36,
+   "med": 0,
+   "p90": 0
+  },
+  "800127|71|-|enemy": {
+   "name": "天下骁锐",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 15,
+   "med": 0,
+   "p90": 0
+  },
+  "201301|13|-|enemy": {
+   "name": "红妆缭乱",
+   "mode": 0,
+   "a": 989.707,
+   "b": 0,
+   "n": 22,
+   "med": 0.0887,
+   "p90": 0.3943
+  },
+  "403101|10|+|self": {
+   "name": "誓死无退",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0
+  },
+  "403101|13|-|self": {
+   "name": "誓死无退",
+   "mode": 0,
+   "a": 399.354,
+   "b": 0,
+   "n": 11,
+   "med": 0.0005,
+   "p90": 0.0016
+  },
+  "301501|10|+|self": {
+   "name": "旋略勇进",
+   "mode": 2,
+   "a": 744.637,
+   "b": 0.67677,
+   "n": 45,
+   "med": 0.0842,
+   "p90": 0.1683
+  },
+  "301501|10|+|ally": {
+   "name": "旋略勇进",
+   "mode": 0,
+   "a": 893,
+   "b": 0,
+   "n": 79,
+   "med": 0.1011,
+   "p90": 0.2757
+  },
+  "301501|71|-|enemy": {
+   "name": "旋略勇进",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "20480|1|+|self": {
+   "name": "百战不殆",
+   "mode": 0,
+   "a": 70000,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "403101|10|+|ally": {
+   "name": "誓死无退",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 14,
+   "med": 0,
+   "p90": 0
+  },
+  "403101|13|-|ally": {
+   "name": "誓死无退",
+   "mode": 0,
+   "a": 399.165,
+   "b": 0,
+   "n": 15,
+   "med": 0.0021,
+   "p90": 0.2051
+  },
+  "403101|10|-|enemy": {
+   "name": "誓死无退",
+   "mode": 0,
+   "a": 674,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0
+  },
+  "301801|524|+|self": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 20000,
+   "b": 0,
+   "n": 78,
+   "med": 0,
+   "p90": 1
+  },
+  "301801|524|-|self": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 111,
+   "med": 0,
+   "p90": 0
+  },
+  "301801|184|-|enemy": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 288,
+   "med": 0,
+   "p90": 0
+  },
+  "301801|190|-|enemy": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 288,
+   "med": 0,
+   "p90": 0
+  },
+  "20300|4|+|self": {
+   "name": "青囊急救",
+   "mode": 1,
+   "a": 634517,
+   "b": -6851.34665,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20540|71|+|enemy": {
+   "name": "知人善任",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|184|+|self": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|190|+|self": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|184|+|ally": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|190|+|ally": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "70260|52|+|self": {
+   "name": "如有神助",
+   "mode": 0,
+   "a": 920,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "70260|63|+|self": {
+   "name": "如有神助",
+   "mode": 0,
+   "a": 1725,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "20300|13|-|self": {
+   "name": "青囊急救",
+   "mode": 0,
+   "a": 452.549,
+   "b": 0,
+   "n": 10,
+   "med": 0.0277,
+   "p90": 0.4173
+  },
+  "800127|10|+|self": {
+   "name": "天下骁锐",
+   "mode": 0,
+   "a": 676,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20300|3|+|self": {
+   "name": "青囊急救",
+   "mode": 3,
+   "a": 1247072.8,
+   "b": -6389.36373,
+   "n": 9,
+   "med": 0.0442,
+   "p90": 0.0822
+  },
+  "20300|13|-|ally": {
+   "name": "青囊急救",
+   "mode": 2,
+   "a": -7952.849,
+   "b": 32.22797,
+   "n": 11,
+   "med": 0.0852,
+   "p90": 0.2449
+  },
+  "20300|3|+|ally": {
+   "name": "青囊急救",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "800127|13|-|ally": {
+   "name": "天下骁锐",
+   "mode": 0,
+   "a": 372.618,
+   "b": 0,
+   "n": 4,
+   "med": 0.0089,
+   "p90": 0.0605
+  },
+  "800127|13|-|self": {
+   "name": "天下骁锐",
+   "mode": 0,
+   "a": 382.835,
+   "b": 0,
+   "n": 5,
+   "med": 0.0104,
+   "p90": 0.018
+  },
+  "202301|13|-|ally": {
+   "name": "释权御下",
+   "mode": 0,
+   "a": 1536.364,
+   "b": 0,
+   "n": 10,
+   "med": 0.0158,
+   "p90": 0.0826
+  },
+  "202301|48|+|ally": {
+   "name": "释权御下",
+   "mode": 3,
+   "a": 296.96,
+   "b": 0.6326,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "202301|49|+|ally": {
+   "name": "释权御下",
+   "mode": 3,
+   "a": 296.96,
+   "b": 0.6326,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "202301|49|-|ally": {
+   "name": "释权御下",
+   "mode": 3,
+   "a": 296.96,
+   "b": 0.6326,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "202301|13|+|ally": {
+   "name": "释权御下",
+   "mode": 4,
+   "a": -488,
+   "b": 14.677,
+   "n": 10,
+   "med": 0.0564,
+   "p90": 0.1358
+  },
+  "202301|48|-|ally": {
+   "name": "释权御下",
+   "mode": 3,
+   "a": 296.96,
+   "b": 0.6326,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "20950|11|+|self": {
+   "name": "瞋目横矛",
+   "mode": 1,
+   "a": 190.972,
+   "b": 0.38934,
+   "n": 36,
+   "med": 0.0005,
+   "p90": 0.0028
+  },
+  "202201|10|-|enemy": {
+   "name": "星罗棋布",
+   "mode": 0,
+   "a": 674,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "201301|13|-|ally": {
+   "name": "红妆缭乱",
+   "mode": 0,
+   "a": 997.904,
+   "b": 0,
+   "n": 4,
+   "med": 0.2252,
+   "p90": 0.4102
+  },
+  "20120|74|+|ally": {
+   "name": "舍生取义",
+   "mode": 1,
+   "a": 2906.504,
+   "b": 1.82788,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|13|-|self": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 417.862,
+   "b": 0,
+   "n": 4,
+   "med": 0.0109,
+   "p90": 0.0128
+  },
+  "200301|13|-|ally": {
+   "name": "草船借箭",
+   "mode": 4,
+   "a": 3644.62,
+   "b": -21.96466,
+   "n": 7,
+   "med": 0.1478,
+   "p90": 0.3444
+  },
+  "21020|3|+|self": {
+   "name": "拔刀相向",
+   "mode": 0,
+   "a": 100000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "20650|2|+|enemy": {
+   "name": "烈火张天",
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "20870|71|-|enemy": {
+   "name": "虎步连环",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "202401|56|+|ally": {
+   "name": "托孤赴义",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "202401|65|+|ally": {
+   "name": "托孤赴义",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20440|10|-|enemy": {
+   "name": "兵贵神速",
+   "mode": 0,
+   "a": 761,
+   "b": 0,
+   "n": 4,
+   "med": 0.0871,
+   "p90": 0.1764
+  },
+  "20850|1|+|self": {
+   "name": "潜龙在渊",
+   "mode": 0,
+   "a": 40000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "200301|3|-|enemy": {
+   "name": "草船借箭",
+   "mode": 0,
+   "a": 250000,
+   "b": 0,
+   "n": 20,
+   "med": 0,
+   "p90": 0
+  },
+  "20300|2|+|self": {
+   "name": "青囊急救",
+   "mode": 2,
+   "a": 2750999,
+   "b": -10000,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "301801|13|+|enemy": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 332,
+   "b": 0,
+   "n": 5,
+   "med": 0.0408,
+   "p90": 0.0803
+  },
+  "301801|10|-|enemy": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "20980|13|-|ally": {
+   "name": "恩威并行",
+   "mode": 2,
+   "a": 148.099,
+   "b": 1.58776,
+   "n": 9,
+   "med": 0.0181,
+   "p90": 0.0746
+  },
+  "20980|13|-|self": {
+   "name": "恩威并行",
+   "mode": 0,
+   "a": 575.13,
+   "b": 0,
+   "n": 6,
+   "med": 0.0026,
+   "p90": 0.0183
+  },
+  "301801|71|-|enemy": {
+   "name": "焰燎江天",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 24,
+   "med": 0,
+   "p90": 0
+  },
+  "20810|71|-|enemy": {
+   "name": "惩前毖后",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "20980|13|+|enemy": {
+   "name": "恩威并行",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "21070|13|+|enemy": {
+   "name": "筹策夺锋",
+   "mode": 1,
+   "a": 5033.34,
+   "b": -25.10185,
+   "n": 4,
+   "med": 0.0018,
+   "p90": 0.0572
+  },
+  "21070|13|-|ally": {
+   "name": "筹策夺锋",
+   "mode": 0,
+   "a": 415.134,
+   "b": 0,
+   "n": 7,
+   "med": 0.0186,
+   "p90": 0.0737
+  },
+  "21070|13|-|self": {
+   "name": "筹策夺锋",
+   "mode": 0,
+   "a": 441.161,
+   "b": 0,
+   "n": 6,
+   "med": 0.0047,
+   "p90": 0.0074
+  },
+  "402801|3|-|enemy": {
+   "name": "权倾朝野",
+   "mode": 1,
+   "a": 459744.592,
+   "b": -1279.97588,
+   "n": 15,
+   "med": 0.0187,
+   "p90": 0.0453
+  },
+  "402801|3|-|ally": {
+   "name": "权倾朝野",
+   "mode": 1,
+   "a": 465652.28,
+   "b": -1307.97634,
+   "n": 9,
+   "med": 0.0214,
+   "p90": 0.0451
+  },
+  "402801|3|+|self": {
+   "name": "权倾朝野",
+   "mode": 1,
+   "a": 2851132.461,
+   "b": -9018.11489,
+   "n": 5,
+   "med": 0.0427,
+   "p90": 0.045
+  },
+  "20870|13|-|ally": {
+   "name": "虎步连环",
+   "mode": 2,
+   "a": -1944.105,
+   "b": 23.98411,
+   "n": 7,
+   "med": 0.0167,
+   "p90": 0.0618
+  },
+  "20870|13|-|self": {
+   "name": "虎步连环",
+   "mode": 2,
+   "a": -2186.787,
+   "b": 26.45604,
+   "n": 5,
+   "med": 0.0049,
+   "p90": 0.0924
+  },
+  "20570|12|+|self": {
+   "name": "韬光养晦",
+   "mode": 0,
+   "a": 800,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0
+  },
+  "21070|3|-|enemy": {
+   "name": "筹策夺锋",
+   "mode": 1,
+   "a": 35583.986,
+   "b": 891.34174,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20140|3|-|enemy": {
+   "name": "水淹七军",
+   "mode": 0,
+   "a": 200000,
+   "b": 0,
+   "n": 8,
+   "med": 0,
+   "p90": 0
+  },
+  "403201|71|-|enemy": {
+   "name": "诛凶殄逆",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 13,
+   "med": 0,
+   "p90": 0
+  },
+  "20420|13|-|ally": {
+   "name": "破军袭敌",
+   "mode": 0,
+   "a": 429.128,
+   "b": 0,
+   "n": 4,
+   "med": 0.0034,
+   "p90": 0.006
+  },
+  "102201|13|-|ally": {
+   "name": "千机重城",
+   "mode": 3,
+   "a": 614.748,
+   "b": 1.50993,
+   "n": 43,
+   "med": 0.0546,
+   "p90": 0.1642
+  },
+  "102201|12|+|ally": {
+   "name": "千机重城",
+   "mode": 3,
+   "a": 366.349,
+   "b": 2.63663,
+   "n": 42,
+   "med": 0.0157,
+   "p90": 0.0164
+  },
+  "102201|71|+|ally": {
+   "name": "千机重城",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 28,
+   "med": 0,
+   "p90": 0
+  },
+  "102201|13|-|self": {
+   "name": "千机重城",
+   "mode": 3,
+   "a": 614.955,
+   "b": 1.71666,
+   "n": 18,
+   "med": 0.0291,
+   "p90": 0.0863
+  },
+  "102201|12|+|self": {
+   "name": "千机重城",
+   "mode": 3,
+   "a": 373.073,
+   "b": 2.626,
+   "n": 18,
+   "med": 0.0135,
+   "p90": 0.0189
+  },
+  "102201|71|+|self": {
+   "name": "千机重城",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0
+  },
+  "20970|10|-|enemy": {
+   "name": "未雨绸缪",
+   "mode": 0,
+   "a": 674,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "21000|36|+|self": {
+   "name": "睿虑合图",
+   "mode": 4,
+   "a": 246.707,
+   "b": 0.17073,
+   "n": 20,
+   "med": 0,
+   "p90": 0
+  },
+  "21000|36|+|ally": {
+   "name": "睿虑合图",
+   "mode": 4,
+   "a": 246.707,
+   "b": 0.17073,
+   "n": 49,
+   "med": 0,
+   "p90": 0
+  },
+  "20150|13|-|ally": {
+   "name": "出其不意",
+   "mode": 0,
+   "a": 2276.608,
+   "b": 0,
+   "n": 4,
+   "med": 0.0463,
+   "p90": 0.0463
+  },
+  "201301|10|-|enemy": {
+   "name": "红妆缭乱",
+   "mode": 0,
+   "a": 683,
+   "b": 0,
+   "n": 12,
+   "med": 0,
+   "p90": 0.0243
+  },
+  "200201|13|+|enemy": {
+   "name": "万人之敌",
+   "mode": 0,
+   "a": 1000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "300601|1|+|self": {
+   "name": "锦帆渠魁",
+   "mode": 0,
+   "a": 120000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "20610|14|-|self": {
+   "name": "缮甲厉兵",
+   "mode": 0,
+   "a": 514.497,
+   "b": 0,
+   "n": 6,
+   "med": 0.0002,
+   "p90": 0.001
+  },
+  "20110|64|+|self": {
+   "name": "横扫千军",
+   "mode": 0,
+   "a": 800,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "21060|2|-|enemy": {
+   "name": "随机应变",
+   "mode": 3,
+   "a": 123551.18,
+   "b": 617.15,
+   "n": 5,
+   "med": 0.0345,
+   "p90": 0.0909
+  },
+  "21060|10|-|enemy": {
+   "name": "随机应变",
+   "mode": 3,
+   "a": 610.76,
+   "b": 4.25455,
+   "n": 7,
+   "med": 0.0345,
+   "p90": 0.0909
+  },
+  "202101|10|-|enemy": {
+   "name": "九伐中原",
+   "mode": 0,
+   "a": 882,
+   "b": 0,
+   "n": 6,
+   "med": 0.1189,
+   "p90": 0.2025
+  },
+  "20810|13|-|self": {
+   "name": "惩前毖后",
+   "mode": 0,
+   "a": 526.877,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.0004
+  },
+  "20810|13|-|ally": {
+   "name": "惩前毖后",
+   "mode": 0,
+   "a": 430.561,
+   "b": 0,
+   "n": 4,
+   "med": 0.0093,
+   "p90": 0.0106
+  },
+  "403201|56|-|enemy": {
+   "name": "诛凶殄逆",
+   "mode": 0,
+   "a": 2000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.3333
+  },
+  "403201|10|-|enemy": {
+   "name": "诛凶殄逆",
+   "mode": 0,
+   "a": 654,
+   "b": 0,
+   "n": 17,
+   "med": 0,
+   "p90": 0.0015
+  },
+  "301901|13|-|ally": {
+   "name": "凤仪淑慎",
+   "mode": 0,
+   "a": 2487,
+   "b": 0,
+   "n": 6,
+   "med": 0.0155,
+   "p90": 0.0159
+  },
+  "301901|10|+|ally": {
+   "name": "凤仪淑慎",
+   "mode": 2,
+   "a": 1536.926,
+   "b": 1.97153,
+   "n": 5,
+   "med": 0.0001,
+   "p90": 0.0001
+  },
+  "400201|71|+|self": {
+   "name": "悲愤诗",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "400201|71|+|ally": {
+   "name": "悲愤诗",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 9,
+   "med": 0,
+   "p90": 0
+  },
+  "21070|71|-|enemy": {
+   "name": "筹策夺锋",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "101701|12|+|ally": {
+   "name": "荼蘼心计",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 10,
+   "med": 0,
+   "p90": 0
+  },
+  "101601|1|+|self": {
+   "name": "神速奔袭",
+   "mode": 0,
+   "a": 1196100,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "101601|10|+|self": {
+   "name": "神速奔袭",
+   "mode": 0,
+   "a": 653,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "101601|35|+|self": {
+   "name": "神速奔袭",
+   "mode": 0,
+   "a": 653,
+   "b": 0,
+   "n": 16,
+   "med": 0,
+   "p90": 0
+  },
+  "20310|10|-|enemy": {
+   "name": "巧利天灾",
+   "mode": 0,
+   "a": 811,
+   "b": 0,
+   "n": 4,
+   "med": 0.0836,
+   "p90": 0.0836
+  },
+  "20220|10|-|enemy": {
+   "name": "斩将夺旗",
+   "mode": 0,
+   "a": 661,
+   "b": 0,
+   "n": 5,
+   "med": 0.009,
+   "p90": 0.0328
+  },
+  "102001|13|-|ally": {
+   "name": "巧策引锋",
+   "mode": 0,
+   "a": 418.586,
+   "b": 0,
+   "n": 4,
+   "med": 0.0037,
+   "p90": 0.0272
+  },
+  "102001|13|-|self": {
+   "name": "巧策引锋",
+   "mode": 0,
+   "a": 527.29,
+   "b": 0,
+   "n": 4,
+   "med": 0.0073,
+   "p90": 0.0086
+  },
+  "20740|10|-|enemy": {
+   "name": "十面埋伏",
+   "mode": 0,
+   "a": 648,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "102801|10|-|enemy": {
+   "name": "恃勇克敌",
+   "mode": 0,
+   "a": 2575,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  }
+ },
+ "calibration": {
+  "lambda": 0.2,
+  "prior": {
+   "attacker": 0.43564356435643564,
+   "defensive": 0.37623762376237624,
+   "draw": 0.18811881188118812
+  },
+  "n": 101
+ }
+}

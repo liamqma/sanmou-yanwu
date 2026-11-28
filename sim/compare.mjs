@@ -1,0 +1,166 @@
+// One command, both checks, one scoreboard.
+//   OPENSSL_CONF=/dev/null node compare.mjs            human-readable
+//   OPENSSL_CONF=/dev/null node compare.mjs --json     machine-readable
+//   options: --seeds N (forward sims per battle, default 40)  --no-forward  --top N (residual rows, default 25)
+// Check 1 (teacher-forced replay): per-event predictions vs the report, train / held-out side by side.
+// Check 2 (forward simulation): seeded engine runs per reported lineup vs the real outcome distribution.
+import { loadAll } from './load.mjs';
+import { loadModel } from './model.mjs';
+import { replayBattle } from './replay.mjs';
+
+const args = process.argv.slice(2);
+const flag = (n) => args.includes(n);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? Number(args[i + 1]) : d; };
+
+const quant = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
+const relErr = (r) => Math.abs(r.pred - r.actual) / Math.max(1, Math.abs(r.actual));
+
+export function summarize(recs) {
+  const pr = recs.filter((r) => r.pred != null);
+  const errs = pr.map(relErr);
+  const signed = pr.map((r) => (r.pred - r.actual) / Math.max(1, Math.abs(r.actual)));
+  return {
+    events: recs.length,
+    predicted: pr.length,
+    coverage: recs.length ? pr.length / recs.length : null,
+    within1: errs.length ? errs.filter((e) => e <= 0.01).length / errs.length : null,
+    within5: errs.length ? errs.filter((e) => e <= 0.05).length / errs.length : null,
+    exact: pr.length ? pr.filter((r) => Math.round(r.pred) === r.actual).length / pr.length : null,
+    median: quant(errs, 0.5),
+    p90: quant(errs, 0.9),
+    bias: quant(signed, 0.5),
+  };
+}
+
+function split(recs) {
+  return { train: summarize(recs.filter((r) => !r.heldOut)), heldOut: summarize(recs.filter((r) => r.heldOut)) };
+}
+
+/** Residual ranking: categories by total excess error mass (sum of rel err beyond 2%) on TRAIN only. */
+function residuals(recs, keyf, top) {
+  const m = new Map();
+  for (const r of recs) {
+    if (r.heldOut) continue;
+    for (const k of [].concat(keyf(r))) {
+      if (!m.has(k)) m.set(k, { cat: k, n: 0, unpredicted: 0, errs: [], signed: [] });
+      const o = m.get(k);
+      o.n++;
+      if (r.pred == null) { o.unpredicted++; continue; }
+      o.errs.push(relErr(r)); o.signed.push((r.pred - r.actual) / Math.max(1, Math.abs(r.actual)));
+    }
+  }
+  const rows = [...m.values()].map((o) => ({
+    cat: o.cat, n: o.n, unpredicted: o.unpredicted,
+    median: quant(o.errs, 0.5), p90: quant(o.errs, 0.9), bias: quant(o.signed, 0.5),
+    within5: o.errs.length ? o.errs.filter((e) => e <= 0.05).length / o.errs.length : null,
+    // excess: how much error this category contributes beyond the ±2% noise floor (unpredicted events count 1 each)
+    excess: o.errs.reduce((s, e) => s + Math.min(1, Math.max(0, e - 0.02)), 0) + o.unpredicted,
+  }));
+  rows.sort((a, b) => b.excess - a.excess);
+  return rows.slice(0, top);
+}
+
+export function runReplay(model, battles) {
+  const all = [];
+  let issues = 0;
+  for (const b of battles) {
+    const { recs, issues: iss } = replayBattle(b, model);
+    for (const r of recs) all.push(r);
+    issues += iss.filter((x) => x.kind === 'troop-chain' || (x.kind === 'prop-chain' && x.prop !== 174)).length;
+  }
+  return { recs: all, trackingIssues: issues };
+}
+
+export function replayScoreboard(recs, top = 25) {
+  const dmg = recs.filter((r) => r.check === 'damage');
+  const clean = (r) => !r.capped && !r.flags.some((f) => f === 'under' || f === 'share' || f === 'friendly');
+  const dmgClean = dmg.filter(clean);
+  const out = {
+    damage: {
+      all: split(dmg),
+      normalAttack: split(dmgClean.filter((r) => r.cat === '普攻')),
+      skill: split(dmgClean.filter((r) => r.cat !== '普攻')),
+      plain: split(dmgClean.filter((r) => !r.flags.some((f) => f === 'crit' || f === 'resist' || f === 'weak' || f === 'dmgchange'))),
+      crit: split(dmgClean.filter((r) => r.flags.includes('crit'))),
+      resist: split(dmgClean.filter((r) => r.flags.includes('resist'))),
+      weak: split(dmgClean.filter((r) => r.flags.includes('weak'))),
+      capped: split(dmg.filter((r) => r.capped)),
+    },
+    wound: split(recs.filter((r) => r.check === 'wound')),
+    heal: {
+      all: split(recs.filter((r) => r.check === 'heal')),
+      skillUncapped: split(recs.filter((r) => r.check === 'heal' && !r.capped && r.cat !== '倒戈' && r.cat !== '攻心')),
+      lifestealUncapped: split(recs.filter((r) => r.check === 'heal' && !r.capped && (r.cat === '倒戈' || r.cat === '攻心'))),
+      poolCapped: split(recs.filter((r) => r.check === 'heal' && r.capped)),
+    },
+    residuals: {
+      bySkill: residuals(dmg, (r) => r.cat, top),
+      byState: residuals(dmg, (r) => (r.flags.length ? r.flags : ['plain']).concat(r.capped ? ['capped(kill)'] : []), top),
+      byAttacker: residuals(dmg.filter((r) => r.cat === '普攻'), (r) => `普攻 by ${r.attacker}`, 10),
+      byVictim: residuals(dmg, (r) => `vs ${r.victim}`, 10),
+      healBySkill: residuals(recs.filter((r) => r.check === 'heal' && !r.capped), (r) => r.cat, 12),
+      propBySkill: residuals(recs.filter((r) => r.check === 'prop'), (r) => r.cat, 15),
+    },
+  };
+  for (const name of Object.keys(recs.reduce((s, r) => { s[r.check] = 1; return s; }, {}))) {
+    if (name === 'damage' || name === 'wound' || name === 'heal') continue;
+    out[name] = split(recs.filter((r) => r.check === name));
+  }
+  return out;
+}
+
+const pct = (x) => (x == null ? '   -  ' : (x * 100).toFixed(1).padStart(5) + '%');
+function line(label, s) {
+  const f = (o) => `n=${String(o.predicted).padStart(5)}/${String(o.events).padEnd(5)} ±1%:${pct(o.within1)} ±5%:${pct(o.within5)} med:${pct(o.median)} p90:${pct(o.p90)} bias:${pct(o.bias)}`;
+  return `${label.padEnd(22)} train ${f(s.train)} | held-out ${f(s.heldOut)}`;
+}
+
+function printReplay(sb, tracking) {
+  console.log('== CHECK 1: teacher-forced replay (relative error of predicted vs reported value) ==');
+  console.log(`state-tracking inconsistencies (troop / property chains): ${tracking}`);
+  console.log(line('damage: ALL events', sb.damage.all));
+  console.log(line('  normal attacks', sb.damage.normalAttack));
+  console.log(line('  skill / buff damage', sb.damage.skill));
+  console.log(line('  plain state', sb.damage.plain));
+  console.log(line('  crit (会心/奇谋)', sb.damage.crit));
+  console.log(line('  抵御 consumed', sb.damage.resist));
+  console.log(line('  虚弱 attacker', sb.damage.weak));
+  console.log(line('  capped (kill shot)', sb.damage.capped));
+  console.log(line('wounded split', sb.wound));
+  console.log(line('heal: ALL events', sb.heal.all));
+  console.log(line('  skill heals (uncapped)', sb.heal.skillUncapped));
+  console.log(line('  倒戈/攻心 (uncapped)', sb.heal.lifestealUncapped));
+  console.log(line('  capped by wounded pool', sb.heal.poolCapped));
+  for (const [k, v] of Object.entries(sb)) if (!['damage', 'residuals', 'wound', 'heal'].includes(k)) console.log(line(k === 'prop' ? 'skill property changes' : k, v));
+  const tbl = (title, rows) => {
+    console.log(`-- top residuals ${title} (train only; excess = Σ max(0, relErr − 2%), unpredicted events count 1) --`);
+    for (const r of rows) console.log(`  ${String(r.cat).padEnd(28)} n=${String(r.n).padStart(5)} unpred=${String(r.unpredicted).padStart(4)} med:${pct(r.median)} p90:${pct(r.p90)} bias:${pct(r.bias)} ±5%:${pct(r.within5)} excess=${r.excess.toFixed(1)}`);
+  };
+  tbl('by skill', sb.residuals.bySkill);
+  tbl('by state flag', sb.residuals.byState);
+  tbl('normal attack by attacker', sb.residuals.byAttacker);
+  tbl('by victim', sb.residuals.byVictim);
+  tbl('heals by skill (uncapped)', sb.residuals.healBySkill);
+  tbl('property changes by skill', sb.residuals.propBySkill);
+}
+
+async function main() {
+  const { battles } = loadAll();
+  const model = loadModel();
+  const { recs, trackingIssues } = runReplay(model, battles);
+  const sb = replayScoreboard(recs, opt('--top', 25));
+  let forward = null;
+  if (!flag('--no-forward')) {
+    try {
+      const { forwardScoreboard, printForward } = await import('./forward.mjs');
+      forward = forwardScoreboard(model, battles, { seeds: opt('--seeds', 40) });
+      if (!flag('--json')) { printReplay(sb, trackingIssues); printForward(forward); }
+    } catch (err) {
+      if (err.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+      if (!flag('--json')) { printReplay(sb, trackingIssues); console.log('== CHECK 2: forward simulation == (forward.mjs not present yet)'); }
+    }
+  } else if (!flag('--json')) printReplay(sb, trackingIssues);
+  if (flag('--json')) console.log(JSON.stringify({ battles: { total: battles.length, train: battles.filter((b) => !b.heldOut).length, heldOut: battles.filter((b) => b.heldOut).length }, replay: { trackingIssues, ...sb }, forward }, null, 1));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();
