@@ -78,23 +78,27 @@ export const uiColors = {
 
 const ink = uiColors.neutral[900];
 const paper = uiColors.neutral[100];
-const paperLight = uiColors.neutral[50];
-const paperDeep = uiColors.neutral[200];
+const surface = uiColors.neutral[0];
 const jade = uiColors.jade[600];
 const seal = uiColors.seal[500];
 const gold = uiColors.gold[500];
 const accessibleGold = uiColors.gold[700];
-const rule = uiColors.neutral[300];
+const rule = uiColors.neutral[200];
 
-const subtleShadow = '0 2px 8px rgba(44, 41, 30, 0.06)';
-const raisedShadow = '0 8px 24px rgba(44, 41, 30, 0.10)';
-const overlayShadow = '0 18px 48px rgba(44, 41, 30, 0.18)';
+/** The brush-lettered face, kept for the brand mark and the verdict. */
+export const brandFont = '"Songti SC", STSong, Georgia, serif';
+
+const subtleShadow = '0 1px 2px rgba(44, 41, 30, 0.06)';
+const raisedShadow = '0 6px 20px rgba(44, 41, 30, 0.10)';
+const overlayShadow = '0 18px 48px rgba(44, 41, 30, 0.20)';
 const themeShadows = [
   'none',
   subtleShadow,
   ...Array(6).fill(raisedShadow),
   ...Array(17).fill(overlayShadow),
 ] as unknown as Shadows;
+
+const focusRing = { outline: `3px solid ${jade}`, outlineOffset: 2 };
 
 export const theme = createTheme({
   palette: {
@@ -105,7 +109,7 @@ export const theme = createTheme({
     warning: { main: gold, dark: uiColors.gold[700], light: uiColors.gold[100], contrastText: ink },
     success: { main: uiColors.green[500], dark: uiColors.green[700], light: uiColors.green[100], contrastText: uiColors.neutral[0] },
     info: { main: uiColors.blue[500], dark: uiColors.blue[700], light: uiColors.blue[100], contrastText: uiColors.neutral[0] },
-    background: { default: paper, paper: paperLight },
+    background: { default: paper, paper: surface },
     text: { primary: ink, secondary: uiColors.neutral[600], disabled: uiColors.neutral[500] },
     divider: rule,
     action: {
@@ -114,23 +118,23 @@ export const theme = createTheme({
       disabledBackground: uiColors.neutral[200],
     },
   },
-  shape: { borderRadius: 3 },
+  shape: { borderRadius: 10 },
   spacing: 8,
   typography: {
     fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
-    h1: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '2.5rem', lineHeight: 1.15, fontWeight: 700, letterSpacing: '0.025em', color: ink, '@media (max-width:600px)': { fontSize: '2rem' } },
-    h2: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '2rem', lineHeight: 1.2, fontWeight: 700, letterSpacing: '0.02em', color: ink, '@media (max-width:600px)': { fontSize: '1.75rem' } },
-    h3: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '1.75rem', lineHeight: 1.25, fontWeight: 700, letterSpacing: '0.02em', color: ink, '@media (max-width:600px)': { fontSize: '1.625rem' } },
-    h4: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '1.5rem', lineHeight: 1.3, fontWeight: 700, letterSpacing: '0.018em', color: ink, '@media (max-width:600px)': { fontSize: '1.375rem' } },
-    h5: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '1.25rem', lineHeight: 1.35, fontWeight: 700, letterSpacing: '0.015em', color: ink },
-    h6: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontSize: '1rem', lineHeight: 1.45, fontWeight: 700, letterSpacing: '0.012em', color: ink },
-    body1: { fontSize: '1rem', lineHeight: 1.65, fontWeight: 400 },
-    body2: { fontSize: '0.875rem', lineHeight: 1.6, fontWeight: 400 },
-    subtitle1: { fontSize: '1rem', lineHeight: 1.5, fontWeight: 700 },
-    subtitle2: { fontSize: '0.875rem', lineHeight: 1.5, fontWeight: 700 },
-    caption: { fontSize: '0.75rem', lineHeight: 1.55, fontWeight: 400 },
-    button: { fontSize: '0.875rem', fontWeight: 700, letterSpacing: '0.025em', textTransform: 'none' },
-    overline: { fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 700, letterSpacing: '0.12em', color: seal },
+    h1: { fontSize: '1.375rem', lineHeight: 1.3, fontWeight: 800, color: ink },
+    h2: { fontSize: '1.0625rem', lineHeight: 1.35, fontWeight: 800, color: ink },
+    h3: { fontSize: '0.9375rem', lineHeight: 1.4, fontWeight: 800, color: ink },
+    h4: { fontSize: '1.25rem', lineHeight: 1.3, fontWeight: 800, color: ink },
+    h5: { fontSize: '1.0625rem', lineHeight: 1.35, fontWeight: 800, color: ink },
+    h6: { fontSize: '0.9375rem', lineHeight: 1.4, fontWeight: 800, color: ink },
+    body1: { fontSize: '0.9375rem', lineHeight: 1.6, fontWeight: 400 },
+    body2: { fontSize: '0.8125rem', lineHeight: 1.55, fontWeight: 400 },
+    subtitle1: { fontSize: '0.9375rem', lineHeight: 1.5, fontWeight: 700 },
+    subtitle2: { fontSize: '0.8125rem', lineHeight: 1.5, fontWeight: 700 },
+    caption: { fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 400 },
+    button: { fontSize: '0.875rem', fontWeight: 700, textTransform: 'none' },
+    overline: { fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 700, letterSpacing: '0.08em', color: seal },
   },
   shadows: themeShadows,
   components: {
@@ -158,45 +162,31 @@ export const theme = createTheme({
     MuiPaper: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
-        root: {
-          position: 'relative',
-          backgroundColor: paperLight,
-          backgroundImage: 'none',
-        },
+        root: { position: 'relative', backgroundColor: surface, backgroundImage: 'none' },
         outlined: { borderColor: rule, boxShadow: 'none' },
       },
     },
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
-        root: {
-          border: 0,
-          backgroundColor: uiColors.neutral[0],
-          backgroundImage: 'none',
-          boxShadow: subtleShadow,
-        },
+        root: { border: `1px solid ${rule}`, backgroundColor: surface, backgroundImage: 'none' },
       },
     },
-    MuiCardContent: { styleOverrides: { root: { padding: 24, '&:last-child': { paddingBottom: 24 } } } },
+    MuiCardContent: { styleOverrides: { root: { padding: 16, '&:last-child': { paddingBottom: 16 } } } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: {
-          minHeight: 40,
-          borderRadius: 2,
-          paddingInline: 18,
-          borderWidth: 1,
-          '&:focus-visible': { outline: `3px solid ${jade}`, outlineOffset: 2 },
-        },
+        root: { minHeight: 40, paddingInline: 16, borderWidth: 1, '&:focus-visible': focusRing },
+        sizeLarge: { minHeight: 48, fontSize: '0.9375rem' },
         containedPrimary: { backgroundColor: jade, color: uiColors.neutral[0], '&:hover': { backgroundColor: uiColors.jade[700] } },
-        outlinedPrimary: { color: ink, borderColor: uiColors.neutral[500], '&:hover': { borderColor: jade, backgroundColor: uiColors.jade[50] } },
+        outlinedPrimary: { color: ink, borderColor: uiColors.neutral[400], '&:hover': { borderColor: jade, backgroundColor: uiColors.jade[50] } },
         containedSecondary: { color: uiColors.neutral[0], backgroundColor: accessibleGold, '&:hover': { backgroundColor: uiColors.gold[800] } },
       },
     },
-    MuiIconButton: { styleOverrides: { root: { borderRadius: 2, '&:focus-visible': { outline: `3px solid ${jade}`, outlineOffset: 2 } } } },
+    MuiIconButton: { styleOverrides: { root: { '&:focus-visible': focusRing } } },
     MuiChip: {
       styleOverrides: {
-        root: { borderRadius: 2, fontWeight: 650, borderColor: rule },
+        root: { fontWeight: 650, borderColor: rule },
         colorPrimary: { backgroundColor: uiColors.jade[100], color: uiColors.jade[800], borderColor: uiColors.jade[300] },
         colorSecondary: { backgroundColor: uiColors.gold[100], color: uiColors.gold[800], borderColor: uiColors.gold[300] },
         colorWarning: { backgroundColor: uiColors.gold[100], color: uiColors.gold[800] },
@@ -207,8 +197,7 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 2,
-          backgroundColor: uiColors.neutral[0],
+          backgroundColor: surface,
           '& .MuiOutlinedInput-notchedOutline': { borderColor: uiColors.neutral[500] },
           '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: jade },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: jade, borderWidth: 2 },
@@ -216,36 +205,38 @@ export const theme = createTheme({
       },
     },
     MuiInputLabel: { styleOverrides: { root: { color: uiColors.neutral[600] } } },
-    MuiAutocomplete: {
-      styleOverrides: {
-        paper: { marginTop: 4, border: `1px solid ${rule}`, backgroundColor: paperLight },
-        option: { borderBottom: `1px solid ${rule}` },
-      },
-    },
-    MuiMenu: { styleOverrides: { paper: { backgroundColor: paperLight, border: `1px solid ${rule}` } } },
+    MuiMenu: { styleOverrides: { paper: { backgroundColor: surface, border: `1px solid ${rule}` } } },
     MuiTableContainer: {
       styleOverrides: {
-        root: { border: `1px solid ${rule}`, backgroundColor: paperLight, '&:focus-visible': { outline: `3px solid ${jade}`, outlineOffset: 2 } },
+        root: { border: `1px solid ${rule}`, borderRadius: 10, backgroundColor: surface, '&:focus-visible': focusRing },
       },
     },
-    MuiTableHead: { styleOverrides: { root: { backgroundColor: paperDeep } } },
-    MuiTableCell: { styleOverrides: { root: { borderColor: rule }, head: { color: ink, fontWeight: 750, letterSpacing: '0.035em', backgroundColor: paperDeep } } },
+    MuiTableHead: { styleOverrides: { root: { backgroundColor: uiColors.neutral[50] } } },
+    MuiTableCell: { styleOverrides: { root: { borderColor: rule }, head: { color: ink, fontWeight: 750, backgroundColor: uiColors.neutral[50] } } },
     MuiTableRow: { styleOverrides: { root: { '&.MuiTableRow-hover:hover': { backgroundColor: uiColors.jade[50] } } } },
     MuiDivider: { styleOverrides: { root: { borderColor: rule } } },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 2, border: `1px solid ${rule}`, alignItems: 'center' },
+        root: { border: `1px solid ${rule}`, alignItems: 'center' },
         standardInfo: { backgroundColor: '#e9eeee' },
         standardSuccess: { backgroundColor: '#e5ede3' },
         standardWarning: { backgroundColor: '#f2e9d7' },
         standardError: { backgroundColor: '#f1dfd9' },
       },
     },
-    MuiDialog: { styleOverrides: { paper: { border: 0, backgroundColor: paperLight, boxShadow: overlayShadow } } },
-    MuiDialogTitle: { styleOverrides: { root: { fontFamily: '"Songti SC", STSong, Georgia, serif', fontWeight: 700, color: ink, borderBottom: `1px solid ${rule}` } } },
-    MuiToggleButton: { styleOverrides: { root: { borderRadius: 2, color: ink, borderColor: rule, '&.Mui-selected': { color: uiColors.jade[900], backgroundColor: uiColors.jade[100], boxShadow: `inset 0 -2px ${jade}` } } } },
-    MuiStepper: { styleOverrides: { root: { backgroundColor: 'transparent' } } },
-    MuiStepIcon: { styleOverrides: { root: { color: uiColors.neutral[400], '&.Mui-active': { color: seal }, '&.Mui-completed': { color: jade } }, text: { fill: uiColors.neutral[0], fontWeight: 700 } } },
-    MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: ink, color: uiColors.neutral[0], borderRadius: 2, boxShadow: raisedShadow } } },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          border: 0,
+          borderRadius: 16,
+          backgroundColor: surface,
+          boxShadow: overlayShadow,
+          // Phones give the dialog nearly the whole width.
+          '@media (max-width:599.95px)': { margin: 12, width: 'calc(100% - 24px)', maxHeight: 'calc(100% - 24px)' },
+        },
+      },
+    },
+    MuiDialogTitle: { styleOverrides: { root: { fontSize: '1.0625rem', fontWeight: 800, color: ink } } },
+    MuiToggleButton: { styleOverrides: { root: { color: ink, borderColor: rule, '&.Mui-selected': { color: uiColors.jade[900], backgroundColor: uiColors.jade[100] } } } },
   },
 });

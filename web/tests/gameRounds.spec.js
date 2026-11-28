@@ -111,22 +111,20 @@ test.describe('Game Rounds - Skill Selection', () => {
     await expect(page.getByText('未选择任何内容', { exact: true })).toHaveCount(0);
     await expect(
       page.getByLabel('输入武将名或拼音搜索武将'),
-    ).toHaveCount(3);
+    ).toHaveCount(1);
 
     for (let set = 0; set < 3; set++) {
       for (let i = 0; i < 3; i++) {
         const hero = round1Heroes[set * 3 + i];
-        // After each selection, the filled input disappears, so always target the set's input
-        const input = page.getByLabel('输入武将名或拼音搜索武将').nth(set);
+        // One search box fills the three sets in turn.
+        const input = page.getByLabel('输入武将名或拼音搜索武将');
         await input.click();
         await input.fill(hero);
         await page.getByRole('option', { name: hero }).click();
       }
     }
 
-    // Get recommendation, select the recommended set, and confirm round 1
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
-    // Wait for recommendation to appear, then select the first set
+    // The analysis starts once the third set is complete; select the first set and confirm.
     await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: '选择本组' }).first().click();
     const confirmButton = page.getByRole('button', { name: '确认选择并进入下一轮' });
@@ -166,8 +164,7 @@ test.describe('Game Rounds - Skill Selection', () => {
     const skillInput = page.getByLabel('输入战法名或拼音搜索战法').first();
     await skillInput.click();
     await skillInput.fill(aPurpleSkill);
-    // The AutocompleteInput renders this text when the typed query matches no
-    // available (orange-only) options. See web/src/components/common/AutocompleteInput.js.
+    // The search says so when the query matches no available (orange-only) option.
     await expect(page.getByText('无匹配结果')).toBeVisible({ timeout: 3000 });
 
     // Clear and type an orange skill name - should show the option
@@ -248,7 +245,6 @@ test.describe('Game Rounds - Skill Selection', () => {
       page.getByRole('heading', { level: 1, name: '第 9 轮：选择武将' })
     ).toHaveCount(1);
 
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
     await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: '选择本组' }).first().click();
     await page.getByRole('button', { name: '确认选择并进入下一轮' }).click();
@@ -261,7 +257,7 @@ test.describe('Game Rounds - Skill Selection', () => {
     for (let set = 0; set < 3; set++) {
       for (let i = 0; i < 3; i++) {
         const skill = roundTenOffers[set * 3 + i];
-        const input = page.getByLabel('输入战法名或拼音搜索战法').nth(set);
+        const input = page.getByLabel('输入战法名或拼音搜索战法');
         await input.click();
         await input.fill(skill);
         await page.getByRole('option', { name: skill }).click();
@@ -269,7 +265,6 @@ test.describe('Game Rounds - Skill Selection', () => {
     }
 
     await expect(page.getByText('(3/3)')).toHaveCount(3);
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
     await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: '选择本组' }).first().click();
     await page.getByRole('button', { name: '确认选择并进入下一轮' }).click();

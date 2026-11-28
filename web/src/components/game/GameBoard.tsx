@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Container, Box, Button, Alert, CircularProgress, Typography, Paper, Snackbar } from "@mui/material";
+import { Box, Button, Alert, CircularProgress, Typography, Snackbar } from "@mui/material";
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
+import StarIcon from '@mui/icons-material/Star';
 import { useGame } from "../../context/GameContext";
 import { api } from "../../services/api";
+import { LineupSuperseded } from "../../services/lineupClient";
 import { getRoundType, getItemsPerSet, TOTAL_ROUNDS } from "../../services/gameLogic";
 import RoundInfo from "./RoundInfo";
 import CurrentTeam from "./CurrentTeam";
-import RecommendationPanel from "./RecommendationPanel";
 import AnalysisGrid from "./AnalysisGrid";
 import TeamBuilder, { RosterDragSource, RosterDropZone, TeamBuilderDndProvider } from "./TeamBuilder";
 import RoundShareDialog from "./RoundShareDialog";
 import ResponsiveDisclosure from "../common/ResponsiveDisclosure";
 import { copyImageToClipboard } from "../../utils/clipboard";
 import { renderRoundShareImage } from "../../utils/roundShareImage";
-import type { GameState, RoundType, SetName } from "../../types/game";
+import type { GameState, Recommendation, RoundType, SetName } from "../../types/game";
+
+const SET_NAMES: SetName[] = ["set1", "set2", "set3"];
 import { useTeamBuilder } from "../../hooks/useTeamBuilder";
 import { defaultSkill } from "../../data";
 import { recordRoundTelemetry } from "../../services/telemetry";
@@ -107,43 +110,42 @@ const QualificationInterstitial = ({
   onContinue,
   children,
 }: QualificationInterstitialProps) => (
-  <Container maxWidth="xl" disableGutters>
-    <Box>
-      <RoundInfo roundNumber={roundNumber} />
-      <Paper sx={{ p: { xs: 1.5, sm: 3 }, mb: 3 }}>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: { xs: "column", md: "row" },
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-            mb: 3,
-            textAlign: { xs: "center", md: "left" },
-          }}
-        >
-          <Box>
-            <Typography variant="overline" color="error.main">州内小组赛</Typography>
-            <Typography component="h2" variant="h4">整军再战</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              请先在游戏中打完州内小组赛，获胜后再继续
-            </Typography>
-          </Box>
-          <Button
-            variant="contained"
-            color="error"
-            size="large"
-            startIcon={<EmojiEventsIcon />}
-            sx={{ width: { xs: "100%", md: "auto" }, maxWidth: 360, flexShrink: 0 }}
-            onClick={onContinue}
-          >
-            我已获胜，进入第 {roundNumber} 轮
-          </Button>
-        </Box>
-        {children}
-      </Paper>
+  <Box>
+    <RoundInfo roundNumber={roundNumber} />
+    <Box
+      sx={{
+        mb: 1.5,
+        p: { xs: 1.5, sm: 2 },
+        display: "flex",
+        flexDirection: { xs: "column", md: "row" },
+        alignItems: { xs: "stretch", md: "center" },
+        justifyContent: "space-between",
+        gap: 1.5,
+        border: "1.5px solid",
+        borderColor: "error.main",
+        borderRadius: "12px",
+        bgcolor: "background.paper",
+      }}
+    >
+      <Box>
+        <Typography component="h2" variant="h2">整军再战</Typography>
+        <Typography variant="body2" color="text.secondary">
+          请先在游戏中打完州内小组赛，获胜后再继续
+        </Typography>
+      </Box>
+      <Button
+        variant="contained"
+        color="error"
+        size="large"
+        startIcon={<EmojiEventsIcon />}
+        sx={{ flexShrink: 0 }}
+        onClick={onContinue}
+      >
+        我已获胜，进入第 {roundNumber} 轮
+      </Button>
     </Box>
-  </Container>
+    {children}
+  </Box>
 );
 
 /**
@@ -161,6 +163,8 @@ const GameBoard = () => {
   const sharePreviewUrlRef = useRef<string | null>(null);
   const shareExportSequenceRef = useRef(0);
   const mountedRef = useRef(false);
+  /** Set once a round has been confirmed here, so the next one opens ready for typing. */
+  const continuedRef = useRef(false);
 
   const {
     gameState,
@@ -179,6 +183,8 @@ const GameBoard = () => {
   const pendingRecommendationRequestRef = useRef<{
     id: number;
     rosterRevision: number;
+    offer: string;
+    result: Promise<Recommendation>;
   } | null>(null);
   const latestRosterRevisionRef = useRef(rosterRevision);
   latestRosterRevisionRef.current = rosterRevision;
@@ -210,9 +216,16 @@ const GameBoard = () => {
     requestRosterRevision: number;
   }): number => {
     const requestId = ++recommendationRequestSequenceRef.current;
+    const result = Promise.resolve().then(() =>
+      api.getRecommendation(roundType, availableSets, requestGameState, (done) => {
+        if (pendingRecommendationRequestRef.current?.id === requestId) setProgress(done);
+      })
+    );
     pendingRecommendationRequestRef.current = {
       id: requestId,
       rosterRevision: requestRosterRevision,
+      offer: JSON.stringify(availableSets),
+      result,
     };
     setLoading(true);
     setProgress(0);
@@ -231,12 +244,7 @@ const GameBoard = () => {
       return true;
     };
 
-    void Promise.resolve()
-      .then(() =>
-        api.getRecommendation(roundType, availableSets, requestGameState, (done) => {
-          if (pendingRecommendationRequestRef.current?.id === requestId) setProgress(done);
-        })
-      )
+    void result
       .then((recommendation) => {
         if (!takeCurrentRequest()) return;
         dispatch({
@@ -249,6 +257,7 @@ const GameBoard = () => {
       .catch((requestError: Error) => {
         if (!takeCurrentRequest()) return;
         setLoading(false);
+        if (requestError instanceof LineupSuperseded) return;
         setError(
           `${mode === 'rescore' ? '重新计算失败' : '获取推荐失败'}：${requestError.message}`
         );
@@ -277,16 +286,15 @@ const GameBoard = () => {
   const recommendationIsCurrent =
     currentRecommendation !== null &&
     recommendationRosterRevision === rosterRevision;
-  const recommendationNeedsRescore =
-    currentRecommendation !== null && !recommendationIsCurrent;
+  const hasRecommendation = currentRecommendation !== null;
+  const offering =
+    gameState !== null &&
+    gameState.round_number <= TOTAL_ROUNDS &&
+    !(gameState.round_number === 7 && !gameState.round7_interstitial_dismissed) &&
+    !(gameState.round_number === 9 && !gameState.round9_interstitial_dismissed);
 
   useEffect(() => {
-    if (
-      gameState &&
-      recommendationNeedsRescore &&
-      gameState.round_number <= TOTAL_ROUNDS
-    ) {
-      const currentRoundType = getRoundType(gameState.round_number);
+    if (gameState && offering && !recommendationIsCurrent) {
       const requiredItems = getItemsPerSet(gameState.round_number);
       const availableSets = [
         currentRoundInputs.set1 || [],
@@ -294,13 +302,20 @@ const GameBoard = () => {
         currentRoundInputs.set3 || [],
       ];
       if (availableSets.every((set) => set.length === requiredItems)) {
-        requestRecommendation({
-          mode: 'rescore',
-          roundType: currentRoundType,
-          availableSets,
-          requestGameState: gameState,
-          requestRosterRevision: rosterRevision,
-        });
+        const pending = pendingRecommendationRequestRef.current;
+        if (
+          pending?.rosterRevision !== rosterRevision ||
+          pending.offer !== JSON.stringify(availableSets)
+        ) {
+          requestRecommendation({
+            // A new offer clears the selection; a changed pool keeps it.
+            mode: hasRecommendation ? 'rescore' : 'manual',
+            roundType: getRoundType(gameState.round_number),
+            availableSets,
+            requestGameState: gameState,
+            requestRosterRevision: rosterRevision,
+          });
+        }
         return;
       }
     }
@@ -311,7 +326,9 @@ const GameBoard = () => {
     cancelRecommendationRequest,
     currentRoundInputs,
     gameState,
-    recommendationNeedsRescore,
+    hasRecommendation,
+    offering,
+    recommendationIsCurrent,
     requestRecommendation,
     rosterRevision,
   ]);
@@ -493,47 +510,37 @@ const GameBoard = () => {
   if (roundNumber > TOTAL_ROUNDS) {
     return (
       <GameBoardShell {...shellProps}>
-        <Container maxWidth="xl" disableGutters>
-          <Box>
-            <Alert severity="success" sx={{ mb: 3 }}>
-              <Typography component="h1" variant="h4" gutterBottom>
-                对局完成
-              </Typography>
-              <Typography variant="body1">
-                你已完成全部 {TOTAL_ROUNDS} 轮。可查看最终队伍配置。
-              </Typography>
-              <Typography
-                component="p"
-                variant="h6"
-                sx={{ mt: 1.25, mb: 0, fontWeight: 800, color: "success.dark" }}
-              >
-                祝你夺冠 🏆
-              </Typography>
-            </Alert>
+        <Box sx={{ maxWidth: 900, mx: "auto" }}>
+          <Alert severity="success" sx={{ mb: 1.5 }}>
+            <Typography component="h1" variant="h1" gutterBottom>
+              对局完成
+            </Typography>
+            <Typography variant="body2">
+              你已完成全部 {TOTAL_ROUNDS} 轮。可查看最终队伍配置。
+            </Typography>
+            <Typography component="p" sx={{ mt: 0.5, fontWeight: 800, color: "success.dark" }}>
+              祝你夺冠 🏆
+            </Typography>
+          </Alert>
 
-            <TeamBuilderDndProvider onMove={teamBuilder.move}>
-              {teamBuilderPanel}
-              <RosterDropZone>
-                <CurrentTeam
-                  heroes={gameState.current_heroes}
-                  skills={gameState.current_skills}
-                  editable={false}
-                  supportHero={supportHero}
-                  supportSkills={supportSkillsList}
-                  {...rosterDragProps}
-                />
-              </RosterDropZone>
-            </TeamBuilderDndProvider>
+          <TeamBuilderDndProvider onMove={teamBuilder.move}>
+            {teamBuilderPanel}
+            <RosterDropZone>
+              <CurrentTeam
+                heroes={gameState.current_heroes}
+                skills={gameState.current_skills}
+                editable={false}
+                supportHero={supportHero}
+                supportSkills={supportSkillsList}
+                {...rosterDragProps}
+              />
+            </RosterDropZone>
+          </TeamBuilderDndProvider>
 
-            <Button
-              variant="outlined"
-              fullWidth
-              onClick={() => dispatch({ type: "RESET_GAME" })}
-            >
-              开始新对局
-            </Button>
-          </Box>
-        </Container>
+          <Button variant="outlined" fullWidth onClick={() => dispatch({ type: "RESET_GAME" })}>
+            开始新对局
+          </Button>
+        </Box>
       </GameBoardShell>
     );
   }
@@ -626,6 +633,7 @@ const GameBoard = () => {
       });
     }
 
+    continuedRef.current = true;
     dispatch({
       type: "RECORD_CHOICE",
       roundType,
@@ -666,8 +674,11 @@ const GameBoard = () => {
           ? currentRecommendation?.recommended_set_index
           : undefined;
         if (!isValidSetIndex(recommendedSetIndex)) {
-          recommendedSetIndex = (await api.getRecommendation(roundType, availableSets, gameState))
-            .recommended_set_index;
+          // A second request would replace the analysis already running.
+          const running = pendingRecommendationRequestRef.current?.result;
+          recommendedSetIndex = (
+            await (running ?? api.getRecommendation(roundType, availableSets, gameState))
+          ).recommended_set_index;
         }
         if (!isValidSetIndex(recommendedSetIndex)) {
           throw new Error('AI 推荐组无效');
@@ -713,26 +724,137 @@ const GameBoard = () => {
     currentRoundInputs.set2?.length === itemsPerSet &&
     currentRoundInputs.set3?.length === itemsPerSet;
 
+  const missing =
+    3 * itemsPerSet -
+    SET_NAMES.reduce((count, name) => count + (currentRoundInputs[name]?.length ?? 0), 0);
+
   return (
     <GameBoardShell {...shellProps}>
-      <Container maxWidth="xl" disableGutters>
-      <Box>
-        <RoundInfo roundNumber={roundNumber} />
+      <RoundInfo roundNumber={roundNumber} />
 
-        <TeamBuilderDndProvider onMove={teamBuilder.move}>
+      <TeamBuilderDndProvider onMove={teamBuilder.move}>
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2.25fr) minmax(300px, .75fr)' },
-            gap: 2,
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.2fr) minmax(0, 1fr)' },
+            // Phones read down the page; wide screens keep the teams beside the offer.
+            gridTemplateAreas: { xs: '"offer" "teams" "roster"', lg: '"offer teams" "roster teams"' },
+            columnGap: 2.5,
+            rowGap: 1.5,
             alignItems: 'start',
           }}
         >
-          <Box
-            component="aside"
-            aria-label="当前阵容与仓库"
-            sx={{ order: { xs: 2, lg: 2 }, position: { lg: 'sticky' }, top: { lg: 24 }, minWidth: 0 }}
-          >
+          <Box sx={{ gridArea: 'offer', minWidth: 0 }}>
+            {error && (
+              <Alert severity="error" sx={{ mb: 1 }} onClose={() => setError(null)}>
+                {error}
+              </Alert>
+            )}
+
+            <AnalysisGrid
+              key={roundNumber}
+              sets={currentRoundInputs}
+              analysis={currentRecommendation?.analysis}
+              unknown={currentRecommendation?.unknown}
+              selectedIndex={selectedOptionIndex}
+              recommendedIndex={currentRecommendation?.recommended_set_index}
+              onSelectSet={handleSelectOption}
+              roundType={roundType}
+              availableItems={availableItems}
+              onUpdateSet={handleUpdateSet}
+              itemsPerSet={itemsPerSet}
+              disabled={loading}
+              focusSearch={continuedRef.current}
+              actions={
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleCopyRoundImage}
+                  disabled={!allSetsComplete || shareImageBusy}
+                  startIcon={
+                    shareImageBusy ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <ForumOutlinedIcon fontSize="small" />
+                    )
+                  }
+                  sx={{
+                    minHeight: 36,
+                    minWidth: 0,
+                    // Phones show the icon alone; the name stays for assistive tech.
+                    fontSize: { xs: 0, sm: 14 },
+                    '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 }, ml: { xs: 0, sm: -0.5 } },
+                    color: '#067A3D',
+                    borderColor: '#067A3D',
+                    '&:hover': {
+                      color: '#046B35',
+                      borderColor: '#046B35',
+                      backgroundColor: 'rgba(7, 193, 96, 0.08)',
+                    },
+                  }}
+                >
+                  复制给微信好友
+                </Button>
+              }
+            />
+
+            <Box
+              data-testid="round-confirm-bar"
+              sx={{
+                position: 'sticky',
+                bottom: 0,
+                zIndex: 5,
+                mt: 1,
+                mx: { xs: -1.5, sm: 0 },
+                px: { xs: 1.5, sm: 0 },
+                py: 1,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                bgcolor: 'background.default',
+                borderTop: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 14, fontWeight: 700 }}>
+                {loading ? (
+                  <>
+                    <CircularProgress size={16} />
+                    <span role="status">分析中 {Math.round(progress * 100)}%</span>
+                  </>
+                ) : currentRecommendation ? (
+                  <>
+                    <StarIcon fontSize="small" color="error" />
+                    <span>推荐：第 {currentRecommendation.recommended_set_index + 1} 组</span>
+                  </>
+                ) : missing > 0 ? (
+                  <Typography component="span" variant="body2" color="text.secondary">
+                    还差 {missing} 张，录完自动分析
+                  </Typography>
+                ) : (
+                  <Button size="small" onClick={handleGetRecommendation}>
+                    重新分析
+                  </Button>
+                )}
+              </Box>
+              <Button
+                variant="contained"
+                color="success"
+                size="large"
+                onClick={handleRecordChoice}
+                disabled={selectedOptionIndex === null || !recommendationIsCurrent || loading}
+                sx={{ flex: 'none', px: { xs: 1.5, sm: 3 } }}
+              >
+                确认选择并进入下一轮
+              </Button>
+            </Box>
+          </Box>
+
+          <Box sx={{ gridArea: 'teams', minWidth: 0, position: { lg: 'sticky' }, top: { lg: 16 } }}>
+            {teamBuilderPanel}
+          </Box>
+
+          <Box component="aside" aria-label="当前阵容与仓库" sx={{ gridArea: 'roster', minWidth: 0 }}>
             <ResponsiveDisclosure label="当前阵容与仓库">
               <RosterDropZone>
                 <CurrentTeam
@@ -750,104 +872,8 @@ const GameBoard = () => {
               </RosterDropZone>
             </ResponsiveDisclosure>
           </Box>
-
-          <Box sx={{ order: { xs: 1, lg: 1 }, minWidth: 0 }}>
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
-
-        <AnalysisGrid
-          sets={currentRoundInputs}
-          analysis={currentRecommendation?.analysis}
-          unknown={currentRecommendation?.unknown}
-          selectedIndex={selectedOptionIndex}
-          recommendedIndex={currentRecommendation?.recommended_set_index}
-          onSelectSet={handleSelectOption}
-          roundType={roundType}
-          availableItems={availableItems}
-          onUpdateSet={handleUpdateSet}
-          itemsPerSet={itemsPerSet}
-          disabled={loading}
-          actions={
-            <>
-              <Button
-                variant="contained"
-                color="primary"
-                size="small"
-                onClick={handleGetRecommendation}
-                disabled={!allSetsComplete || loading}
-              >
-                {loading ? (
-                  <>
-                    <CircularProgress size={16} color="inherit" sx={{ mr: 0.75 }} />
-                    <span role="status">分析中 {Math.round(progress * 100)}%</span>
-                  </>
-                ) : currentRecommendation ? (
-                  "重新分析"
-                ) : (
-                  "获取 AI 推荐"
-                )}
-              </Button>
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={handleCopyRoundImage}
-                disabled={!allSetsComplete || shareImageBusy}
-                startIcon={
-                  shareImageBusy ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <ForumOutlinedIcon fontSize="small" />
-                  )
-                }
-                sx={{
-                  color: '#067A3D',
-                  borderColor: '#067A3D',
-                  '&:hover': {
-                    color: '#046B35',
-                    borderColor: '#046B35',
-                    backgroundColor: 'rgba(7, 193, 96, 0.08)',
-                  },
-                }}
-              >
-                复制给微信好友
-              </Button>
-            </>
-          }
-        />
-
-        {teamBuilderPanel}
-
-        {currentRecommendation && (
-          <>
-            <RecommendationPanel
-              recommendation={currentRecommendation}
-              roundType={roundType}
-            />
-
-            <Button
-              variant="contained"
-              color="success"
-              size="large"
-              fullWidth
-              onClick={handleRecordChoice}
-              disabled={
-                selectedOptionIndex === null ||
-                !recommendationIsCurrent ||
-                loading
-              }
-            >
-              确认选择并进入下一轮
-            </Button>
-          </>
-        )}
-          </Box>
         </Box>
-        </TeamBuilderDndProvider>
-      </Box>
-      </Container>
+      </TeamBuilderDndProvider>
     </GameBoardShell>
   );
 };

@@ -15,7 +15,6 @@ test.describe('选项分析', () => {
       { set1: candidates.slice(0, 3), set2: candidates.slice(3, 6), set3: candidates.slice(6, 9) },
     );
 
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
     const cards = page.getByTestId('analysis-set-card');
     await expect(cards).toHaveCount(3, { timeout: 15000 });
     const boxes = await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
@@ -36,7 +35,6 @@ test.describe('选项分析', () => {
       { set1: candidates.slice(0, 3), set2: candidates.slice(3, 6), set3: candidates.slice(6, 9) },
     );
 
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
     const cards = page.getByTestId('analysis-set-card');
     await expect(page.getByTestId('option-score-0')).toBeVisible({ timeout: 60000 });
 

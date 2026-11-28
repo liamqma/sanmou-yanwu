@@ -182,7 +182,7 @@ test('Analytics renders full scrollable telemetry rankings and nothing from the 
     section.getByRole('heading', { name: '匿名选项统计' })
   ).toBeVisible();
   await expect(section).toContainText(
-    '匿名选项统计汇总玩家使用本工具时的匿名选择'
+    '只统计每轮三组里提供了什么、玩家最后选了什么'
   );
   await expect(section).not.toContainText('少于 10 次提供');
   await expect(page.getByTestId('battle-report-analytics')).toHaveCount(0);

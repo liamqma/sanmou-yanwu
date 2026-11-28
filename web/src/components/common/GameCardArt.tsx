@@ -1,53 +1,42 @@
 import { useState } from 'react';
-import { Box, Chip, IconButton, Typography, type SxProps, type Theme } from '@mui/material';
+import { Box, ButtonBase, Typography, type SxProps, type Theme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { GAME_CARD_FALLBACK, getGameAsset, type GameAssetKind } from '../../gameAssets';
 
 interface GameCardArtProps {
   name: string;
   kind: GameAssetKind;
-  size?: 'mini' | 'compact' | 'full';
-  selected?: boolean;
-  recommended?: boolean;
+  /** Greyed out, e.g. already placed in a team. */
   disabled?: boolean;
+  /** Marks a support pick. */
   support?: boolean;
   onRemove?: () => void;
+  /** The portrait alone: no name on a missing image, no marks. */
   artOnly?: boolean;
-  imagePosition?: string;
   testIdPrefix?: string;
   sx?: SxProps<Theme>;
 }
 
-const qualityLabel = (quality?: string) => quality === 'purple' ? '紫色战法' : quality === 'orange' ? '橙色品质' : '卡面暂缺';
-
-/** Local, manifest-backed card art with a text-preserving missing-image fallback. */
+/** Local, manifest-backed card portrait that falls back to the card's name. */
 const GameCardArt = ({
   name,
   kind,
-  size = 'full',
-  selected = false,
-  recommended = false,
   disabled = false,
   support = false,
   onRemove,
   artOnly = false,
-  imagePosition = 'center',
   testIdPrefix = 'game-card',
   sx,
 }: GameCardArtProps) => {
   const entry = getGameAsset(name, kind);
   const [failedAssetPath, setFailedAssetPath] = useState<string | null>(null);
   const fallback = !entry || failedAssetPath === entry.path;
-  const isMini = size === 'mini';
-  const isCompact = size === 'compact';
-  const showTextOverlay = !artOnly && (!isMini || fallback);
 
   return (
     <Box
       data-testid={`${testIdPrefix}-${kind}-${name}`}
       data-card-fallback={fallback ? 'true' : 'false'}
       data-card-quality={entry?.quality}
-      data-card-size={size}
       sx={{
         position: 'relative',
         isolation: 'isolate',
@@ -57,14 +46,10 @@ const GameCardArt = ({
         height: 'auto',
         aspectRatio: '160 / 248',
         border: '1px solid',
-        borderColor: selected ? 'success.light' : recommended ? 'warning.main' : entry?.quality === 'purple' ? '#8c67bf' : 'secondary.main',
-        borderRadius: 1,
+        borderColor: entry?.quality === 'purple' ? '#8c67bf' : 'secondary.main',
+        borderRadius: '6px',
         bgcolor: '#efe5cf',
-        boxShadow: selected
-          ? '0 0 0 2px #78a892, 0 10px 24px rgba(0,0,0,.35)'
-          : recommended
-            ? '0 0 0 2px #d49a42, 0 12px 28px rgba(218,101,31,.2)'
-            : '0 8px 20px rgba(0,0,0,.3)',
+        boxShadow: '0 1px 3px rgba(44,41,30,.28)',
         opacity: disabled ? 0.48 : 1,
         filter: disabled ? 'grayscale(.7)' : 'none',
         ...sx,
@@ -84,43 +69,27 @@ const GameCardArt = ({
           inset: 0,
           width: '100%',
           height: '100%',
-          // Cover fills the requested frame despite source aspect-ratio drift;
-          // callers can choose a deliberate portrait crop with imagePosition.
           objectFit: fallback ? 'contain' : 'cover',
-          objectPosition: imagePosition,
         }}
       />
-      {showTextOverlay && <Box
-        aria-hidden="true"
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: isMini
-            ? 'linear-gradient(180deg, transparent 48%, rgba(7,11,10,.94) 100%)'
-            : 'linear-gradient(180deg, transparent 45%, rgba(8,13,12,.45) 64%, rgba(7,11,10,.96) 100%)',
-          zIndex: 1,
-        }}
-      />}
-      {showTextOverlay && <Box
-        sx={{
-          position: 'absolute',
-          zIndex: 2,
-          left: isMini ? 5 : 7,
-          right: isMini ? 5 : 7,
-          bottom: isMini ? 5 : 7,
-          minWidth: 0,
-        }}
-      >
+      {!artOnly && fallback && (
         <Typography
           component="span"
           sx={{
-            display: 'block',
+            position: 'absolute',
+            zIndex: 2,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            px: 0.5,
+            pt: 2,
+            pb: 0.5,
             color: '#fff8e8',
-            fontFamily: '"Songti SC", STSong, serif',
-            fontSize: isMini ? 12 : isCompact ? 13 : { xs: 15, sm: 16 },
-            fontWeight: 900,
+            background: 'linear-gradient(180deg, transparent, rgba(7,11,10,.94) 55%)',
+            fontSize: 12,
+            fontWeight: 800,
             lineHeight: 1.2,
-            textShadow: '0 1px 3px #000',
+            textAlign: 'center',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
@@ -128,41 +97,60 @@ const GameCardArt = ({
         >
           {name}
         </Typography>
-        {!isCompact && !isMini && (
-          <Typography component="span" sx={{ display: 'block', mt: 0.25, color: '#cbb994', fontSize: 10 }}>
-            {fallback ? '本地卡面暂缺' : qualityLabel(entry?.quality)}
-          </Typography>
-        )}
-      </Box>}
-      {!artOnly && (recommended || selected || support) && !isMini && (
-        <Chip
-          size="small"
-          label={selected ? '✓ 已选择' : recommended ? '★ 推荐' : '支援'}
-          color={selected ? 'success' : recommended ? 'warning' : 'info'}
-          sx={{ position: 'absolute', zIndex: 3, top: 6, left: 6, height: 23, fontSize: 11 }}
-        />
+      )}
+      {!artOnly && support && (
+        <Box
+          component="span"
+          sx={{
+            position: 'absolute',
+            zIndex: 3,
+            top: 0,
+            left: 0,
+            px: 0.5,
+            color: '#fffaf0',
+            bgcolor: 'rgba(69,108,95,.94)',
+            borderBottomRightRadius: 6,
+            fontSize: 10,
+            fontWeight: 700,
+            lineHeight: '16px',
+          }}
+        >
+          援
+        </Box>
       )}
       {!artOnly && onRemove && (
-        <IconButton
-          size="small"
+        <ButtonBase
           aria-label={`移除${name}`}
           onClick={onRemove}
           sx={{
             position: 'absolute',
             zIndex: 4,
-            top: 4,
-            right: 4,
+            top: 0,
+            right: 0,
             width: 44,
             height: 44,
-            minWidth: 44,
-            minHeight: 44,
-            color: '#fff',
-            bgcolor: 'rgba(8,12,11,.78)',
-            '&:hover': { bgcolor: 'rgba(127,45,28,.95)' },
+            alignItems: 'flex-start',
+            justifyContent: 'flex-end',
+            '&:focus-visible > span': { outline: '2px solid #fff' },
+            '&:hover > span': { bgcolor: 'rgba(127,45,28,.95)' },
           }}
         >
-          <CloseIcon fontSize="small" />
-        </IconButton>
+          <Box
+            component="span"
+            sx={{
+              m: '3px',
+              width: 20,
+              height: 20,
+              display: 'grid',
+              placeItems: 'center',
+              borderRadius: '50%',
+              color: '#fff',
+              bgcolor: 'rgba(8,12,11,.72)',
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 14 }} />
+          </Box>
+        </ButtonBase>
       )}
     </Box>
   );

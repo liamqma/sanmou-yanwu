@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import RoundInfo from '../RoundInfo';
 
 describe('RoundInfo', () => {
-  test('keeps an accessible round title and marks round 9 as active', () => {
+  test('titles the round and marks round 9 as active', () => {
     render(
       <MemoryRouter>
         <RoundInfo roundNumber={9} />
@@ -14,12 +14,7 @@ describe('RoundInfo', () => {
       level: 1,
       name: '第 9 轮：选择武将',
     });
-    expect(title).toBeInTheDocument();
-    expect(title).toHaveStyle({
-      position: 'absolute',
-      width: '1px',
-      height: '1px',
-    });
+    expect(title).toBeVisible();
     expect(screen.queryByText('第 9 / 10 轮')).not.toBeInTheDocument();
 
     const progress = screen.getByRole('list', { name: '10 轮进度' });
