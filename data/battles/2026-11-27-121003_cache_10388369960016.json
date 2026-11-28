@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "蒋钦2",
+      "skills": [
+        "横江破阵",
+        "同舟共济",
+        "暗渡阴平"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "无难之志",
+        "步步为营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙尚香",
+      "skills": [
+        "弓腰姬",
+        "横扫千军",
+        "千里突袭"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "姜维",
+      "skills": [
+        "九伐中原",
+        "胜敌益强",
+        "洗筋伐髓"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "诸葛亮2",
+      "skills": [
+        "星罗棋布",
+        "践墨随敌",
+        "折冲御侮"
+      ],
+      "red": 5,
+      "skillRed": [
+        3,
+        0,
+        5
+      ],
+      "support": true,
+      "supportSkills": [
+        "折冲御侮"
+      ]
+    },
+    {
+      "name": "法正",
+      "skills": [
+        "睹事知机",
+        "惩前毖后",
+        "同舟共济"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "会稽赛区",
+    "round": "1/8决赛",
+    "series": "乙组",
+    "seriesId": "州内淘汰赛|会稽赛区|1/8决赛|乙组|1795781401",
+    "game": 1,
+    "gameId": "1795781401",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10252063619",
+        "name": "輕雲出岄",
+        "union": "仗剑御长风"
+      },
+      "2": {
+        "id": "10063067507",
+        "name": "桃园大侠",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10388369960016",
+      "10388375460016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

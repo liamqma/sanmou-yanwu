@@ -1,0 +1,143 @@
+{
+  "1": [
+    {
+      "name": "乐进",
+      "skills": [
+        "每战先登",
+        "战八方",
+        "无难之志"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "夏侯渊",
+      "skills": [
+        "神速奔袭",
+        "铁骑横冲",
+        "兵贵神速"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        2
+      ],
+      "support": false,
+      "supportSkills": [
+        "兵贵神速"
+      ]
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "天下骁锐",
+        "随机应变"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "貂蝉",
+      "skills": [
+        "闭月",
+        "践墨随敌",
+        "天下骁锐"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "吴国太",
+      "skills": [
+        "凤仪淑慎",
+        "运筹帷幄",
+        "指点乾坤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "祝融",
+      "skills": [
+        "南疆烈刃",
+        "及锋而试",
+        "锐不可当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "及锋而试",
+        "锐不可当"
+      ]
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "钩行阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "会稽赛区",
+    "round": "1/4决赛",
+    "series": "甲乙组",
+    "seriesId": "州内淘汰赛|会稽赛区|1/4决赛|甲乙组|1795782301",
+    "game": 1,
+    "gameId": "1795782301",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10063068261",
+        "name": "月下丨独醉",
+        "union": "仗剑御长风"
+      },
+      "2": {
+        "id": "10252063619",
+        "name": "輕雲出岄",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10388538660016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

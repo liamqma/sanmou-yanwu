@@ -1,0 +1,144 @@
+{
+  "1": [
+    {
+      "name": "蔡文姬",
+      "skills": [
+        "悲愤诗",
+        "折冲御侮",
+        "奇正相生"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "天下骁锐",
+        "披坚执锐"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马云禄",
+      "skills": [
+        "红妆缭乱",
+        "铁骑横冲",
+        "锐不可当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        4,
+        3
+      ],
+      "support": false,
+      "supportSkills": [
+        "铁骑横冲",
+        "锐不可当"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "拔刀相向",
+        "未雨绸缪"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        4
+      ],
+      "support": false,
+      "supportSkills": [
+        "未雨绸缪"
+      ]
+    },
+    {
+      "name": "步练师",
+      "skills": [
+        "淑懿之德",
+        "青囊急救",
+        "调和阴阳"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "周泰",
+      "skills": [
+        "不屈意志",
+        "以静制动",
+        "挫锐折锋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "吴郡赛区",
+    "round": "1/8决赛",
+    "series": "丁组",
+    "seriesId": "州内淘汰赛|吴郡赛区|1/8决赛|丁组|1795781401",
+    "game": 1,
+    "gameId": "1795781401",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10352070501",
+        "name": "桃灼丨山不高",
+        "union": "糖心传媒"
+      },
+      "2": {
+        "id": "10883061527",
+        "name": "雪丨羽钧",
+        "union": "糖心传媒"
+      }
+    },
+    "battleIds": [
+      "10388372260016",
+      "10388377360016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

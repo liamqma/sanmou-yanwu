@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "曹操",
+      "skills": [
+        "乱世奸雄",
+        "舍生取义",
+        "同舟共济"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "蒋钦2",
+      "skills": [
+        "横江破阵",
+        "天下骁锐",
+        "空城计"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "运智铺谋",
+        "谋而后动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        1,
+        1
+      ],
+      "support": false,
+      "supportSkills": [
+        "运智铺谋",
+        "谋而后动"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "祝融",
+      "skills": [
+        "南疆烈刃",
+        "十面埋伏",
+        "风卷残云"
+      ],
+      "red": 5,
+      "skillRed": [
+        1,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "周泰",
+      "skills": [
+        "不屈意志",
+        "铸甲销戈",
+        "烈火焚营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孟获",
+      "skills": [
+        "雄护南疆",
+        "步步为营",
+        "疾行侧击"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "吴郡赛区",
+    "round": "1/8决赛",
+    "series": "己组",
+    "seriesId": "州内淘汰赛|吴郡赛区|1/8决赛|己组|1795781401",
+    "game": 1,
+    "gameId": "1795781401",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10324062413",
+        "name": "云梦丨摸鱼机",
+        "union": "糖心传媒"
+      },
+      "2": {
+        "id": "10075056796",
+        "name": "乾丨玉白白",
+        "union": "糖心传媒"
+      }
+    },
+    "battleIds": [
+      "10388367060016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

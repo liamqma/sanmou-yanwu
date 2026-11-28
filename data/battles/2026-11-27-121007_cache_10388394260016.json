@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "钟会",
+      "skills": [
+        "怀锋献策",
+        "瞋目横矛",
+        "践墨随敌"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "曹操",
+      "skills": [
+        "乱世奸雄",
+        "天下骁锐",
+        "保境安民"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "谋而后动",
+        "运智铺谋"
+      ],
+      "red": 5,
+      "skillRed": [
+        3,
+        0,
+        5
+      ],
+      "support": true,
+      "supportSkills": [
+        "运智铺谋"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "折冲御侮",
+        "三军夺气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "袁绍",
+      "skills": [
+        "合聚群雄",
+        "无难之志",
+        "同舟共济"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "谋而后动",
+        "运智铺谋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "运智铺谋"
+      ]
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "1/8决赛",
+    "series": "甲组",
+    "seriesId": "州内淘汰赛|蕲春赛区|1/8决赛|甲组|1795781401",
+    "game": 2,
+    "gameId": "1795781404",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10088064652",
+        "name": "九万字丶",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10346058085",
+        "name": "長林丨诸葛亮",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10388394260016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

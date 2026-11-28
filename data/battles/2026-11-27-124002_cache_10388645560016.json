@@ -1,0 +1,144 @@
+{
+  "1": [
+    {
+      "name": "左慈",
+      "skills": [
+        "云行雨施",
+        "折冲御侮",
+        "黄天惑心"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "折冲御侮"
+      ]
+    },
+    {
+      "name": "张角",
+      "skills": [
+        "黄天当立",
+        "筹策夺锋",
+        "经天纬地"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张宁",
+      "skills": [
+        "太平余响",
+        "明其虚实",
+        "出其不意"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        2,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "明其虚实"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "潜龙在渊",
+        "未雨绸缪"
+      ],
+      "red": 3,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": true,
+      "supportSkills": [
+        "未雨绸缪"
+      ]
+    },
+    {
+      "name": "张昭",
+      "skills": [
+        "直谏固政",
+        "知人善任",
+        "岿然不动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "蓄势待发",
+        "金城汤池"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "半决赛",
+    "series": "半决赛2",
+    "seriesId": "州内淘汰赛|蕲春赛区|半决赛|半决赛2|1795783201",
+    "game": 1,
+    "gameId": "1795783201",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10237061694",
+        "name": "萌萌哒菠萝派",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10388069633",
+        "name": "長林丨饭饭",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10388645560016"
+    ],
+    "mergedDrawCount": 0
+  }
+}
