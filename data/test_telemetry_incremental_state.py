@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_telemetry_data import (  # noqa: E402
+    ARTIFACT_SCHEMA_VERSION,
     InvalidTelemetryError,
     build,
     load_catalog,
@@ -18,17 +19,16 @@ from build_telemetry_data import (  # noqa: E402
 )
 from telemetry_incremental_state import (  # noqa: E402
     ADDITIVE_CATALOG_VERSION_MIGRATIONS,
-    INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
     MODEL_VERSION_OTHER_BUCKET,
     SESSION_HLL_REGISTER_COUNT,
     build_public_artifact,
     estimated_session_count,
     fold_events,
     migrate_additive_catalog_version,
-    online_model_snapshot,
-    state_aggregate_snapshot,
+    migrate_state_schema,
     validate_public_artifact,
     validate_state,
+    validate_state_matches_artifact,
 )
 from test_build_telemetry_data import (  # noqa: E402
     MIGRATION,
@@ -36,6 +36,53 @@ from test_build_telemetry_data import (  # noqa: E402
     _write_catalog,
     _write_export,
 )
+
+
+def _schema_v1_state(state: dict) -> dict:
+    """Wrap a current checkpoint in the retired preference-model schema."""
+    legacy = json.loads(json.dumps(state))
+    legacy["schema"] = {
+        "version": 1,
+        "source_event_schema_version": 1,
+        "shadow_artifact_schema_version": 3,
+        "preference_feature_schema_version": 2,
+        "preference_model_semantics_version": 2,
+    }
+    event_count = legacy["summary"]["event_count"]
+    legacy["summary"]["preference_event_count"] = event_count
+    legacy["summary"]["preference_model_version_counts"] = (
+        {"other": event_count} if event_count else {}
+    )
+    for row in legacy["rounds"].values():
+        row["preference_top_disagreement_count"] = 0
+        row["meaningful_preference_disagreement_count"] = 0
+        row["player_preference_agreement_count"] = row["event_count"]
+        row["meaningful_preference_disagreement_margin_total"] = 0.0
+    legacy["preference_model"] = {
+        "algorithm": "ftrl-proximal",
+        "alpha": 0.1,
+        "beta": 1.0,
+        "l1": 0.0,
+        "l2": 0.05,
+        "score_feature_limit": 10.0,
+        "minimum_persisted_event_support": 10,
+        "update_count": event_count,
+        "support": {'["position",0]': 12},
+        "z": {'["position",0]': -0.75},
+        "n": {'["position",0]': 1.5},
+        "evaluation": {
+            "event_count": event_count,
+            "correct_count": 0,
+            "log_loss_sum": 0.0,
+            "brier_sum": 0.0,
+            "paired_correct_count": 0,
+            "calibration_bins": [
+                {"count": 0, "confidence_sum": 0.0, "outcome_sum": 0.0}
+                for _ in range(10)
+            ],
+        },
+    }
+    return legacy
 
 
 class IncrementalTelemetryStateTests(unittest.TestCase):
@@ -90,15 +137,10 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         )
         self.assertEqual(
             artifact["schema"]["version"],
-            INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
+            ARTIFACT_SCHEMA_VERSION,
         )
         self.assertEqual(artifact["summary"]["estimated_session_count"], 2)
         self.assertNotIn("session_count", artifact["summary"])
-        self.assertEqual(
-            artifact["preference_model"]["status"],
-            "insufficient_evidence",
-        )
-        self.assertIsNone(artifact["preference_model"]["version"])
         validate_public_artifact(artifact)
         self.assertEqual(
             state["summary"]["recommendation_accepted_count"],
@@ -127,7 +169,7 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         artifact = self._build()
         state = self._load_state()
 
-        self.assertEqual(artifact["schema"]["version"], 5)
+        self.assertEqual(artifact["schema"]["version"], 6)
         self.assertEqual(len(artifact["rounds"]), 10)
         self.assertEqual(
             (artifact["rounds"][8]["round_type"], artifact["rounds"][8]["event_count"]),
@@ -221,13 +263,10 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             last_processed_id=last_id,
         )
 
+        self.assertEqual(split, one_shot)
         self.assertEqual(
-            state_aggregate_snapshot(split),
-            state_aggregate_snapshot(one_shot),
-        )
-        self.assertEqual(
-            split["cursor"]["last_processed_id"],
-            one_shot["cursor"]["last_processed_id"],
+            build_public_artifact(split),
+            build_public_artifact(one_shot),
         )
 
     def test_invalid_rows_advance_cursor_once(self) -> None:
@@ -291,113 +330,24 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             '"paired_scores"',
         ):
             self.assertNotIn(forbidden, serialized)
-        self.assertEqual(state["preference_model"]["support"], {})
-        self.assertEqual(state["preference_model"]["z"], {})
-        self.assertEqual(state["preference_model"]["n"], {})
-        self.assertEqual(
-            state["preference_model"]["evaluation"]["event_count"],
-            0,
-        )
-        self.assertEqual(
-            state["rounds"]["4"]["preference_top_disagreement_count"],
-            0,
-        )
+        self.assertEqual(state["rounds"]["4"]["event_count"], 1)
 
-    def test_optimizer_state_waits_for_ten_event_support(self) -> None:
-        nine_rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=1,
-                chosen_index=index % 3,
-            )
-            for index in range(1, 10)
-        ]
-        _write_export(self.export_path, nine_rows)
-        self._build()
-        below_threshold = self._load_state()["preference_model"]
-
-        self.assertEqual(below_threshold["support"], {})
-        self.assertEqual(below_threshold["z"], {})
-        self.assertEqual(below_threshold["n"], {})
-
-        ten_rows = [
-            *nine_rows,
-            _event(
-                self.catalog_version,
-                suffix=10,
-                round_number=1,
-                chosen_index=1,
-            ),
-        ]
-        _write_export(self.export_path, ten_rows)
-        self.state_path.unlink()
-        self._build()
-        at_threshold = self._load_state()["preference_model"]
-
-        self.assertEqual(at_threshold["minimum_persisted_event_support"], 10)
-        self.assertTrue(at_threshold["support"])
-        self.assertEqual(set(at_threshold["support"]), set(at_threshold["z"]))
-        self.assertEqual(set(at_threshold["support"]), set(at_threshold["n"]))
-
-        persisted_optimizer = {
-            field: dict(at_threshold[field])
-            for field in ("support", "z", "n")
-        }
-        persisted_evaluation = json.loads(
-            json.dumps(at_threshold["evaluation"])
-        )
-        persisted_round_shadow = {
-            field: self._load_state()["rounds"]["1"][field]
-            for field in (
-                "preference_top_disagreement_count",
-                "meaningful_preference_disagreement_count",
-                "player_preference_agreement_count",
-                "meaningful_preference_disagreement_margin_total",
-            )
-        }
-        eleven_rows = [
-            *ten_rows,
-            _event(
-                self.catalog_version,
-                suffix=11,
-                round_number=1,
-                chosen_index=2,
-            ),
-        ]
-        _write_export(self.export_path, eleven_rows)
-        self._build()
-        after_private_delta = self._load_state()["preference_model"]
-
-        for field, expected in persisted_optimizer.items():
-            self.assertEqual(after_private_delta[field], expected)
-        self.assertEqual(
-            after_private_delta["evaluation"],
-            persisted_evaluation,
-        )
-        state_after_private_delta = self._load_state()
-        for field, expected in persisted_round_shadow.items():
-            self.assertEqual(
-                state_after_private_delta["rounds"]["1"][field],
-                expected,
-            )
-
-    def test_unrecognized_preference_version_is_compacted_to_other(self) -> None:
+    def test_client_preference_version_never_reaches_checkpoint_or_artifact(
+        self,
+    ) -> None:
         row = list(_event(self.catalog_version, suffix=1))
         untrusted_version = "preference-v9:deadbeefdeadbeef"
         row[14] = untrusted_version
         row[15] = json.dumps([0.2, 0.3, 0.5])
         _write_export(self.export_path, [tuple(row)])
 
-        self._build()
-        state = self._load_state()
-        serialized = self.state_path.read_text(encoding="utf-8")
+        artifact = self._build()
 
-        self.assertNotIn(untrusted_version, serialized)
-        self.assertEqual(
-            state["summary"]["preference_model_version_counts"],
-            {"other": 1},
-        )
+        self.assertEqual(artifact["summary"]["event_count"], 1)
+        for path in (self.state_path, self.output_path):
+            serialized = path.read_text(encoding="utf-8")
+            self.assertNotIn(untrusted_version, serialized)
+            self.assertNotIn("preference", serialized)
 
     def test_cumulative_model_versions_are_compacted_without_losing_total(
         self,
@@ -481,18 +431,7 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         first_state = self.directory / "first-state.json"
         second_state = self.directory / "second-state.json"
         second_output.write_text(
-            json.dumps(
-                {
-                    "summary": {
-                        "preference_model_versions": [
-                            {
-                                "version": row[14],
-                                "event_count": 10,
-                            }
-                        ]
-                    }
-                }
-            ),
+            json.dumps({"summary": {"event_count": 10}}),
             encoding="utf-8",
         )
 
@@ -513,96 +452,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
 
         self.assertEqual(first_state.read_bytes(), second_state.read_bytes())
         self.assertEqual(first_output.read_bytes(), second_output.read_bytes())
-
-    def test_online_model_preview_is_finite_and_versioned(self) -> None:
-        rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=1,
-                chosen_index=0 if index % 3 else 1,
-            )
-            for index in range(1, 16)
-        ]
-        _write_export(self.export_path, rows)
-        self._build()
-
-        preview = online_model_snapshot(self._load_state())
-
-        self.assertEqual(preview["algorithm"], "ftrl-proximal")
-        self.assertEqual(preview["evaluation"]["method"], "prequential")
-        self.assertEqual(preview["evaluation"]["event_count"], len(rows))
-        self.assertRegex(
-            preview["version"],
-            r"^preference-v2:[0-9a-f]{16}$",
-        )
-        self.assertTrue(preview["weights"])
-        self.assertEqual(set(preview["weights"]), set(preview["support"]))
-
-    def test_public_model_uses_v2_online_contract_after_quality_gate(self) -> None:
-        rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=(index % 6) + 1,
-                chosen_index=1 if index % 4 == 0 else 0,
-            )
-            for index in range(1, 241)
-        ]
-        _write_export(self.export_path, rows)
-
-        artifact = self._build()
-        model = artifact["preference_model"]
-
-        self.assertEqual(model["status"], "ready")
-        self.assertEqual(model["feature_schema_version"], 2)
-        self.assertEqual(model["semantics_version"], 2)
-        self.assertEqual(model["algorithm"], "ftrl-proximal")
-        self.assertRegex(model["version"], r"^preference-v2:[0-9a-f]{16}$")
-        self.assertTrue(model["weights"])
-        self.assertEqual(set(model["weights"]), set(model["support"]))
-        self.assertGreaterEqual(model["evaluation"]["event_count"], 36)
-        self.assertLessEqual(
-            model["evaluation"]["log_loss"],
-            model["evaluation"]["uniform_log_loss"] - 0.01,
-        )
-        self.assertTrue(
-            all(
-                row["preference_top_disagreement_count"] is not None
-                for row in artifact["rounds"]
-            )
-        )
-        validate_public_artifact(artifact)
-
-        current_round_ten = json.loads(json.dumps(artifact))
-        current_round_ten["preference_model"]["weights"] = {
-            '["round_score",10]': 0.5
-        }
-        current_round_ten["preference_model"]["support"] = {
-            '["round_score",10]': 30
-        }
-        validate_artifact(current_round_ten)
-
-        frozen_round_eight = json.loads(json.dumps(artifact))
-        frozen_round_eight["schema"]["version"] = 4
-        frozen_round_eight["rounds"] = frozen_round_eight["rounds"][:8]
-        frozen_round_eight["preference_model"]["weights"] = {
-            '["round_score",8]': 0.5
-        }
-        frozen_round_eight["preference_model"]["support"] = {
-            '["round_score",8]': 30
-        }
-        validate_artifact(frozen_round_eight)
-
-        frozen_round_nine = json.loads(json.dumps(frozen_round_eight))
-        frozen_round_nine["preference_model"]["weights"] = {
-            '["round_score",9]': 0.5
-        }
-        frozen_round_nine["preference_model"]["support"] = {
-            '["round_score",9]': 30
-        }
-        with self.assertRaisesRegex(InvalidTelemetryError, "schema-v4"):
-            validate_artifact(frozen_round_nine)
 
     def test_checkpoint_survives_purge_gaps_and_delete_all(self) -> None:
         initial_rows = [
@@ -725,6 +574,24 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             json.loads(self.output_path.read_text(encoding="utf-8")),
         )
 
+    def test_workflow_validation_accepts_a_build_and_detects_drift(self) -> None:
+        _write_export(
+            self.export_path,
+            [_event(self.catalog_version, suffix=1, round_number=1)],
+        )
+        artifact = self._build()
+        state = self._load_state()
+
+        validate_artifact(artifact)
+        validate_state(state, artifact["catalog_version"])
+        validate_state_matches_artifact(state, artifact)
+
+        drifted = json.loads(json.dumps(artifact))
+        drifted["summary"]["invalid_event_count"] += 1
+        validate_artifact(drifted)
+        with self.assertRaisesRegex(InvalidTelemetryError, "disagrees"):
+            validate_state_matches_artifact(state, drifted)
+
     def test_corrupt_or_incompatible_state_fails_closed(self) -> None:
         _write_export(
             self.export_path,
@@ -741,9 +608,14 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         state = self._load_state()
 
         corrupt = json.loads(json.dumps(state))
-        corrupt["preference_model"]["n"][next(iter(corrupt["preference_model"]["n"]))] = -1
-        with self.assertRaisesRegex(InvalidTelemetryError, "optimizer n"):
+        corrupt["rounds"]["1"]["chosen_position_counts"][0] += 1
+        with self.assertRaisesRegex(InvalidTelemetryError, "round 1"):
             validate_state(corrupt, self.catalog_version)
+
+        corrupt_sessions = json.loads(json.dumps(state))
+        corrupt_sessions["summary"]["session_hll"]["registers"][0] = 56
+        with self.assertRaisesRegex(InvalidTelemetryError, "session estimate"):
+            validate_state(corrupt_sessions, self.catalog_version)
 
         incompatible = json.loads(json.dumps(state))
         incompatible["catalog_version"] = "different"
@@ -751,12 +623,137 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             validate_state(incompatible, self.catalog_version)
 
         labelled_version = json.loads(json.dumps(state))
-        labelled_version["summary"]["preference_model_version_counts"] = {
-            "preference-v1:0123456789abcdef": 1
+        labelled_version["summary"]["model_version_counts"] = {
+            "preference-v1:0123456789abcdef": 15
         }
-        labelled_version["summary"]["preference_event_count"] = 1
         with self.assertRaisesRegex(InvalidTelemetryError, "version labels"):
             validate_state(labelled_version, self.catalog_version)
+
+    def test_schema_v1_checkpoint_migrates_without_its_preference_model(
+        self,
+    ) -> None:
+        rows = [
+            _event(
+                self.catalog_version,
+                suffix=index,
+                round_number=(index % 10) + 1,
+                chosen_index=index % 3,
+                model_version=f"{(index % 3) + 1}:{index % 3:016x}",
+            )
+            for index in range(1, 31)
+        ]
+        _write_export(self.export_path, rows[:20])
+        self._build()
+        current = self._load_state()
+        legacy = _schema_v1_state(current)
+        original_legacy = json.loads(json.dumps(legacy))
+
+        migrated = migrate_state_schema(legacy)
+
+        self.assertEqual(migrated, current)
+        self.assertEqual(legacy, original_legacy)
+        self.assertEqual(migrate_state_schema(migrated), current)
+
+        self.state_path.write_text(json.dumps(legacy), encoding="utf-8")
+        _write_export(self.export_path, rows)
+        artifact = self._build()
+
+        contract = load_catalog(self.database_path)
+        events, invalid_count, last_id = load_event_batch(
+            self.export_path,
+            MIGRATION,
+            contract,
+            after_id=current["cursor"]["last_processed_id"],
+        )
+        expected = fold_events(
+            current,
+            events,
+            catalog_version=self.catalog_version,
+            last_processed_id=last_id,
+            invalid_event_count=invalid_count,
+        )
+        self.assertEqual(len(events), 10)
+        self.assertEqual(self._load_state(), expected)
+        self.assertEqual(artifact, build_public_artifact(expected))
+        self.assertEqual(artifact["summary"]["event_count"], 30)
+        self.assertNotIn(
+            "preference",
+            self.state_path.read_text(encoding="utf-8"),
+        )
+
+    def test_unknown_or_malformed_state_schemas_fail_closed(self) -> None:
+        _write_export(
+            self.export_path,
+            [_event(self.catalog_version, suffix=1, round_number=1)],
+        )
+        self._build()
+        current = self._load_state()
+
+        def future_version(candidate: dict) -> None:
+            candidate["schema"]["version"] = 3
+
+        def retired_schema_on_current_shape(candidate: dict) -> None:
+            candidate["schema"] = _schema_v1_state(current)["schema"]
+
+        def current_schema_on_retired_shape(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            candidate["schema"] = current["schema"]
+
+        def unknown_retired_model_schema(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            candidate["schema"]["preference_feature_schema_version"] = 1
+
+        def retired_shape_without_model(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            del candidate["preference_model"]
+
+        def retired_shape_without_round_field(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            del candidate["rounds"]["1"]["player_preference_agreement_count"]
+
+        def retired_shape_without_summary_field(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            del candidate["summary"]["preference_event_count"]
+
+        def retired_shape_with_unknown_field(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            candidate["summary"]["unknown_count"] = 0
+
+        def retired_shape_with_inconsistent_totals(candidate: dict) -> None:
+            candidate.update(_schema_v1_state(current))
+            candidate["summary"]["event_count"] += 1
+
+        for mutate in (
+            future_version,
+            retired_schema_on_current_shape,
+            current_schema_on_retired_shape,
+            unknown_retired_model_schema,
+            retired_shape_without_model,
+            retired_shape_without_round_field,
+            retired_shape_without_summary_field,
+            retired_shape_with_unknown_field,
+            retired_shape_with_inconsistent_totals,
+        ):
+            with self.subTest(mutation=mutate.__name__):
+                candidate = json.loads(json.dumps(current))
+                mutate(candidate)
+                with self.assertRaises(InvalidTelemetryError):
+                    migrate_state_schema(candidate)
+                self.state_path.write_text(
+                    json.dumps(candidate),
+                    encoding="utf-8",
+                )
+                rejected_bytes = self.state_path.read_bytes()
+                published_bytes = self.output_path.read_bytes()
+                with self.assertRaises(InvalidTelemetryError):
+                    self._build()
+                self.assertEqual(self.state_path.read_bytes(), rejected_bytes)
+                self.assertEqual(self.output_path.read_bytes(), published_bytes)
+
+        for not_a_checkpoint in (None, [], "state"):
+            with self.subTest(value=not_a_checkpoint):
+                with self.assertRaises(InvalidTelemetryError):
+                    migrate_state_schema(not_a_checkpoint)
 
     def test_allowlisted_catalog_migration_preserves_the_entire_checkpoint(
         self,

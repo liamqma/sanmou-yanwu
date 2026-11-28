@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from telemetry_incremental_state import validate_state
+from telemetry_incremental_state import migrate_state_schema
 
 
 MAX_PURGE_ROWS = 10_000
@@ -390,26 +390,24 @@ def verify_reset_result(
         )
 
 
+def _load_validated_state(path: Path, description: str) -> dict[str, Any]:
+    state = load_json_document(path, description)
+    try:
+        return migrate_state_schema(state)
+    except (TypeError, ValueError) as exc:
+        raise TelemetryRetentionError(f"{description} is invalid") from exc
+
+
 def load_validated_cursor(path: Path) -> int:
     """Read the committed aggregate checkpoint and return its safe cursor."""
-    state = load_json_document(path, "committed telemetry state")
-    try:
-        validate_state(state)
-    except (TypeError, ValueError) as exc:
-        raise TelemetryRetentionError(
-            "committed telemetry state is invalid"
-        ) from exc
+    state = _load_validated_state(path, "committed telemetry state")
     cursor = state["cursor"]["last_processed_id"]
     return _non_negative_integer(cursor, "committed telemetry cursor")
 
 
 def load_validated_event_count(path: Path, description: str) -> int:
     """Read one aggregate checkpoint and return its validated event count."""
-    state = load_json_document(path, description)
-    try:
-        validate_state(state)
-    except (TypeError, ValueError) as exc:
-        raise TelemetryRetentionError(f"{description} is invalid") from exc
+    state = _load_validated_state(path, description)
     return _non_negative_integer(
         state["summary"]["event_count"],
         f"{description} event count",

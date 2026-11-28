@@ -1,6 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const telemetry = require('../public/game-data/telemetry_data.json');
-const LEGACY_ROUNDS = telemetry.rounds.slice(0, 8);
+
+// Round 7 offers three sets of two heroes and round 8 three sets of three
+// skills: hero offers and picks total 6 and 2 per event, skills 9 and 3.
+const HERO_EVENTS = 32;
+const SKILL_EVENTS = 30;
 
 const byName = (left, right) =>
   left.name < right.name ? -1 : left.name > right.name ? 1 : 0;
@@ -18,82 +22,61 @@ const item = (
   rate_suppressed: offerCount < 10,
 });
 
-const phaseTwoArtifact = () => ({
-  catalog_version: telemetry.catalog_version,
-  preference_model: null,
-  rounds: LEGACY_ROUNDS.map((round) => ({
-    round_number: round.round_number,
-    round_type: round.round_type,
-    event_count: round.event_count,
-    recommendation_accepted_count: round.recommendation_accepted_count,
-    chosen_position_counts: round.chosen_position_counts,
-    recommended_position_counts: round.recommended_position_counts,
-  })),
-  schema: { version: 2, source_event_schema_version: 1 },
-  summary: {
-    event_count: telemetry.summary.event_count,
-    invalid_event_count: telemetry.summary.invalid_event_count,
-    session_count: telemetry.summary.estimated_session_count,
-    preference_event_count: telemetry.summary.preference_event_count,
-    model_versions: telemetry.summary.model_versions,
-    preference_model_versions: telemetry.summary.preference_model_versions,
-  },
+const retiredArtifact = () => ({
+  ...telemetry,
+  schema: { version: 5, source_event_schema_version: 1 },
 });
 
-const phaseThreeArtifact = () => {
-  const eventCount = 240;
-  const accepted = 160;
-  const rounds = LEGACY_ROUNDS.map((round) => ({
-    ...round,
-    event_count: 30,
-    recommendation_accepted_count: 20,
-    chosen_position_counts: [10, 10, 10],
-    recommended_position_counts: [12, 10, 8],
-    rate_suppressed: false,
-    preference_top_disagreement_count: null,
-    meaningful_preference_disagreement_count: null,
-    player_preference_agreement_count: null,
-    average_meaningful_preference_disagreement_margin: null,
-  }));
-  const opportunityCount = (roundType) =>
-    rounds
-      .filter((round) => round.round_type === roundType)
-      .reduce((sum, round) => sum + round.event_count, 0);
+const currentArtifact = () => {
+  const eventCount = HERO_EVENTS + SKILL_EVENTS;
+  const eventsByRound = { 7: HERO_EVENTS, 8: SKILL_EVENTS };
+  const rounds = telemetry.rounds.map((round) => {
+    const roundEvents = eventsByRound[round.round_number] ?? 0;
+    return {
+      ...round,
+      event_count: roundEvents,
+      recommendation_accepted_count: roundEvents,
+      chosen_position_counts: [roundEvents, 0, 0],
+      recommended_position_counts: [roundEvents, 0, 0],
+      rate_suppressed: roundEvents < 10,
+    };
+  });
   return {
     ...telemetry,
-    schema: { version: 3, source_event_schema_version: 1 },
     summary: {
       event_count: eventCount,
       invalid_event_count: telemetry.summary.invalid_event_count,
-      session_count: 40,
-      recommendation_accepted_count: accepted,
-      preference_event_count: 0,
+      estimated_session_count: 40,
+      recommendation_accepted_count: eventCount,
       model_versions: [
-        { version: '2:0000000000000000', event_count: 240 },
+        { version: '2:0000000000000000', event_count: eventCount },
       ],
-      preference_model_versions: [],
     },
     rounds,
     analytics: {
       minimum_rate_support: 10,
       items: {
         heroes: [
-          item('曹操', 30, 12, opportunityCount('hero')),
-          item('刘备', 25, 18, opportunityCount('hero')),
-          item('关羽', 20, 18, opportunityCount('hero')),
-          item('张飞', 20, 8, opportunityCount('hero')),
-          item('赵云', 15, 14, opportunityCount('hero')),
-          item('周瑜', 10, 0, opportunityCount('hero')),
-          item('孙权', 9, 9, opportunityCount('hero')),
+          item('曹操', 30, 10, HERO_EVENTS),
+          item('刘备', 29, 14, HERO_EVENTS),
+          item('关羽', 28, 14, HERO_EVENTS),
+          item('张飞', 28, 5, HERO_EVENTS),
+          item('赵云', 27, 12, HERO_EVENTS),
+          item('周瑜', 26, 0, HERO_EVENTS),
+          item('诸葛亮', 15, 0, HERO_EVENTS),
+          item('孙权', 9, 9, HERO_EVENTS),
         ].sort(byName),
         skills: [
-          item('万人之敌', 60, 20, opportunityCount('skill')),
-          item('一计决胜', 50, 30, opportunityCount('skill')),
-          item('七进七出', 50, 25, opportunityCount('skill')),
-          item('上兵伐谋', 40, 30, opportunityCount('skill')),
-          item('临机制胜', 35, 8, opportunityCount('skill')),
-          item('不屈意志', 20, 10, opportunityCount('skill')),
-          item('临阵突袭', 9, 9, opportunityCount('skill')),
+          item('万人之敌', 30, 12, SKILL_EVENTS),
+          item('兵贵神速', 30, 4, SKILL_EVENTS),
+          item('一计决胜', 29, 18, SKILL_EVENTS),
+          item('七进七出', 29, 15, SKILL_EVENTS),
+          item('上兵伐谋', 28, 18, SKILL_EVENTS),
+          item('临机制胜', 27, 5, SKILL_EVENTS),
+          item('不屈意志', 26, 9, SKILL_EVENTS),
+          item('临阵突袭', 25, 7, SKILL_EVENTS),
+          item('乘胜追击', 24, 2, SKILL_EVENTS),
+          item('以逸待劳', 22, 0, SKILL_EVENTS),
         ].sort(byName),
       },
       score_margins: [
@@ -101,7 +84,7 @@ const phaseThreeArtifact = () => {
           key: 'tie',
           label: '并列',
           event_count: eventCount,
-          recommendation_accepted_count: accepted,
+          recommendation_accepted_count: eventCount,
           rate_suppressed: false,
         },
         ...[
@@ -117,38 +100,17 @@ const phaseThreeArtifact = () => {
         })),
       ],
     },
-    preference_model: {
-      model_type: 'conditional-choice-logit',
-      feature_schema_version: 1,
-      meaningful_probability_margin: 0.1,
-      l2: 0.05,
-      evidence: {
-        event_count: eventCount,
-        session_count: 40,
-        recommendation_disagreement_count: eventCount - accepted,
-        minimum_event_count: 240,
-        minimum_session_count: 40,
-        minimum_recommendation_disagreement_count: 30,
-        holdout_event_count: 20,
-        minimum_holdout_event_count: 36,
-      },
-      status: 'insufficient_evidence',
-      version: null,
-      held_out: null,
-      weights: {},
-      support: {},
-    },
   };
 };
 
-test('Analytics omits player-choice rankings for a schema-v2 artifact', async ({
+test('Analytics omits player-choice rankings for a retired-schema artifact', async ({
   page,
 }) => {
   await page.route('**/game-data/telemetry_data.json', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(phaseTwoArtifact()),
+      body: JSON.stringify(retiredArtifact()),
     })
   );
   await page.goto('/analytics');
@@ -163,7 +125,7 @@ test('Analytics omits player-choice rankings for a schema-v2 artifact', async ({
 test('Analytics renders full scrollable telemetry rankings and nothing from the old model', async ({
   page,
 }) => {
-  const artifact = phaseThreeArtifact();
+  const artifact = currentArtifact();
   const heroOpportunityCount = artifact.rounds
     .filter((round) => round.round_type === 'hero')
     .reduce((sum, round) => sum + round.event_count, 0);
@@ -220,6 +182,7 @@ test('Analytics renders full scrollable telemetry rankings and nothing from the 
     '张飞',
     '赵云',
     '周瑜',
+    '诸葛亮',
     '孙权',
   ]);
   await expect(picked.getByTestId('telemetry-ranking-name')).toHaveText([
@@ -230,6 +193,7 @@ test('Analytics renders full scrollable telemetry rankings and nothing from the 
     '孙权',
     '张飞',
     '周瑜',
+    '诸葛亮',
   ]);
 
   const topOffer = offered.getByTestId('telemetry-ranking-row').first();
@@ -276,12 +240,15 @@ test('Analytics renders full scrollable telemetry rankings and nothing from the 
   );
   await expect(offered.getByTestId('telemetry-ranking-name')).toHaveText([
     '万人之敌',
+    '兵贵神速',
     '一计决胜',
     '七进七出',
     '上兵伐谋',
     '临机制胜',
     '不屈意志',
     '临阵突袭',
+    '乘胜追击',
+    '以逸待劳',
   ]);
   await expect(picked.getByTestId('telemetry-ranking-name')).toHaveText([
     '一计决胜',
@@ -291,5 +258,8 @@ test('Analytics renders full scrollable telemetry rankings and nothing from the 
     '不屈意志',
     '临阵突袭',
     '临机制胜',
+    '兵贵神速',
+    '乘胜追击',
+    '以逸待劳',
   ]);
 });

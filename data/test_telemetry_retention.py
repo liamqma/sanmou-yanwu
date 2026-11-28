@@ -15,7 +15,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from telemetry_incremental_state import new_state  # noqa: E402
+from telemetry_incremental_state import fold_events, new_state  # noqa: E402
+from test_telemetry_incremental_state import _schema_v1_state  # noqa: E402
 from telemetry_retention import (  # noqa: E402
     MAX_PURGE_ROWS,
     TelemetryRetentionError,
@@ -126,6 +127,28 @@ def _write_state(path: Path, cursor: int) -> None:
     path.write_text(
         json.dumps(state, ensure_ascii=False),
         encoding="utf-8",
+    )
+
+
+def _folded_state(event_count: int) -> dict:
+    return fold_events(
+        None,
+        [
+            {
+                "row_id": row_id,
+                "session_id": f"session-{row_id}",
+                "model_version": "1:0123456789abcdef",
+                "round_number": 1,
+                "round_type": "hero",
+                "offered_sets": [["a", "b", "c"], ["d", "e", "f"], ["g", "h", "i"]],
+                "paired_scores": [3.0, 2.0, 1.0],
+                "recommended_index": 0,
+                "chosen_index": 0,
+            }
+            for row_id in range(1, event_count + 1)
+        ],
+        catalog_version="test-catalog",
+        last_processed_id=event_count,
     )
 
 
@@ -991,6 +1014,52 @@ class TelemetryPublicationReportTests(unittest.TestCase):
                     "- Cumulative validated events: 0\n"
                 ),
             )
+
+    def test_retired_schema_v1_checkpoint_is_read_through_the_migration(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            previous_path = directory / "previous.json"
+            published_path = directory / "published.json"
+            summary_path = directory / "summary.md"
+            previous_path.write_text(
+                json.dumps(_schema_v1_state(_folded_state(1))),
+                encoding="utf-8",
+            )
+            published_path.write_text(
+                json.dumps(_folded_state(3)),
+                encoding="utf-8",
+            )
+            command = [
+                "report-publish",
+                str(previous_path),
+                str(published_path),
+                str(summary_path),
+            ]
+
+            self.assertEqual(load_validated_cursor(previous_path), 1)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(command), 0)
+            self.assertEqual(
+                summary_path.read_text(encoding="utf-8"),
+                (
+                    "### Telemetry update report\n\n"
+                    "- New validated events: 2\n"
+                    "- Cumulative validated events: 3\n"
+                ),
+            )
+
+            unknown = _folded_state(1)
+            unknown["schema"]["version"] = 3
+            previous_path.write_text(json.dumps(unknown), encoding="utf-8")
+            with self.assertRaisesRegex(
+                TelemetryRetentionError,
+                "state is invalid",
+            ):
+                load_validated_cursor(previous_path)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(command), 1)
 
 
 class TelemetryPurgeTests(unittest.TestCase):
