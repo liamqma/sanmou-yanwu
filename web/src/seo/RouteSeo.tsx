@@ -70,7 +70,7 @@ const RouteSeo = () => {
     upsertMeta('meta[name="robots"]', { name: 'robots', content: robots });
     upsertMeta('meta[property="og:type"]', {
       property: 'og:type',
-      content: route.ogType,
+      content: 'website',
     });
     upsertMeta('meta[property="og:site_name"]', {
       property: 'og:site_name',

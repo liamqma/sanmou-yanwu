@@ -8,19 +8,23 @@
     <meta name="theme-color" content="#f3efe3" />
     <meta
       name="description"
-      content="三国谋定天下演武配将工具，基于历史战报数据推荐武将、战法与三队阵容，并提供赛季筛选、选择分析和演武攻略。"
+      content="三国谋定天下演武配将工具，基于历史战报数据推荐武将、战法与三队阵容，并提供赛季筛选和选择分析。"
     />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>三国谋定天下演武配将与战法推荐｜演武参谋</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TT628MS0J2"></script>
+    <!-- Google tag (gtag.js); a local machine reports nothing. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-TT628MS0J2');
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+        var googleTag = document.createElement('script');
+        googleTag.async = true;
+        googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-TT628MS0J2';
+        document.head.appendChild(googleTag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-TT628MS0J2');
+      }
     </script>
   </head>
   <body>

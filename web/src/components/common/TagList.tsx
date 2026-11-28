@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { Box, ButtonBase, Chip, Typography, Tooltip, ClickAwayListener, type ChipProps } from '@mui/material';
-import { formatHeroDisplay, formatSkillDisplay } from '../../utils/itemMetadata';
 import type { HeroMeta, SkillMeta } from '../../types/game';
 import GameCardArt from './GameCardArt';
 
@@ -54,12 +53,7 @@ const TagList = ({ items, prefixItems = [], onRemove, label, color = 'primary', 
   const renderChip = (item: string, index: number, keyPrefix = 'item') => {
     const isHighlighted = highlightSet.has(item);
     const chipColor = isHighlighted ? highlightColor : color;
-    const displayText = heroMetadata
-      ? formatHeroDisplay(item)
-      : skillMetadata
-        ? formatSkillDisplay(item)
-        : item;
-    const chipLabel = isHighlighted ? `${highlightLabel} ${displayText}` : displayText;
+    const chipLabel = isHighlighted ? `${highlightLabel} ${item}` : item;
     const chipOnDelete = isHighlighted
       ? (onRemoveHighlight ? () => onRemoveHighlight(item) : undefined)
       : (editable && onRemove ? () => onRemove(item) : undefined);

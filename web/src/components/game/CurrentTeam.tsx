@@ -375,7 +375,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 onAdd={handleAddHero}
                 label="添加武将..."
                 placeholder="搜索武将..."
-                heroMetadata={seasonHeroMetadata}
               />
               <TagList 
                 prefixItems={supportHero ? [supportHero] : []}
@@ -427,7 +426,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 onAdd={handleAddSkill}
                 label="添加战法..."
                 placeholder="搜索战法..."
-                skillMetadata={seasonSkillMetadata}
               />
               <TagList 
                 prefixItems={normalizedSupportSkills}
@@ -487,7 +485,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
               onAdd={(hero) => setSelectedRecHero(hero)}
               label="搜索武将..."
               placeholder="输入武将名..."
-              heroMetadata={seasonHeroMetadata}
             />
           </Box>
           {!heroRec?.result ? (
@@ -573,7 +570,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
               }}
               label="搜索战法..."
               placeholder="输入战法名..."
-              skillMetadata={seasonSkillMetadata}
             />
             {selectedRecSkills.length > 0 && (
               <Box sx={{ mt: 1 }}>

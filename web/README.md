@@ -25,7 +25,6 @@ pnpm build       # Prerendered build in build/ for Cloudflare Pages
 | `/` | Draft advisor |
 | `/analytics` | Anonymous choice statistics from telemetry |
 | `/contributors` | Contributor leaderboard (uploads closed, frozen) |
-| `/guides/yanwu` | 演武攻略 guide |
 
 ## Cloudflare setup
 

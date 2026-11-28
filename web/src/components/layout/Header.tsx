@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import QueryStatsOutlinedIcon from '@mui/icons-material/QueryStatsOutlined';
 import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
@@ -180,7 +179,6 @@ const Header = ({
       >
         <RailNavItem path="/" label="对局推荐" icon={<SportsEsportsOutlinedIcon />} currentPath={currentPath} />
         <RailNavItem path="/analytics" label="数据洞察" icon={<QueryStatsOutlinedIcon />} currentPath={currentPath} />
-        <RailNavItem path="/guides/yanwu" label="演武攻略" icon={<MenuBookOutlinedIcon />} currentPath={currentPath} />
         <RailNavItem path="/contributors" label="战报贡献榜" icon={<EmojiEventsOutlinedIcon />} currentPath={currentPath} />
       </Box>
 
@@ -230,9 +228,6 @@ const Header = ({
           </MenuItem>
           <MenuItem component={RouterLink} to="/analytics" aria-current={current('/analytics')} onClick={closeMenu}>
             <ListItemIcon><QueryStatsOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>数据洞察</ListItemText>
-          </MenuItem>
-          <MenuItem component={RouterLink} to="/guides/yanwu" aria-current={current('/guides/yanwu')} onClick={closeMenu}>
-            <ListItemIcon><MenuBookOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>演武攻略</ListItemText>
           </MenuItem>
           <MenuItem component={RouterLink} to="/contributors" aria-current={current('/contributors')} onClick={closeMenu}>
             <ListItemIcon><EmojiEventsOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>战报贡献榜</ListItemText>

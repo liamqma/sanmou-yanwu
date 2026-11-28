@@ -100,42 +100,4 @@ describe('AnalysisGrid', () => {
     expect(screen.getAllByRole('button', { name: '选择本组' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: '已选' })).toBeInTheDocument();
   });
-
-  test('shows hero and skill guide rankings without affecting unranked items', () => {
-    const { rerender } = render(
-      <AnalysisGrid
-        sets={{ set1: ['甲'], set2: ['乙'], set3: ['丙'] }}
-        selectedIndex={null}
-        onSelectSet={vi.fn()}
-        roundType="hero"
-        heroMetadata={{
-          甲: { ranking: 'S' },
-          乙: { ranking: 'A' },
-          丙: { ranking: 'B' },
-        }}
-      />
-    );
-
-    expect(screen.getByText('甲 · S档')).toBeInTheDocument();
-    expect(screen.getByText('乙 · A档')).toBeInTheDocument();
-    expect(screen.getByText('丙 · B档')).toBeInTheDocument();
-
-    rerender(
-      <AnalysisGrid
-        sets={{ set1: ['战法甲'], set2: ['战法乙'], set3: ['战法丙'] }}
-        selectedIndex={null}
-        onSelectSet={vi.fn()}
-        roundType="skill"
-        skillMetadata={{
-          战法甲: { season: 1, ranking: 'S', category: '兵刃' },
-          战法乙: { season: 1, ranking: 'B', category: '辅助' },
-          战法丙: { season: 1 },
-        }}
-      />
-    );
-
-    expect(screen.getByText('战法甲 · S档')).toBeInTheDocument();
-    expect(screen.getByText('战法乙 · B档')).toBeInTheDocument();
-    expect(screen.getByText('战法丙')).toBeInTheDocument();
-  });
 });

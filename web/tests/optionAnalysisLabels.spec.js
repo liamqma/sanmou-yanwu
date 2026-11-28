@@ -1,18 +1,13 @@
 const { test, expect } = require('@playwright/test');
-const {
-  seedGame, makeGameState,
-  heroesWithMeta, heroChipLabel, rankedSkills, skillChipLabel, anySkills,
-} = require('./helpers');
+const { seedGame, makeGameState, fixtureHeroes, anySkills } = require('./helpers');
 
-// 选项分析 (option analysis): the lineup model's verdict per offered set, and
-// the `名 · 档位` labels on candidate chips. Labels appear only inside 选项分析;
-// team chips, autocomplete and the setup form show bare names.
+// 选项分析 (option analysis): the lineup model's verdict per offered set.
 
 test.describe('选项分析', () => {
   test('desktop: all three option sets share one horizontal row', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const team = heroesWithMeta.slice(0, 4);
-    const candidates = heroesWithMeta.slice(4, 13);
+    const team = fixtureHeroes.slice(0, 4);
+    const candidates = fixtureHeroes.slice(4, 13);
 
     await seedGame(
       page,
@@ -32,8 +27,8 @@ test.describe('选项分析', () => {
 
   test('each option shows its gap to the best set and the lineup it leads to', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const team = heroesWithMeta.slice(0, 4);
-    const candidates = heroesWithMeta.slice(4, 13);
+    const team = fixtureHeroes.slice(0, 4);
+    const candidates = fixtureHeroes.slice(4, 13);
 
     await seedGame(
       page,
@@ -67,71 +62,7 @@ test.describe('选项分析', () => {
     await expect(page.getByTestId('current-roster-score')).toHaveCount(0);
     await expect(page.getByText(/单项|玩家选择概率/)).toHaveCount(0);
     await expect(page.getByRole('button', { name: '复制 AI 分析提示词' })).toHaveCount(0);
-  });
-
-  test('hero round: candidate chips show hero ranking', async ({ page }) => {
-    // 4 team heroes + 9 distinct candidate heroes (3 per option set), all with metadata.
-    const team = heroesWithMeta.slice(0, 4);
-    const candidates = heroesWithMeta.slice(4, 13);
-
-    await seedGame(
-      page,
-      makeGameState({ roundNumber: 1, heroes: team, skills: anySkills(8) }),
-      {
-        set1: candidates.slice(0, 3),
-        set2: candidates.slice(3, 6),
-        set3: candidates.slice(6, 9),
-      },
-    );
-
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
-    await expect(page.getByText('选项分析')).toBeVisible({ timeout: 15000 });
-
-    // Every candidate hero renders its labeled chip in 选项分析 (labels render
-    // nowhere else — see the scoping test below).
-    for (const hero of candidates) {
-      await expect(page.getByText(heroChipLabel(hero), { exact: true }).first()).toBeVisible();
-    }
-  });
-
-  test('skill round: ranked candidate chips show skill ranking', async ({ page }) => {
-    const team = heroesWithMeta.slice(0, 4);
-    const candidates = rankedSkills.slice(0, 9);
-
-    await seedGame(
-      page,
-      // Round 2 is a skill round (see gameLogic.getRoundType).
-      makeGameState({ roundNumber: 2, heroes: team, skills: anySkills(8) }),
-      {
-        set1: candidates.slice(0, 3),
-        set2: candidates.slice(3, 6),
-        set3: candidates.slice(6, 9),
-      },
-    );
-
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
-    await expect(page.getByText('选项分析')).toBeVisible({ timeout: 15000 });
-
-    for (const skill of candidates) {
-      await expect(page.getByText(skillChipLabel(skill), { exact: true }).first()).toBeVisible();
-    }
-  });
-
-  test('labels stay scoped to 选项分析 — team chips remain bare names', async ({ page }) => {
-    const team = heroesWithMeta.slice(0, 4);
-    const candidates = heroesWithMeta.slice(4, 13);
-
-    await seedGame(
-      page,
-      makeGameState({ roundNumber: 1, heroes: team, skills: anySkills(8) }),
-      { set1: candidates.slice(0, 3), set2: candidates.slice(3, 6), set3: candidates.slice(6, 9) },
-    );
-
-    // The current-team area shows the team heroes; they must NOT carry the label.
-    const teamHero = team[0];
-    await expect(
-      page.getByRole('img', { name: `${teamHero}武将卡面`, exact: true }).first()
-    ).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(heroChipLabel(teamHero), { exact: true })).toHaveCount(0);
+    // Neither are the guide's tiers.
+    await expect(page.getByText(/[SABCD]档/)).toHaveCount(0);
   });
 });

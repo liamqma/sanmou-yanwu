@@ -1,32 +1,32 @@
 const { test, expect } = require('@playwright/test');
 const manifest = require('../public/game-assets/manifest.json');
-const { seedGame, makeGameState, heroesWithMeta, anySkills } = require('./helpers');
+const { seedGame, makeGameState, fixtureHeroes, anySkills } = require('./helpers');
 
 const roundState = () => ({
   ...makeGameState({
     roundNumber: 7,
-    heroes: heroesWithMeta.slice(0, 9),
+    heroes: fixtureHeroes.slice(0, 9),
     skills: anySkills(18),
   }),
   round7_interstitial_dismissed: true,
 });
 
 const roundInputs = () => ({
-  set1: heroesWithMeta.slice(9, 11),
-  set2: heroesWithMeta.slice(11, 13),
-  set3: heroesWithMeta.slice(13, 15),
+  set1: fixtureHeroes.slice(9, 11),
+  set2: fixtureHeroes.slice(11, 13),
+  set3: fixtureHeroes.slice(13, 15),
 });
 
 const portraitRoundState = () => makeGameState({
   roundNumber: 1,
-  heroes: heroesWithMeta.slice(0, 4),
+  heroes: fixtureHeroes.slice(0, 4),
   skills: anySkills(8),
 });
 
 const portraitRoundInputs = () => ({
-  set1: heroesWithMeta.slice(4, 7),
-  set2: heroesWithMeta.slice(7, 10),
-  set3: heroesWithMeta.slice(10, 13),
+  set1: fixtureHeroes.slice(4, 7),
+  set2: fixtureHeroes.slice(7, 10),
+  set3: fixtureHeroes.slice(10, 13),
 });
 
 test.describe('local game-card presentation', () => {
@@ -233,7 +233,7 @@ test.describe('local game-card presentation', () => {
   });
 
   test('uses the named local fallback when a card image fails', async ({ page }) => {
-    const hero = heroesWithMeta[0];
+    const hero = fixtureHeroes[0];
     const asset = manifest.heroes[hero];
     expect(asset).toBeTruthy();
     await page.route(`**${asset.path}`, route => route.fulfill({ status: 404, body: '' }));
@@ -257,7 +257,7 @@ test.describe('local game-card presentation', () => {
       page,
       makeGameState({
         roundNumber: 1,
-        heroes: heroesWithMeta.slice(0, 4),
+        heroes: fixtureHeroes.slice(0, 4),
         skills,
       }),
     );

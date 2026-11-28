@@ -18,7 +18,6 @@ the browser to build teams and recommend heroes and skills.
 | `make export-lineup` | Export the trained model and its parity fixtures to `web/`. |
 | `make sync-yanwu-corpus` | Download and verify the pinned Yanwu corpus into `.cache/yanwu/`. |
 | `make build-telemetry EXPORT=<sql>` | Update telemetry from a D1 export. |
-| `make import-yanwu [APPLY=1]` | Check the guide workbook, or import it with `APPLY=1`. |
 | `make web` | Start the dev server on http://localhost:3000. |
 | `make test-data`, `make test-telemetry`, `make test-lineup` | Python tests. |
 
@@ -38,8 +37,6 @@ the browser to build teams and recommend heroes and skills.
 - One search serves three features: 队伍编排 (best three teams for 当前阵容),
   the three-choice recommendation (best lineup with each offered set), and the
   support pick (best lineup with each candidate card).
-- Guide data in `web/public/game-data/database.json` is attributed to 但丁与你.
-  Never publish the workbook's contact details.
 
 ## Battle data
 

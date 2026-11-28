@@ -1,7 +1,6 @@
 import type { GameState, RoundType } from '../../types/game';
 import {
   getItemsPerSet,
-  getRoundInfo,
   getRoundType,
   ROUND_NUMBERS,
   TOTAL_ROUNDS,
@@ -37,27 +36,6 @@ describe('ten-round game flow', () => {
     expect(ROUND_NUMBERS.map(getItemsPerSet)).toEqual([
       3, 3, 3, 3, 3, 3, 2, 3, 2, 3,
     ]);
-  });
-
-  test('repeats the late-game hero and skill round shapes', () => {
-    expect(getRoundInfo(7)).toMatchObject({
-      roundType: 'hero',
-      itemsPerSet: 2,
-      cycleNumber: 3,
-      roundInCycle: 1,
-    });
-    expect(getRoundInfo(9)).toMatchObject({
-      roundType: 'hero',
-      itemsPerSet: 2,
-      cycleNumber: 4,
-      roundInCycle: 1,
-    });
-    expect(getRoundInfo(10)).toMatchObject({
-      roundType: 'skill',
-      itemsPerSet: 3,
-      cycleNumber: 4,
-      roundInCycle: 2,
-    });
   });
 
   test('only marks the game complete after recording round 10', () => {

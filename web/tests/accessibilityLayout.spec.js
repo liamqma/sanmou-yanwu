@@ -2,23 +2,23 @@ const { test, expect } = require('@playwright/test');
 const {
   seedGame,
   makeGameState,
-  heroesWithMeta,
+  fixtureHeroes,
   anySkills,
 } = require('./helpers');
 
 const lateRoundState = () => ({
   ...makeGameState({
     roundNumber: 7,
-    heroes: heroesWithMeta.slice(0, 9),
+    heroes: fixtureHeroes.slice(0, 9),
     skills: anySkills(18),
   }),
   round7_interstitial_dismissed: true,
 });
 
 const lateRoundInputs = () => ({
-  set1: heroesWithMeta.slice(9, 11),
-  set2: heroesWithMeta.slice(11, 13),
-  set3: heroesWithMeta.slice(13, 15),
+  set1: fixtureHeroes.slice(9, 11),
+  set2: fixtureHeroes.slice(11, 13),
+  set3: fixtureHeroes.slice(13, 15),
 });
 
 const completedState = () => {
@@ -27,10 +27,10 @@ const completedState = () => {
   return {
     ...makeGameState({
       roundNumber: 11,
-      heroes: heroesWithMeta.slice(0, 9),
+      heroes: fixtureHeroes.slice(0, 9),
       skills: rosterSkills.slice(0, 18),
     }),
-    support_hero: heroesWithMeta[9],
+    support_hero: fixtureHeroes[9],
     // One support skill is a valid UI state and ensures read-only rendering,
     // rather than a full-support conditional, is what hides coaching controls.
     support_skills: rosterSkills.slice(18, 19),
@@ -204,7 +204,7 @@ test.describe('Accessibility and responsive layout', () => {
       page,
       makeGameState({
         roundNumber: 1,
-        heroes: heroesWithMeta.slice(0, 4),
+        heroes: fixtureHeroes.slice(0, 4),
         skills: anySkills(8),
       }),
     );
@@ -265,7 +265,7 @@ test.describe('Accessibility and responsive layout', () => {
       page,
       makeGameState({
         roundNumber: 1,
-        heroes: heroesWithMeta.slice(0, 4),
+        heroes: fixtureHeroes.slice(0, 4),
         skills: anySkills(8),
       }),
     );

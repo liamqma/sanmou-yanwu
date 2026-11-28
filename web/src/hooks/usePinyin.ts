@@ -20,42 +20,15 @@ export const toPinyin = (text: unknown): string => {
   return result;
 };
 
-type GetSearchText = (item: string) => string;
-
-/**
- * Hook for pinyin conversion and filtering
- */
+/** Pinyin conversion and filtering. */
 export const usePinyin = () => {
-  /**
-   * Filter items by query (supports both Chinese and pinyin).
-   */
-  const filterByPinyin = (
-    items: string[],
-    query: string,
-    excludeItems: string[] = [],
-    getSearchText: GetSearchText = (item) => item
-  ): string[] => {
+  /** Items whose name or pinyin contains the query. */
+  const filterByPinyin = (items: string[], query: string): string[] => {
     if (!query) return [];
-
     const lowerQuery = query.toLowerCase().trim();
-    const excludeSet = new Set(excludeItems);
-
-    return items.filter((item) => {
-      // Skip excluded items
-      if (excludeSet.has(item)) return false;
-
-      const searchText = String(getSearchText(item) || item);
-      const name = searchText.toLowerCase();
-      const py = toPinyin(searchText);
-
-      // Match if query is in name or pinyin
-      return (
-        name.includes(lowerQuery) ||
-        py.includes(lowerQuery) ||
-        name.startsWith(lowerQuery) ||
-        py.startsWith(lowerQuery)
-      );
-    });
+    return items.filter(
+      (item) => item.toLowerCase().includes(lowerQuery) || toPinyin(item).includes(lowerQuery)
+    );
   };
 
   return { toPinyin, filterByPinyin };

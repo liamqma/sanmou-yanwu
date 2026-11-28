@@ -41,7 +41,6 @@ function App({ databaseItems, routeComponents }: AppProps) {
   const {
     Analytics,
     Contributors,
-    YanwuGuide,
     NotFound,
   } = routeComponents;
   const routeFallback = (
@@ -64,7 +63,6 @@ function App({ databaseItems, routeComponents }: AppProps) {
                 <Route path="/" element={<GameAdvisor />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/contributors" element={<Contributors />} />
-                <Route path="/guides/yanwu" element={<YanwuGuide />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <HydrationCurtainDismissal />
