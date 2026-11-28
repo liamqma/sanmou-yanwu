@@ -46,7 +46,7 @@ sync-yanwu-corpus:
 	$(PY) data/sync_yanwu_corpus.py --manifest "$(YANWU_MANIFEST)" --cache-dir "$(YANWU_CACHE_DIR)"
 
 train-lineup: sync-yanwu-corpus
-	uv run --group neural python -m data.lineup_net --final --seeds 43
+	uv run --group neural python -m data.lineup_net --final --seeds 43 --group-weight 0.03
 
 export-lineup:
 	uv run --group neural python -m data.export_lineup_model
