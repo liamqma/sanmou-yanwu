@@ -1,0 +1,144 @@
+{
+  "1": [
+    {
+      "name": "吴国太",
+      "skills": [
+        "凤仪淑慎",
+        "折冲御侮",
+        "天下骁锐"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        4,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "折冲御侮"
+      ]
+    },
+    {
+      "name": "张春华",
+      "skills": [
+        "荼蘼心计",
+        "暗渡阴平",
+        "同舟共济"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "运智铺谋",
+        "谋而后动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "谋而后动"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "袁术",
+      "skills": [
+        "僭号天子",
+        "步步为营",
+        "同舟共济"
+      ],
+      "red": 5,
+      "skillRed": [
+        3,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "如沐春风",
+        "忘私相助"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "如沐春风"
+      ]
+    },
+    {
+      "name": "朱儁",
+      "skills": [
+        "围师必阙",
+        "潜师袭远",
+        "潜龙在渊"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "锥形阵"
+    }
+  },
+  "match": {
+    "stage": "跨州淘汰赛",
+    "region": "跨州",
+    "round": "1/8决赛",
+    "series": "辛组",
+    "seriesId": "跨州淘汰赛|跨州|1/8决赛|辛组|1795867801",
+    "game": 1,
+    "gameId": "1795867801",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10568056990",
+        "name": "長林丨凌渊劍",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10424064665",
+        "name": "茶丨南南自语",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10395634060016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

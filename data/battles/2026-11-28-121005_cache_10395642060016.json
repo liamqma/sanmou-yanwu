@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "断敌粮道",
+        "横征暴敛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "贾诩",
+      "skills": [
+        "诡道玄机",
+        "筹策夺锋",
+        "潜龙在渊"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "暗渡阴平",
+        "恩威并行"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "夏侯惇",
+      "skills": [
+        "刚烈",
+        "横征暴敛",
+        "忘私相助"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "程昱",
+      "skills": [
+        "勇冠贲育",
+        "明其虚实",
+        "上智为间"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "蒋钦2",
+      "skills": [
+        "横江破阵",
+        "烈火焚营",
+        "伏兵四起"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "跨州淘汰赛",
+    "region": "跨州",
+    "round": "1/8决赛",
+    "series": "己组",
+    "seriesId": "跨州淘汰赛|跨州|1/8决赛|己组|1795867801",
+    "game": 3,
+    "gameId": "1795867804",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10300066444",
+        "name": "死鬼屮",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10063068347",
+        "name": "能力大责任小",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10395642060016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

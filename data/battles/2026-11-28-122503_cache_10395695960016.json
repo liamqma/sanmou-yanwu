@@ -1,0 +1,143 @@
+{
+  "1": [
+    {
+      "name": "乐进",
+      "skills": [
+        "每战先登",
+        "无难之志",
+        "战八方"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "天下骁锐",
+        "瞋目横矛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "吕布",
+      "skills": [
+        "骁勇无前",
+        "横扫千军",
+        "铁骑横冲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        3
+      ],
+      "support": false,
+      "supportSkills": [
+        "铁骑横冲"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "未雨绸缪",
+        "奇正相生"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "知人善任",
+        "断敌粮道"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "避其锐气",
+        "同舟共济"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "避其锐气"
+      ]
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "偃月阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "跨州淘汰赛",
+    "region": "跨州",
+    "round": "1/4决赛",
+    "series": "丙丁组",
+    "seriesId": "跨州淘汰赛|跨州|1/4决赛|丙丁组|1795868701",
+    "game": 2,
+    "gameId": "1795868703",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10024060318",
+        "name": "报社丨大帅比",
+        "union": "仗剑御长风"
+      },
+      "2": {
+        "id": "10761060294",
+        "name": "无极丨陈晚饭",
+        "union": "糖心传媒"
+      }
+    },
+    "battleIds": [
+      "10395695960016",
+      "10395696460016"
+    ],
+    "mergedDrawCount": 1
+  }
+}
