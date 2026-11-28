@@ -141,12 +141,13 @@ const AnalysisGrid = ({
           minWidth: 0,
           p: 1.25,
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 11fr) minmax(0, 9fr)', md: 'minmax(0, 1fr)' },
+          // A phone lays a set out as a row; anything wider stands the three sets side by side.
+          gridTemplateColumns: { xs: 'minmax(0, min(55%, 200px)) minmax(0, 1fr)', sm: 'minmax(0, 1fr)' },
           gridTemplateAreas: {
             xs: '"head action" "cards verdict" "details details"',
-            md: '"head" "cards" "verdict" "details" "action"',
+            sm: '"head" "cards" "verdict" "details" "action"',
           },
-          gridTemplateRows: { md: 'auto auto auto 1fr auto' },
+          gridTemplateRows: { sm: 'auto auto auto 1fr auto' },
           columnGap: 1.25,
           rowGap: 0.75,
           border: '1.5px solid',
@@ -176,7 +177,7 @@ const AnalysisGrid = ({
             display: 'grid',
             gridTemplateColumns: `repeat(${itemsPerSet}, minmax(0, 1fr))`,
             gap: 0.75,
-            maxWidth: { md: 260 },
+            maxWidth: { sm: 260 },
             width: '100%',
             justifySelf: 'center',
           }}
@@ -214,7 +215,7 @@ const AnalysisGrid = ({
           })}
         </Box>
 
-        <Box sx={{ gridArea: 'verdict', alignSelf: 'center', minWidth: 0, textAlign: { md: 'center' } }}>
+        <Box sx={{ gridArea: 'verdict', alignSelf: 'center', minWidth: 0, textAlign: { sm: 'center' } }}>
           {option && (
             <>
               <Typography
@@ -314,7 +315,7 @@ const AnalysisGrid = ({
             size="small"
             onClick={() => onSelectSet(index)}
             startIcon={isSelected ? <CheckCircleIcon /> : undefined}
-            sx={{ gridArea: 'action', minHeight: { xs: 32, md: 40 }, alignSelf: 'center' }}
+            sx={{ gridArea: 'action', minHeight: { xs: 32, sm: 40 }, alignSelf: 'center' }}
           >
             {isSelected ? '已选' : '选择本组'}
           </Button>
@@ -369,7 +370,7 @@ const AnalysisGrid = ({
         data-testid="three-option-grid"
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
           gap: 1,
           alignItems: 'stretch',
         }}
