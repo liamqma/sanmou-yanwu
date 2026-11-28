@@ -270,31 +270,30 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
 
   /** One ranked candidate in a support dialog. */
   const candidateRow = (name: string, gain: number, selected: boolean, onClick: () => void) => (
-    <ButtonBase
-      key={name}
-      component="li"
-      onClick={onClick}
-      aria-pressed={selected}
-      sx={{
-        display: 'flex',
-        width: '100%',
-        px: 1,
-        py: 0.5,
-        mb: 0.5,
-        justifyContent: 'space-between',
-        gap: 1,
-        border: '1.5px solid',
-        borderColor: selected ? 'primary.main' : 'divider',
-        borderRadius: '8px',
-        bgcolor: selected ? 'action.selected' : 'transparent',
-        '&:hover': { bgcolor: 'action.hover' },
-      }}
-    >
-      <Typography component="span" data-testid="support-candidate" sx={{ fontWeight: 700 }}>{name}</Typography>
-      <Typography component="span" variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-        阵容评分 {signed(gain)}
-      </Typography>
-    </ButtonBase>
+    <Box component="li" key={name} sx={{ listStyle: 'none', mb: 0.5 }}>
+      <ButtonBase
+        onClick={onClick}
+        aria-pressed={selected}
+        sx={{
+          display: 'flex',
+          width: '100%',
+          px: 1,
+          py: 0.5,
+          justifyContent: 'space-between',
+          gap: 1,
+          border: '1.5px solid',
+          borderColor: selected ? 'primary.main' : 'divider',
+          borderRadius: '8px',
+          bgcolor: selected ? 'action.selected' : 'transparent',
+          '&:hover': { bgcolor: 'action.hover' },
+        }}
+      >
+        <Typography component="span" data-testid="support-candidate" sx={{ fontWeight: 700 }}>{name}</Typography>
+        <Typography component="span" variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          阵容评分 {signed(gain)}
+        </Typography>
+      </ButtonBase>
+    </Box>
   );
 
   return (

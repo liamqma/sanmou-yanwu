@@ -51,6 +51,16 @@ describe('CardSearch', () => {
     expect(input).toHaveValue('');
   });
 
+  test('Escape clears the box', () => {
+    const { input } = search();
+
+    fireEvent.change(input, { target: { value: 'gy' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
   test('says when nothing matches', () => {
     const { input, onPick } = search();
 

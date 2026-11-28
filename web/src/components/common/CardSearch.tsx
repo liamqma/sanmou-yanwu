@@ -48,6 +48,9 @@ const CardSearch = ({
       disabled,
       autoHighlight: true,
       clearOnBlur: false,
+      onClose: (_event, reason) => {
+        if (reason === 'escape') setQuery('');
+      },
       filterOptions: (options, state) =>
         filterByPinyin(options, state.inputValue).slice(0, RESULT_LIMIT),
       onInputChange: (_event, value, reason) => {

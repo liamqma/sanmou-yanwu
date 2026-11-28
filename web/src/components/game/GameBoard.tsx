@@ -763,7 +763,6 @@ const GameBoard = () => {
               availableItems={availableItems}
               onUpdateSet={handleUpdateSet}
               itemsPerSet={itemsPerSet}
-              disabled={loading}
               focusSearch={continuedRef.current}
               actions={
                 <Button

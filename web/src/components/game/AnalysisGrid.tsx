@@ -24,7 +24,6 @@ interface AnalysisGridProps {
   availableItems?: string[];
   onUpdateSet?: (setName: SetName, items: string[]) => void;
   itemsPerSet?: number;
-  disabled?: boolean;
   actions?: ReactNode;
   /** Put the keyboard in the search box when the round opens (not on touch screens). */
   focusSearch?: boolean;
@@ -51,7 +50,6 @@ const AnalysisGrid = ({
   availableItems = [],
   onUpdateSet,
   itemsPerSet = 3,
-  disabled = false,
   actions,
   focusSearch = false,
 }: AnalysisGridProps) => {
@@ -342,7 +340,6 @@ const AnalysisGrid = ({
             onPick={handlePick}
             label={`输入${noun}名或拼音搜索${noun}`}
             placeholder="名字、拼音或首字母"
-            disabled={disabled}
             inputRef={searchRef}
             target={
               (
