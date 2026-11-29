@@ -8,12 +8,10 @@ import GameCardArt from './GameCardArt';
 import type { GameAssetKind } from '../../gameAssets';
 import { filterByPinyin } from '../../utils/pinyin';
 
-/** A phone shows one row of matches, so the panel stays above the keyboard. */
 const RESULT_LIMIT = { phone: 5, wide: 10 };
 
 type PopperModifier = NonNullable<PopperProps['modifiers']>[number];
 
-/** Keeps the floating panel as wide as the search box. */
 const sameWidth: PopperModifier = {
   name: 'sameWidth',
   enabled: true,
@@ -26,24 +24,16 @@ const sameWidth: PopperModifier = {
 const POPPER_MODIFIERS: PopperModifier[] = [sameWidth, { name: 'offset', options: { offset: [0, 6] } }];
 
 interface CardSearchProps {
-  /** Cards that can be picked, most likely first. */
   items: string[];
   kind: GameAssetKind;
   onPick: (name: string) => void;
-  /** Accessible name of the input. */
   label: string;
   placeholder?: string;
   disabled?: boolean;
-  /** Where the next pick goes, shown before the input. */
   target?: ReactNode;
   inputRef?: Ref<HTMLInputElement>;
 }
 
-/**
- * One search box for a run of picks: type a name, its pinyin or its initials,
- * then tap a card or press Enter. The box clears and keeps focus for the next.
- * The matches float over the page, so nothing below the box moves.
- */
 const CardSearch = ({
   items,
   kind,
@@ -119,7 +109,6 @@ const CardSearch = ({
             onFocus: (event) => {
               setFocused(true);
               inputProps.onFocus?.(event as FocusEvent<HTMLInputElement>);
-              // On a touch screen, lift the box so its matches clear the keyboard.
               if (
                 anchor &&
                 window.matchMedia?.('(pointer: coarse)').matches &&

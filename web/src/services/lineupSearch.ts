@@ -1,8 +1,3 @@
-/**
- * Lineup search on top of the neural team scorer. Mirrors the fast search
- * (`Guide`, `search`, `fill`, `pick`, `deepen`, `support`) in
- * `data/lineup_net.py`; keep the two in step.
- */
 import { LineupScorer, MASK, type TeamTables, type TeamValue } from './lineupModel';
 
 export type CardKind = 'hero' | 'skill';
@@ -10,16 +5,13 @@ export type CardKind = 'hero' | 'skill';
 const EMPTY = 0;
 const HERO_SLOTS = 9;
 const SKILL_SLOTS = 18;
-/** Moves scored exactly per round, and how many estimated-best moves to try before stopping. */
 const TOP = 8;
 const PATIENCE = 32;
 const START_GROUPS = 150;
-/** Above this many heroes the start enumeration is skipped; real pools stay far below it. */
 const START_HEROES = 30;
 const TEAM_CACHE = 200_000;
 const WISH_CACHE = 500;
 
-/** Code-point order, the order Python sorts names in. */
 export const compareNames = (a: string, b: string): number => {
   const length = Math.min(a.length, b.length);
   for (let i = 0; i < length; i++) {
@@ -34,7 +26,6 @@ export const compareNames = (a: string, b: string): number => {
   return a.length - b.length;
 };
 
-/** Card ids of one kind: 0 is the empty slot, then the model's cards, then cards it has never seen. */
 class Names {
   readonly names = [''];
   readonly vocab = [MASK];
@@ -82,7 +73,6 @@ interface Move {
   hero: boolean;
   p: number;
   q: number;
-  /** A hero move that takes the hero's two skills along. */
   block: boolean;
 }
 
@@ -91,7 +81,6 @@ interface Fixed {
   skills: boolean[];
 }
 
-/** A searched placement: 9 hero slots and 18 skill slots (three per team), then the bench. */
 export interface Lineup {
   score: number;
   heroes: number[];
@@ -99,11 +88,8 @@ export interface Lineup {
 }
 
 export interface TeamView {
-  /** Three names, '' for an empty slot. */
   heroes: string[];
-  /** Two names per hero, '' for an empty slot. */
   skills: string[];
-  /** Mean predicted win rate against common teams; null for a team without cards. */
   strength: number | null;
 }
 
@@ -118,10 +104,8 @@ export interface RankedCards {
 }
 
 export interface SupportResult {
-  /** Score of the pool before any support card. */
   base: number;
   single: RankedCards[];
-  /** Best pairs, when two cards were asked for. */
   pairs: RankedCards[];
 }
 
@@ -172,7 +156,6 @@ function apply({ hero, p, q, block }: Move, h: number[], s: number[]): State {
   return [heroes, skills];
 }
 
-/** Would the move leave a skill in a slot that has no hero? */
 function orphans({ hero, p, q, block }: Move, h: number[], s: number[]): boolean {
   if (!hero) {
     return (
@@ -186,7 +169,6 @@ function orphans({ hero, p, q, block }: Move, h: number[], s: number[]): boolean
   );
 }
 
-/** Skills in slots without a hero go to the bench. */
 function carriedOnly(h: number[], s: number[]): State {
   const skills = s.slice();
   for (let p = 0; p < SKILL_SLOTS; p++) {
@@ -198,10 +180,6 @@ function carriedOnly(h: number[], s: number[]): State {
   return [h.slice(), skills];
 }
 
-/**
- * New cards fill empty slots first and go to the bench otherwise. With
- * `carried`, a skill only fills a slot whose hero is present.
- */
 function addCards(h: number[], s: number[], cards: number[], kind: CardKind, carried = false): State {
   const heroes = h.slice();
   const skills = s.slice();
@@ -251,7 +229,6 @@ export class LineupEngine {
     return this.scorer.meta.version;
   }
 
-  /** Names the model has never seen; they are scored as one generic unknown card. */
   unknown(heroes: string[], skills: string[]): { heroes: string[]; skills: string[] } {
     return {
       heroes: heroes.filter((name) => name !== '' && !this.heroes.known(name)),
@@ -267,7 +244,6 @@ export class LineupEngine {
     return [...new Set(names.map((name) => this.skills.id(name)))].filter((id) => id !== EMPTY);
   }
 
-  /** The team's cards in canonical order: heroes by name, each with its two skills by name. */
   private teamKey(h: number[], s: number[], team: number): string {
     const heroRank = this.heroes.rank;
     const skillRank = this.skills.rank;
@@ -307,7 +283,6 @@ export class LineupEngine {
     );
   }
 
-  /** Estimated gain of each move from the model's own conditional distributions. */
   private gains(h: number[], s: number[], options: Move[]): Float64Array {
     const heroVocab = this.heroes.vocab;
     const skillVocab = this.skills.vocab;
@@ -318,7 +293,6 @@ export class LineupEngine {
         ...s.slice(6 * team, 6 * team + 6).map((id) => skillVocab[id]),
       ])
     );
-    // Swap the cards at two slots of different teams, each read from that slot's table.
     const swap = (
       kind: 'one' | 'block',
       tx: number, sx: number, cx: number,
@@ -386,10 +360,6 @@ export class LineupEngine {
     return wishes;
   }
 
-  /**
-   * Starting placements from the model: the best ways to split the heroes into
-   * three teams by a heroes-only score, each with skills dealt greedily.
-   */
   private starts(heroes: number[], skills: number[], count: number, carried: boolean): State[] {
     const heroRank = this.heroes.rank;
     const pool = heroes.filter((id) => id !== EMPTY).sort((a, b) => heroRank[a] - heroRank[b]);
@@ -461,12 +431,6 @@ export class LineupEngine {
     });
   }
 
-  /**
-   * Hill climbing from model-built starts (or from `starts` only, when `fixed`
-   * slots must keep their cards). Each step scores the estimated-best moves
-   * exactly. With `carried`, every skill needs a hero: surplus skills stay on
-   * the bench instead of waiting in a slot without one.
-   */
   private search(
     poolHeroes: number[],
     poolSkills: number[],
@@ -539,7 +503,6 @@ export class LineupEngine {
     };
   }
 
-  /** Best three teams for a pool; every placed skill is carried by a hero. */
   lineup(heroes: string[], skills: string[], restarts = 18, onProgress?: () => void): LineupView {
     return this.view(
       this.search(this.heroIds(heroes), this.skillIds(skills), restarts, {
@@ -549,10 +512,6 @@ export class LineupEngine {
     );
   }
 
-  /**
-   * Keep every card already placed in the layout (9 hero slots, 18 skill
-   * slots, '' for empty) and fill the empty slots from the rest of the pool.
-   */
   fill(
     layoutHeroes: string[],
     layoutSkills: string[],
@@ -581,7 +540,6 @@ export class LineupEngine {
     );
   }
 
-  /** Strength of each team of a layout as it stands. */
   evaluate(layoutHeroes: string[], layoutSkills: string[]): (number | null)[] {
     const heroes = layoutHeroes.map((name) => this.heroes.id(name));
     const skills = layoutSkills.map((name) => this.skills.id(name));
@@ -615,11 +573,6 @@ export class LineupEngine {
     return { first, deepened };
   }
 
-  /**
-   * Three-choice: the best lineup of the pool with each offered set added.
-   * `first` starts from the pool's own best lineup; `deepened` also searches
-   * each enlarged pool from scratch and keeps the better result.
-   */
   pick(
     heroes: string[],
     skills: string[],
@@ -642,10 +595,6 @@ export class LineupEngine {
     return { first: first.map((found) => this.view(found)), deepened: deepened.map((found) => this.view(found)) };
   }
 
-  /**
-   * Support pick: rank every candidate by the best lineup of the pool with it
-   * added, then pairs of the leading candidates when two cards are wanted.
-   */
   support(
     heroes: string[],
     skills: string[],

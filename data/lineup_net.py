@@ -24,14 +24,12 @@ from torch.nn import functional as F
 
 @dataclass(frozen=True)
 class Roster:
-    """一名玩家在一场比赛里上阵的九名武将和十八个战法。"""
     heroes: tuple[str, ...]
     skills: tuple[str, ...]
     teams: tuple[int, ...]
     owners: tuple[int, ...]
 
     def fingerprint(self):
-        # 忽略队序和列表顺序。
         return json.dumps(sorted(
             sorted((hero, sorted(s for s, o in zip(self.skills, self.owners) if o == i))
                    for i, hero in enumerate(self.heroes) if self.teams[i] == team)
@@ -45,9 +43,6 @@ class Game:
     rosters: tuple[Roster, Roster]
     winner: int
     team_winners: tuple[int, ...] | None = None
-
-# 队伍：((武将, (战法, 战法)), ...)，三名武将按名字排序；自带战法由武将决定，不单独建模。
-
 
 def team_of(side):
     if len(side) != 3 or any(len(h["skills"]) != 3 for h in side):
@@ -67,11 +62,10 @@ def roster_teams(roster):
     return tuple(teams)
 
 
-PLAYERS = {}    # (系列, 比赛) -> 两名玩家的 ID，顺序与 Game.rosters 相同
+PLAYERS = {}
 
 
 def load_games(directory):
-    """带比赛关联的战报按（系列, 比赛）合成完整的三队对局。"""
     groups = defaultdict(list)
     for path in sorted(Path(directory).glob("*.json")):
         raw = json.loads(path.read_text())
@@ -130,7 +124,6 @@ def load_games(directory):
 
 
 def split_series(games, seed, fraction=0.2):
-    """按系列划分：同一系列、或阵容相同的比赛留在同一侧。"""
     if not 0 < fraction < 1:
         raise ValueError("Validation fraction must be between zero and one")
     parent = list(range(len(games)))
@@ -174,17 +167,12 @@ def split_series(games, seed, fraction=0.2):
 
 
 def canonical(roster):
-    """三队按内容排序，同一套阵容换队序后得到同一个 roster_teams。"""
     order = sorted(zip(roster_teams(roster), sorted(set(roster.teams))))
     rank = {old: new for new, (_, old) in enumerate(order)}
     return replace(roster, teams=tuple(rank[t] for t in roster.teams))
 
 
 def split_games(games, seed, fraction=0.2, mode=None):
-    """留出验证玩家的全部阵容，训练一侧只剩其他玩家的阵容。
-
-    mode（或环境变量 LINEUP_SPLIT）：time:日期 留出该日期起的比赛；legacy 为旧的按系列划分。
-    """
     mode = mode or os.environ.get("LINEUP_SPLIT", "player")
     if mode == "legacy":
         return split_series(games, seed, fraction)
@@ -225,7 +213,6 @@ def battle_time(raw):
 
 
 def load_battles(directories, external_rows=()):
-    """全部单场战报（含带比赛关联的），按（对阵, 胜方）去重。"""
     battles, seen = [], set()
 
     def rows():
@@ -245,7 +232,6 @@ def load_battles(directories, external_rows=()):
         if key in seen:
             continue
         seen.add(key)
-        # 第四项：（赛季, 是否来自分组比赛, 时间戳或 None）。
         battles.append((a, b, winner, (raw.get("season"), "match" in raw, battle_time(raw))))
     return battles
 
@@ -260,9 +246,9 @@ def load_external(args):
 
 
 MASK = 1
-EMPTY = ""      # 卡池不满时的空位：对模型来说就是一张被遮住、还不知道的卡
-MEMO_ROWS = 100_000     # 打分器最多留这么多前缀行，超过就清空重来
-FORWARD_ROWS = 2048     # 一次前向的行数上限
+EMPTY = ""
+MEMO_ROWS = 100_000
+FORWARD_ROWS = 2048
 
 
 class Vocab:
@@ -302,7 +288,6 @@ class TeamNet(nn.Module):
     def states(self, h, s):
         slot = self.slot.weight
         hero = self.hero(h)
-        # 战法 token 带上携带者的信息；除此之外没有任何人工特征。
         skill = self.skill(s) + self.carrier(hero).unsqueeze(2) + slot[None, :, None]
         x = torch.cat([self.cls.expand(len(h), 1, -1), hero + slot, skill.flatten(1, 2)], 1)
         return self.norm(self.encoder(self.drop(x)))
@@ -311,7 +296,6 @@ class TeamNet(nn.Module):
         return self.states(h, s)[:, 0]
 
     def predict(self, h, s):
-        """被遮住的位置上，对全部武将/战法的 logits（输出层与嵌入共享权重）。"""
         x = self.states(h, s)
         heroes = x[:, 1:4] @ self.hero.weight.T + self.hero_bias
         skills = x[:, 4:] @ self.skill.weight.T + self.skill_bias
@@ -323,7 +307,6 @@ class TeamNet(nn.Module):
         return (self.strength(za) - self.strength(zb)).squeeze(-1) + (one(za, zb) - one(zb, za)) / 2
 
     def versus(self, zb):
-        """对一组固定的对手，返回 za (n, w) -> win_logit (n, 对手数) 的函数；只与对手有关的部分提前算好。"""
         first, act, last = self.matchup
         wx, wy, wxy = first.weight.split(first.out_features, 1)
         pair = (wxy[None] * zb[:, None]).flatten(0, 1)
@@ -343,7 +326,6 @@ def tensors(*arrays):
 
 
 def shuffle_slots(h, s, rng):
-    """队内顺序没有含义：随机换位，战法跟着武将走。"""
     order = np.argsort(rng.random(h.shape), axis=1)
     h = np.take_along_axis(h, order, 1)
     s = np.take_along_axis(s, order[:, :, None], 1)
@@ -352,7 +334,6 @@ def shuffle_slots(h, s, rng):
 
 
 def reveal_orders(count, rng=None):
-    """先按某个顺序揭开三名武将，再揭开六个战法；第一种顺序固定，其余随机。"""
     orders = [np.arange(9)]
     for _ in range(count - 1):
         orders.append(np.concatenate([rng.permutation(3), 3 + rng.permutation(6)]))
@@ -360,7 +341,6 @@ def reveal_orders(count, rng=None):
 
 
 def sample_masks(n, rng):
-    """一半随机遮任意几张，一半遮住某个揭开顺序的后半段（与打分时的输入一致）。"""
     rank = np.argsort(rng.random((n, 9)), axis=1)
     structured = rng.random(n) < 0.5
     hero_first = np.concatenate([np.argsort(rng.random((n, 3)), 1),
@@ -373,8 +353,6 @@ def sample_masks(n, rng):
 
 
 def joint_log_likelihood(model, h, s, orders):
-    """log P(队伍)：按顺序逐张揭开，每张卡在“只看到已揭开的卡”时的 log 概率之和。
-    空位始终遮着，也不计分。"""
     th, ts = tensors(h, s)
     present = torch.from_numpy(np.concatenate([h, s.reshape(len(h), 6)], 1) != MASK)
     total = torch.zeros(len(h))
@@ -397,7 +375,6 @@ def joint_log_likelihood(model, h, s, orders):
 
 
 def single_moves():
-    """满编名单上 search() 的全部单步动作，写成位置置换：(198, 9) 武将位、(198, 18) 战法位。"""
     h0, s0, out = np.arange(9), np.arange(18), []
     for p in range(9):
         for q in range(p + 1, 9):
@@ -405,7 +382,7 @@ def single_moves():
                 h, s = h0.copy(), s0.copy()
                 h[[p, q]] = q, p
                 s[[2 * p, 2 * p + 1, 2 * q, 2 * q + 1]] = 2 * q, 2 * q + 1, 2 * p, 2 * p + 1
-                out += [(h, s0), (h, s)]      # 只换武将（战法留在原位）；连同战法一起换
+                out += [(h, s0), (h, s)]
     for p in range(18):
         for q in range(p + 1, 18):
             if p // 2 != q // 2:
@@ -416,8 +393,6 @@ def single_moves():
 
 
 def team_log_likelihood(model, h, s, chunk=2048):
-    """可导的 log P(队伍)，数值上等于 joint_log_likelihood 的固定顺序（搜索打分用的那一种）：
-    第 k 步只看到前 k 张卡，空位一直遮着也不计分。多支队伍共有的（输入, 位置, 目标）只前向一次。"""
     out = []
     for start in range(0, len(h), chunk):
         cards = np.concatenate([h[start:start + chunk], s[start:start + chunk].reshape(-1, 6)], 1)
@@ -441,10 +416,7 @@ def team_log_likelihood(model, h, s, chunk=2048):
 
 
 def lineup_log_likelihood(model, h, s):
-    """若干摆法（h (..., 9)、s (..., 18)，每三名武将一队）的三队 log P 之和；相同的队伍只算一次。
-    同时返回每个摆法排序后的三个队伍编号：编号相同就是同一个摆法（整队换位也算相同）。"""
     th, ts = h.reshape(-1, 3), np.sort(s.reshape(-1, 3, 2), 2)
-    # 与 canon() 同序：按（武将, 战法对）排。词表按名字排序、空位的 id 最小，所以比 id 就是比名字。
     order = np.lexsort((ts[:, :, 1], ts[:, :, 0], th), 1)
     rows = np.concatenate([np.take_along_axis(th, order, 1),
                            np.take_along_axis(ts, order[:, :, None], 1).reshape(-1, 6)], 1)
@@ -455,44 +427,34 @@ def lineup_log_likelihood(model, h, s):
 
 
 class LineupRanker:
-    """分组排序损失：同一名玩家的 27 张卡，他实际的摆法要比邻近摆法得分高（对候选做 softmax）。
-    分数就是搜索比较的三队 log P 之和。卡相同时出场率先验是常数，不必加；强度项来自另一份
-    权重（胜负头），加进来会让胜负头去学“玩家怎么摆”而不是“谁赢”，所以也不加。"""
-
     def __init__(self, rosters, vocab, dev, args, seed):
         h, s = vocab.encode([t for r in rosters for t in r])
         self.cards = [h.reshape(-1, 9), s.reshape(-1, 18)]
         assert min(x.min() for x in self.cards) > MASK
         self.fit, self.dev = np.flatnonzero(~dev), np.flatnonzero(dev)
         self.moves = single_moves()
-        self.logq = np.zeros((len(rosters), len(self.moves[0])))      # 单步邻居的抽样权重（对数）
+        self.logq = np.zeros((len(rosters), len(self.moves[0])))
         self.args, self.rng = args, np.random.default_rng([seed, 1])
 
     def loss(self, model):
         a, n = self.args, min(self.args.group_rosters, len(self.fit))
         pick = self.rng.choice(self.fit, size=n, replace=False)
-        # 每份名单随机藏掉一部分卡，当作还没拿到的空位（选卡阶段就是这种局面）：
-        # 同一份名单每次比的东西都不一样，模型没法靠背下整支队伍过关。
         rate = self.rng.uniform(0, a.group_hide, (n, 1))
         cards = [np.where(self.rng.random((n, x.shape[1])) < rate, MASK, x[pick])
                  for x in self.cards]
-        # 按权重不放回地抽 K 个单步邻居（Gumbel top-k）；空位换空位的不抽。
         idle = np.logical_and(*((x[:, m] == x[:, None]).all(2) for x, m in zip(cards, self.moves)))
         weight = np.where(idle, -np.inf, self.logq[pick]) + self.rng.gumbel(size=idle.shape)
         move = np.argsort(-weight, 1)[:, :a.group_negatives]
         value, ids = lineup_log_likelihood(model, *(
             np.concatenate([x[:, None], np.take_along_axis(x[:, None], m[move], 2)], 1)
             for x, m in zip(cards, self.moves)))
-        same = torch.from_numpy((ids == ids[:, :1]).all(-1))      # 与真实摆法相同（含整队换位）的不算负例
+        same = torch.from_numpy((ids == ids[:, :1]).all(-1))
         same[:, 0] = False
         return F.cross_entropy(value.masked_fill(same, float("-inf")) / a.group_temperature,
                                torch.zeros(n, dtype=torch.long))
 
     @torch.inference_mode()
     def mine(self, model):
-        """无梯度地给每份名单的全部单步邻居打分，更新抽样权重：一半按当前模型的偏好
-        （它越觉得好的错误摆法越常被抽到），一半均匀。
-        返回拟合名单、验证名单上“真实摆法对全部单步邻居”的损失。"""
         value, _ = lineup_log_likelihood(model, *(
             np.concatenate([x[:, None], x[:, m]], 1) for x, m in zip(self.cards, self.moves)))
         value = value / self.args.group_temperature
@@ -508,7 +470,6 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
     vocab = Vocab(teams)
     th, ts = vocab.encode(teams)
     weight = np.array([1 + math.log2(teams_count[t]) for t in teams])
-    # 赛季衰减：每早一个赛季，抽样权重乘一次 season_decay（1 表示不衰减）。
     decay = getattr(args, "season_decay", 1.0)
     season = {}
     for a, b, _, (s, *_) in battles:
@@ -528,7 +489,6 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
     b_fit = np.flatnonzero(~b_dev)
     ranker, history = None, []
     if len(rosters) and args.group_weight > 0:
-        # 含验证队伍的名单不进排序损失（否则 dev_fill 不再是留出指标），只用来监控。
         roster_dev = np.array([any(index[t] in dev_set for t in r) for r in rosters])
         if not roster_dev.all():
             ranker = LineupRanker(rosters, vocab, roster_dev, args, seed)
@@ -553,13 +513,10 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
         return fill, win
 
     def hide_unknown(h, s):
-        # 少量卡换成 <UNK>，让没见过的卡有一个中性表示。
         return (np.where(rng.random(h.shape) < args.unknown_rate, 0, h),
                 np.where(rng.random(s.shape) < args.unknown_rate, 0, s))
 
-    # 搭配和胜负两个目标过拟合的时间点不同，各自保留验证最优的权重。
     def partly_hidden(h, s):
-        # 一半的样本遮掉若干张卡：胜负头学会给没配齐的队伍估强度。
         h, s = hide_unknown(h, s)
         mh, ms = sample_masks(len(h), rng)
         use = rng.random(len(h)) < 0.5
@@ -577,7 +534,6 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
             uh, us = hide_unknown(h, s)
             heroes, skills = model.predict(*tensors(np.where(mh, MASK, uh), np.where(ms, MASK, us)))
             tmh, tms, yh, ys = tensors(mh, ms, h, s)
-            # 每个样本按被遮张数取平均，各种遮挡数量权重相同。
             share = torch.from_numpy(1 / (mh.sum(1) + ms.sum((1, 2)))).float()
             loss = ((F.cross_entropy(heroes[tmh], yh[tmh], reduction="none")
                      * share[:, None].expand(-1, 3)[tmh]).sum()
@@ -622,16 +578,14 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
     judge.eval()
     info = {"fill_epoch": best["fill"][2], "win_epoch": best["win"][2],
             "dev_fill": best["fill"][0], "dev_win": best["win"][0]}
-    if ranker:      # history：[轮次, 拟合名单, 验证名单] 上真实摆法对全部单步邻居的损失
+    if ranker:
         info["group"] = {"rosters": len(ranker.fit), "dev_rosters": len(ranker.dev),
                          "history": history}
     return model, judge, vocab, info
 
 
 class NeuralScorer:
-    """队伍分 = log P(队伍) − prior_weight × Σ log(各卡出场率)
-    + strength_weight × 对参考对手平均胜率的 logit。"""
-    guide = None      # 设成 Guide 后，search 走快速搜索
+    guide = None
 
     def __init__(self, model, vocab, teams_count, judge=None, references=(), strength_weight=0.0,
                  prior_weight=1.0):
@@ -640,7 +594,6 @@ class NeuralScorer:
         self.prior_weight = prior_weight
         self.out_weight = torch.cat([model.hero.weight, model.skill.weight]).detach()
         self.out_bias = torch.cat([model.hero_bias, model.skill_bias]).detach()
-        # 前缀行（已揭开的卡 + 步骤）-> table 里的行号；每行是该位置的隐藏向量和归一化常数。
         self.memo, self.used = {}, 0
         self.table = torch.empty(0, self.out_weight.shape[1] + 1)
         hero, skill = np.ones(len(vocab.heroes)), np.ones(len(vocab.skills))
@@ -660,8 +613,6 @@ class NeuralScorer:
                     self.judge.encode(*tensors(*vocab.encode(list(references)))))
 
     def log_likelihood(self, h, s):
-        """log P(队伍)：按固定顺序逐张揭开，每张卡在“只看到前面的卡”时的 log 概率之和，
-        空位始终遮着也不计分。相同的（已揭开的卡, 步骤）只前向一次；最后一步之外的留给后面的调用。"""
         cards, step, heroes = np.concatenate([h, s.reshape(-1, 6)], 1), np.arange(9), len(self.vocab.heroes)
         rows = np.concatenate([np.where(step >= step[:, None], MASK, cards[:, None]),
                                np.broadcast_to(step[:, None], (len(cards), 9, 1))], 2)
@@ -715,7 +666,6 @@ class NeuralScorer:
 
 
 class CountScorer:
-    """对照组：只数共现次数（武将-武将、武将-所带战法、同队战法-战法）的 PMI 之和。"""
     guide = None
 
     def __init__(self, teams_count, smoothing=2.0):
@@ -755,15 +705,12 @@ class CountScorer:
 
 
 class Guide:
-    """快速搜索用的估计，全部来自模型自己的条件分布（不含强度项）：
-    gains 估每个单步动作的收益，starts 直接给出不靠随机的起点。"""
-    top, patience = 8, 32      # 每步先给估计最好的 top 个动作精确打分；看完 patience 个都没有提升就停
+    top, patience = 8, 32
     pairs = [(p, q) for p in range(3, 9) for q in range(p + 1, 9) if (p - 3) // 2 != (q - 3) // 2]
 
     def __init__(self, scorer):
         self.scorer, self.cache, self.groups = scorer, {}, {}
         self.prior = scorer.prior_weight * torch.cat([scorer.hero_prior, scorer.skill_prior]).numpy()
-        # 每支队伍前向 24 行：遮一个位置（9 行）、遮同队两名武将各一个战法（12 行）、遮一名武将和他的两个战法（3 行）。
         self.masks = np.zeros((24, 9), bool)
         self.masks[np.arange(9), np.arange(9)] = True
         for n, (p, q) in enumerate(self.pairs):
@@ -773,9 +720,6 @@ class Guide:
 
     @torch.inference_mode()
     def tables(self, heroes, skills):
-        """一支队伍（3 名武将、6 个战法，按摆法里的位置）各位置换成每张卡的 log 概率；
-        卡的编号是武将在前、战法在后的合并编号。one：只遮这一位；two[p, q]：p、q 同遮时 p 位的；
-        block：这一位所在的“武将 + 两个战法”整块遮住时的。"""
         key = (tuple(heroes), tuple(skills))
         if key not in self.cache:
             if len(self.cache) > 512:
@@ -785,7 +729,7 @@ class Guide:
             rows = np.where(self.masks, MASK, cards)
             hero, skill = self.scorer.model.predict(*tensors(rows[:, :3], rows[:, 3:].reshape(-1, 3, 2)))
             hero, skill = hero.log_softmax(-1), skill.flatten(1, 2).log_softmax(-1)
-            hero[:, :, MASK] = skill[:, :, MASK] = 0      # 空位不计分
+            hero[:, :, MASK] = skill[:, :, MASK] = 0
             logp = torch.cat([F.pad(hero, (0, skill.shape[-1])), F.pad(skill, (hero.shape[-1], 0))], 1).numpy()
             two, slot = np.zeros((9, 9, logp.shape[-1]), np.float32), np.arange(9)
             for n, (p, q) in enumerate(self.pairs):
@@ -799,7 +743,7 @@ class Guide:
         ids = [vocab.h.get(x, 0) for x in h] + [len(vocab.heroes) + vocab.s.get(x, 0) for x in s]
         t = [self.tables(h[3 * n:3 * n + 3], s[6 * n:6 * n + 6]) for n in range(3)]
 
-        def gain(table, x, y):      # x、y：(队, 队内位置, 卡)。两位互换；y 在替补席时队为 None
+        def gain(table, x, y):
             (tx, sx, cx), (ty, sy, cy) = x, y
             if ty is None:
                 return t[tx][table][sx, cy] - t[tx][table][sx, cx] - prior[cy] + prior[cx]
@@ -828,9 +772,6 @@ class Guide:
 
     @torch.inference_mode()
     def starts(self, heroes, skills, scorer, count, carried=False):
-        """只看武将给每个三人组打分（战法全遮住），枚举三队互不重叠的分法，取最好的 count 个；
-        每个分法再按“只看武将时各位置对每个战法的偏好”贪心发战法。武将不足九名时队里留空位；
-        carried 时战法只发给有武将的位置。"""
         pool = sorted(x for x in heroes if x != EMPTY)
         cards = [x for x in skills if x != EMPTY]
         vocab, field = self.scorer.vocab, min(len(pool), 9)
@@ -846,7 +787,7 @@ class Guide:
         i, j = np.nonzero(np.triu((mask[:, None] & mask) == 0, 1))
         both = (mask[i] | mask[j])[:, None]
         free = (both & mask == 0) & (np.arange(len(groups)) > j[:, None])
-        if len(pool) < 9:      # 武将全部上阵
+        if len(pool) < 9:
             free &= both | mask == sum(bit.values())
         total = np.where(free, (score[i] + score[j])[:, None] + score, -np.inf).ravel()
         count = min(count, int(free.sum()))
@@ -879,15 +820,12 @@ def lineup_teams(heroes, skills):
 
 
 def moves(h, s, fixed=((), ())):
-    """全部单步动作 (类型, p, q, 是否带着战法)：两名武将换位、两个战法换位；q 可以在替补席。
-    fixed 是（武将位, 战法位）两个集合，这些位置上的卡不动。"""
     fixed_h, fixed_s = fixed
     for p in range(9):
         for q in range(p + 1, len(h)):
             if (q < 9 and p // 3 == q // 3) or h[p] == h[q] or p in fixed_h or q in fixed_h:
                 continue
             yield "H", p, q, False
-            # 武将连同两个战法一起换队
             if q < 9 and not any(x in fixed_s for x in (2 * p, 2 * p + 1, 2 * q, 2 * q + 1)):
                 yield "H", p, q, True
     for p in range(18):
@@ -898,7 +836,6 @@ def moves(h, s, fixed=((), ())):
 
 
 def orphans(move, h, s):
-    """这一步会不会让战法落在没有武将的位置上。"""
     kind, p, q, block = move
     if kind == "S":
         return (h[p // 2] == EMPTY and s[q] != EMPTY) or (q < 18 and h[q // 2] == EMPTY and s[p] != EMPTY)
@@ -908,7 +845,6 @@ def orphans(move, h, s):
 
 
 def carried_only(h, s):
-    """没有武将的位置上的战法挪到替补席。"""
     s = list(s)
     for p in range(18):
         if h[p // 2] == EMPTY and s[p] != EMPTY:
@@ -931,12 +867,6 @@ def apply(move, h, s):
 
 def search(pool_heroes, pool_skills, scorer, rng, restarts=8, cache=None, starts=(), fixed=None,
            carried=False):
-    """爬山搜索：九个武将位、十八个战法位，其余在替补席；卡不够时用空位补齐。
-    每步取最优邻居。返回（分数, 三队, 摆法），摆法可以作为下一次搜索的起点。
-    打分器带 guide 时是快速搜索：随机起点换成 guide 给的起点（不用随机数，起点不够就少搜几次），
-    每步只对估计最好的几个动作精确打分。
-    fixed（见 moves）不为空时只从 starts 出发，固定位置上的卡不动。
-    carried 时战法必须有武将带着：武将不够时多出来的战法留在替补席，不放进没有武将的位置。"""
     cache = {} if cache is None else cache
     heroes = list(pool_heroes) + [EMPTY] * max(0, 9 - len(pool_heroes))
     skills = list(pool_skills) + [EMPTY] * max(0, 18 - len(pool_skills))
@@ -987,9 +917,6 @@ def best_lineup(pool_heroes, pool_skills, scorer, rng, restarts=8, cache=None, c
 
 
 def fill(layout_heroes, layout_skills, pool_heroes, pool_skills, scorer, cache=None, restarts=4):
-    """手动摆好的卡不动，卡池里其余的卡由搜索填进空位，战法只给有武将的位置。
-    layout_heroes 九个武将位、layout_skills 十八个战法位，空位写 EMPTY。返回值同 search。
-    起点：其余的卡按顺序发进空位（卡够就不留空位），每个起点把发牌顺序轮转一位。"""
     fixed = ({p for p in range(9) if layout_heroes[p] != EMPTY},
              {p for p in range(18) if layout_skills[p] != EMPTY})
     spare = [[x for x in pool if x not in layout]
@@ -1002,7 +929,6 @@ def fill(layout_heroes, layout_skills, pool_heroes, pool_skills, scorer, cache=N
 
 
 def add_cards(h, s, cards, kind, carried=False):
-    """把新卡放进一个摆法：先填空位，没有空位就先放替补席。carried 时战法只填有武将的空位。"""
     h, s = list(h), list(s)
     items, slots = (h, 9) if kind == "hero" else (s, 18)
     for card in cards:
@@ -1015,8 +941,6 @@ def add_cards(h, s, cards, kind, carried=False):
 
 
 def pick(heroes, skills, options, kind, scorer, rng, restarts=2, cache=None):
-    """三选一：每个候选组加进当前卡池后各搜一次最优阵容，分数最高的就是推荐。
-    搜索从当前卡池的最优摆法出发，所以推荐是在现有组队的基础上做的。"""
     cache = {} if cache is None else cache
     _, _, (base_h, base_s) = search(heroes, skills, scorer, rng, restarts, cache)
     results = []
@@ -1028,8 +952,6 @@ def pick(heroes, skills, options, kind, scorer, rng, restarts=2, cache=None):
 
 
 def deepen(results, heroes, skills, options, kind, scorer, rng, restarts, cache):
-    """三选一加深：每个候选组的卡池再从随机摆法搜几次，找到更好的阵容就换上。
-    只从现有摆法出发的爬山常停在差几分的局部最优，而候选组之间往往也只差几分。"""
     better = []
     for option, found in zip(options, results):
         h, s = ([*heroes, *option], skills) if kind == "hero" else (heroes, [*skills, *option])
@@ -1039,7 +961,6 @@ def deepen(results, heroes, skills, options, kind, scorer, rng, restarts, cache)
 
 
 def known_cards(scorer, kind):
-    """打分器认识的全部武将或战法（多个模型取交集），按名字排序。"""
     parts = [part for part, _ in scorer.parts] if hasattr(scorer, "parts") else [scorer]
     names = [set((part.vocab.heroes if kind == "hero" else part.vocab.skills)[2:]) for part in parts]
     return sorted(set.intersection(*names))
@@ -1047,11 +968,6 @@ def known_cards(scorer, kind):
 
 def support(heroes, skills, kind, count, scorer, rng, restarts=6, cache=None, shortlist=10, deep=5,
             candidates=None):
-    """支援推荐：从卡池以外的全部卡里选 count 张（武将 1 名，战法 1 或 2 个）；
-    给了 candidates 就只在这些卡里选。
-    做法和三选一相同：先搜当前卡池的最优摆法，每张候选卡加进去后从这个摆法出发各搜一次。
-    选两个战法时，取单选的前 shortlist 名两两组合再比。最后前 deep 名各从新起点再搜两次。
-    返回（当前卡池的分数, 单选排名, 组合排名）；排名是 [(卡, 分数, 三队)]，从高到低。"""
     cache = {} if cache is None else cache
     own = set(heroes if kind == "hero" else skills)
     base, _, (base_h, base_s) = search(heroes, skills, scorer, rng, restarts, cache)
@@ -1077,8 +993,6 @@ def support(heroes, skills, kind, count, scorer, rng, restarts=6, cache=None, sh
 
 
 def pick_cases(rosters, seed, teams_count):
-    """用留出玩家的真实阵容出选卡题。正确选项是他自己阵容里的三张卡；
-    干扰项要么是别的留出玩家上阵的卡（other），要么按出场率随机抽（random）。"""
     rng = np.random.default_rng(seed)
     flat = [([h for t in r for h, _ in t], [s for t in r for _, pair in t for s in pair])
             for r in rosters]
@@ -1105,7 +1019,7 @@ def pick_cases(rosters, seed, teams_count):
             for stage, distractor in (("early", "other"), ("late", "other"), ("late", "random")):
                 order = shuffled(own)
                 truth, rest = order[:3], order[3:]
-                if stage == "early":      # 开局规模：4 名武将、8 个战法
+                if stage == "early":
                     pool_h = rest[:4] if kind == "hero" else shuffled(heroes)[:4]
                     pool_s = rest[:8] if kind == "skill" else shuffled(skills)[:8]
                 else:
@@ -1143,7 +1057,6 @@ def pick_accuracy(cases, picks):
 
 
 def agreement(predicted, truth):
-    """和标准答案的重合度。"""
     def team_index(lineup):
         return {h: t for t, team in enumerate(lineup) for h, _ in team}
 
@@ -1162,7 +1075,6 @@ def agreement(predicted, truth):
         "heroes_chosen": len(set(pt) & set(tt)) / 9,
         "skills_chosen": len(set(pc) & set(tc)) / 18,
         "skill_carrier": sum(pc.get(s) == h for s, h in tc.items()) / 18,
-        # 战法落在“含原携带者的那一队”里，不要求同一个人带。
         "skill_team": sum(s in pc and h in pt and pt[pc[s]] == pt[h] for s, h in tc.items()) / 18,
     }
 
@@ -1172,8 +1084,6 @@ def mean_metrics(rows):
 
 
 def neighbour_ranking(rosters, scorer):
-    """真实摆法和它的全部单步邻居比，也就是搜索站在真实摆法上时看到的选择。
-    local_best：没有更好的邻居；better：更好的邻居个数；loss：排序损失（softmax）。"""
     cache, rows, moves = {}, [], list(zip(*single_moves()))
     for roster in rosters:
         heroes = [h for team in roster for h, _ in team]
@@ -1225,7 +1135,6 @@ def save_model(path, model, judge, vocab, counts, args):
 
 
 def train_final(args, battles, games, log=print):
-    """用全部战报训练并保存，供 --pool / --pick 使用；不留验证集。"""
     counts = Counter(t for a, b, _, _ in battles for t in (a, b))
     rosters = []
     if args.group_weight > 0:
@@ -1243,13 +1152,13 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
     val_rosters = {roster_teams(r) for g in val_games for r in g.rosters}
     held = {t for r in val_rosters for t in r}
     cutoff = split.get("cutoff")
-    if cutoff:      # 按时间划分：训练用这之前的全部战报，之后又出现的队伍照常保留
+    if cutoff:
         fit_battles = [b for b in battles if not (b[3][2] and b[3][2] >= cutoff)]
         val_battles = [b for b in battles if b[3][2] and b[3][2] >= cutoff]
     else:
         fit_battles = [b for b in battles if b[0] not in held and b[1] not in held]
         val_battles = [b for b in battles if b[0] in held and b[1] in held]
-    if args.train_sources != "all":      # 只用分组比赛的战报，或只用单场战报
+    if args.train_sources != "all":
         fit_battles = [b for b in fit_battles if b[3][1] == (args.train_sources == "grouped")]
     if fraction < 1:
         keep = random.Random(seed).sample(range(len(fit_battles)), int(len(fit_battles) * fraction))
@@ -1262,17 +1171,15 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
     if args.group_weight > 0 and not args.load_models:
         rosters = sorted({tuple(sorted(roster_teams(r))) for g in train_games for r in g.rosters})
         rosters = [r for r in rosters if all(t in counts for t in r)]
-        # 防泄漏：留出玩家的名单、含留出队伍或训练集之外队伍的名单，都不能进入训练。
-        # 按时间划分时名单只来自截止日之前的比赛，不再按队伍排除。
         assert all(t in counts for r in rosters for t in r)
         if not cutoff:
             assert not any(t in held for r in rosters for t in r)
             assert not {frozenset(r) for r in rosters} & {frozenset(r) for r in val_rosters}
-    if args.load_models:      # 只评估已保存的模型（例如基线），不训练
+    if args.load_models:
         saved = torch.load(args.load_models / f"model-seed{seed}-fraction{fraction}.pt",
                            weights_only=False)
         assert counts == Counter({tuple((h, tuple(pair)) for h, pair in team): n
-                                  for team, n in saved["teams"]})      # 必须是同一份切分训练出来的
+                                  for team, n in saved["teams"]})
         vocab, nets = Vocab(sorted(counts)), []
         for key in ("model", "judge"):
             nets.append(TeamNet(len(vocab.heroes), len(vocab.skills), **saved["settings"]).eval())
@@ -1307,7 +1214,7 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
     for name, scorer in scorers.items():
         rng = np.random.default_rng(seed)
         result[name] = {}
-        if name != "neural+strength":     # 资源固定时强度项不影响摆法，省掉这一遍。
+        if name != "neural+strength":
             rows = []
             for roster in sorted(val_rosters):
                 heroes = [h for team in roster for h, _ in team]
@@ -1327,7 +1234,6 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
         result["pick"] = {"cases": cases}
         for name in ("count", "neural+strength"):
             rng = np.random.default_rng(seed)
-            # 加深搜索另用一个随机源，不加深的结果不受影响。
             again, deep = np.random.default_rng(seed + 1), name != "count" and args.pick_restarts
             picks = {name: [], name + "+search": []}
             for c in cases:
@@ -1353,7 +1259,6 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
 
 
 class Ensemble:
-    """多个已保存模型的平均分。"""
     guide = None
 
     def __init__(self, paths, strength_weight, prior_weight, references):
@@ -1376,7 +1281,6 @@ class Ensemble:
         return np.mean([scorer(teams) for scorer, _ in self.parts], 0)
 
     def strength(self, team):
-        """对各模型训练集中最常见的队伍的平均胜率。"""
         return float(np.mean([scorer.win_probability([team] * len(top), top).mean()
                               for scorer, top in self.parts]))
 
@@ -1417,7 +1321,6 @@ def recommend_pick(args):
 
 
 def recommend_support(args):
-    """支援推荐。卡池里已经选了支援卡时先拿掉再重选：选武将时不带支援战法，选战法时带着支援武将。"""
     _, state, heroes, skills, scorer = load_pool(args.support, args)
     hero, chosen = state.get("support_hero"), list(state.get("support_skills", []))
     base_heroes = [h for h in heroes if h != hero]

@@ -16,11 +16,9 @@ export interface RoundTelemetryEvent {
     skills_support?: string[];
   };
   offered_sets: string[][];
-  /** The model's lineup score for each offered set. */
   paired_scores: number[];
   recommended_index: number;
   chosen_index: number;
-  /** The player-choice prediction shown with the offer, when there was one. */
   preference_model_version: string | null;
   preference_probabilities: number[] | null;
 }

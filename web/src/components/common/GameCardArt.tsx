@@ -6,18 +6,14 @@ import { GAME_CARD_FALLBACK, getGameAsset, type GameAssetKind } from '../../game
 interface GameCardArtProps {
   name: string;
   kind: GameAssetKind;
-  /** Greyed out, e.g. already placed in a team. */
   disabled?: boolean;
-  /** Marks a support pick. */
   support?: boolean;
   onRemove?: () => void;
-  /** The portrait alone: no name on a missing image, no marks. */
   artOnly?: boolean;
   testIdPrefix?: string;
   sx?: SxProps<Theme>;
 }
 
-/** Local, manifest-backed card portrait that falls back to the card's name. */
 const GameCardArt = ({
   name,
   kind,
@@ -81,7 +77,6 @@ const GameCardArt = ({
             left: 0,
             right: 0,
             bottom: 0,
-            // Four characters have to fit the narrowest card.
             px: '2px',
             pt: 2,
             pb: 0.5,

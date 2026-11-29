@@ -149,9 +149,6 @@ const QualificationInterstitial = ({
   </Box>
 );
 
-/**
- * Main game board component - manages game flow
- */
 const GameBoard = () => {
   const { state, dispatch } = useGame();
   const [loading, setLoading] = useState(false);
@@ -164,7 +161,6 @@ const GameBoard = () => {
   const sharePreviewUrlRef = useRef<string | null>(null);
   const shareExportSequenceRef = useRef(0);
   const mountedRef = useRef(false);
-  /** Set once a round has been confirmed here, so the next one opens ready for typing. */
   const continuedRef = useRef(false);
 
   const {
@@ -272,7 +268,6 @@ const GameBoard = () => {
     pendingRecommendationRequestRef.current = null;
   }, []);
 
-  // The player-choice probabilities need this file by the time the first analysis ends.
   useEffect(preloadTelemetryData, []);
 
   useEffect(() => {
@@ -312,7 +307,6 @@ const GameBoard = () => {
           pending.offer !== JSON.stringify(availableSets)
         ) {
           requestRecommendation({
-            // A new offer clears the selection; a changed pool keeps it.
             mode: hasRecommendation ? 'rescore' : 'manual',
             roundType: getRoundType(gameState.round_number),
             availableSets,
@@ -349,8 +343,6 @@ const GameBoard = () => {
   const rosterDragProps = {
     allocatedHeroes: teamBuilder.placed.heroes,
     allocatedSkills: teamBuilder.placed.skills,
-    // Support cards keep their remove button, which cannot sit inside a drag
-    // handle; they are placed with the slot picker instead.
     wrapCard: (kind: 'hero' | 'skill', item: string, card: ReactNode) =>
       supportItems.has(item) ? (
         card
@@ -419,7 +411,6 @@ const GameBoard = () => {
         type: 'image/png',
       });
     } catch {
-      // Older embedded browsers can still preview and download the Blob.
     }
     setSharePreview({ blob, file, url, ...metadata });
   };
@@ -510,7 +501,6 @@ const GameBoard = () => {
     );
   }
 
-  // Check if game is complete
   if (roundNumber > TOTAL_ROUNDS) {
     return (
       <GameBoardShell {...shellProps}>
@@ -552,16 +542,13 @@ const GameBoard = () => {
   const roundType = getRoundType(roundNumber);
   const itemsPerSet = getItemsPerSet(roundNumber);
 
-  // Filter out already-selected heroes/skills (including support) from the available items
   const selectedHeroes = new Set([...(gameState.current_heroes || []), ...(supportHero ? [supportHero] : [])]);
   const selectedSkills = new Set([...(gameState.current_skills || []), ...supportSkillsList]);
 
   let availableItems: string[];
   if (roundType === "hero") {
-    // Only show heroes not already selected
     availableItems = availableHeroes.filter(h => !selectedHeroes.has(h));
   } else {
-    // During rounds, only show orange regular skills (no hero skills, no purple), exclude already-selected
     availableItems = orangeRegularSkills.filter(s => !selectedSkills.has(s));
   }
 
@@ -680,7 +667,6 @@ const GameBoard = () => {
           ? currentRecommendation?.recommended_set_index
           : undefined;
         if (!isValidSetIndex(recommendedSetIndex)) {
-          // A second request would replace the analysis already running.
           const running = pendingRecommendationRequestRef.current?.result;
           recommendedSetIndex = (
             await (running ?? api.getRecommendation(roundType, availableSets, gameState))
@@ -743,7 +729,6 @@ const GameBoard = () => {
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.2fr) minmax(0, 1fr)' },
-            // Phones read down the page; wide screens keep the teams beside the offer.
             gridTemplateAreas: { xs: '"offer" "teams" "roster"', lg: '"offer teams" "roster teams"' },
             columnGap: 2.5,
             rowGap: 1.5,
@@ -787,7 +772,6 @@ const GameBoard = () => {
                   sx={{
                     minHeight: 36,
                     minWidth: 0,
-                    // Phones show the icon alone; the name stays for assistive tech.
                     fontSize: { xs: 0, sm: 14 },
                     '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 }, ml: { xs: 0, sm: -0.5 } },
                     color: '#067A3D',

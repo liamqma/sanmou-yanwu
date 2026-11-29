@@ -10,7 +10,6 @@ dev = [
     "pytest",
     "pytest-xdist",
 ]
-# Training and exporting the lineup model (data/lineup_net.py).
 neural = [
     "numpy>=1.26",
     "torch>=2.6,<3",
@@ -19,11 +18,6 @@ neural = [
 [tool.uv]
 package = false
 
-# Pin the package index to public PyPI for this open-source repo.
-# Mirrors the workspace `uv.toml` — see that file's header for full rationale.
-# Without this override, a developer whose `~/.config/uv/uv.toml` points to
-# a private artifactory mirror would leak that internal URL (and possibly
-# embedded credentials) into `uv.lock`.
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
 default = true

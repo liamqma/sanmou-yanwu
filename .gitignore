@@ -1,4 +1,3 @@
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,7 +21,6 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# Virtual Environment
 .venv/
 venv/
 env/
@@ -30,32 +28,25 @@ ENV/
 env.bak/
 venv.bak/
 
-# uv
 .uv-cache/
 
-# Regenerable local data: the external Yanwu corpus, trained lineup models
 .cache/
 
-# pnpm (only used when a local store is explicitly selected)
 .pnpm-store/
 
-# Temporary files
 tmp_*
 temp_*
 *.tmp
 *.temp
 
-# Results and Output
 results_*.json
 
-# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# OS
 .DS_Store
 .DS_Store?
 ._*
@@ -64,30 +55,23 @@ results_*.json
 ehthumbs.db
 Thumbs.db
 
-# Logs
 *.log
 logs/
 
-# Jupyter Notebook
 .ipynb_checkpoints
 
-# pytest
 .pytest_cache/
 .coverage
 htmlcov/
 
-# mypy
 .mypy_cache/
 .dmypy.json
 dmypy.json
 
-# Local guide workbooks (contain the provider's contact details; never commit)
 三谋吕布-演武.xlsx
 三谋演武-飞将吕布.xlsx
 三谋演武-但丁与你.xlsx
 
-# Playwright test output
 test-results/
 
-# Wrangler local state
 .wrangler/

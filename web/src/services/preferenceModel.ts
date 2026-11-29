@@ -57,7 +57,6 @@ export const normalizePreferenceForDisplay = (
   return whole.map((value) => value / units) as [number, number, number];
 };
 
-/** How likely players are to pick each offered set, from past choices. */
 export const predictPlayerPreference = (
   artifact: TelemetryData,
   context: PreferenceContext

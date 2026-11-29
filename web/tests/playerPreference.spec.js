@@ -7,7 +7,6 @@ test('player-choice probabilities are shown for reference and never move the rec
 }) => {
   const team = fixtureHeroes.slice(0, 4);
   const candidates = fixtureHeroes.slice(4, 13);
-  // The card the stubbed players go for; none until the model's own pick is known.
   let favourite = null;
   await page.route('**/game-data/telemetry_data.json', (route) => {
     const feature = JSON.stringify(['item', 'hero', favourite ?? candidates[0]]);
@@ -44,13 +43,11 @@ test('player-choice probabilities are shown for reference and never move the rec
   const cards = page.getByTestId('analysis-set-card');
   const recommendedIndex = () =>
     cards.evaluateAll((nodes) => nodes.findIndex((node) => node.dataset.aiRecommended === 'true'));
-  // Players with no favourite split evenly.
   await expect(page.getByTestId('option-preference-0')).toHaveText('玩家选择 34%', { timeout: 30000 });
   await expect(page.getByTestId('option-legend')).toContainText('仅供参考');
   const recommended = await recommendedIndex();
   expect(recommended).toBeGreaterThanOrEqual(0);
 
-  // Now they strongly prefer a set the model did not recommend.
   const preferred = (recommended + 1) % 3;
   favourite = candidates[preferred * 3];
   await page.reload();

@@ -1,13 +1,10 @@
 import { pinyin } from 'pinyin-pro';
 
 interface Keys {
-  /** Toneless pinyin, e.g. `guanyu`. */
   full: string;
-  /** First letter of each syllable, e.g. `gy`. */
   initials: string;
 }
 
-// A name's pinyin never changes, so it is computed once per name.
 const cache = new Map<string, Keys>();
 
 const keys = (text: unknown): Keys => {
@@ -31,10 +28,6 @@ const keys = (text: unknown): Keys => {
 
 export const toPinyin = (text: unknown): string => keys(text).full;
 
-/**
- * Items whose name, pinyin or pinyin initials match the query. Items that
- * start with the query come first; each group keeps the order of `items`.
- */
 export const filterByPinyin = (items: string[], query: string): string[] => {
   const wanted = query.toLowerCase().trim();
   if (!wanted) return [];

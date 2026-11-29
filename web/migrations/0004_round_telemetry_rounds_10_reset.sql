@@ -1,8 +1,3 @@
--- Explicit beta-history reset for the ten-round draft contract.
---
--- This migration intentionally discards only anonymous round telemetry. The
--- separate web_battle_submissions table and its accepted-report pipeline are
--- not touched.
 DROP TABLE IF EXISTS "round_telemetry";
 
 CREATE TABLE "round_telemetry" (

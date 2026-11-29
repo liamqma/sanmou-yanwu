@@ -5,7 +5,6 @@ export interface UploadLeaderboardContributor {
 
 export interface UploadLeaderboardData {
   schema_version: 1;
-  /** Date of the highest processed source row, never the browser's current date. */
   updated_date: string | null;
   updated_through_id: number;
   summary: {

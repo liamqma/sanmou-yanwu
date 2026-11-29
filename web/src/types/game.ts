@@ -1,7 +1,3 @@
-/**
- * Game-state, reducer-action, and context types.
- * Mirrors `context/GameContext` and `services/gameLogic`.
- */
 import type { Dispatch } from 'react';
 import type { UnknownCards } from '../services/lineupProtocol';
 import type { TeamView } from '../services/lineupSearch';
@@ -9,7 +5,6 @@ import type { PreferencePrediction } from './telemetryData';
 
 export type RoundType = 'hero' | 'skill';
 
-/** The three option-set input slots for a round. */
 export type SetName = 'set1' | 'set2' | 'set3';
 export type CurrentRoundInputs = Record<SetName, string[]>;
 
@@ -27,13 +22,10 @@ export interface GameState {
   support_skills: string[];
   round_number: number;
   round_history: RoundHistory[];
-  /** Absent until the player wins the qualification between rounds 6 and 7. */
   round7_interstitial_dismissed?: boolean;
-  /** Absent until the player wins the qualification between rounds 8 and 9. */
   round9_interstitial_dismissed?: boolean;
 }
 
-/** Per-hero / per-skill display metadata derived from database.json. */
 export interface HeroMeta {
   season?: number;
 }
@@ -41,7 +33,6 @@ export interface SkillMeta {
   season?: number;
 }
 
-/** Database items loaded into state (also the shape api.getDatabaseItems returns). */
 export interface DatabaseItems {
   heroes: string[];
   heroMetadata: Record<string, HeroMeta>;
@@ -50,28 +41,22 @@ export interface DatabaseItems {
   regularSkills: string[];
   orangeRegularSkills: string[];
   heroSkills: string[];
-  /** Latest season represented by either the hero or skill catalog. */
   maxSeason: number;
 }
 
-/** The best lineup the model finds when one offered set joins the pool. */
 export interface OptionAnalysis {
   set_index: number;
-  /** Lineup score; only differences between options are meaningful. */
   score: number;
-  /** `score` minus the best option's score: 0 for the recommended set. */
   gap: number;
   teams: TeamView[];
 }
 
-/** Recommendation produced by `api.getRecommendation` and stored in state. */
 export interface Recommendation {
   recommended_set_index: number;
   recommended_set: string[];
   analysis: OptionAnalysis[];
   model_version: string;
   unknown: UnknownCards;
-  /** Never decides the recommendation; null until the telemetry file has loaded. */
   preference: PreferencePrediction | null;
   round_info: { round_number: number; round_type: RoundType };
 }
@@ -95,7 +80,6 @@ export interface ReducerState {
   maxSeason: number;
   selectedSeason: number;
   databaseLoaded: boolean;
-  /** Set by RECORD_CHOICE; absent until the first choice is recorded. */
   gameComplete?: boolean;
 }
 

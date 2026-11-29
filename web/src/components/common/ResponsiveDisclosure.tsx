@@ -11,11 +11,6 @@ interface ResponsiveDisclosureProps {
   defaultOpen?: boolean;
 }
 
-/**
- * By default, keeps content expanded on larger screens while giving mobile
- * users control over dense supporting detail. Callers can opt into disclosure
- * on every viewport. Content remains mounted so state is preserved.
- */
 const ResponsiveDisclosure = ({
   children,
   label,

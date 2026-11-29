@@ -1,5 +1,3 @@
-// Smoke test of the simulator. Run in sim/: OPENSSL_CONF=/dev/null node --test
-// The report test is skipped when the captured reports are not found (see load.mjs researchDir).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +11,6 @@ import { buildLineup, simulateMany, sampleBattle } from './engine/lineup.mjs';
 
 const ENGINE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'engine');
 const side = (formation, ...heroes) => ({ formation, heroes: heroes.map(([name, ...skills]) => ({ name, skills })) });
-// the lineups of a captured knockout battle (10395636560016), drafted cards only
 const SPEC = {
   sides: [
     side('雁形阵', ['姜维', '胜敌益强', '惩前毖后'], ['钟会', '指点乾坤', '蓄势待发'], ['甄洛', '知人善任', '避其锐气']),

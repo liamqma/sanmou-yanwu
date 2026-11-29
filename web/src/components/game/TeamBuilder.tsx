@@ -45,13 +45,10 @@ type OnMove = (source: MoveSource, target: MoveTarget) => void;
 type Plugins = NonNullable<Parameters<typeof DragDropProvider>[0]['plugins']>;
 type PluginList = Extract<Plugins, readonly unknown[]>;
 
-// @dnd-kit/react 0.5.0's provider props drop `children` under TypeScript 7.
 const Provider = DragDropProvider as unknown as ComponentType<
   PropsWithChildren<{ onDragEnd?: (event: DragEndEvent) => void; plugins?: Plugins }>
 >;
 
-// Keyboard users open the slot picker instead of dragging, so drags are
-// pointer-only and dnd-kit's keyboard-drag attributes are left off.
 const withoutAccessibility = (defaults: PluginList): PluginList =>
   defaults.filter((plugin) => plugin !== Accessibility);
 
@@ -63,7 +60,6 @@ const pointerSensors = [
 ];
 
 
-/** Drag-and-drop context shared by the team builder and 当前阵容. */
 export const TeamBuilderDndProvider = ({ onMove, children }: PropsWithChildren<{ onMove: OnMove }>) => (
   <Provider
     plugins={withoutAccessibility}
@@ -78,7 +74,6 @@ export const TeamBuilderDndProvider = ({ onMove, children }: PropsWithChildren<{
   </Provider>
 );
 
-/** Makes a 当前阵容 card draggable into the team builder. */
 export const RosterDragSource = ({
   kind,
   name,
@@ -97,7 +92,6 @@ export const RosterDragSource = ({
   );
 };
 
-/** Dropping a placed item here returns it to 当前阵容. */
 export const RosterDropZone = ({ children }: PropsWithChildren) => {
   const { ref, isDropTarget } = useDroppable<DropData>({
     id: 'roster-return',
@@ -143,7 +137,6 @@ const UnseenMark = ({ onPortrait }: { onPortrait: boolean }) => (
   </Typography>
 );
 
-/** A hero portrait slot, or a skill text slot, that accepts drops and opens the picker. */
 const Slot = ({ kind, name, position, label, disabled = false, support, unseen, onOpen }: SlotProps) => {
   const { ref: dropRef, isDropTarget } = useDroppable<DropData>({
     id: `slot-${position.team}-${position.slot}-${position.field}`,
@@ -247,9 +240,7 @@ interface TeamBuilderProps {
   evaluation: LayoutEvaluation;
   mode: TeamBuilderMode;
   allocating: boolean;
-  /** How far the allocation has got, from 0 to 1. */
   progress: number;
-  /** Why the lineup model could not allocate. */
   error: string | null;
   onRetry: () => void;
   heroes: string[];
@@ -262,7 +253,6 @@ interface TeamBuilderProps {
   onFillRemaining: () => void;
 }
 
-/** Three teams allocated from 当前阵容; drag or tap to adjust. */
 const TeamBuilder = ({
   layout,
   evaluation,

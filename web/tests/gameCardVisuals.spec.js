@@ -142,7 +142,6 @@ test.describe('local game-card presentation', () => {
       'rgba(7, 193, 96, 0.08)'
     );
 
-    // The image waits for the lineup model's recommendation.
     await shareButton.click();
     await expect(page.getByText('图片已复制，可粘贴到微信')).toBeVisible({ timeout: 60000 });
     await expect.poll(() => page.evaluate(() => window.__roundShareCopy)).toMatchObject({
@@ -226,7 +225,6 @@ test.describe('local game-card presentation', () => {
       page.getByRole('region', { name: '当前阵容' }).getByText('★ 支援', { exact: true })
     ).toHaveCount(1);
     expect(await offered()).toEqual(offeredBefore);
-    // The extra hero changes the lineups the three sets lead to.
     expect(await strengths()).not.toEqual(strengthsBefore);
   });
 

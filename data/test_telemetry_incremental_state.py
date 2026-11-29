@@ -1,4 +1,3 @@
-"""Tests for the aggregate-only incremental telemetry checkpoint."""
 from __future__ import annotations
 
 import json
@@ -612,8 +611,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         self.assertEqual(cumulative["summary"]["event_count"], 4)
         self.assertEqual(self._load_state()["cursor"]["last_processed_id"], 6)
 
-        # A replay containing only already-processed rows and a completely
-        # empty post-purge export both regenerate the same cumulative result.
         self._build()
         self.assertEqual(self.state_path.read_bytes(), cumulative_state_bytes)
         self.assertEqual(self.output_path.read_bytes(), cumulative_artifact_bytes)
@@ -746,8 +743,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             load_catalog(production_database).catalog_version,
             successor,
         )
-        # Removing exactly the S18 additions must recover the predecessor's
-        # availability contract: no existing identity/season/signature changed.
         prior_database = json.loads(production_database.read_text(encoding="utf-8"))
         for hero in ("南华老仙", "蒋钦2"):
             del prior_database["heroes"][hero]

@@ -102,11 +102,6 @@ const readBodyWithLimit = async (request) => {
   }
 };
 
-/**
- * Validate one schema-v1 event. Returns a short client-safe error or null.
- * Exported for deterministic unit tests; the Pages handler is the only runtime
- * consumer.
- */
 export function validateRoundEvent(event, nowMs = Date.now()) {
   if (!isRecord(event)) return 'event must be an object';
   if (Object.keys(event).some((key) => !EVENT_KEYS.has(key))) return 'event has unexpected fields';

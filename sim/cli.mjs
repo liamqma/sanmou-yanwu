@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// User-facing entry point of the simulator (run in sim/, OPENSSL_CONF=/dev/null node cli.mjs ...).
-//
-//   --battle <battleID> [--seeds 200] [--log]     a captured report: simulated distribution next to the real totals
-//   --battle <battleID> --replay [--top 20]       event-by-event replay of that report, largest deviations listed
-//   --summary [--seeds 200]                       match rates of the whole corpus against the criteria
-//   --a "<side>" [--af 阵型] --b "<side>" [--bf 阵型] [--seeds 200] [--seed 1] [--log]     two lineups by name
-//     side:  名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2; ...   (innate skill is automatic)
-// Only the first three need the captured reports; lineups by name run on fitted.json and the game database.
 import { loadAll, loadDatabase, fmtEvent } from './load.mjs';
 import { loadModel, loadEngineModel } from './model.mjs';
 import { simulate, lineupFromBattle, engineData } from './lineup.mjs';
@@ -22,7 +14,6 @@ const pct = (x) => (x == null ? '-' : `${(x * 100).toFixed(1)}%`);
 const pad = (s, n) => { const w = [...String(s)].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 2 : 1), 0); return String(s) + ' '.repeat(Math.max(0, n - w)); };
 const fail = (msg) => { console.error(`error: ${msg}`); process.exit(1); };
 
-/** "名字@兵种+属性*红度:战法,战法; ..." -> side spec for buildLineup. */
 function parseSide(text, formation) {
   const heroes = text.split(/[;；]/).map((x) => x.trim()).filter(Boolean).map((p) => {
     const [head, skills = ''] = p.split(/[:：]/);
@@ -61,7 +52,6 @@ function printResult(res, real = null) {
 
 const outcome = (winner) => (winner === 'attacker' ? 'A wins' : winner === 'defensive' ? 'B wins' : 'draw');
 
-/** One sample battle of a report lineup in the report's event vocabulary (compare with `load.mjs --dump`). */
 function printLog(lineup, model, seed) {
   const r = simulate(lineup, { seed, constants: model.C, model, log: true });
   const b = { sides: lineup.sides.map((s) => ({ teamId: s.teamId })) };
@@ -69,7 +59,6 @@ function printLog(lineup, model, seed) {
   for (const e of r.log) console.log(fmtEvent(e, b));
 }
 
-/** One sample battle of a lineup typed by name, as readable lines. */
 function printSample(lineup, model, seed) {
   const r = sampleBattle(lineup, { seed, constants: model.C, model, data: engineData(model) });
   console.log(`\n--- sample battle (seed ${seed}): ${outcome(r.winner)} after ${r.rounds} rounds ---`);
@@ -79,7 +68,6 @@ function printSample(lineup, model, seed) {
   }
 }
 
-/** Event-by-event replay of one report: dice from the report, amounts from the model; lists the largest deviations. */
 function printReplay(b, model, top) {
   const { recs } = replayBattle(b, model);
   const ev = recs.filter((r) => r.check === 'damage' || r.check === 'heal');

@@ -161,7 +161,6 @@ test.describe('team builder', () => {
   test('marks a card the lineup model has never seen', async ({ page }) => {
     const unseen = Object.keys(database.heroes).find((hero) => !lineupModel.heroes.includes(hero));
     test.skip(!unseen, 'the model knows every catalog hero');
-    // Four heroes all take the field, so the unseen one is placed.
     await seedGame(
       page,
       makeGameState({ roundNumber: 1, heroes: [...HEROES.slice(0, 3), unseen], skills: SKILLS.slice(0, 8) }),

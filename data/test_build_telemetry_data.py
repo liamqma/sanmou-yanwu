@@ -1,4 +1,3 @@
-"""Self-contained tests for the deterministic telemetry aggregate builder."""
 from __future__ import annotations
 
 import hashlib

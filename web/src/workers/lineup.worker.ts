@@ -109,7 +109,6 @@ const drain = async (): Promise<void> => {
       scope.postMessage({ id, error: error instanceof Error ? error.message : 'Lineup model failed' });
     }
   }
-  // A timer lets requests that arrived meanwhile join the queue first.
   setTimeout(drain, 0);
 };
 

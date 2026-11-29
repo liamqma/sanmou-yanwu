@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""Build public telemetry data and optionally advance an aggregate checkpoint.
-
-The input is the SQL file produced by ``wrangler d1 export --table
-round_telemetry``.  It is loaded into an in-memory SQLite database, validated
-against the schema-v1 browser contract and current game catalog, and reduced to
-counts and, once evidence is sufficient, a regularized conditional-choice
-model that are safe to publish. Model-version labels, recommendation scores,
-and recommendation positions are client-reported indicative data: their shape
-and internal consistency are checked, but historical recommendation models are
-not loaded or replayed. Without ``--state`` the frozen legacy
-full-export schema-v3 builder remains available for offline compatibility; it
-accepts either known 1–8 or current 1–10 table schemas, but only events from
-rounds 1–8. With ``--state`` the current 1–10 schema is required, only rows after
-the checkpoint cursor are folded, and the cumulative schema-v5 artifact is
-rendered solely from aggregate state. Raw events are never written by this
-script.
-"""
 from __future__ import annotations
 
 import argparse
@@ -36,11 +19,8 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 
-# The checkpoint module imports the builder's validated feature helpers. Keep a
-# single module identity when this file is launched directly as a script.
 sys.modules.setdefault("build_telemetry_data", sys.modules[__name__])
 
-# Frozen compatibility contract for builds that omit --state.
 ARTIFACT_SCHEMA_VERSION = 3
 EVENT_SCHEMA_VERSION = 1
 MAX_MODEL_VERSIONS = 32
@@ -74,8 +54,6 @@ ROUND_TYPES = {
     9: "hero",
     10: "skill",
 }
-# Schema v3 is permanently limited to these original eight rounds. Current
-# publication uses ROUND_TYPES through the stateful schema-v5 path.
 LEGACY_ROUND_TYPES = {
     number: round_type
     for number, round_type in ROUND_TYPES.items()
@@ -121,11 +99,11 @@ _READY_PREFERENCE_MODEL_VERSION_RE = re.compile(
 
 
 class InvalidTelemetryError(ValueError):
-    """Raised when an export cannot safely produce a public artifact."""
+    pass
 
 
 class InvalidTelemetryEventError(InvalidTelemetryError):
-    """Raised when one event is invalid but the export contract is intact."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -183,7 +161,6 @@ def _load_json_object(path: Path, description: str) -> dict[str, Any]:
 
 
 def load_catalog(database_path: Path) -> TelemetryContract:
-    """Load the current catalog and derive client eligibility rules."""
     database = _load_json_object(database_path, "game database")
     heroes = database.get("heroes")
     skills = database.get("skills")
@@ -701,7 +678,6 @@ def load_export_bounds(
     export_path: Path,
     migration_path: Path,
 ) -> tuple[int, int, int]:
-    """Validate the export schema and return count/min/max without parsing rows."""
     connection = _load_export(export_path, migration_path)
     try:
         row = connection.execute(
@@ -740,7 +716,6 @@ def _version_counts(counts: Mapping[str, int]) -> list[dict[str, Any]]:
 def _published_preference_version_counts(
     counts: Mapping[str, int],
 ) -> list[dict[str, Any]]:
-    """Bound untrusted client labels and suppress one-off version fingerprints."""
     candidates = sorted(
         (
             (version, count)
@@ -776,7 +751,6 @@ def _published_preference_version_counts(
 
 
 def _preference_feature_id(*parts: object) -> str:
-    """Use JSON arrays so catalog names cannot collide with key separators."""
     return json.dumps(list(parts), ensure_ascii=False, separators=(",", ":"))
 
 
@@ -861,7 +835,6 @@ def _softmax(values: list[float]) -> list[float]:
 def _quantize_preference_probabilities(
     probabilities: list[float],
 ) -> list[float]:
-    """Match the browser's largest-remainder one-decimal-percent display."""
     scaled = [probability * 1000 for probability in probabilities]
     units = [math.floor(value) for value in scaled]
     remainder = 1000 - sum(units)
@@ -1171,7 +1144,6 @@ def build_artifact(
     catalog_version: str,
     invalid_event_count: int = 0,
 ) -> dict[str, Any]:
-    """Build the frozen eight-round schema-v3 full-export artifact."""
     event_rows = list(events)
     if any(
         event.get("round_number") not in LEGACY_ROUND_TYPES
@@ -1234,8 +1206,6 @@ def build_artifact(
 
         round_type = str(event["round_type"])
         opportunity_counts[round_type] += 1
-        # Only the three sets offered in this round count as offers. Existing
-        # pool/support items inform the preference model but are not offers.
         for offered_set in event["offered_sets"]:
             for item in offered_set:
                 item_counts[(round_type, str(item))][0] += 1
@@ -1369,7 +1339,6 @@ def _preference_feature_parts(
         return None
     kind = parts[0]
     if kind in {"score", "round_score"} and parts[1:2] == [LINEUP_SCORE_SOURCE]:
-        # The same shapes as below, for the weights lineup scores have of their own.
         shared = [kind, *parts[2:]]
     else:
         shared = parts
@@ -1414,7 +1383,6 @@ def _minimum_preference_feature_support(parts: list[Any]) -> int:
 
 
 def _validate_frozen_v4_artifact(artifact: Mapping[str, Any]) -> None:
-    """Validate an eight-round v4 artifact through the current v5 contract."""
     if (
         not isinstance(artifact, dict)
         or artifact.get("schema")
@@ -1474,7 +1442,6 @@ def _validate_frozen_v4_artifact(artifact: Mapping[str, Any]) -> None:
 
 
 def validate_artifact(artifact: Mapping[str, Any]) -> None:
-    """Fail closed if aggregation or preference-model wiring emits bad output."""
     schema = artifact.get("schema") if isinstance(artifact, dict) else None
     if isinstance(schema, dict) and schema.get("version") == 4:
         _validate_frozen_v4_artifact(artifact)
@@ -1945,7 +1912,6 @@ def validate_artifact(artifact: Mapping[str, Any]) -> None:
             raise InvalidTelemetryError("telemetry score-margin row is invalid")
 
 def write_artifact(artifact: Mapping[str, Any], output_path: Path) -> None:
-    """Atomically write canonical JSON after every validation has passed."""
     content = json.dumps(artifact, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     temporary_name: str | None = None
@@ -2115,8 +2081,6 @@ def build(
             )
         artifact = build_public_artifact(state)
         validate_state_matches_artifact(state, artifact)
-        # Write the checkpoint first. If the public write is interrupted, the
-        # next run deterministically regenerates it from this cumulative state.
         write_artifact(state, state_path)
     write_artifact(artifact, output_path)
     return artifact

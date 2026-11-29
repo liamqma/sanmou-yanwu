@@ -8,7 +8,6 @@ import { api } from './services/api';
 
 const container = document.getElementById('root') as HTMLElement;
 
-// Load database items before rendering
 api.getDatabaseItems()
   .then(databaseItems => {
     const app = (

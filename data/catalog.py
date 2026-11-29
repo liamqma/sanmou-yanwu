@@ -1,4 +1,3 @@
-"""Hero and skill catalog read from database.json."""
 from __future__ import annotations
 
 import hashlib
@@ -7,15 +6,10 @@ from typing import Any
 
 
 class InvalidCatalogError(ValueError):
-    """Raised when database.json cannot be used as the catalog."""
+    pass
 
 
 def catalog_version(heroes: dict[str, Any], skills: dict[str, Any]) -> str:
-    """Hash of the fields that change draft availability.
-
-    The telemetry builder and the web app (`web/src/catalogVersion.js`) compute
-    the same value.
-    """
     payload = json.dumps(
         {
             "heroes": [
@@ -36,7 +30,6 @@ def catalog_version(heroes: dict[str, Any], skills: dict[str, Any]) -> str:
 
 
 def load_catalog(database_path: str) -> dict[str, Any]:
-    """Return `catalog_version`, the hero -> signature skill map and every skill name."""
     try:
         with open(database_path, "r", encoding="utf-8") as handle:
             db = json.load(handle)

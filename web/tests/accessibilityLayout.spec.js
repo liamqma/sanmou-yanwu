@@ -31,8 +31,6 @@ const completedState = () => {
       skills: rosterSkills.slice(0, 18),
     }),
     support_hero: fixtureHeroes[9],
-    // One support skill is a valid UI state and ensures read-only rendering,
-    // rather than a full-support conditional, is what hides coaching controls.
     support_skills: rosterSkills.slice(18, 19),
     round7_interstitial_dismissed: true,
     round9_interstitial_dismissed: true,
@@ -350,18 +348,14 @@ test.describe('Accessibility and responsive layout', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedGame(page, lateRoundState(), lateRoundInputs());
 
-    // Mobile keeps all three options in document order so the next group is
-    // reached by normal vertical scrolling rather than a hidden tab state.
     await expect(page.getByRole('button', { name: '选择本组' })).toHaveCount(3, { timeout: 60000 });
     await expect(page.getByTestId('mobile-option-switcher')).toHaveCount(0);
 
-    // The verdict and the win rates of every set stay visible.
     for (const set of [0, 1, 2]) {
       await expect(page.getByTestId(`option-score-${set}`)).toBeVisible();
       await expect(page.getByTestId(`option-strengths-${set}`)).toBeVisible();
     }
 
-    // Only the recommended set shows the lineup it leads to.
     const cards = page.getByTestId('analysis-set-card');
     const recommended = page.locator('[data-testid="analysis-set-card"][data-ai-recommended="true"]');
     await expect(recommended).toHaveCount(1);
@@ -371,14 +365,12 @@ test.describe('Accessibility and responsive layout', () => {
     const folded = page.getByRole('button', { name: /^展开第\d组选后阵容$/ });
     await expect(folded).toHaveCount(2);
 
-    // Expanding another set reveals its lineup too.
     const group = Number((await folded.first().getAttribute('aria-label')).match(/\d/)[0]);
     const other = cards.nth(group - 1).getByTestId('option-lineup');
     await expect(other).not.toBeVisible();
     await folded.first().click();
     await expect(other).toBeVisible();
 
-    // The confirmation stays within reach at the bottom of the screen.
     const confirm = page.getByRole('button', { name: '确认选择并进入下一轮' });
     await expect(confirm).toBeInViewport();
     await page.getByRole('button', { name: '选择本组' }).first().click();
@@ -419,7 +411,6 @@ test.describe('Accessibility and responsive layout', () => {
     await expect(
       page.getByTestId('player-choice-analytics').getByRole('heading', { level: 2, name: '匿名选项统计' })
     ).toBeVisible();
-    // The old model's battle-report half is gone.
     await expect(page.getByTestId('battle-report-analytics')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /数据与算法说明/ })).toHaveCount(0);
   });

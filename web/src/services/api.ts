@@ -7,18 +7,12 @@ import { getCachedTelemetryData, preloadTelemetryData } from './telemetryData';
 const compareChineseNames = (a: string, b: string): number =>
   a.localeCompare(b, 'zh-Hans-CN');
 
-/** Most fielded first; cards the lineup model never saw go last. Ties sort by name. */
 const byPopularity =
   (popularity: Record<string, number>) =>
   (a: string, b: string): number =>
     (popularity[b] ?? -Infinity) - (popularity[a] ?? -Infinity) || compareChineseNames(a, b);
 
-/** Nothing in this module is HTTP: the catalog is bundled and the lineup model runs in a worker. */
 export const api = {
-  /**
-   * Heroes and skills of the bundled catalog. A skill follows hero-skill draft
-   * rules when a hero names it as its signature or it is marked `shadow`.
-   */
   getDatabaseItems: async (): Promise<DatabaseItems> => {
     const heroEntries = Object.entries(database.heroes);
     const skillEntries = Object.entries(database.skills);
@@ -55,10 +49,6 @@ export const api = {
     };
   },
 
-  /**
-   * Recommend one of the three offered sets: the one whose cards give the pool
-   * its best three-team lineup under the lineup model.
-   */
   getRecommendation: async (
     roundType: RoundType,
     availableSets: string[][],

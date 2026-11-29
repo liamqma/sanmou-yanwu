@@ -1,6 +1,5 @@
 import type { LineupResponse, LineupTask, LineupTasks } from './lineupProtocol';
 
-/** The request was replaced by a newer one of the same task before it started. */
 export class LineupSuperseded extends Error {
   constructor() {
     super('已被更新的请求取代，请重试');
@@ -42,7 +41,6 @@ const getWorker = (): Worker => {
   return worker;
 };
 
-/** Run a lineup-model task in the background worker. */
 export function runLineup<Task extends LineupTask>(
   task: Task,
   input: LineupTasks[Task]['input'],

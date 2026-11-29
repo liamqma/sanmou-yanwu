@@ -1,10 +1,3 @@
-"""Deterministic aggregate-only checkpoint for incremental telemetry builds.
-
-The checkpoint intentionally contains no raw events or stable client/session
-identifiers.  It preserves additive analytics, a fixed-size distinct-session
-estimate, and the sufficient state for an event-by-event conditional-choice
-model so processed D1 rows can be removed in a later rollout.
-"""
 from __future__ import annotations
 
 import copy
@@ -59,9 +52,6 @@ FTRL_BETA = 1.0
 FTRL_L1 = 0.0
 FTRL_L2 = PREFERENCE_L2
 ONLINE_SCORE_FEATURE_LIMIT = 10.0
-# Model formats from 9 on score a whole lineup. On the same offers its score
-# gaps are about a third of the gaps of the roster-strength score the model
-# was first trained on.
 LINEUP_MODEL_FORMAT = 9
 LINEUP_SCORE_SCALE = 3.0
 SESSION_HLL_PRECISION = 10
@@ -71,11 +61,6 @@ MAX_STATE_FEATURES = 100_000
 INCREMENTAL_ARTIFACT_SCHEMA_VERSION = 5
 INCREMENTAL_PREFERENCE_MODEL_VERSION_PREFIX = "preference-v2:"
 MODEL_VERSION_OTHER_BUCKET = "other"
-# These exact catalog transitions do not invalidate any cumulative aggregate or
-# online-model feature already present in the checkpoint. The second transition
-# corrects 麋夫人 → 糜夫人 before either spelling has any checkpointed events.
-# S17 and S18 each add two heroes and four skills; all existing catalog identities,
-# seasons, signatures, and draft classifications remain unchanged.
 ADDITIVE_CATALOG_VERSION_MIGRATIONS = frozenset(
     {
         ("975e9b7727fc", "6327a2e0643c"),
@@ -127,7 +112,6 @@ def _empty_calibration_bin() -> dict[str, Any]:
 
 
 def new_state(catalog_version: str) -> dict[str, Any]:
-    """Create an empty, deterministic checkpoint for one catalog."""
     return {
         "schema": {
             "version": STATE_SCHEMA_VERSION,
@@ -234,7 +218,6 @@ def validate_state(
     state: Mapping[str, Any],
     expected_catalog_version: str | None = None,
 ) -> None:
-    """Fail closed when a persisted checkpoint is corrupt or incompatible."""
     required_top_level = {
         "schema",
         "catalog_version",
@@ -606,7 +589,6 @@ def migrate_additive_catalog_version(
     state: Mapping[str, Any],
     expected_catalog_version: str,
 ) -> dict[str, Any]:
-    """Copy a valid checkpoint across one explicitly safe additive catalog change."""
     validate_state(state)
     current_catalog_version = state["catalog_version"]
     if (
@@ -653,7 +635,6 @@ def _hll_add(hll: dict[str, Any], session_id: str) -> None:
 
 
 def estimated_session_count(state: Mapping[str, Any]) -> int:
-    """Return the deterministic rounded HyperLogLog cardinality estimate."""
     registers = state["summary"]["session_hll"]["registers"]
     count = len(registers)
     alpha = 0.7213 / (1 + 1.079 / count)
@@ -750,9 +731,6 @@ def _ftrl_weight(model: Mapping[str, Any], feature_id: str) -> float:
 
 
 def _minimum_persisted_feature_support(parts: list[Any]) -> int:
-    # Score features occur once per option, so three observations represent one
-    # event. Every other feature can occur at most once per event for a given
-    # feature ID.
     if parts[0] in {"score", "round_score"}:
         return MIN_RATE_SUPPORT * 3
     return max(MIN_FEATURE_SUPPORT, _minimum_preference_feature_support(parts))
@@ -771,7 +749,6 @@ def _discard_low_support_model_updates(
     model: dict[str, Any],
     previous_model: Mapping[str, Any],
 ) -> None:
-    """Persist each optimizer delta only after a privacy-sized new batch."""
     retained: set[str] = set()
     previous_support = previous_model["support"]
     for feature_id, support in model["support"].items():
@@ -798,7 +775,6 @@ def _discard_low_support_evaluation_updates(
     previous_model: Mapping[str, Any],
     interval_event_count: int,
 ) -> None:
-    """Release evaluation deltas only in privacy-sized groups."""
     evaluation = model["evaluation"]
     previous_evaluation = previous_model["evaluation"]
     if interval_event_count < MIN_RATE_SUPPORT:
@@ -815,7 +791,6 @@ def _discard_low_support_round_shadow_updates(
     rounds: dict[str, Any],
     previous_rounds: Mapping[str, Any],
 ) -> None:
-    """Release each round's prediction deltas only in privacy-sized groups."""
     for number in ROUND_TYPES:
         key = str(number)
         row = rounds[key]
@@ -931,7 +906,6 @@ def _increment_bounded_model_version(
     mapping: dict[str, int],
     version: str,
 ) -> None:
-    """Keep model labels bounded while preserving the exact event total."""
     if version in mapping:
         _increment_count(mapping, version)
         return
@@ -1049,7 +1023,6 @@ def fold_events(
     last_processed_id: int,
     invalid_event_count: int = 0,
 ) -> dict[str, Any]:
-    """Fold one ordered D1 ID interval into a validated checkpoint."""
     if previous_state is None:
         state = new_state(catalog_version)
     else:
@@ -1075,10 +1048,6 @@ def fold_events(
         _fold_event(state, event)
         previous_event_id = row_id
 
-    # Low-support optimizer deltas combine literal item/pool feature IDs with
-    # gradients that could reveal a small weekly batch's choices. They are
-    # deliberately discarded, including updates to already-persisted features.
-    # This is intentionally lossy because the model is only indicative.
     _discard_low_support_model_updates(
         state["preference_model"],
         previous_model,
@@ -1105,7 +1074,6 @@ def fold_events(
 
 
 def state_aggregate_snapshot(state: Mapping[str, Any]) -> dict[str, Any]:
-    """Render only the additive fields shared with the current public artifact."""
     validate_state(state)
     summary = state["summary"]
     rounds = []
@@ -1179,9 +1147,6 @@ def state_aggregate_snapshot(state: Mapping[str, Any]) -> dict[str, Any]:
         "summary": {
             "event_count": summary["event_count"],
             "invalid_event_count": summary["invalid_event_count"],
-            # HyperLogLog is approximate and can very slightly overshoot the
-            # number of events. A session cannot exist without an event, so
-            # keep the public estimate inside that hard upper bound.
             "estimated_session_count": min(
                 summary["event_count"],
                 estimated_session_count(state),
@@ -1206,7 +1171,6 @@ def validate_state_matches_artifact(
     state: Mapping[str, Any],
     artifact: Mapping[str, Any],
 ) -> None:
-    """Ensure a no-delete replay matches every additive public aggregate."""
     if artifact.get("schema") == {
         "version": INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
         "source_event_schema_version": EVENT_SCHEMA_VERSION,
@@ -1261,7 +1225,6 @@ def validate_state_matches_artifact(
 
 
 def online_model_snapshot(state: Mapping[str, Any]) -> dict[str, Any]:
-    """Return a deterministic, publishable preview of the online model."""
     validate_state(state)
     model = state["preference_model"]
     eligible = sorted(
@@ -1376,7 +1339,6 @@ def _incremental_preference_artifact(
     state: Mapping[str, Any],
     aggregate: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Gate the resumable model before exposing any coefficients publicly."""
     preview = online_model_snapshot(state)
     summary = aggregate["summary"]
     event_count = int(summary["event_count"])
@@ -1439,7 +1401,6 @@ def _incremental_preference_artifact(
 
 
 def build_public_artifact(state: Mapping[str, Any]) -> dict[str, Any]:
-    """Render the cumulative schema-v5 artifact solely from checkpoint state."""
     validate_state(state)
     aggregate = state_aggregate_snapshot(state)
     preference_model = _incremental_preference_artifact(state, aggregate)
@@ -1865,7 +1826,6 @@ def _validate_public_preference_model(
 
 
 def validate_public_artifact(artifact: Mapping[str, Any]) -> None:
-    """Validate the cumulative schema-v5 public checkpoint projection."""
     if (
         not isinstance(artifact, dict)
         or set(artifact)

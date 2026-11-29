@@ -1,7 +1,3 @@
-// Fit the global damage constants on the TRAIN split (loop tool; prints constants to paste into formulas.mjs).
-//   OPENSSL_CONF=/dev/null node tune.mjs [--variants]
-// Samples: normal attacks + "calibration" skills whose coefficient is taken from the description
-// (single damage figure, low dispersion in fitted.json), so constants are not fitted against per-skill fits.
 import { loadAll, LOSS_EVENTS } from './load.mjs';
 import { loadModel } from './model.mjs';
 import { walk, damageInputs, propInputs, hitMultiplier, damageMultiplier } from './replay.mjs';
@@ -64,7 +60,6 @@ export function collectSamples(model) {
       if (A == null || inp.v.ts == null || inp.v.zl == null) return;
       const d = ((inp.victim.troopType - inp.attacker.troopType) % 4 + 4) % 4;
       const pi = propInputs(inp, type, cat);
-      // rule-based factors outside the property system (passive taken laws, opposite-sex reduction)
       const extra = damageMultiplier(inp, type, cat, model.C).props / Math.max(1e-9, F.propMultiplier(pi, model.C));
       rows.push({ type, A, vts: inp.v.ts, vzl: inp.v.zl, troops: inp.troops, coef, pi, extra, hit: hitMultiplier(inp, model.C), adv: d === 1 ? 1 : d === 3 ? -1 : 0,
         pen: inp.ap(type === 'phys' ? F.PROP.ARMOR_PEN : F.PROP.MAG_PEN), actual: inp.preChange ?? inp.actual, kind: inp.kind, key: inp.key, flags: inp.flags });
@@ -102,7 +97,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`samples ${rows.length} (normal ${rows.filter((r) => r.kind === 'normal').length}, calibration skills ${calib.size}: ${[...calib.values()].map((d) => d.name + '×' + d.descCoef).join(' ')})`);
   report(rows, F.C, 'current constants');
   if (process.argv.includes('--variants')) {
-    // structural variants: each is re-tuned, lower loss = better
     const variants = [];
     for (const fc of [0, 1]) for (const fk of [0, 1]) variants.push({ FLAT_COEF: fc, FLAT_COUNTER: fk });
     for (const dm of ['add', 'catmul', 'mul']) for (const tm of ['typeadd', 'semi', 'add', 'mul']) variants.push({ DEALT_MODE: dm, TAKEN_MODE: tm });

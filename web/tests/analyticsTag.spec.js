@@ -16,7 +16,6 @@ test('a local machine sends nothing to Google Analytics', async ({ page }) => {
 test('the public host loads the Google tag', async ({ page, request }) => {
   const html = await (await request.get('/')).text();
   let tagRequests = 0;
-  // Serve the same document under the public hostname; nothing else is needed.
   await page.route('https://sanmouyanwu.com/**', (route) =>
     route.request().url() === 'https://sanmouyanwu.com/'
       ? route.fulfill({ contentType: 'text/html', body: html })

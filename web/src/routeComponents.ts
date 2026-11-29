@@ -6,9 +6,6 @@ export interface RouteComponents {
   NotFound: ComponentType;
 }
 
-// Keep page-level code splitting in the browser. The build-time renderer
-// supplies eager components instead so static HTML never contains a Suspense
-// loading fallback that would remain stuck when JavaScript is disabled.
 export const clientRouteComponents: RouteComponents = {
   Analytics: lazy(() => import('./pages/Analytics')),
   Contributors: lazy(() => import('./pages/Contributors')),

@@ -15,7 +15,6 @@ const EMPTY_SUPPORT_SKILLS: string[] = [];
 const SUPPORT_LIST_LENGTH = 10;
 const signed = (value: number): string => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}`;
 
-/** A running or finished support recommendation. */
 interface SupportRequest {
   progress: number;
   result: SupportRanking | null;
@@ -45,19 +44,12 @@ interface CurrentTeamProps {
   editable?: boolean;
   supportHero?: string | null;
   supportSkills?: string[];
-  /** Items placed in the team builder; shown greyed out. */
   allocatedHeroes?: ReadonlySet<string>;
   allocatedSkills?: ReadonlySet<string>;
-  /** Wraps each roster card, e.g. to drag it into the team builder. */
   wrapCard?: (kind: 'hero' | 'skill', item: string, card: ReactNode) => ReactNode;
 }
 
-/**
- * Display current team members (heroes and skills) with manual edit capability
- */
 const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, skillMetadata = null, availableSkills, onUpdateTeam, editable = true, supportHero = null, supportSkills = EMPTY_SUPPORT_SKILLS, allocatedHeroes, allocatedSkills, wrapCard }: CurrentTeamProps) => {
-  // Support-team actions dispatch straight to the shared game state instead of
-  // requiring every parent to thread `dispatch` down as a prop.
   const { state, dispatch } = useGame();
   const { selectedSeason } = state;
   const seasonHeroMetadata = heroMetadata ?? state.heroMetadata;
@@ -88,8 +80,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     () => new Set(Object.values(state.currentRoundInputs ?? {}).flat()),
     [state.currentRoundInputs],
   );
-  // Intentionally shared by roster additions, support recommendations,
-  // and manual support search.
   const supportAvailableHeroes = useMemo(
     () => (availableHeroes || []).filter((hero) => {
       const season = seasonHeroMetadata[hero]?.season;
@@ -132,11 +122,9 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
   
   const handleEditToggle = () => {
     if (editMode) {
-      // Save changes
       onUpdateTeam?.(editedHeroes, editedSkills);
       setEditMode(false);
     } else {
-      // Enter edit mode, reset to current values
       setEditedHeroes([...heroes]);
       setEditedSkills([...skills]);
       setEditMode(true);
@@ -177,7 +165,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     setEditedSkills(editedSkills.filter(s => s !== skill));
   };
 
-  /** Rank the candidates in the worker; only the latest request reports back. */
   const requestSupport = (
     kind: CardKind,
     count: number,
@@ -210,7 +197,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     if (unchosenSupportHeroes.length === 0) return;
     setSelectedRecHero(null);
     setHeroRecDialog(true);
-    // A hero the player searched for meanwhile stays selected.
     requestSupport('hero', 1, unchosenSupportHeroes, setHeroRec, ([hero]) =>
       setSelectedRecHero((current) => current ?? hero ?? null)
     );
@@ -268,7 +254,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
 
   const canEdit = Boolean(editable && availableHeroes && availableSkills && onUpdateTeam);
 
-  /** One ranked candidate in a support dialog. */
   const candidateRow = (name: string, gain: number, selected: boolean, onClick: () => void) => (
     <Box component="li" key={name} sx={{ listStyle: 'none', mb: 0.5 }}>
       <ButtonBase

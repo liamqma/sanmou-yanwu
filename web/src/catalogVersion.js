@@ -9,13 +9,8 @@ const byCodePoint = (a, b) => {
   return x.length - y.length;
 };
 
-/**
- * Hash of the catalog fields that change draft availability. Build-time only;
- * `data/catalog.py` and the telemetry builder compute the same value.
- */
 export const catalogVersion = ({ heroes, skills }) => {
   const names = (items) => Object.keys(items).sort(byCodePoint);
-  // Keys are written in sorted order, as Python's `sort_keys` does.
   const payload = JSON.stringify({
     heroes: names(heroes).map((name) => ({
       default_skill: heroes[name].skill ?? null,

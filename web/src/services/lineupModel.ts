@@ -1,8 +1,3 @@
-/**
- * Forward pass and team scoring of the neural lineup model. Mirrors
- * `TeamNet`, `NeuralScorer` and `Guide.tables` in `data/lineup_net.py`.
- */
-
 export interface LineupModelMeta {
   version: string;
   width: number;
@@ -10,14 +5,11 @@ export interface LineupModelMeta {
   heads: number;
   prior_weight: number;
   strength_weight: number;
-  /** Vocabularies; index 0 is the unknown card, index 1 the masked or empty slot. */
   heroes: string[];
   skills: string[];
   hero_prior: number[];
   skill_prior: number[];
-  /** The opponents a team's strength is measured against: 3 hero ids, then 6 skill ids. */
   references: number[][];
-  /** Tensor name -> [offset in floats, ...shape]. */
   tensors: Record<string, number[]>;
 }
 
@@ -28,7 +20,6 @@ const MEMO_ROWS = 30_000;
 const TABLE_TEAMS = 300;
 const SKILL_INPUTS = 20_000;
 
-/** out[oo + j] = bias[row + j] + W[row + j] · x, for `rows` rows of `k` inputs. */
 function affine(
   W: Float32Array,
   bias: Float32Array | null,
@@ -107,7 +98,6 @@ const GELU_RANGE = 8;
 const GELU_STEPS = 1024;
 const GELU = (() => {
   const erf = (u: number): number => {
-    // erf(u) = 2/√π · e^(−u²) · Σ 2ⁿ u^(2n+1) / (2n+1)!!, every term positive.
     const a = Math.abs(u);
     let term = a;
     let sum = a;
@@ -150,7 +140,6 @@ interface Layer {
 
 type Tensor = (name: string) => Float32Array;
 
-/** One `TeamNet`: ten tokens (CLS, 3 heroes, 6 skills) through a pre-norm transformer. */
 class Net {
   readonly w: number;
   readonly hero: Float32Array;
@@ -159,7 +148,6 @@ class Net {
   private readonly heads: number;
   private readonly slot: Float32Array;
   private readonly cls: Float32Array;
-  /** carrier · hero embedding, per hero. */
   private readonly carried: Float32Array;
   private readonly layers: Layer[];
   private readonly normW: Float32Array;
@@ -172,7 +160,6 @@ class Net {
   private readonly update: Float32Array;
   private readonly attention = new Float64Array(TOKENS);
   private readonly wanted = new Uint8Array(TOKENS);
-  // The first layer's attention inputs depend on one token only, so they are kept per token.
   private readonly clsInput: Float32Array;
   private readonly heroInput: Float32Array;
   private skillInput: Float32Array;
@@ -253,10 +240,6 @@ class Net {
     return row;
   }
 
-  /**
-   * Final hidden states of `queries` (token positions: 0 is CLS, 1-3 heroes,
-   * 4-9 skills) for a team of 3 hero ids followed by 6 skill ids.
-   */
   states(cards: ArrayLike<number>, queries: readonly number[], out: Float32Array, oo: number): void {
     const { w, x, qkv, hero, skill, slot, carried, heads, wanted } = this;
     const span = 3 * w;
@@ -288,7 +271,6 @@ class Net {
       if (l > 0) {
         for (let t = 0; t < TOKENS; t++) {
           layerNorm(x, t * w, layer.n1W, layer.n1B, this.normed, 0);
-          // Tokens nobody reads from only serve as keys and values in the last layer.
           if (last && !wanted[t]) affine(layer.inW, layer.inB, w, 2 * w, w, this.normed, 0, qkv, t * span + w);
           else affine(layer.inW, layer.inB, 0, span, w, this.normed, 0, qkv, t * span);
         }
@@ -335,19 +317,14 @@ class Net {
   }
 }
 
-/** Per-slot log-probabilities of every card, used to rank moves without scoring them. */
 export interface TeamTables {
-  /** Only this slot masked. */
   one: Float32Array[];
-  /** The slot's hero and both of that hero's skills masked. */
   block: Float32Array[];
-  /** `two[p][q]`: slot p's distribution with skill slots p and q both masked. */
   two: Float32Array[][];
 }
 
 export interface TeamValue {
   score: number;
-  /** Mean predicted win rate against the reference teams. */
   strength: number;
 }
 
@@ -360,7 +337,6 @@ for (let p = 3; p < TEAM_CARDS; p++) {
 
 export class LineupScorer {
   readonly meta: LineupModelMeta;
-  /** Appearance priors, already multiplied by the prior weight. */
   readonly heroPrior: Float64Array;
   readonly skillPrior: Float64Array;
   private readonly model: Net;
@@ -368,7 +344,6 @@ export class LineupScorer {
   private readonly heroBias: Float32Array;
   private readonly skillBias: Float32Array;
   private readonly w: number;
-  // Likelihood states by revealed prefix: hidden vector, then the log normaliser.
   private memo = new Map<string, number>();
   private memoTable: Float32Array;
   private memoUsed = 0;
@@ -376,7 +351,6 @@ export class LineupScorer {
   private readonly logits: Float32Array;
   private readonly state: Float32Array;
   private readonly row = new Int32Array(TEAM_CARDS);
-  // Strength head.
   private readonly references: number;
   private readonly refZ: Float32Array;
   private readonly refAsX: Float32Array;
@@ -457,7 +431,6 @@ export class LineupScorer {
     return sum;
   }
 
-  /** Mean predicted win rate of the team against the reference teams. */
   private strength(cards: ArrayLike<number>): number {
     const { w, za, ax, ay, product, cross } = this;
     this.judge.states(cards, [0], za, 0);
@@ -480,7 +453,6 @@ export class LineupScorer {
     return total / this.references;
   }
 
-  /** logits[0..n) over every hero (token positions 1-3) or skill, and their log-sum-exp. */
   private distribution(hidden: Float32Array, ho: number, heroes: boolean): number {
     const size = heroes ? this.meta.heroes.length : this.meta.skills.length;
     affine(
@@ -501,10 +473,6 @@ export class LineupScorer {
     return top + Math.log(sum);
   }
 
-  /**
-   * log P(team): cards are revealed in order and each one is scored given only
-   * the cards before it. Empty slots stay masked and are not scored.
-   */
   private logLikelihood(cards: ArrayLike<number>): number {
     const { w, row } = this;
     const stride = w + 1;
@@ -524,7 +492,6 @@ export class LineupScorer {
           at = this.memoUsed * stride;
           this.model.states(row, [1 + step], this.memoTable, at);
           this.memoTable[at + w] = this.distribution(this.memoTable, at, step < 3);
-          // A full prefix is as specific as the team itself, which is cached by the caller.
           if (step < TEAM_CARDS - 1) {
             this.memo.set(key, at);
             this.memoUsed++;
@@ -541,7 +508,6 @@ export class LineupScorer {
     return total;
   }
 
-  /** Score of a team in canonical order: 3 hero ids, then each hero's 2 skill ids. */
   score(cards: ArrayLike<number>): TeamValue {
     if (this.memoUsed > MEMO_ROWS) {
       this.memo = new Map();
@@ -569,7 +535,6 @@ export class LineupScorer {
     return out;
   }
 
-  /** Move-ranking tables for a team in slot order (not canonical order). */
   tables(cards: ArrayLike<number>): TeamTables {
     let key = '';
     for (let i = 0; i < TEAM_CARDS; i++) key += String.fromCharCode(cards[i]);
@@ -603,10 +568,6 @@ export class LineupScorer {
     return tables;
   }
 
-  /**
-   * Log-probability of every skill at each of the 6 skill slots when only the
-   * three heroes are known.
-   */
   skillWishes(heroes: ArrayLike<number>): Float32Array[] {
     const { row, w } = this;
     const hidden = new Float32Array(6 * w);

@@ -1,6 +1,3 @@
-/**
- * Client-side game state management logic
- */
 import type { GameState, RoundType } from '../types/game';
 
 export const TOTAL_ROUNDS = 10;
@@ -32,9 +29,6 @@ const getRoundDefinition = (roundNumber: number): RoundDefinition => {
   return definition;
 };
 
-/**
- * Create initial game state from starting heroes and skills.
- */
 export const createInitialGameState = (heroes: string[], skills: string[]): GameState => {
   return {
     current_heroes: [...heroes],
@@ -46,10 +40,6 @@ export const createInitialGameState = (heroes: string[], skills: string[]): Game
   };
 };
 
-/**
- * Update game state with the chosen set. Returns the new state and whether the
- * game is now complete.
- */
 export const updateGameState = (
   gameState: GameState,
   roundType: RoundType,
@@ -63,14 +53,12 @@ export const updateGameState = (
     round_history: [...gameState.round_history],
   };
 
-  // Add chosen items to appropriate list
   if (roundType === 'hero') {
     newState.current_heroes.push(...chosenSet);
   } else {
     newState.current_skills.push(...chosenSet);
   }
 
-  // Record history
   newState.round_history.push({
     round_number: newState.round_number,
     round_type: roundType,
@@ -78,25 +66,17 @@ export const updateGameState = (
     set_index: setIndex,
   });
 
-  // Check if game is complete before advancing round
   const gameComplete = newState.round_number >= TOTAL_ROUNDS;
 
-  // Advance round
   newState.round_number += 1;
 
   return { gameState: newState, gameComplete };
 };
 
-/**
- * Get round type based on the canonical round definition.
- */
 export const getRoundType = (roundNumber: number): RoundType => {
   return getRoundDefinition(roundNumber).roundType;
 };
 
-/**
- * Get items per set based on round number.
- */
 export const getItemsPerSet = (roundNumber: number): number => {
   return getRoundDefinition(roundNumber).itemsPerSet;
 };
@@ -106,9 +86,6 @@ export interface ValidationResult {
   error?: string;
 }
 
-/**
- * Validate game input: exactly 4 heroes and 8 skills.
- */
 export const validateGameInput = (heroes: string[], skills: string[]): ValidationResult => {
   if (!Array.isArray(heroes) || heroes.length !== 4) {
     return { valid: false, error: `需要恰好 4 个武将，当前为 ${heroes?.length || 0} 个` };
