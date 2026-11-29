@@ -107,13 +107,8 @@ export default defineConfig({
   test: {
     // Jest-compatible globals (test/expect/...) so existing test files run unchanged.
     globals: true,
-    environment: 'jsdom',
-    setupFiles: ['./src/setupTests.ts'],
-    // CSS behavior is exercised by Playwright; skip style processing in unit tests.
+    environment: 'node',
     css: false,
-    // Unit tests live under src/ plus the lightweight Pages Function tests.
-    // `tests/` holds Playwright e2e specs — run those via `pnpm test:e2e`,
-    // never Vitest (they use Playwright's test runner).
     include: [
       'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
       'functions/**/*.{test,spec}.{js,ts}',

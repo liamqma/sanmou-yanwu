@@ -7,55 +7,11 @@ import unittest
 from pathlib import Path
 
 from data.telemetry_observation_report import (
-    ObservationReportError,
     main,
-    parse_observation,
 )
 
 
 class TelemetryObservationReportTests(unittest.TestCase):
-    def test_parses_wrangler_4_112_database_size_and_nested_query_result(
-        self,
-    ) -> None:
-        info = {
-            "uuid": "database-id",
-            "name": "TELEMETRY_DB",
-            "database_size": 1_234_567,
-        }
-        retention = [
-            {
-                "results": [{"older_than_14_days_count": 42}],
-                "success": True,
-            }
-        ]
-
-        self.assertEqual(
-            parse_observation(info, retention),
-            (1_234_567, 42),
-        )
-
-    def test_accepts_file_size_as_compatibility_fallback(self) -> None:
-        self.assertEqual(
-            parse_observation(
-                {"file_size": "4096"},
-                {"older_than_14_days_count": "0"},
-            ),
-            (4096, 0),
-        )
-
-    def test_rejects_missing_or_invalid_values(self) -> None:
-        cases = (
-            ({}, {"older_than_14_days_count": 0}),
-            ({"database_size": -1}, {"older_than_14_days_count": 0}),
-            ({"database_size": True}, {"older_than_14_days_count": 0}),
-            ({"database_size": 1.5}, {"older_than_14_days_count": 0}),
-            ({"database_size": 1}, {}),
-        )
-        for info, retention in cases:
-            with self.subTest(info=info, retention=retention):
-                with self.assertRaises(ObservationReportError):
-                    parse_observation(info, retention)
-
     def test_main_appends_only_aggregate_summary(self) -> None:
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)

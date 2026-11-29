@@ -128,7 +128,7 @@ jobs:
       - name: Type-check
         run: pnpm typecheck
 
-      - name: Run unit and integration tests
+      - name: Run integration tests
         run: pnpm test
 
       - name: Run end-to-end and prerender tests

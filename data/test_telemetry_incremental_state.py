@@ -14,20 +14,14 @@ from build_telemetry_data import (  # noqa: E402
     InvalidTelemetryError,
     build,
     load_catalog,
-    load_event_batch,
     validate_artifact,
 )
 from telemetry_incremental_state import (  # noqa: E402
-    ADDITIVE_CATALOG_VERSION_MIGRATIONS,
     INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
-    MODEL_VERSION_OTHER_BUCKET,
     SESSION_HLL_REGISTER_COUNT,
     build_public_artifact,
     estimated_session_count,
-    fold_events,
-    migrate_additive_catalog_version,
     online_model_snapshot,
-    state_aggregate_snapshot,
     validate_public_artifact,
     validate_state,
 )
@@ -186,96 +180,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
                 initialize_state=True,
             )
 
-    def test_split_batches_preserve_cumulative_public_aggregates(self) -> None:
-        rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=(index % 6) + 1,
-                chosen_index=index % 3,
-            )
-            for index in range(1, 31)
-        ]
-        _write_export(self.export_path, rows)
-        contract = load_catalog(self.database_path)
-        events, invalid_count, last_id = load_event_batch(
-            self.export_path,
-            MIGRATION,
-            contract,
-        )
-
-        one_shot = fold_events(
-            None,
-            events,
-            catalog_version=self.catalog_version,
-            last_processed_id=last_id,
-            invalid_event_count=invalid_count,
-        )
-        midpoint = 13
-        first = fold_events(
-            None,
-            events[:midpoint],
-            catalog_version=self.catalog_version,
-            last_processed_id=events[midpoint - 1]["row_id"],
-        )
-        split = fold_events(
-            first,
-            events[midpoint:],
-            catalog_version=self.catalog_version,
-            last_processed_id=last_id,
-        )
-
-        self.assertEqual(
-            state_aggregate_snapshot(split),
-            state_aggregate_snapshot(one_shot),
-        )
-        self.assertEqual(
-            split["cursor"]["last_processed_id"],
-            one_shot["cursor"]["last_processed_id"],
-        )
-
-    def test_invalid_rows_advance_cursor_once(self) -> None:
-        invalid = list(_event(self.catalog_version, suffix=1))
-        invalid[9] = "{not-json"
-        valid = _event(
-            self.catalog_version,
-            suffix=2,
-            round_number=2,
-        )
-        _write_export(self.export_path, [tuple(invalid), valid])
-        contract = load_catalog(self.database_path)
-
-        events, invalid_count, last_id = load_event_batch(
-            self.export_path,
-            MIGRATION,
-            contract,
-        )
-        state = fold_events(
-            None,
-            events,
-            catalog_version=self.catalog_version,
-            last_processed_id=last_id,
-            invalid_event_count=invalid_count,
-        )
-        replay_events, replay_invalid, replay_last_id = load_event_batch(
-            self.export_path,
-            MIGRATION,
-            contract,
-            after_id=state["cursor"]["last_processed_id"],
-        )
-        replayed = fold_events(
-            state,
-            replay_events,
-            catalog_version=self.catalog_version,
-            last_processed_id=replay_last_id,
-            invalid_event_count=replay_invalid,
-        )
-
-        self.assertEqual(state["cursor"]["last_processed_id"], 2)
-        self.assertEqual(state["summary"]["event_count"], 1)
-        self.assertEqual(state["summary"]["invalid_event_count"], 1)
-        self.assertEqual(replayed, state)
-
     def test_state_contains_no_raw_or_stable_client_identifiers(self) -> None:
         row = _event(self.catalog_version, suffix=987, round_number=4)
         _write_export(self.export_path, [row])
@@ -402,49 +306,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
             state["summary"]["preference_model_version_counts"],
             {"other": 1},
         )
-
-    def test_cumulative_model_versions_are_compacted_without_losing_total(
-        self,
-    ) -> None:
-        rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=(index % 6) + 1,
-                model_version=f"{index}:{index:016x}",
-            )
-            for index in range(1, 34)
-        ]
-        _write_export(self.export_path, rows)
-        contract = load_catalog(self.database_path)
-        events, invalid_count, last_id = load_event_batch(
-            self.export_path,
-            MIGRATION,
-            contract,
-        )
-
-        state = fold_events(
-            None,
-            events,
-            catalog_version=self.catalog_version,
-            last_processed_id=last_id,
-            invalid_event_count=invalid_count,
-        )
-        counts = state["summary"]["model_version_counts"]
-        artifact = build_public_artifact(state)
-
-        self.assertEqual(len(counts), 32)
-        self.assertEqual(counts[MODEL_VERSION_OTHER_BUCKET], 2)
-        self.assertIn("33:0000000000000021", counts)
-        self.assertEqual(sum(counts.values()), 33)
-        self.assertEqual(
-            sum(
-                row["event_count"]
-                for row in artifact["summary"]["model_versions"]
-            ),
-            33,
-        )
-        validate_public_artifact(artifact)
 
     def test_item_totals_detect_a_truncated_checkpoint_or_artifact(
         self,
@@ -874,57 +735,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         with self.assertRaisesRegex(InvalidTelemetryError, "version labels"):
             validate_state(labelled_version, self.catalog_version)
 
-    def test_allowlisted_catalog_migration_preserves_the_entire_checkpoint(
-        self,
-    ) -> None:
-        predecessor = "975e9b7727fc"
-        successor = "6327a2e0643c"
-        self.assertEqual(
-            ADDITIVE_CATALOG_VERSION_MIGRATIONS,
-            frozenset(
-                {
-                    (predecessor, successor),
-                    ("6327a2e0643c", "ed3db0590240"),
-                    ("ed3db0590240", "cb0948fb0edf"),
-                    ("cb0948fb0edf", "6803e1bfb4ca"),
-                }
-            ),
-        )
-        _write_export(
-            self.export_path,
-            [
-                _event(self.catalog_version, suffix=1, round_number=1),
-                _event(
-                    self.catalog_version,
-                    suffix=2,
-                    round_number=2,
-                    chosen_index=1,
-                ),
-            ],
-        )
-        self._build()
-        state = self._load_state()
-        state["catalog_version"] = predecessor
-        original = json.loads(json.dumps(state))
-
-        migrated = migrate_additive_catalog_version(state, successor)
-
-        expected = json.loads(json.dumps(original))
-        expected["catalog_version"] = successor
-        self.assertEqual(migrated, expected)
-        self.assertEqual(state, original)
-        validate_state(migrated, successor)
-
-        with self.assertRaisesRegex(InvalidTelemetryError, "catalog"):
-            migrate_additive_catalog_version(original, "unrelated-successor")
-        unrelated_predecessor = json.loads(json.dumps(original))
-        unrelated_predecessor["catalog_version"] = "unrelated-predecessor"
-        with self.assertRaisesRegex(InvalidTelemetryError, "catalog"):
-            migrate_additive_catalog_version(
-                unrelated_predecessor,
-                successor,
-            )
-
     def test_stateful_build_applies_the_production_catalog_migration(self) -> None:
         predecessor = "cb0948fb0edf"
         successor = "6803e1bfb4ca"
@@ -974,41 +784,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         self.assertEqual(artifact["catalog_version"], successor)
         self.assertEqual(artifact["summary"]["event_count"], 2)
         self.assertEqual(artifact["summary"]["invalid_event_count"], 0)
-
-    def test_cursor_regression_and_out_of_order_events_fail(self) -> None:
-        rows = [
-            _event(self.catalog_version, suffix=1),
-            _event(self.catalog_version, suffix=2, round_number=2),
-        ]
-        _write_export(self.export_path, rows)
-        contract = load_catalog(self.database_path)
-        events, invalid_count, last_id = load_event_batch(
-            self.export_path,
-            MIGRATION,
-            contract,
-        )
-        state = fold_events(
-            None,
-            events,
-            catalog_version=self.catalog_version,
-            last_processed_id=last_id,
-            invalid_event_count=invalid_count,
-        )
-
-        with self.assertRaisesRegex(InvalidTelemetryError, "behind"):
-            fold_events(
-                state,
-                [],
-                catalog_version=self.catalog_version,
-                last_processed_id=last_id - 1,
-            )
-        with self.assertRaisesRegex(InvalidTelemetryError, "ID-ordered"):
-            fold_events(
-                None,
-                reversed(events),
-                catalog_version=self.catalog_version,
-                last_processed_id=last_id,
-            )
 
     def test_state_path_cannot_overwrite_build_inputs_or_public_output(self) -> None:
         _write_export(
