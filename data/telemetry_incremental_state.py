@@ -32,7 +32,6 @@ from build_telemetry_data import (
     _is_int,
     _is_short_string,
     _minimum_preference_feature_support,
-    _preference_feature_id,
     _preference_feature_parts,
     _preference_features,
     _preference_quality_gate_passes,
@@ -666,58 +665,6 @@ def _online_preference_features(
         ).items()
         if not _uses_recommender_score(feature_id)
     }
-
-
-def refit_without_recommender_score(state: dict[str, Any]) -> dict[str, Any]:
-    if not any(
-        map(_uses_recommender_score, state["preference_model"]["support"])
-    ):
-        return state
-    refit = copy.deepcopy(state)
-    model = refit["preference_model"]
-    for field in ("support", "z", "n"):
-        model[field] = {
-            feature_id: value
-            for feature_id, value in model[field].items()
-            if not _uses_recommender_score(feature_id)
-        }
-
-    def set_weight(feature_id: str, weight: float) -> None:
-        if feature_id in model["z"]:
-            model["z"][feature_id] = -weight * (
-                (FTRL_BETA + math.sqrt(model["n"][feature_id])) / FTRL_ALPHA
-                + FTRL_L2
-            )
-
-    chosen = [
-        sum(
-            row["chosen_position_counts"][index]
-            for row in refit["rounds"].values()
-        )
-        for index in range(3)
-    ]
-    position = [
-        math.log((count + 1) / (sum(chosen) + 3))
-        for count in chosen
-    ]
-    for index in range(3):
-        set_weight(
-            _preference_feature_id("position", index),
-            position[index] - sum(position) / 3,
-        )
-    for round_type, items in refit["analytics"]["items"].items():
-        for name, counts in items.items():
-            pick_rate = (counts["picked_count"] + 1) / (
-                counts["offer_count"] + 3
-            )
-            set_weight(
-                _preference_feature_id("item", round_type, name),
-                math.log(2 * pick_rate / (1 - pick_rate)),
-            )
-    model["evaluation"] = new_state(refit["catalog_version"])[
-        "preference_model"
-    ]["evaluation"]
-    return refit
 
 
 def _ftrl_weight(model: Mapping[str, Any], feature_id: str) -> float:

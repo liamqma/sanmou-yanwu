@@ -1995,7 +1995,6 @@ def build(
             build_public_artifact,
             fold_events,
             migrate_additive_catalog_version,
-            refit_without_recommender_score,
             validate_state,
             validate_state_matches_artifact,
         )
@@ -2049,9 +2048,6 @@ def build(
                 previous_state = migrate_additive_catalog_version(
                     previous_state,
                     contract.catalog_version,
-                )
-                previous_state = refit_without_recommender_score(
-                    previous_state
                 )
                 validate_state(previous_state, contract.catalog_version)
             elif not initialize_state:
