@@ -1,0 +1,66 @@
+// Smoke test of the simulator. Run in sim/: OPENSSL_CONF=/dev/null node --test
+// The report test is skipped when the captured reports are not found (see load.mjs researchDir).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { hasReports, loadAll, loadDatabase } from './load.mjs';
+import { loadEngineModel, loadModel } from './model.mjs';
+import { engineData, lineupFromBattle, simulate } from './lineup.mjs';
+import { replayBattle, chainedReplay } from './replay.mjs';
+import { buildLineup, simulateMany, sampleBattle } from './engine/lineup.mjs';
+
+const ENGINE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'engine');
+const side = (formation, ...heroes) => ({ formation, heroes: heroes.map(([name, ...skills]) => ({ name, skills })) });
+// the lineups of a captured knockout battle (10395636560016), drafted cards only
+const SPEC = {
+  sides: [
+    side('雁形阵', ['姜维', '胜敌益强', '惩前毖后'], ['钟会', '指点乾坤', '蓄势待发'], ['甄洛', '知人善任', '避其锐气']),
+    side('箕形阵', ['貂蝉', '天下骁锐', '同舟共济'], ['祝融', '锐不可当', '十面埋伏'], ['朱儁', '运筹帷幄', '挫锐折锋']),
+  ],
+};
+const model = loadEngineModel();
+const data = engineData(model);
+const build = (spec) => buildLineup(spec, loadDatabase(), { skillId: data.skillId });
+
+test('the engine directory does not depend on Node', () => {
+  const files = fs.readdirSync(ENGINE_DIR).filter((name) => name.endsWith('.mjs'));
+  assert.deepEqual(files.sort(), ['engine.mjs', 'formations.mjs', 'formulas.mjs', 'lineup.mjs', 'skills.mjs']);
+  for (const name of files) assert.doesNotMatch(fs.readFileSync(path.join(ENGINE_DIR, name), 'utf8'), /from 'node:|process\.|require\(/, name);
+});
+
+test('a lineup typed by name gives the same result for the same seed', () => {
+  const lineup = build(SPEC);
+  const run = (seed) => simulateMany(lineup, { seeds: 20, seed, model, data, constants: model.C });
+  const first = run(3);
+  assert.deepEqual(run(3), first);
+  assert.notDeepEqual(run(4).heroes.map((hero) => hero.damage.mean), first.heroes.map((hero) => hero.damage.mean));
+  assert.equal(first.n, 20);
+  assert.ok(Math.abs(first.p.attacker + first.p.defensive + first.p.draw - 1) < 1e-9);
+  assert.deepEqual(first.heroes.map((hero) => hero.name), ['姜维', '钟会', '甄洛', '貂蝉', '祝融', '朱儁']);
+  assert.ok(first.rounds >= 1 && first.rounds <= 8);
+  assert.ok(first.heroes[0].damage.mean > 1000);
+  assert.ok(sampleBattle(lineup, { seed: 3, model, data, constants: model.C }).log.length > 0);
+});
+
+test('lineups by name: 红度 adds allocation points, unknown names are rejected', () => {
+  const stats = (red) => build({ sides: [side('一字阵', ['姜维']), side('一字阵', ['貂蝉'])].map((s, i) => (i ? s : { ...s, heroes: [{ ...s.heroes[0], red }] })) }).sides[0].heroes[0].stats;
+  assert.equal(Math.max(...stats(5)) - Math.max(...stats(0)), 50);
+  assert.throws(() => build({ sides: [side('一字阵', ['不存在的人']), SPEC.sides[1]] }), /未知武将/);
+  assert.throws(() => build({ sides: [side('一字阵', ['姜维', '不存在的战法']), SPEC.sides[1]] }), /未知战法/);
+  assert.throws(() => build({ sides: [side('八卦阵', ['姜维']), SPEC.sides[1]] }), /未知阵型/);
+});
+
+test('a captured report replays and simulates', { skip: hasReports() ? false : 'captured reports not found: set SGMDTX_RESEARCH' }, () => {
+  const { battles } = loadAll();
+  const full = loadModel();
+  const battle = battles[0];
+  const { recs } = replayBattle(battle, full);
+  const damage = recs.filter((rec) => rec.check === 'damage');
+  assert.ok(damage.length > 0);
+  for (const rec of recs) if (rec.pred != null) assert.ok(Number.isFinite(rec.pred), `event ${rec.i}`);
+  assert.equal(chainedReplay(battle, full).heroes.length, battle.sides.reduce((count, s) => count + s.heroes.length, 0));
+  const result = simulate(lineupFromBattle(battle, full), { seed: 1, constants: full.C, model: full });
+  assert.ok(['attacker', 'defensive', 'draw'].includes(result.winner));
+});
