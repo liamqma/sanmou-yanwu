@@ -6,12 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_telemetry_data import (  # noqa: E402
     InvalidTelemetryError,
-    _preference_feature_parts,
     build,
     load_catalog,
     load_event_batch,
@@ -22,7 +22,6 @@ from telemetry_incremental_state import (  # noqa: E402
     INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
     MODEL_VERSION_OTHER_BUCKET,
     SESSION_HLL_REGISTER_COUNT,
-    _online_preference_features,
     build_public_artifact,
     estimated_session_count,
     fold_events,
@@ -609,54 +608,7 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         with self.assertRaisesRegex(InvalidTelemetryError, "schema-v4"):
             validate_artifact(frozen_round_nine)
 
-    def test_lineup_scores_are_rescaled_with_weights_of_their_own(self) -> None:
-        event = {
-            "round_number": 2,
-            "round_type": "skill",
-            "model_version": LINEUP_MODEL_VERSION,
-            "paired_scores": [-30.0, -32.0, -34.0],
-            "offered_sets": [["a"], ["b"], ["c"]],
-            "pool_before": {"heroes": ["J"], "skills": []},
-        }
-        lineup = _online_preference_features(event, 0)
-        legacy = _online_preference_features(
-            {**event, "model_version": MODEL_VERSION},
-            0,
-        )
-
-        # web/src/services/__tests__/preferenceModel.test.ts expects the same.
-        self.assertEqual(
-            {key: round(value, 9) for key, value in lineup.items()},
-            {
-                '["score"]': 0.6,
-                '["round_score",2]': 0.6,
-                '["score","lineup"]': 0.6,
-                '["round_score","lineup",2]': 0.6,
-                '["position",0]': 1.0,
-                '["item","skill","a"]': 1.0,
-                '["pool_item","hero","J","skill","a"]': 1.0,
-            },
-        )
-        self.assertEqual(
-            {key: round(value, 9) for key, value in legacy.items()},
-            {
-                '["score"]': 0.2,
-                '["round_score",2]': 0.2,
-                '["position",0]': 1.0,
-                '["item","skill","a"]': 1.0,
-                '["pool_item","hero","J","skill","a"]': 1.0,
-            },
-        )
-        for malformed in (
-            '["score","lineup",2]',
-            '["round_score","lineup"]',
-            '["round_score","lineup",11]',
-            '["position","lineup",0]',
-            '["score","other"]',
-        ):
-            self.assertIsNone(_preference_feature_parts(malformed))
-
-    def test_lineup_events_train_and_publish_their_own_score_weights(self) -> None:
+    def test_the_recommender_score_stays_out_of_the_model(self) -> None:
         rows = [
             _event(
                 self.catalog_version,
@@ -672,20 +624,101 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         artifact = self._build()
         state = self._load_state()
 
-        support = state["preference_model"]["support"]
-        self.assertEqual(support['["score"]'], 3 * 240)
-        self.assertEqual(support['["score","lineup"]'], 3 * 120)
-        self.assertEqual(support['["round_score","lineup",2]'], 3 * 40)
-        self.assertNotIn('["round_score","lineup",1]', support)
         model = artifact["preference_model"]
         self.assertEqual(model["status"], "ready")
-        self.assertIn('["score","lineup"]', model["weights"])
-        self.assertIn('["round_score","lineup",2]', model["weights"])
+        for feature_id in (
+            *state["preference_model"]["support"],
+            *model["weights"],
+        ):
+            self.assertIn(
+                json.loads(feature_id)[0],
+                {"position", "item", "pool_item"},
+            )
         validate_public_artifact(artifact)
-        # The same one-point gap is three points of the older score.
         margins = state["analytics"]["score_margins"]
         self.assertEqual(margins["0_to_1"]["event_count"], 120)
         self.assertEqual(margins["1_to_3"]["event_count"], 120)
+
+    def test_a_checkpoint_trained_on_the_score_is_refitted_from_pick_counts(
+        self,
+    ) -> None:
+        rows = [
+            _event(
+                self.catalog_version,
+                suffix=index,
+                round_number=1,
+                chosen_index=1 if index % 4 == 0 else 0,
+            )
+            for index in range(1, 281)
+        ]
+        _write_export(self.export_path, rows[:240])
+        self._build()
+        state = self._load_state()
+        model = state["preference_model"]
+        for feature_id in (
+            '["score"]',
+            '["round_score",1]',
+            '["score","lineup"]',
+        ):
+            model["support"][feature_id] = 720
+            model["z"][feature_id] = -40.0
+            model["n"][feature_id] = 25.0
+        often_picked = '["item","hero","A"]'
+        rarely_picked = '["item","hero","D"]'
+        model["z"][often_picked], model["z"][rarely_picked] = (
+            model["z"][rarely_picked],
+            model["z"][often_picked],
+        )
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        _write_export(self.export_path, rows)
+
+        self._build()
+
+        refitted = self._load_state()
+        self.assertEqual(
+            {
+                json.loads(feature_id)[0]
+                for feature_id in refitted["preference_model"]["support"]
+            },
+            {"position", "item", "pool_item"},
+        )
+        self.assertEqual(
+            refitted["preference_model"]["evaluation"]["event_count"],
+            40,
+        )
+        self.assertEqual(refitted["summary"]["event_count"], 280)
+        weights = online_model_snapshot(refitted)["weights"]
+        self.assertGreater(weights[often_picked], 0)
+        self.assertLess(weights[rarely_picked], 0)
+
+        checkpoint = self.state_path.read_bytes()
+        self._build()
+        self.assertEqual(self.state_path.read_bytes(), checkpoint)
+
+    def test_events_recorded_under_an_earlier_additive_catalog_are_kept(
+        self,
+    ) -> None:
+        _write_export(
+            self.export_path,
+            [
+                _event("earlier", suffix=1, round_number=1),
+                _event("unrelated", suffix=2, round_number=2),
+                _event(self.catalog_version, suffix=3, round_number=3),
+            ],
+        )
+        with mock.patch(
+            "telemetry_incremental_state.ADDITIVE_CATALOG_VERSION_MIGRATIONS",
+            frozenset(
+                {
+                    ("earliest", "earlier"),
+                    ("earlier", self.catalog_version),
+                }
+            ),
+        ):
+            artifact = self._build()
+
+        self.assertEqual(artifact["summary"]["event_count"], 2)
+        self.assertEqual(artifact["summary"]["invalid_event_count"], 1)
 
     def test_checkpoint_survives_purge_gaps_and_delete_all(self) -> None:
         initial_rows = [

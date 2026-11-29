@@ -34,7 +34,6 @@ from build_telemetry_data import (
     ROUND_TYPES,
     TWO_ITEM_HERO_ROUNDS,
     InvalidTelemetryError,
-    LINEUP_SCORE_SOURCE,
     _MODEL_VERSION_RE,
     _PREFERENCE_MODEL_VERSION_RE,
     _is_int,
@@ -103,6 +102,7 @@ _ROUND_SHADOW_KEYS = {
     "meaningful_preference_disagreement_margin_total",
 }
 _SCORE_MARGIN_KEYS = ("tie", "0_to_1", "1_to_3", "over_3")
+_RECOMMENDER_SCORE_FEATURE_PREFIXES = ('["score"', '["round_score"')
 
 
 def _empty_round_counts() -> dict[str, Any]:
@@ -625,6 +625,19 @@ def migrate_additive_catalog_version(
     return migrated
 
 
+def additive_catalog_predecessors(catalog_version: str) -> frozenset[str]:
+    found: set[str] = set()
+    frontier = {catalog_version}
+    while frontier:
+        frontier = {
+            earlier
+            for earlier, later in ADDITIVE_CATALOG_VERSION_MIGRATIONS
+            if later in frontier
+        } - found
+        found |= frontier
+    return frozenset(found)
+
+
 def _hll_add(hll: dict[str, Any], session_id: str) -> None:
     digest = hashlib.sha256(session_id.encode("utf-8")).digest()
     value = int.from_bytes(digest[:8], "big")
@@ -656,30 +669,74 @@ def _scores_lineups(event: Mapping[str, Any]) -> bool:
     return model_format >= LINEUP_MODEL_FORMAT
 
 
+def _uses_recommender_score(feature_id: str) -> bool:
+    return feature_id.startswith(_RECOMMENDER_SCORE_FEATURE_PREFIXES)
+
+
 def _online_preference_features(
     event: Mapping[str, Any],
     option_index: int,
 ) -> dict[str, float]:
-    features = _preference_features(event, option_index)
-    lineup = _scores_lineups(event)
-    for feature_id, value in list(features.items()):
-        parts = _preference_feature_parts(feature_id)
-        if parts and parts[0] in {"score", "round_score"}:
-            if lineup:
-                value *= LINEUP_SCORE_SCALE
-            value = max(
-                -ONLINE_SCORE_FEATURE_LIMIT,
-                min(ONLINE_SCORE_FEATURE_LIMIT, value),
+    return {
+        feature_id: value
+        for feature_id, value in _preference_features(
+            event,
+            option_index,
+        ).items()
+        if not _uses_recommender_score(feature_id)
+    }
+
+
+def refit_without_recommender_score(state: dict[str, Any]) -> dict[str, Any]:
+    if not any(
+        map(_uses_recommender_score, state["preference_model"]["support"])
+    ):
+        return state
+    refit = copy.deepcopy(state)
+    model = refit["preference_model"]
+    for field in ("support", "z", "n"):
+        model[field] = {
+            feature_id: value
+            for feature_id, value in model[field].items()
+            if not _uses_recommender_score(feature_id)
+        }
+
+    def set_weight(feature_id: str, weight: float) -> None:
+        if feature_id in model["z"]:
+            model["z"][feature_id] = -weight * (
+                (FTRL_BETA + math.sqrt(model["n"][feature_id])) / FTRL_ALPHA
+                + FTRL_L2
             )
-            features[feature_id] = value
-            if lineup:
-                # Weights of their own, learned on top of the shared ones.
-                features[
-                    _preference_feature_id(
-                        parts[0], LINEUP_SCORE_SOURCE, *parts[1:]
-                    )
-                ] = value
-    return features
+
+    chosen = [
+        sum(
+            row["chosen_position_counts"][index]
+            for row in refit["rounds"].values()
+        )
+        for index in range(3)
+    ]
+    position = [
+        math.log((count + 1) / (sum(chosen) + 3))
+        for count in chosen
+    ]
+    for index in range(3):
+        set_weight(
+            _preference_feature_id("position", index),
+            position[index] - sum(position) / 3,
+        )
+    for round_type, items in refit["analytics"]["items"].items():
+        for name, counts in items.items():
+            pick_rate = (counts["picked_count"] + 1) / (
+                counts["offer_count"] + 3
+            )
+            set_weight(
+                _preference_feature_id("item", round_type, name),
+                math.log(2 * pick_rate / (1 - pick_rate)),
+            )
+    model["evaluation"] = new_state(refit["catalog_version"])[
+        "preference_model"
+    ]["evaluation"]
+    return refit
 
 
 def _ftrl_weight(model: Mapping[str, Any], feature_id: str) -> float:

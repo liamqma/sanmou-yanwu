@@ -30,7 +30,7 @@ import sys
 import tempfile
 import uuid
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Mapping
@@ -135,6 +135,7 @@ class TelemetryContract:
     pool_skill_names: frozenset[str]
     round_skill_names: frozenset[str]
     support_skill_names: frozenset[str]
+    earlier_catalog_versions: frozenset[str] = frozenset()
 
 
 def _is_int(value: Any) -> bool:
@@ -454,7 +455,10 @@ def _validate_event_fields(
         or not _MODEL_VERSION_RE.fullmatch(model_version)
     ):
         raise InvalidTelemetryError("model_version is invalid")
-    if row["catalog_version"] != contract.catalog_version:
+    if (
+        row["catalog_version"] != contract.catalog_version
+        and row["catalog_version"] not in contract.earlier_catalog_versions
+    ):
         raise InvalidTelemetryError("event catalog mismatch")
 
     pool = _load_json_field(row["pool_before_json"], "pool_before_json")
@@ -2021,11 +2025,20 @@ def build(
         )
     else:
         from telemetry_incremental_state import (
+            additive_catalog_predecessors,
             build_public_artifact,
             fold_events,
             migrate_additive_catalog_version,
+            refit_without_recommender_score,
             validate_state,
             validate_state_matches_artifact,
+        )
+
+        contract = replace(
+            contract,
+            earlier_catalog_versions=additive_catalog_predecessors(
+                contract.catalog_version
+            ),
         )
 
         if reset_state:
@@ -2070,6 +2083,9 @@ def build(
                 previous_state = migrate_additive_catalog_version(
                     previous_state,
                     contract.catalog_version,
+                )
+                previous_state = refit_without_recommender_score(
+                    previous_state
                 )
                 validate_state(previous_state, contract.catalog_version)
             elif not initialize_state:

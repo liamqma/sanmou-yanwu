@@ -94,7 +94,6 @@ export const api = {
       unknown: result.unknown,
       preference: telemetryData
         ? predictPlayerPreference(telemetryData, {
-            roundNumber: gameState.round_number || 1,
             roundType,
             poolBefore: {
               heroes: [...(gameState.current_heroes || [])],
@@ -105,7 +104,6 @@ export const api = {
                 : {}),
             },
             offeredSets: availableSets,
-            scores: result.options.map(({ score }) => score),
           })
         : null,
       round_info: { round_number: gameState.round_number || 1, round_type: roundType },

@@ -2,7 +2,6 @@ import type { RoundType } from '../types/game';
 import type { PreferencePrediction, TelemetryData } from '../types/telemetryData';
 
 export interface PreferenceContext {
-  roundNumber: number;
   roundType: RoundType;
   poolBefore: {
     heroes: string[];
@@ -11,13 +10,7 @@ export interface PreferenceContext {
     skillsSupport?: string[];
   };
   offeredSets: string[][];
-  /** The lineup model's score for each offered set. */
-  scores: number[];
 }
-
-// Mirror `_online_preference_features` in data/telemetry_incremental_state.py.
-const LINEUP_SCORE_SCALE = 3;
-const SCORE_FEATURE_LIMIT = 10;
 
 const featureId = (...parts: unknown[]): string => JSON.stringify(parts);
 
@@ -25,18 +18,7 @@ export const preferenceFeatures = (
   context: PreferenceContext,
   optionIndex: number
 ): Record<string, number> => {
-  const mean = context.scores.reduce((sum, score) => sum + score, 0) / 3;
-  const score = Math.max(
-    -SCORE_FEATURE_LIMIT,
-    Math.min(SCORE_FEATURE_LIMIT, ((context.scores[optionIndex] - mean) / 10) * LINEUP_SCORE_SCALE)
-  );
-  const features: Record<string, number> = {
-    [featureId('score')]: score,
-    [featureId('round_score', context.roundNumber)]: score,
-    [featureId('score', 'lineup')]: score,
-    [featureId('round_score', 'lineup', context.roundNumber)]: score,
-    [featureId('position', optionIndex)]: 1,
-  };
+  const features: Record<string, number> = { [featureId('position', optionIndex)]: 1 };
   const pool: [RoundType, string][] = [
     ...context.poolBefore.heroes.map((item): [RoundType, string] => ['hero', item]),
     ...context.poolBefore.skills.map((item): [RoundType, string] => ['skill', item]),
@@ -87,9 +69,7 @@ export const predictPlayerPreference = (
     !model.version ||
     model.feature_schema_version !== 2 ||
     context.offeredSets.length !== 3 ||
-    context.offeredSets.some((set) => set.length === 0) ||
-    context.scores.length !== 3 ||
-    context.scores.some((score) => !Number.isFinite(score))
+    context.offeredSets.some((set) => set.length === 0)
   ) {
     return null;
   }
