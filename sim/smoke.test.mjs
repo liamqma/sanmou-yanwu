@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasReports, loadAll, loadDatabase } from './load.mjs';
@@ -9,7 +11,8 @@ import { engineData, lineupFromBattle, simulate } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
 import { buildLineup, simulateMany, sampleBattle } from './engine/lineup.mjs';
 
-const ENGINE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'engine');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ENGINE_DIR = path.join(HERE, 'engine');
 const side = (formation, ...heroes) => ({ formation, heroes: heroes.map(([name, ...skills]) => ({ name, skills })) });
 const SPEC = {
   sides: [
@@ -60,4 +63,19 @@ test('a captured report replays and simulates', { skip: hasReports() ? false : '
   assert.equal(chainedReplay(battle, full).heroes.length, battle.sides.reduce((count, s) => count + s.heroes.length, 0));
   const result = simulate(lineupFromBattle(battle, full), { seed: 1, constants: full.C, model: full });
   assert.ok(['attacker', 'defensive', 'draw'].includes(result.winner));
+});
+
+test('two configurations of a team are compared against the captured teams', { skip: hasReports() ? false : 'captured reports not found: set SGMDTX_RESEARCH' }, () => {
+  const heroes = '姜维:胜敌益强,惩前毖后; 钟会:指点乾坤,蓄势待发; 甄洛:知人善任,避其锐气';
+  const output = path.join(os.tmpdir(), `versus-${process.pid}.json`);
+  const printed = execFileSync(process.execPath, [path.join(HERE, 'versus.mjs'), '--team', `雁形|雁形阵|${heroes}`, '--team', `箕形|箕形阵|${heroes}`, '--seeds', '2', '--json', output], { encoding: 'utf8' });
+  const result = JSON.parse(fs.readFileSync(output, 'utf8'));
+  fs.rmSync(output);
+  assert.match(printed, /雁形 minus 箕形/);
+  assert.deepEqual(result.teams.map((team) => team.label), ['雁形', '箕形']);
+  assert.ok(result.opponents.length > 10);
+  for (const team of result.teams) {
+    assert.equal(team.perOpponent.length, result.opponents.length);
+    assert.ok(Math.abs(team.win + team.draw + team.loss - 1) < 1e-9);
+  }
 });

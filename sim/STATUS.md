@@ -19,6 +19,7 @@ three checks need no reports (only `fitted.json` and `web/public/game-data/datab
     OPENSSL_CONF=/dev/null node cli.mjs --battle <id> [--seeds 200] [--log] # a report: simulated distribution next to the real totals
     OPENSSL_CONF=/dev/null node cli.mjs --battle <id> --replay [--top 20]   # event-by-event replay, largest deviations
     OPENSSL_CONF=/dev/null node cli.mjs --a "名字:战法,战法; ..." --af 阵型 --b "..." --bf 阵型 [--seeds 200] [--log]
+    OPENSSL_CONF=/dev/null node versus.mjs --team "名称|阵型|名字:战法,战法; ..." [--team ...] [--seeds 100] [--since 日期] [--json 文件] # configurations against every team in the reports
     OPENSSL_CONF=/dev/null node compare.mjs [--seeds N] [--top N] [--residuals train|heldOut|others|new] [--no-forward] [--json]
     OPENSSL_CONF=/dev/null node fit.mjs [--heals]     # replay tables (damage / heal / property laws, 红度 tables) -> fitted.json
     OPENSSL_CONF=/dev/null node calibrate.mjs         # engine scales per skill + outcome shrink -> fitted.json
@@ -26,7 +27,7 @@ three checks need no reports (only `fitted.json` and `web/public/game-data/datab
     OPENSSL_CONF=/dev/null node tune.mjs [--variants] # global damage constants (prints; paste into formulas.mjs)
     OPENSSL_CONF=/dev/null node load.mjs --dump <id>  # readable event log of a report
 
-Hero spec of `cli.mjs`: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2` (innate skill is automatic; "孙坚2" /
+Hero spec of `cli.mjs` and `versus.mjs`: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2` (innate skill is automatic; "孙坚2" /
 "皇甫嵩2" / "诸葛亮2" / "周瑜2" are the second versions).
 
 Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
