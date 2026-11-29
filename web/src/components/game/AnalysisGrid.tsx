@@ -7,6 +7,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import StarIcon from '@mui/icons-material/Star';
 import type { UnknownCards } from '../../services/lineupProtocol';
 import type { CurrentRoundInputs, OptionAnalysis, RoundType, SetName } from '../../types/game';
+import type { PreferencePrediction } from '../../types/telemetryData';
 import { brandFont } from '../../theme/theme';
 import CardSearch from '../common/CardSearch';
 import GameCardArt from '../common/GameCardArt';
@@ -17,6 +18,8 @@ interface AnalysisGridProps {
   analysis?: OptionAnalysis[];
   /** Offered or owned cards the model has never seen. */
   unknown?: UnknownCards;
+  /** How often players pick each set; shown beside the verdict, never part of it. */
+  preference?: PreferencePrediction | null;
   selectedIndex: number | null;
   recommendedIndex?: number;
   onSelectSet: (index: number) => void;
@@ -43,6 +46,7 @@ const AnalysisGrid = ({
   sets,
   analysis,
   unknown,
+  preference = null,
   selectedIndex,
   recommendedIndex,
   onSelectSet,
@@ -268,6 +272,18 @@ const AnalysisGrid = ({
                     .join(' / ')}
                 </Box>
               </Typography>
+              {preference && (
+                <Typography
+                  variant="caption"
+                  component="p"
+                  color="text.secondary"
+                  data-testid={`option-preference-${index}`}
+                  sx={{ mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
+                >
+                  玩家选择概率 {(preference.probabilities[index] * 100).toFixed(1)}%
+                  <Box component="span" sx={{ whiteSpace: 'nowrap' }}>（仅供参考）</Box>
+                </Typography>
+              )}
             </>
           )}
         </Box>

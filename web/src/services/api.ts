@@ -1,6 +1,8 @@
 import { database, POPULARITY } from '../data';
 import type { DatabaseItems, RoundType, GameState, Recommendation } from '../types/game';
 import { runLineup } from './lineupClient';
+import { predictPlayerPreference } from './preferenceModel';
+import { getCachedTelemetryData, preloadTelemetryData } from './telemetryData';
 
 const compareChineseNames = (a: string, b: string): number =>
   a.localeCompare(b, 'zh-Hans-CN');
@@ -63,6 +65,7 @@ export const api = {
     gameState: GameState,
     onProgress?: (progress: number) => void
   ): Promise<Recommendation> => {
+    preloadTelemetryData();
     const result = await runLineup(
       'pick',
       {
@@ -77,6 +80,7 @@ export const api = {
       onProgress
     );
     const best = result.options[result.recommended].score;
+    const telemetryData = getCachedTelemetryData();
     return {
       recommended_set_index: result.recommended,
       recommended_set: availableSets[result.recommended] || [],
@@ -88,6 +92,22 @@ export const api = {
       })),
       model_version: result.version,
       unknown: result.unknown,
+      preference: telemetryData
+        ? predictPlayerPreference(telemetryData, {
+            roundNumber: gameState.round_number || 1,
+            roundType,
+            poolBefore: {
+              heroes: [...(gameState.current_heroes || [])],
+              skills: [...(gameState.current_skills || [])],
+              ...(gameState.support_hero ? { heroSupport: gameState.support_hero } : {}),
+              ...(gameState.support_skills?.length
+                ? { skillsSupport: [...gameState.support_skills] }
+                : {}),
+            },
+            offeredSets: availableSets,
+            scores: result.options.map(({ score }) => score),
+          })
+        : null,
       round_info: { round_number: gameState.round_number || 1, round_type: roundType },
     };
   },

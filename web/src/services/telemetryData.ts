@@ -197,6 +197,7 @@ const SCORE_MARGIN_KEYS_REQUIRED = [
 ] as const;
 
 let cached: Promise<TelemetryData> | null = null;
+let resolved: TelemetryData | null = null;
 let cachedController: AbortController | null = null;
 let cacheGeneration = 0;
 
@@ -270,13 +271,18 @@ const preferenceFeatureParts = (
     return null;
   }
   const item = (value: unknown) => isShortString(value, 64);
-  if (parts.length === 1 && parts[0] === 'score') return parts;
+  // Lineup scores have weights of their own, in the same shapes as the shared ones.
+  const shared =
+    (parts[0] === 'score' || parts[0] === 'round_score') && parts[1] === 'lineup'
+      ? [parts[0], ...parts.slice(2)]
+      : parts;
+  if (shared.length === 1 && shared[0] === 'score') return parts;
   if (
-    parts.length === 2 &&
-    parts[0] === 'round_score' &&
-    Number.isInteger(parts[1]) &&
-    (parts[1] as number) >= 1 &&
-    (parts[1] as number) <= maximumRoundNumber
+    shared.length === 2 &&
+    shared[0] === 'round_score' &&
+    Number.isInteger(shared[1]) &&
+    (shared[1] as number) >= 1 &&
+    (shared[1] as number) <= maximumRoundNumber
   ) {
     return parts;
   }
@@ -1048,6 +1054,7 @@ export const loadTelemetryData = (
       .then((artifact) => {
         if (cacheGeneration === generation && cached === attempt) {
           cachedController = null;
+          resolved = artifact;
         }
         return artifact;
       })
@@ -1064,9 +1071,19 @@ export const loadTelemetryData = (
   return cached;
 };
 
+/** Only data that has already loaded, so a recommendation never waits on the network. */
+export const getCachedTelemetryData = (): TelemetryData | null => resolved;
+
+export const preloadTelemetryData = (): void => {
+  void loadTelemetryData().catch(() => {
+    // The draft works without the telemetry file.
+  });
+};
+
 export const clearTelemetryDataCacheForTests = (): void => {
   cacheGeneration += 1;
   const controller = cachedController;
+  resolved = null;
   cached = null;
   cachedController = null;
   controller?.abort();

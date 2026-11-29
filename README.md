@@ -50,7 +50,10 @@ the browser to build teams and recommend heroes and skills.
 - Telemetry: `POST /api/telemetry/rounds` writes to D1, and the weekly
   `update-telemetry-data.yml` workflow updates `data/telemetry_state.json` and
   `web/public/game-data/telemetry_data.json`. Raw rows are never committed and
-  are deleted from D1 after 14 days.
+  are deleted from D1 after 14 days. That file also holds a model of which
+  offered set players pick (`web/src/services/preferenceModel.ts` mirrors its
+  features); the three-choice shows it for reference only and it never changes
+  the recommendation.
 
 ## Layout
 

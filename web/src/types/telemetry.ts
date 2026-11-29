@@ -20,9 +20,9 @@ export interface RoundTelemetryEvent {
   paired_scores: number[];
   recommended_index: number;
   chosen_index: number;
-  /** Kept for the stored schema; the app no longer predicts player preference. */
-  preference_model_version: null;
-  preference_probabilities: null;
+  /** The player-choice prediction shown with the offer, when there was one. */
+  preference_model_version: string | null;
+  preference_probabilities: number[] | null;
 }
 
 export interface RoundTelemetryInput {
@@ -39,4 +39,6 @@ export interface RoundTelemetryInput {
   scores: number[];
   recommendedIndex: number;
   chosenIndex: number;
+  preferenceModelVersion?: string | null;
+  preferenceProbabilities?: number[] | null;
 }

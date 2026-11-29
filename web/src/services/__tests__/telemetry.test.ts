@@ -85,6 +85,28 @@ describe('round telemetry construction', () => {
     INPUT.scores[0] = -18.4;
   });
 
+  test('reports the player-choice prediction that was shown with the offer', () => {
+    const shown = {
+      preferenceModelVersion: 'preference-v2:0123456789abcdef',
+      preferenceProbabilities: [0.5, 0.3, 0.2],
+    };
+    const event = createRoundTelemetryEvent({ ...INPUT, ...shown });
+
+    expect(event).toMatchObject({
+      preference_model_version: shown.preferenceModelVersion,
+      preference_probabilities: [0.5, 0.3, 0.2],
+    });
+    expect(validateRoundEvent(event)).toBeNull();
+
+    expect(createRoundTelemetryEvent({ ...INPUT, ...shown, preferenceProbabilities: null })).toBeNull();
+    expect(
+      createRoundTelemetryEvent({ ...INPUT, ...shown, preferenceProbabilities: [0.5, 0.3, 0.3] })
+    ).toBeNull();
+    expect(
+      createRoundTelemetryEvent({ ...INPUT, ...shown, preferenceModelVersion: 'preference' })
+    ).toBeNull();
+  });
+
   test('refuses events the telemetry builder would reject', () => {
     expect(createRoundTelemetryEvent({ ...INPUT, scores: [1, 2] })).toBeNull();
     expect(createRoundTelemetryEvent({ ...INPUT, scores: [-18.4, NaN, -27.8] })).toBeNull();

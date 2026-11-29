@@ -44,6 +44,44 @@ describe('AnalysisGrid', () => {
     expect(screen.getByTestId('option-strengths-0')).toHaveTextContent('选后三队胜率 51% / 25% / —');
   });
 
+  test('shows how likely players are to pick each set without moving the recommendation', () => {
+    const { rerender } = render(
+      <AnalysisGrid
+        sets={sets}
+        analysis={analysis}
+        preference={{ version: 'preference-v2:0123456789abcdef', probabilities: [0.201, 0.7, 0.099] }}
+        selectedIndex={null}
+        recommendedIndex={0}
+        onSelectSet={vi.fn()}
+        roundType="hero"
+      />
+    );
+
+    expect(screen.getByTestId('option-preference-0')).toHaveTextContent('玩家选择概率 20.1%（仅供参考）');
+    expect(screen.getByTestId('option-preference-1')).toHaveTextContent('玩家选择概率 70.0%（仅供参考）');
+    expect(screen.getByTestId('option-preference-2')).toHaveTextContent('玩家选择概率 9.9%（仅供参考）');
+    // Players favour the second set; the model's verdict is untouched.
+    const cards = screen.getAllByTestId('analysis-set-card');
+    expect(cards[0]).toHaveAttribute('data-ai-recommended', 'true');
+    expect(cards[1]).not.toHaveAttribute('data-ai-recommended');
+    expect(within(cards[0]).getByText('推荐')).toBeInTheDocument();
+    expect(within(cards[1]).queryByText('推荐')).not.toBeInTheDocument();
+    expect(screen.getByTestId('option-score-0')).toHaveTextContent('最优');
+    expect(screen.getByTestId('option-score-1')).toHaveTextContent('比最优低1.3');
+
+    rerender(
+      <AnalysisGrid
+        sets={sets}
+        analysis={analysis}
+        selectedIndex={null}
+        recommendedIndex={0}
+        onSelectSet={vi.fn()}
+        roundType="hero"
+      />
+    );
+    expect(screen.queryByTestId('option-preference-0')).not.toBeInTheDocument();
+  });
+
   test('lays out the lineup after the pick with the offered cards in bold', () => {
     render(
       <AnalysisGrid

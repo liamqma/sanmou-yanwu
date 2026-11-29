@@ -8,6 +8,7 @@ const recommending = (index: number): Recommendation => ({
   analysis: [],
   model_version: '9:0123456789abcdef',
   unknown: { heroes: [], skills: [] },
+  preference: null,
   round_info: { round_number: 1, round_type: 'hero' },
 });
 

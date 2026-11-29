@@ -5,6 +5,7 @@
 import type { Dispatch } from 'react';
 import type { UnknownCards } from '../services/lineupProtocol';
 import type { TeamView } from '../services/lineupSearch';
+import type { PreferencePrediction } from './telemetryData';
 
 export type RoundType = 'hero' | 'skill';
 
@@ -70,6 +71,8 @@ export interface Recommendation {
   analysis: OptionAnalysis[];
   model_version: string;
   unknown: UnknownCards;
+  /** Never decides the recommendation; null until the telemetry file has loaded. */
+  preference: PreferencePrediction | null;
   round_info: { round_number: number; round_type: RoundType };
 }
 
