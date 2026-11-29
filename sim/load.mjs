@@ -12,8 +12,10 @@ export const RESEARCH_DIR = process.env.SGMDTX_RESEARCH ?? '/Users/lma2/atlassia
 export const REPORTS_DIR = path.join(RESEARCH_DIR, 'reports');
 export const CATALOG_PATH = path.join(RESEARCH_DIR, 'tools/direct-battle-import/catalog.json');
 export const DB_PATH = path.join(HERE, '..', 'web/public/game-data/database.json');
-// Folders measured as an untouched hold-out: never used for fitting, reported as their own column.
-export const FRESH_FOLDERS = new Set(['2026-11-29-yanwu-cross-knockout']);
+// Other players' samples (knockout captures, no metadata.json) that were measured once as an untouched hold-out
+// and then merged: half train, half held-out ("others"). A sample folder not listed here is still fresh: every
+// battle of it is held out and reported as "new".
+export const MERGED_SAMPLES = new Set(['2026-11-29-yanwu-cross-knockout']);
 
 export const PROP = { 1: '武力', 2: '智力', 3: '统率', 4: '先攻' };
 export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' }; // basicArmsId; mapping checked against database troop field in summary()
@@ -62,10 +64,17 @@ export function loadStatic() {
   return _static;
 }
 
-/** Deterministic ~20% hold-out by battleID hash. */
-export function isHeldOut(battleId) {
+/** Deterministic hold-out by battleID hash: one in `mod` battles. */
+export function isHeldOut(battleId, mod = 5) {
   const h = createHash('sha1').update(String(battleId)).digest();
-  return h.readUInt32BE(0) % 5 === 0;
+  return h.readUInt32BE(0) % mod === 0;
+}
+
+/** train | heldOut (own battles, 1 in 5) | others (merged samples of other players, 1 in 2) | new (fresh sample). */
+function splitOf(battleId, folder) {
+  if (fs.existsSync(path.join(REPORTS_DIR, folder, 'metadata.json'))) return isHeldOut(battleId) ? 'heldOut' : 'train';
+  if (!MERGED_SAMPLES.has(folder)) return 'new';
+  return isHeldOut(battleId, 2) ? 'others' : 'train';
 }
 
 function listReportFiles() {
@@ -171,7 +180,7 @@ export function loadBattle(battleId, entry, st = loadStatic()) {
   return {
     id: String(battleId),
     folder: entry.folder,
-    split: FRESH_FOLDERS.has(entry.folder) ? 'new' : isHeldOut(battleId) ? 'heldOut' : 'train',
+    split: splitOf(battleId, entry.folder),
     timeStamp: meta.timeStamp,
     endRound: meta.endRound,
     drawNum: meta.drawNum,

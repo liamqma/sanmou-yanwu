@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { loadAll, loadStatic } from './load.mjs';
 import { loadModel, FITTED_PATH } from './model.mjs';
-import { simulate, lineupFromBattle } from './engine.mjs';
+import { simulate, lineupFromBattle } from './lineup.mjs';
 import { simulateBattle, fitCalibration } from './forward.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? Number(process.argv[i + 1]) : d; };

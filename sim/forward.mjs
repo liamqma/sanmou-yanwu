@@ -1,23 +1,16 @@
 // CHECK 2: forward simulation vs real reports. Seeded engine runs per reported lineup; distributions are compared
 // with the single real outcome of each battle, so with 128 reports this is a COARSE check (see STATUS.md).
-import { simulate, lineupFromBattle, Battle } from './engine.mjs';
-import { coverage } from './skills.mjs';
+import { Battle } from '../web/src/sim/engine.mjs';
+import { coverage } from '../web/src/sim/skills.mjs';
+import { calibrate } from '../web/src/sim/lineup.mjs';
+import { simulate, lineupFromBattle, engineData } from './lineup.mjs';
+
+export { calibrate };
 import { loadStatic } from './load.mjs';
 
 const quant = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const CLASSES = ['attacker', 'defensive', 'draw'];
-
-/**
- * Calibration of the simulated outcome probabilities: shrink toward the outcome base rates,
- * p' = (1 - lambda) * p + lambda * prior. lambda and prior are fitted on TRAIN battles only (fitCalibration).
- */
-export function calibrate(p, cal) {
-  if (!cal) return p;
-  const o = {};
-  for (const c of CLASSES) o[c] = (1 - cal.lambda) * p[c] + cal.lambda * cal.prior[c];
-  return o;
-}
 
 export function fitCalibration(rows) {
   const prior = Object.fromEntries(CLASSES.map((c) => [c, rows.filter((r) => r.actual === c).length / rows.length]));
@@ -138,7 +131,7 @@ export function setupCheck(model, battles) {
       if (inRound) { if (e.tab === 1) { sys = e.name === 'DoTargetSkillTargetBuff' && e.f.skillId === -10000; if (!sys) break; continue; } if (!sys) break; }
       if (PE.test(e.name)) real.set(`${e.f.teamId}_${e.f.heroId}|${e.f.propertyId}`, e.f.resultPropertyValue / 10000);
     }
-    const bt = new Battle(lineupFromBattle(b, model), { seed: 1, constants: model.C, model });
+    const bt = new Battle(lineupFromBattle(b, model), { seed: 1, constants: model.C, model, data: engineData() });
     bt.setup();
     for (const h of bt.heroes) {
       for (let p = 1; p <= 4; p++) { const r = real.get(`${h.key}|${p}`); if (r == null) continue; out.stats.n++; if (Math.abs(h.stat[p] - r) <= 1) out.stats.ok++; }
@@ -155,7 +148,7 @@ export function forwardScoreboard(model, battles, { seeds = 40 } = {}) {
   const uniq = (a) => [...new Set(a)];
   const noneCount = new Map(); for (const n of cov.none) noneCount.set(n, (noneCount.get(n) ?? 0) + 1);
   const cal = fitCalibration(rows.filter((r) => r.split === 'train'));
-  const sets = ['train', 'heldOut', 'new'];
+  const sets = ['train', 'heldOut', 'others', 'new'];
   return {
     seeds, calibration: cal,
     setup: Object.fromEntries(sets.map((k) => [k, setupCheck(model, battles.filter((b) => b.split === k))])),
@@ -171,7 +164,7 @@ export function printForward(f) {
   const c = f.skillCoverage;
   console.log(`skill definitions: ${c.hand} slots hand-written (${c.distinctHand} skills), ${c.generic} generic-from-description (${c.distinctGeneric}), ${c.none} without definition (${c.distinctNone}) of ${c.slots}`);
   console.log(`  most frequent skills without a definition: ${c.topMissing.join(' ')}`);
-  for (const [name, s, key] of [['train', f.train, 'train'], ['held-out', f.heldOut, 'heldOut'], ['new', f.new, 'new']]) {
+  for (const [name, s, key] of [['train', f.train, 'train'], ['held-out', f.heldOut, 'heldOut'], ['others (held-out)', f.others, 'others'], ['new', f.new, 'new']]) {
     if (!s) continue;
     console.log(`-- ${name} (n=${s.n}) --`);
     { const q = f.setup?.[key]; if (q) console.log(`  setup state vs report before round 1: stats ${q.stats.ok}/${q.stats.n} (${pct(q.stats.ok / Math.max(1, q.stats.n))}) within 1 point; other properties ${q.props.ok}/${q.props.n} (${pct(q.props.ok / Math.max(1, q.props.n))}; lower bound, random-target skills differ by draw)`); }

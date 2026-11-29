@@ -1,65 +1,120 @@
 # Battle simulator — status ledger
 
-Corpus: 128 unique battle reports (101 train / 27 held-out, split by sha1(battleID) % 5 == 0), 16,955 damage
-events, 6,551 heal events, 22,576 skill-caused property changes. Every constant below was fitted on train only.
-Last update: 2026-11-28 (round 3).
+Corpus: 155 battle reports. 128 are the owner's own battles (101 train / 27 held-out, sha1(battleID) % 5 == 0).
+27 are other players' battles from the 2026-11-28 跨州淘汰赛 1/8 finals: measured once as an untouched hold-out,
+then merged (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not listed in `MERGED_SAMPLES`
+(`load.mjs`) is fresh: all of it is held out and reported as "new". Every constant is fitted on train only.
+Last update: 2026-11-29 (round 5).
 
-## Commands (run in `sim/`, Node 24, no dependencies)
+## Commands (run in `sim/`, Node 24, no dependencies; reports are read from `$SGMDTX_RESEARCH/reports`)
 
-    OPENSSL_CONF=/dev/null node cli.mjs --a "名字:战法,战法; ..." --af 阵型 --b "..." --bf 阵型 [--seeds 200] [--alloc 50] [--log]
-    OPENSSL_CONF=/dev/null node cli.mjs --battle <battleID> [--seeds 200] [--log]   # simulated distribution next to the real totals
-    OPENSSL_CONF=/dev/null node compare.mjs            # scoreboard: replay + forward (add --json, --seeds N, --top N, --no-forward)
-    OPENSSL_CONF=/dev/null node fit.mjs [--heals]      # refit per-skill damage / heal / property tables + calibration on train -> fitted.json
-    OPENSSL_CONF=/dev/null node tune.mjs [--variants]  # refit global damage constants on train (prints; paste into formulas.mjs)
-    OPENSSL_CONF=/dev/null node load.mjs --dump <id>   # readable event log of a report
+    OPENSSL_CONF=/dev/null node cli.mjs --summary [--seeds 200]            # match rates of the corpus against the criteria
+    OPENSSL_CONF=/dev/null node cli.mjs --battle <id> [--seeds 200] [--log] # a report: simulated distribution next to the real totals
+    OPENSSL_CONF=/dev/null node cli.mjs --battle <id> --replay [--top 20]   # event-by-event replay, largest deviations
+    OPENSSL_CONF=/dev/null node cli.mjs --a "名字:战法,战法; ..." --af 阵型 --b "..." --bf 阵型 [--seeds 200] [--log]
+    OPENSSL_CONF=/dev/null node compare.mjs [--seeds N] [--top N] [--residuals train|heldOut|others|new] [--no-forward] [--json]
+    OPENSSL_CONF=/dev/null node fit.mjs [--heals]     # replay tables (damage / heal / property laws, 红度 tables) -> fitted.json
+    OPENSSL_CONF=/dev/null node calibrate.mjs         # engine scales per skill + outcome shrink -> fitted.json
+    OPENSSL_CONF=/dev/null node export-model.mjs      # web/src/sim/model.json for the site (tables + held-out accuracy)
+    OPENSSL_CONF=/dev/null node tune.mjs [--variants] # global damage constants (prints; paste into formulas.mjs)
+    OPENSSL_CONF=/dev/null node load.mjs --dump <id>  # readable event log of a report
 
-`cli.mjs` hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻]:战法1,战法2` (innate skill added automatically; names are
-database names, "孙坚2" / "皇甫嵩2" / "诸葛亮2" / "周瑜2" are the second versions; `--battle` prints the same names and
-the lineup as ready-made `--a/--b` arguments). It prints win / draw / loss (raw and calibrated), average rounds,
-per-hero damage / healing / troops left / death rate, the bonds applied, skills without an engine definition, and
-with `--log` one sample battle in the report's event vocabulary.
+Hero spec of `cli.mjs`: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2` (innate skill is automatic; "孙坚2" /
+"皇甫嵩2" / "诸葛亮2" / "周瑜2" are the second versions).
 
-Loop: change a rule -> `fit.mjs` -> `compare.mjs` -> keep only if train AND held-out improve.
-Files: `load.mjs` reports -> battle objects; `replay.mjs` state tracker + predictions; `formulas.mjs` formulas and
-constants; `skills.mjs` per-skill laws (replay) and definitions (engine); `engine.mjs` forward simulator;
-`forward.mjs` forward check; `cli.mjs` user entry point; `model.mjs`, `fitted.json` fitted tables.
+Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
+columns improve -> `export-model.mjs`.
 
-## Scoreboard (round 2 -> round 3)
+Files. Shared with the site (`web/src/sim/`, browser-safe): `formulas.mjs` formulas and constants, `skills.mjs`
+per-skill laws (replay) and definitions (engine), `engine.mjs` forward simulator, `lineup.mjs` lineups by name and
+many-seed summaries, `model.json` exported tables. Node only (`sim/`): `load.mjs` reports -> battle objects,
+`replay.mjs` state tracker + predictions + chained replay, `fit.mjs`, `calibrate.mjs`, `forward.mjs`, `compare.mjs`,
+`cli.mjs`, `lineup.mjs` (lineup of a report), `model.mjs`, `fitted.json`.
 
-Check 1, teacher-forced replay, share of predictions within ±5% of the report (±1% in brackets):
+## What "reproduces a report" means (targets, measured on held-out reports)
 
-| check | train before -> after | held-out before -> after |
+Replay: the dice come from the report (who launched, who was hit, crits), the amounts from the model.
+1. Damage events within ±5% of the report: >= 95% (an event the model cannot predict counts as a miss).
+2. Heal events within ±5%: >= 95%.
+3. Chained replay (troops evolve by the predicted amounts to the end of the battle): troops at the end within 500
+   of the report (5% of full strength) for >= 95% of heroes.
+
+Forward: only the opening is given (heroes, skills, formation, troop types, base stats, 红度), 200 seeds per report.
+4. Real per-side total damage inside the simulated 5%-95% band: >= 85% of sides (a perfect simulator gives 90%).
+5. Real number of rounds inside the simulated 5%-95% band: >= 90% of battles.
+6. Win / draw / loss: 3-class log-loss at least 0.15 below always predicting the base rates, and calibration
+   error (ECE, five bins) <= 0.08.
+
+## Scoreboard
+
+Same splits as round 3 (the 27 new battles fully held out, nothing fitted on them):
+
+| check | start, constants untouched | before the merge |
 |---|---|---|
-| damage, all events (n=12855 / 4014) | 72.6% -> 75.3% (31.5%) | 66.5% -> 70.4% (29.4%) |
-| normal attacks (n=2844 / 811) | 89.1% (37.9%), unchanged | 92.8% (42.8%), unchanged |
-| skill / buff damage (n=9283 / 2911) | 68.0% -> 71.6% | 61.5% -> 66.8% |
-| crit hits (n=817 / 225) | 59.5% -> 64.0% | 52.0% -> 55.1% |
-| 抵御 consumed (n=455 / 128) | 68.4% -> 73.2% | 60.2% -> 66.4% |
-| wounded split | 100% | 100% |
-| heal, all events (n=4930 / 1599) | 84.0% (unchanged) | 75.7% (unchanged) |
-| skill property changes (n=16683 / 4731) | 81.4% (unchanged) | 82.9% (unchanged) |
+| | train / held-out / new | train / held-out / new |
+| 1. damage events ±5% | 75.3 / 70.4 / 63.1% | 79.4 / 75.7 / 64.5% |
+| 2. heal events ±5% | 84.0 / 75.7 / 71.3% | 83.2 / 76.6 / 73.8% |
+| 3. end troops within 500 | 84.9 / 74.8 / 69.7% | 86.3 / 82.4 / 77.4% |
+| 4. side damage in band | 67.0 / 61.1 / 59.3% | 75.1 / 70.4 / 75.9% |
+| 5. rounds in band | 91.1 / 92.6 / 81.5% | 95.0 / 88.9 / 81.5% |
+| 6. log-loss (base rates) | 0.742 (1.044) / 0.783 (1.041) / 0.958 (0.965) | 0.682 / 0.644 / 0.728 |
+| 6. ECE | 0.099 / 0.085 / 0.162 | 0.091 / 0.068 / 0.129 |
+| outcome right; winner right in decisive battles (new) | 63.0%; 70.8% | 77.8%; 83.3% |
 
-Coefficients off the text / law value by more than 2%: 43 of 102 -> 37 of 104 (35 -> 29 with n >= 8).
+After the merge (`cli.mjs --summary`, 200 seeds; * = target met):
 
-Check 2, forward simulation (40 seeds per battle; ONE real outcome per battle, so this is coarse; a rerun moves
-the log-loss by about ±0.03):
+| check | target | train (116) | held-out (27) | others (12) |
+|---|---|---|---|---|
+| 1. damage events ±5% | >= 95% | 76.8% | 75.8% | 76.5% |
+| 2. heal events ±5% | >= 95% | 82.1% | 77.0% | 70.4% |
+| 3. end troops within 500 | >= 95% | 83.8% | 81.8% | 88.7% |
+| 4. side damage in band | >= 85% | 74.4% | 66.7% | 66.7% |
+| 5. rounds in band | >= 90% | 91.4% * | 88.9% | 83.3% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.304 * | 0.419 * | 0.308 * |
+| 6. ECE | <= 0.08 | 0.090 | 0.075 * | 0.069 * |
+| winner right in decisive battles | | 82.1% | 90.9% | 72.7% |
 
-| | train (n=101) before -> after | held-out (n=27) before -> after |
-|---|---|---|
-| 3-class log-loss, raw (base-rate baseline 1.044 / 1.041) | 0.897 -> 0.745 | 1.102 -> 0.809 |
-| log-loss after calibration (shrink 20% toward train base rates) | 0.705 | 0.776 |
-| full-strength battles only (n=79 / 25; baseline 1.057 / 1.053) | 1.08 -> 0.910 (calibrated 0.821) | 0.891 (calibrated 0.827) |
-| accuracy; winner right in decisive battles | 64.4% -> 68.3%; 74.4% -> 76.8% | 70.4% -> 63.0%; 77.3% -> 77.3% |
-| simulated attacker / defender / draw (actual 43.6 / 37.6 / 18.8%, 44.4 / 37.0 / 18.5%) | 37.3 / 35.8 / 26.9 -> 41.5 / 35.6 / 22.9% | 42.4 / 35.6 / 22.0 -> 49.0 / 30.7 / 20.3% |
-| rounds actual / simulated (MAE) | 5.69 / 6.33 -> 6.05 (0.85) | 6.30 / 6.31 -> 6.26 (1.05) |
-| per-side damage, median abs err / bias | 17.8% / -5.0% -> 21.1% / -1.0% | 27.9% / -8.1% -> 13.3% / -6.5% |
-| stats after setup within 1 point of the report (new check) | 91.0% at first measurement -> 98.6% (n=2125) | 98.6% (n=556) |
+Held-out reports pooled (39): outcome right 74.4%, winner right in decisive battles 84.8% (n=33), side damage in
+band 66.7%, median side-damage error 12%, rounds in band 87.2%. Seed noise of the forward figures on 27 battles is
+about ±0.03 log-loss and ±4 points of coverage.
 
-Both sets now beat the base-rate log-loss, also on full-strength battles alone. Still over-confident in the
-middle: predictions of about 79% came true 51% of the time on train (n=41); 99% came true 97.5% / 87.5%.
-Skill definitions: every skill carried in the corpus has one (127 hand-written, 45 parsed from the description,
-0 missing of 2184 slots). Of all 239 database skills 35 have none (14 指挥, 17 被动, 3 主动, 1 追击); `cli.mjs`
-names them when they are in a lineup.
+Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
+(see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
+in the corpus has one (141 hand-written, 42 parsed from the description, 0 missing of 2,649 slots).
+
+## New in rounds 4-5
+
+- 红度 is in the report summary, not hidden: `evolutionNum` (hero) and `orderLevel` per skill (the innate skill's
+  level equals `enlighten`). Drafted cards are 0; support picks carry the player's own.
+  - Hero: allocation points = 50 + 10 per level (810 heroes with all four stats logged: 50 / 60 / 70 / 80 / 90 / 100).
+  - Skill: values scale by 1 + 0.03 per level. Property amounts are exact (胜敌益强 0.917 / 0.945 / 0.972 / 1.000 of
+    the 红度-3 value at levels 0-3; 运智铺谋 1.00 / 1.09 / 1.12 / 1.15 at 0 / 3 / 4 / 5). Damage follows it for carried
+    skills; innate skills grow by their own steps, fitted per skill where train has >= 8 hits at the level
+    (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.13 at 1, 南疆烈刃 x1.09 / 1.10).
+  - 谋而后动: 0.40 * (1 + 0.03 * 红度) + step * (round - 1), step 0.11 / 0.13 / 0.14 at 红度 0 / 2 / 5 (n=1129; the old
+    0.135 was the 红度-2 value). 62% -> 82% within ±5%.
+- 怀锋献策: each of the target's two strikes is a 兵刃 hit then a 谋略 hit (coefficient 0.5 * (1 + k * own stat
+  difference), k = 0.0017 武力 / 0.0022 智力). The 施策 state: a 兵刃 hit gives 文韬 (max 3), a 谋略 hit spends one for a
+  武略 layer (max 5), and each layer is +16.3% 破甲 and 看破 (properties 48 / 49, cleared after the strikes). The
+  description does not say what 武略 does. Engine damage per hit 254 -> 401 (real 481).
+- Category damage bonus (p70 普攻 / p63 主动 / p64 追击) multiplies the other dealt bonuses:
+  (1 + p10 + p11|p12) * (1 + category). 主动 hits with a bonus: 73% -> 82% within ±5% (train n=228), 追击 82% -> 94% (n=33).
+- 连环计: the two teammates of a hit hero lose 0.25 * (1 + 0.0011 * 智力) of that hit (0.328 at 286, 0.333 at 300).
+- 太平授道: the strike's attack stat is the stat that was just raised on the executor. 千机重城: attack stat 统率.
+- Default "受X影响" law where nothing is fitted: text value * (1 + 0.0011 * stat). It is the median slope of the
+  fitted laws whose intercept equals the text value (知人善任 0.0012, 运筹帷幄 0.0011, 天下骁锐 0.0014, 挫锐折锋 0.0013).
+- Replay falls back to the description for a source train never fitted (179 hits of the new sample had no
+  prediction at the start; none now).
+- Engine, from a per-skill profile (hits per round and damage per hit, simulated vs real): 天下骁锐 strikes from
+  round 2 (text says 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts;
+  烈火焚营's three 焚营 strikes were lost to a full-width "％"; 苦肉计's strike is made by the highest-智力 ally;
+  twelve skills of the new sample got definitions (伏兵四起, 潜师袭远, 雄踞西凉, 骁勇之姿, 素衣约俭, 无当飞军, 骁勇无前,
+  乱世奸雄, 固若金汤, 划湘分荆, 弓腰姬, 睹事知机).
+- Engine calibration (`calibrate.mjs`, train only): per skill a trigger-rate scale (only for skills whose hits react
+  to it), a damage scale and a heal scale, so that hits per round, damage per hit and healing per round match the
+  reports. 17 rates, 55 damage, 24 heal scales. A scale far from 1 marks a definition that is still wrong:
+  rates 巧策引锋 x2.1, 谋而后动 x1.8, 誓死无退 x1.6; damage 鹰视狼顾 x1.5, 明其虚实 x1.4, 未雨绸缪 x1.4; heal scales at the
+  1.7 limit for 保境安民, 南疆烈刃, 太平余响, 岿然不动, 横征暴敛, 清风驱疾.
 
 ## Confirmed (formula, error, sample)
 
@@ -113,65 +168,61 @@ New in round 3 (scale = fitted coefficient / law value, dispersion, hits on trai
 ## Open hypotheses
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
-- Dealt-side category bonus (p63 / p64 / p70) and a floor on the dealt multiplier: too few samples.
-- 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (extra / base 1.144 at 智力 310, 1.217 at 350; 雁形阵 only).
-- 怀锋献策 share = 0.131 + 0.000266 * 统率 (20.7% at 287, 21.75% at 325; two lineups). 僭号天子 amount follows the
-  caster's current 统率 (97.5 at 278, 108.7 at 376, 114.4 at 427); the engine uses the self / ally constants.
-- 千机重城 grants 抵御 at an ally's action with chance 0.8 (37 grants in 16 rounds x 3 allies, 3 battles; deaths not
-  subtracted, so the chance is a lower bound).
-- 闭月's round-end strike is executed by the ally with the highest 武力 (from hit sizes, n=34).
+- A floor on the dealt multiplier (1 + p10 + p11 near 0): too few samples.
+- Innate skills' 红度 steps (enlighten): fitted per skill and level, no law. 九伐中原 at the 9-counter cap reads 1.11
+  at levels 2 and 3 against 0.95 expected.
+- 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
+- 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子 amount follows the caster's current 统率.
+- 千机重城 grants 抵御 at an ally's action with chance 0.8 (3 battles). 闭月's round-end strike is executed by the ally
+  with the highest 武力 (n=34).
 - Side-level order factor U(0.85, 1.15): about 20% of rounds still have probability 0 under it.
-- Engine trigger chances and stack limits with "受X影响" use the text value where no fitted table exists; real
-  values at 250-350 stat are typically 1.2-2x the text (e.g. 建计举人 15% -> 43.7%).
 - Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 凤仪淑慎, 子午奇谋 (no 流血), 定军扬威.
 
 ## Tried, no gain
 
 - Round 2: multiplying p10 sources by skill type or per source; multiplying p11 with p10; scaling FLAT by
   p13/p14/p27; sqrt(troops + n0), power-law troops, FLAT proportional to the sqrt term.
-- Round 3: "无视统率" as D = 0 without the excess term (dispersion 12%); 刚烈 with 统率 or 武力 + 统率 as attack
-  (still x1.93, no dependence on current 统率 found); multiplicative per-stack reading of 焰燎江天; 长驱直入 +30%
-  clause (still x1.09, n=10).
-- Matching database heroes by innate skill (camp of 祝融 and 皇甫嵩2 was missing) gave no measurable log-loss
-  change on its own (held-out 0.888 -> 0.903, inside seed noise); kept because the setup check needs it.
+- Round 3: "无视统率" as D = 0 without the excess term; 刚烈 with 统率 or 武力 + 统率 as attack; multiplicative
+  per-stack reading of 焰燎江天; 长驱直入 +30% clause.
+- Round 5, normal attacks (train n=2736, 10.7% outside ±5%): taken modifiers multiplied or fully added, PEN_K 0.8 /
+  1.2, EXC 0.10 / 0.15, troop cap 8500 are all worse overall and in every weak regime. The misses concentrate where
+  the victim has a 兵刃 reduction (28%), the attacker has 破甲 (22%), attack exceeds defence (18%), troops < 1500
+  (16-28%); no constant fixes them.
+- Round 5: an absolute tolerance for small hits would not change criterion 1 (accuracy is 77-84% in every size band).
+- 怀锋献策 as one damage type, or with attack / defence built from 武力 + 智力 (14 combinations): 11-20% mean error.
 
 ## Ranked residuals
 
-Replay (train, excess error above ±2%):
-1. Plain-state skill damage (319): 谋而后动 43 (per-round step 0.135 vs 0.12 in the text, 红度?), 七进七出 38,
-   南疆烈刃 24, 诛凶殄逆 21, 九伐中原 20.
-2. Proxy hits (118), crit hits (57), DamageChange hits (50), 援护 (44), normal attacks (44), 伏兵 (30).
-3. Coefficients off by more than 2%: 37 of 104 (29 with n >= 8). Worst: 九伐中原 逃兵 (direct amount, no law),
-   刚烈 x1.93 (±1.8%, n=95), 火烧连营 焚烧 x0.55 (stack buff not identified), 誓死无退 x1.62 (±39%), 五雷轰顶 x1.40,
-   闭月 x1.27, 诱敌深入 x0.79, 僭号天子 x0.80, 奇正相生 x0.85, 潜龙在渊 x0.87, 纵马横枪 x0.92, 长驱直入 x1.09.
-4. Property changes: 久砺成锋 p13, 掠阵破军 counter, 南疆烈刃 steal, 驱兽御象.
+Replay (train, excess error above ±2%, events):
+1. By state: plain 345 (10,722 events, 80.7% within ±5%), proxy hits 142 (58.1%), DamageChange 64, crit 57 (67.5%),
+   援护 49 (41.4%), shared damage 49 (庇佑, not modelled: 54 hits, 1.9%), 伏兵 36, 抵御 21.
+2. By skill: 普攻 52 (88.3%), 七进七出 38 (74.2%; part of it where p10 + p11 is near -1), 南疆烈刃 36, 九伐中原 35
+   (57.3%, other players' enlighten levels), 谋而后动 31, 诛凶殄逆 23, 僭号天子 21, 合聚群雄 20 + 18, 誓死无退 19 (15.4%),
+   焰燎江天 19, 烈火张天 19, 火烧连营 18 (28.3%), 草船借箭 18.
+3. Heals: 同舟共济 24 (63.6%; the 智力 + 统率 law is 9-12% low for casters outside the old stat range), 南疆烈刃 23,
+   攻心 23, 倒戈 21, 披坚执锐 19 (25.6%), 忘私相助 15, 横征暴敛 10, 御敌临前 8.
 
-Forward (train, simulated minus actual damage over all battles; total -2.2% over 6% more rounds):
-普攻 +55k of 534k (more hits because battles run 6% longer, and about +4% per hit), 红妆缭乱 +53k of 102k (a third
-more launches, +21% per hit), 鸩饮毒弑 -31k, 鹰视狼顾 -24k, 驱兽御象 -20k, 焰燎江天 -18k, 巧策引锋 -17k, 横江破阵 +17k,
-草船借箭 -17k, 惩前毖后 -16k, 围师必阙 +16k, 暗渡阴平 -15k. Normal-attack damage per hit matches in round 1 and
-drifts to +10-20% by rounds 3-6: attackers keep too many troops, i.e. early skill damage is too low.
-Healing -2.5%: 南疆烈刃 -21k, 洗筋伐髓 +10k.
+Forward (train, simulated minus real damage over all battles; total -2.3%, healing -1.8%):
+诛凶殄逆 -31k of 129k, 鹰视狼顾 -20k of 166k, 普攻 +20k of 616k, 火烧连营 -19k of 67k, 红妆缭乱 +18k of 112k, 暗渡阴平 -17k
+of 39k, 七进七出 +17k of 191k, 惩前毖后 -13k, 黄天惑心 +13k, 上智为间 -12k, 未雨绸缪 -11k, 草船借箭 -11k, 围师必阙 -11k.
+主动 / 追击 launches per hero: real 4.18, simulated 3.75 (heroes act less often in the simulation).
+Still over-confident: predictions of about 82% came true 62% of the time on train (n=53); 99% came true 93%.
 
 ## Missing from the logs, and captures that would settle it
 
-- Per-hit random factor (about ±1.1%): not logged; bounds ±1% accuracy near 40-50%.
-- Skill 红度 per player (3% steps) and stat allocation of heroes without a stat event: the opponent lineup
-  detail panel would give both.
-- Depleted teams: the report lists only the surviving heroes, so bonds of the full lineup cannot be rebuilt
-  (seen on 6 depleted train sides); the earlier battle of the chain or the lineup panel would give the full team.
-- "受X影响" laws need two or more distinct stat values per skill; 星罗棋布, 怀锋献策 and 僭号天子 have two or three.
-  The same lineup with a different allocation on the caster would settle each.
-- Troop cap and FLAT: one hero attacking at 9,000-10,000 troops for several rounds; attackers below 500 troops (n=25).
-- Dealt-side category bonuses, dealt floor, 谋略 with 看破 (28 hits at pen 0.4, still -13%): as in round 2.
-- Order and target choice: no event shows the roll; mirror lineups with equal 先攻 would separate noise from rules.
+- Per-hit random factor (about ±1.1%) and the roll of a random coefficient (伏兵四起 100%-140%): not logged.
+- Stat allocation of a hero without a stat event (73 of 883 heroes): the total is known from 红度, the split is not.
+- Depleted teams: the report lists only the surviving heroes, so bonds of the full lineup cannot be rebuilt.
+- "受X影响" laws need two or more distinct stat values per skill.
+- The 红度 text of a skill (what each level changes), above all for innate skills: the skill detail panel at
+  红度 1-3 of 九伐中原, 草船借箭, 南疆烈刃, 鹰视狼顾 would replace the fitted tables.
+- Order and target choice: no event shows the roll.
 
 ## Next iterations
 
-1. Mid-battle state: the forward engine's damage per round is about 8% low while per-hit normal damage drifts
-   high. Use the per-skill split (launches, hits, damage per hit) on 鸩饮毒弑, 鹰视狼顾, 驱兽御象, 巧策引锋, 红妆缭乱,
-   横江破阵 and compare property totals per round against the reports, the way the setup check does for round 0.
-2. A pooled "受X影响" law (text value x (1 + k * stat)) so that skills outside the corpus stop using the bare text
-   value; then hand definitions for the 35 database skills that have none.
-3. Over-confidence in the 60-90% band: more seeds per battle, and noise sources the engine lacks (skill 红度,
-   allocation) drawn per seed instead of fixed.
+1. The engine scales far from 1 (list above): each is a definition to correct with the per-skill profile.
+2. Heroes act less often in the simulation (launches 3.75 vs 4.18): control states and death timing per round.
+3. Replay: shared damage (庇佑), proxy hits, the dealt floor, 援护; then the heal law for 智力 + 统率.
+4. Over-confidence in the 60-90% band: noise the engine lacks (allocation split, order).
+5. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add
+   the folder to `MERGED_SAMPLES` and refit.

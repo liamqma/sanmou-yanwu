@@ -1,11 +1,10 @@
 // Forward simulator: seeded RNG, round loop, action order, normal attacks, generic skill/buff framework
 // driven by per-skill definitions (skills.mjs). Produces a result and an event log that uses the report's
-// event names/fields, so load.mjs `fmtEvent` can print it next to a real report.
+// event names/fields, so sim/load.mjs `fmtEvent` can print it next to a real report.
+// Browser-safe: the game database and the fitted tables are passed in (`data`, `model`), nothing is read here.
 //
-// Rule status (confirmed / hypothesis) is tracked in STATUS.md; anything marked HYP here is a guess.
+// Rule status (confirmed / hypothesis) is tracked in sim/STATUS.md; anything marked HYP here is a guess.
 import * as F from './formulas.mjs';
-import { loadStatic } from './load.mjs';
-import { prescanInitialProps, hkey } from './replay.mjs';
 import { skillDef, PROB_FIX } from './skills.mjs';
 
 export function mulberry32(seed) {
@@ -23,15 +22,16 @@ export const FRONT_POS = new Set([2, 5, 8]); // confirmed from formation effect 
 const P = F.PROP;
 
 // Formation effects (database text; values checked against BattleFormationAffect events)
+// positions: the grid cell of slot 1 / 2 / 3 (report ids)
 export const FORMATIONS = {
-  101: { front: [[P.DMG_TAKEN, -0.08]] },
-  201: { front: [[P.DMG_TAKEN, -0.06]], back: [[P.DMG_DEALT, 0.12]] },
-  301: { front: [[P.TS, 20]], back: [[P.DMG_DEALT, 0.15]] },
-  401: { front: [[P.EVADE, 0.12]], back: [[P.CRIT_RATE, 0.08], [P.MAGCRIT_RATE, 0.08]] },
-  501: { front: [[P.DMG_DEALT, 0.16]], back: [[P.DMG_TAKEN, -0.05]] },
-  601: { front: [[P.DMG_TAKEN, -0.05]], back: [[P.DOUBLE_RATE, 0.4]] },
-  701: { front: [[P.DMG_TAKEN, -0.08]], back: [[P.DOUBLE_RATE, 0.25]] },
-  801: { front: [[P.DMG_DEALT, 0.14]], back: [[P.DMG_TAKEN, -0.05]] },
+  101: { name: '一字阵', positions: [2, 5, 8], front: [[P.DMG_TAKEN, -0.08]] },
+  201: { name: '箕形阵', positions: [5, 6, 10], front: [[P.DMG_TAKEN, -0.06]], back: [[P.DMG_DEALT, 0.12]] },
+  301: { name: '雁形阵', positions: [4, 5, 8], front: [[P.TS, 20]], back: [[P.DMG_DEALT, 0.15]] },
+  401: { name: '鱼鳞阵', positions: [2, 6, 10], front: [[P.EVADE, 0.12]], back: [[P.CRIT_RATE, 0.08], [P.MAGCRIT_RATE, 0.08]] },
+  501: { name: '锥形阵', positions: [4, 5, 10], front: [[P.DMG_DEALT, 0.16]], back: [[P.DMG_TAKEN, -0.05]] },
+  601: { name: '方圆阵', positions: [2, 5, 10], front: [[P.DMG_TAKEN, -0.05]], back: [[P.DOUBLE_RATE, 0.4]] },
+  701: { name: '钩行阵', positions: [4, 6, 8], front: [[P.DMG_TAKEN, -0.08]], back: [[P.DOUBLE_RATE, 0.25]] },
+  801: { name: '偃月阵', positions: [2, 6, 8], front: [[P.DMG_DEALT, 0.14]], back: [[P.DMG_TAKEN, -0.05]] },
 };
 // Team troop-type bonus when two heroes share a basic troop type; it applies to all three heroes
 // (observed BattleSoldierType buffs 5002 盾 / 5008 弓 / 5004 枪 / 5006 骑)
@@ -93,7 +93,9 @@ class Hero {
 }
 
 export class Battle {
-  constructor(lineup, { seed = 1, log = false, constants = F.C, engine = ENGINE, model = null } = {}) {
+  /** data: { bonds, skills } of the game database and skillId(name) (the report id the fitted tables are keyed by). */
+  constructor(lineup, { seed = 1, log = false, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
+    this.data = data ?? { bonds: {}, skills: {}, skillId: () => 0 };
     this.rand = mulberry32(seed); this.C = constants; this.E = engine; this.logOn = log; this.log = []; this.round = 0; this.depth = 0; this.model = model; this.bonds = []; this.pending = []; this.cur = null;
     this.sides = lineup.sides.map((s, i) => ({ ...s, idx: i, heroes: s.heroes.map((m) => new Hero(s, m, i)) }));
     this.heroes = this.sides.flatMap((s) => s.heroes);
@@ -175,7 +177,7 @@ export class Battle {
   }
 
   applyBonds(s) {
-    const bonds = loadStatic().db.bonds ?? {};
+    const bonds = this.data.bonds ?? {};
     for (const [name, bond] of Object.entries(bonds)) {
       const members = s.heroes.filter((h) => bond.members.includes(h.dbName));
       const need = Number(String(bond.condition).match(/(\d)人/)?.[1] ?? 2);
@@ -262,7 +264,7 @@ export class Battle {
     vic.troops -= dmg; vic.wounded += Math.floor(dmg * this.C.WOUND_RATE); vic.dead = vic.maxStart - vic.troops - vic.wounded;
     if (att && att.side !== vic.side) { att.totals.damage += dmg; const k = cat === 'normal' ? '普攻' : skill?.name ?? '?'; att.totals.bySkill[k] = (att.totals.bySkill[k] ?? 0) + dmg; att.totals.hitsBySkill[k] = (att.totals.hitsBySkill[k] ?? 0) + 1; }
     if (cat === 'normal') this.emit('SoldierNumLossNormal', { teamId: vic.teamId, heroId: vic.heroId, changeSoldierNum: dmg, resultSoldierNum: vic.troops, srcTeamId: att.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0, srcHeroId: att.heroId }, tab);
-    else this.emit('SoldierNumLossByHeroSkill', { teamId: vic.teamId, targetHeroId: vic.heroId, heroId: att?.heroId, skillId: skill?.id ?? 0, changeSoldierNum: dmg, resultSoldierNum: vic.troops, team2Id: att?.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0 }, tab);
+    else this.emit('SoldierNumLossByHeroSkill', { teamId: vic.teamId, targetHeroId: vic.heroId, heroId: att?.heroId, skillId: skill?.id ?? 0, skillName: skill?.name, changeSoldierNum: dmg, resultSoldierNum: vic.troops, team2Id: att?.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0 }, tab);
     if (vic.troops <= 0) { this.emit('BattleHeroSolderNumToZero', { teamId: vic.teamId, heroId: vic.heroId }, tab); vic.deadRound = this.round; }
   }
 
@@ -272,7 +274,7 @@ export class Battle {
     const amt = Math.max(0, Math.min(tgt.wounded, Math.round(amount)));
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
     if (src) { src.totals.healing += amt; const k = reason === 11 ? '倒戈/攻心' : skill?.name ?? '?'; src.totals.healBySkill[k] = (src.totals.healBySkill[k] ?? 0) + amt; }
-    this.emit('RecoverHeroSoldierNum', { teamId: tgt.teamId, heroId: tgt.heroId, changeSoldierNum: amt, resultSoldierNum: tgt.troops, srcTeamId: src?.teamId, woundSoldierNum: tgt.wounded, srcHeroId: src?.heroId, sourceReason: reason, skillId: skill?.id ?? 0, buffId: 0 }, tab);
+    this.emit('RecoverHeroSoldierNum', { teamId: tgt.teamId, heroId: tgt.heroId, changeSoldierNum: amt, resultSoldierNum: tgt.troops, srcTeamId: src?.teamId, woundSoldierNum: tgt.wounded, srcHeroId: src?.heroId, sourceReason: reason, skillId: skill?.id ?? 0, skillName: reason === 11 ? '倒戈/攻心' : skill?.name, buffId: 0 }, tab);
     return amt;
   }
 
@@ -291,10 +293,9 @@ export class Battle {
 
   /** Give a hero an extra skill by name (太平授道); returns the skill object or null if unknown. */
   grantSkill(h, name) {
-    const st = loadStatic();
-    const info = st.db.skills[name];
+    const info = this.data.skills[name];
     if (!info || h.skills.some((k) => k.name === name)) return null;
-    const sk = { id: st.skillIdByName(name) ?? 0, name, type: info.type, prob: info.prob, desc: info.desc, granted: true };
+    const sk = { id: this.data.skillId(name) ?? 0, name, type: info.type, prob: info.prob, desc: info.desc, granted: true };
     const obj = { ...sk, def: skillDef(sk), prepared: false, counters: {} };
     h.skills.push(obj);
     this.call(h, obj, 'onSetup');
@@ -374,7 +375,7 @@ export class Battle {
 
   launch(h, sk, cat) {
     h.totals.launches[sk.name] = (h.totals.launches[sk.name] ?? 0) + 1;
-    this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2);
+    this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
     else { const prev = this.cur; this.cur = sk; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; }
   }
@@ -413,7 +414,7 @@ export class Battle {
         for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveAttempt', h, sk);
         if (!h.alive) return;
         if (ok) {
-          if (sk.def.prepare) { sk.prepared = true; this.emit('PrepareSkillInitiate', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2); }
+          if (sk.def.prepare) { sk.prepared = true; this.emit('PrepareSkillInitiate', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2); }
           else { this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); }
         } else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2);
         if (this.over()) return;
@@ -471,68 +472,8 @@ export class Battle {
   }
 }
 
-/**
- * Lineup from a reported battle: heroes, slots, troop types, skills, start troops, and BASE stats
- * (value before the battle's first stat event; unobserved stats fall back to the lookup / database).
- * These are lineup inputs; no outcome of the battle is used.
- */
-export function lineupFromBattle(b, model) {
-  const init = prescanInitialProps(b);
-  const stats0 = b.statistics?.staticsRecords ?? {};
-  const DBK = ['wl', 'zl', 'ts', 'xg'];
-  // camp bonus as the report states it (a lineup input): a team that lost a hero in an earlier battle of a chain
-  // keeps the bonus of its full lineup, which the remaining heroes alone do not show
-  const country = new Map();
-  for (const e of b.events) { if (e.name === 'BattleRound') break; if (e.name === 'BattleCountryBuff') country.set(e.f.teamId, e.f.countryP / 1000); }
-  return {
-    battleId: b.id,
-    sides: b.sides.map((s) => ({
-      teamId: s.teamId, role: s.role, formationId: s.formationId, countryPct: country.get(s.teamId) ?? 0,
-      heroes: s.heroes.map((h) => ({
-        heroId: h.heroId, name: h.name, dbName: h.dbName, slot: h.slot, position: h.position, troopType: h.troopType, camp: h.camp,
-        troops: stats0[hkey(s.teamId, h.heroId)]?.['0']?.troop_num ?? h.originTroops,
-        stats: [1, 2, 3, 4].map((p) => {
-          const v = init.get(`${hkey(s.teamId, h.heroId)}|${p}`);
-          if (v != null) return v / 10000;
-          const l = model.statLookup?.get(s.teamId, h.heroId, p);
-          if (l) return l.v / 10000;
-          const db = h.dbStats; if (!db) return 100;
-          const top = [0, 1, 2, 3].reduce((a, k) => (db[DBK[k]] > db[DBK[a]] ? k : a), 0);
-          return db[DBK[p - 1]] + (p - 1 === top ? 50 + F.C.RED_ALLOC * (h.red ?? 0) : 0);
-        }),
-        skills: h.skills,
-      })),
-    })),
-  };
-}
-
-/** Lineup from names (database stats + `alloc` points on the highest stat) for "given two teams" queries. */
 export function simulate(lineup, opts = {}) {
   const bt = new Battle(lineup, opts);
   const result = bt.run();
   return opts.log ? { ...result, log: bt.log } : result;
-}
-
-// CLI: OPENSSL_CONF=/dev/null node engine.mjs --battle <battleID> [--seed N] [--runs N] [--log]
-//   simulates the lineup of a captured battle; --runs prints outcome frequencies, --log prints one battle log.
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { loadAll, fmtEvent } = await import('./load.mjs');
-  const { loadModel } = await import('./model.mjs');
-  const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : d; };
-  const { battles } = loadAll();
-  const model = loadModel();
-  const b = battles.find((x) => x.id === arg('--battle', battles[0].id));
-  if (!b) { console.error('unknown battle id'); process.exit(1); }
-  const lineup = lineupFromBattle(b, model);
-  const runs = Number(arg('--runs', 200)), seed = Number(arg('--seed', 1));
-  const tally = { attacker: 0, defensive: 0, draw: 0 };
-  for (let s = 0; s < runs; s++) tally[simulate(lineup, { seed: seed + s, constants: model.C, model }).winner]++;
-  console.log(`battle ${b.id}: real result ${b.result} in ${b.endRound} rounds`);
-  for (const s of b.sides) console.log(`  ${s.role}: ${s.formationName} ${s.heroes.map((h) => `${h.name}(${h.skills.map((k) => k.name).join('/')})`).join(' + ')}`);
-  console.log(`simulated ${runs} runs: attacker ${(tally.attacker / runs * 100).toFixed(1)}%  defender ${(tally.defensive / runs * 100).toFixed(1)}%  draw ${(tally.draw / runs * 100).toFixed(1)}%`);
-  if (process.argv.includes('--log')) {
-    const r = simulate(lineup, { seed, log: true, constants: model.C, model });
-    console.log(`--- log of seed ${seed}: ${r.winner} after ${r.rounds} rounds ---`);
-    for (const e of r.log) console.log(fmtEvent(e, b));
-  }
 }

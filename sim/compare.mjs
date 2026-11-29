@@ -2,7 +2,7 @@
 //   OPENSSL_CONF=/dev/null node compare.mjs            human-readable
 //   OPENSSL_CONF=/dev/null node compare.mjs --json     machine-readable
 //   options: --seeds N (forward sims per battle, default 40)  --no-forward  --top N (residual rows, default 25)
-//            --residuals train|heldOut|new (which split the residual tables rank, default train)
+//            --residuals train|heldOut|others|new (which split the residual tables rank, default train)
 // Check 1 (teacher-forced replay): per-event predictions vs the report, train / held-out side by side.
 // Check 2 (forward simulation): seeded engine runs per reported lineup vs the real outcome distribution.
 import { loadAll } from './load.mjs';
@@ -33,7 +33,7 @@ export function summarize(recs) {
   };
 }
 
-export const SPLITS = [['train', 'train'], ['heldOut', 'held-out'], ['new', 'new']];
+export const SPLITS = [['train', 'train'], ['heldOut', 'held-out'], ['others', 'others'], ['new', 'new']];
 function split(recs) {
   return Object.fromEntries(SPLITS.map(([k]) => [k, summarize(recs.filter((r) => r.split === k))]));
 }
@@ -117,6 +117,34 @@ export function replayScoreboard(recs, top = 25) {
     out[name] = split(recs.filter((r) => r.check === name));
   }
   return out;
+}
+
+/**
+ * The reproduction criteria (STATUS.md) per split. Replay: dice from the report, amounts from the model.
+ * Forward: only the opening is given. rows: [{ name, target, values: {split: number}, pass(v), fmt(v) }].
+ */
+export async function criteria(model, battles, seeds = 200) {
+  const { forwardScoreboard } = await import('./forward.mjs');
+  const sb = replayScoreboard(runReplay(model, battles).recs, 1);
+  const ch = chainedScoreboard(model, battles);
+  const fw = forwardScoreboard(model, battles, { seeds });
+  const keys = SPLITS.map(([k]) => k).filter((k) => battles.some((b) => b.split === k));
+  const per = (f) => Object.fromEntries(keys.map((k) => [k, f(k)]));
+  const p1 = (v) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`), f3 = (v) => (v == null ? '-' : v.toFixed(3));
+  const within = (o) => (o.events ? o.predicted * o.within5 / o.events : null); // unpredicted events count as misses
+  return {
+    counts: per((k) => battles.filter((b) => b.split === k).length),
+    rows: [
+      { name: 'replay: damage events within ±5%', target: '>= 95%', values: per((k) => within(sb.damage.all[k])), pass: (v) => v >= 0.95, fmt: p1 },
+      { name: 'replay: heal events within ±5%', target: '>= 95%', values: per((k) => within(sb.heal.all[k])), pass: (v) => v >= 0.95, fmt: p1 },
+      { name: 'chained replay: end troops within 500 of the report', target: '>= 95%', values: per((k) => ch[k].within5), pass: (v) => v >= 0.95, fmt: p1 },
+      { name: 'forward: side damage inside the simulated 5%-95%', target: '>= 85%', values: per((k) => fw[k]?.coverage.sideDamage), pass: (v) => v >= 0.85, fmt: p1 },
+      { name: 'forward: rounds inside the simulated 5%-95%', target: '>= 90%', values: per((k) => fw[k]?.coverage.rounds), pass: (v) => v >= 0.9, fmt: p1 },
+      { name: 'forward: log-loss gain over the base rates', target: '>= 0.15', values: per((k) => (fw[k] ? fw[k].baselineLogLoss - fw[k].logLoss : null)), pass: (v) => v >= 0.15, fmt: f3 },
+      { name: 'forward: calibration error (ECE)', target: '<= 0.08', values: per((k) => fw[k]?.ece), pass: (v) => v <= 0.08, fmt: f3 },
+      { name: 'forward: winner right in decisive battles (info)', target: '', values: per((k) => fw[k]?.decisiveAccuracy), pass: () => false, fmt: p1 },
+    ],
+  };
 }
 
 const pct = (x) => (x == null ? '   -  ' : (x * 100).toFixed(1).padStart(5) + '%');

@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { loadAll, loadStatic, LOSS_EVENTS } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
-import * as F from './formulas.mjs';
+import * as F from '../web/src/sim/formulas.mjs';
 import { FITTED_PATH } from './model.mjs';
 
 const DAMAGE_RULES_TYPE = (a) => (a.phys.length + a.physAll.length === 0) !== (a.mag.length + a.magAll.length === 0) || a.ruleTyped;

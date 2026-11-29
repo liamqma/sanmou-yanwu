@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAll } from './load.mjs';
 import { buildStatLookup } from './replay.mjs';
-import { C } from './formulas.mjs';
+import { C } from '../web/src/sim/formulas.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FITTED_PATH = path.join(HERE, 'fitted.json');
@@ -23,5 +23,5 @@ export function loadModel({ skillsOverride = null, constants = C } = {}) {
     for (const [k, v] of Object.entries(fitted.heals ?? {})) heals.set(k, v);
     for (const [k, v] of Object.entries(fitted.props ?? {})) props.set(k, v);
   }
-  return { C: constants, skills, heals, props, statLookup: buildStatLookup(train), fitted, engine: fitted?.engine ?? null };
+  return { C: constants, skills, heals, props, statLookup: buildStatLookup(train), fitted, engine: fitted?.engine ?? null, calibration: fitted?.calibration ?? null };
 }

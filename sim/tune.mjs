@@ -5,7 +5,7 @@
 import { loadAll, LOSS_EVENTS } from './load.mjs';
 import { loadModel } from './model.mjs';
 import { walk, damageInputs, propInputs, hitMultiplier, damageMultiplier } from './replay.mjs';
-import * as F from './formulas.mjs';
+import * as F from '../web/src/sim/formulas.mjs';
 
 const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
 
