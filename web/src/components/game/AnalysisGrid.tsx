@@ -31,8 +31,6 @@ interface AnalysisGridProps {
 
 const SET_NAMES: SetName[] = ['set1', 'set2', 'set3'];
 const TEAM_NAMES = ['队伍一', '队伍二', '队伍三'];
-const teamScore = (strength: number | null): string =>
-  strength === null ? '—' : String(Math.round(strength * 100));
 const pill = {
   display: 'inline-flex',
   gap: 0.5,
@@ -100,9 +98,18 @@ const AnalysisGrid = ({
       <Box data-testid="option-lineup" sx={{ display: 'grid', gap: 0.75, pt: 0.5 }}>
         {option.teams.map((team, t) => (
           <Box key={TEAM_NAMES[t]}>
-            <Typography variant="caption" component="div" color="text.secondary" sx={{ fontWeight: 700 }}>
+            <Typography
+              variant="caption"
+              component="div"
+              color="text.secondary"
+              sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.75 }}
+            >
               {TEAM_NAMES[t]}
-              {team.strength !== null && ` · 评分 ${teamScore(team.strength)}`}
+              {team.strength !== null && (
+                <Box component="span" data-testid="option-team-score" sx={pill}>
+                  评分 <b>{Math.round(team.strength * 100)}</b>
+                </Box>
+              )}
             </Typography>
             <Typography variant="caption" component="div" sx={{ '& strong': { color: 'error.dark' } }}>
               {team.heroes.every((hero) => !hero)
@@ -261,16 +268,13 @@ const AnalysisGrid = ({
                   </>
                 )}
               </Typography>
-              <Box sx={{ mt: 0.75, display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: { sm: 'center' } }}>
-                <Box component="span" data-testid={`option-strengths-${index}`} sx={pill}>
-                  评分 <b>{option.teams.map((team) => teamScore(team.strength)).join(' · ')}</b>
-                </Box>
-                {playerShares && (
+              {playerShares && (
+                <Box sx={{ mt: 0.75, display: 'flex', justifyContent: { sm: 'center' } }}>
                   <Box component="span" data-testid={`option-preference-${index}`} sx={pill}>
                     玩家选择 <b>{Math.round(playerShares[index] * 100)}%</b>
                   </Box>
-                )}
-              </Box>
+                </Box>
+              )}
             </>
           )}
         </Box>
