@@ -1,25 +1,14 @@
-import type { ReactNode } from 'react';
-import {
-  Grid,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Box,
-  Chip,
-} from '@mui/material';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Box, Button, ButtonBase, Chip, Collapse, Typography, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import StarIcon from '@mui/icons-material/Star';
-import { alpha } from '@mui/material/styles';
 import type { UnknownCards } from '../../services/lineupProtocol';
-import type {
-  CurrentRoundInputs,
-  OptionAnalysis,
-  RoundType,
-  SetName,
-} from '../../types/game';
-import ResponsiveDisclosure from '../common/ResponsiveDisclosure';
-import AutocompleteInput from '../common/AutocompleteInput';
+import type { CurrentRoundInputs, OptionAnalysis, RoundType, SetName } from '../../types/game';
+import { brandFont } from '../../theme/theme';
+import CardSearch from '../common/CardSearch';
 import GameCardArt from '../common/GameCardArt';
 
 interface AnalysisGridProps {
@@ -35,19 +24,20 @@ interface AnalysisGridProps {
   availableItems?: string[];
   onUpdateSet?: (setName: SetName, items: string[]) => void;
   itemsPerSet?: number;
-  disabled?: boolean;
   actions?: ReactNode;
+  /** Put the keyboard in the search box when the round opens (not on touch screens). */
+  focusSearch?: boolean;
 }
 
+const SET_NAMES: SetName[] = ['set1', 'set2', 'set3'];
 const TEAM_NAMES = ['队伍一', '队伍二', '队伍三'];
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 /** A gap below this rounds to 0.0 and is shown as a tie with the best set. */
 const TIE = 0.05;
 
 /**
- * The three round options are both the editor and the analysis surface. Each
- * candidate image is rendered once; recommendation data augments the same card
- * instead of creating a second, duplicated image grid.
+ * The round's three offered sets: one search box fills them in turn, and each
+ * set shows the model's verdict and the lineup it leads to.
  */
 const AnalysisGrid = ({
   sets,
@@ -60,49 +50,52 @@ const AnalysisGrid = ({
   availableItems = [],
   onUpdateSet,
   itemsPerSet = 3,
-  disabled = false,
   actions,
+  focusSearch = false,
 }: AnalysisGridProps) => {
-  const hasAnalysis = Boolean(analysis?.length);
-  const unknownItems = new Set(roundType === 'hero' ? unknown?.heroes : unknown?.skills);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const lineupId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
+  /** The set the player tapped; otherwise picks go to the first set with room. */
+  const [preferred, setPreferred] = useState<number | null>(null);
+  const [lineupOpen, setLineupOpen] = useState<Record<number, boolean>>({});
+  useEffect(() => {
+    if (focusSearch && window.matchMedia?.('(pointer: fine)').matches) searchRef.current?.focus();
+  }, [focusSearch]);
 
-  const allSelectedItems = [
-    ...(sets.set1 || []),
-    ...(sets.set2 || []),
-    ...(sets.set3 || []),
-  ];
+  const isHero = roundType === 'hero';
+  const kind = isHero ? 'hero' : 'tactic';
+  const noun = isHero ? '武将' : '战法';
+  const unknownItems = new Set(isHero ? unknown?.heroes : unknown?.skills);
+  const items = SET_NAMES.map((name) => sets[name] || []);
+  const offered = items.flat();
+  const firstOpen = items.findIndex((set) => set.length < itemsPerSet);
+  const target =
+    preferred !== null && items[preferred].length < itemsPerSet ? preferred : firstOpen;
 
-  const handleAddItem = (setName: SetName, item: string) => {
-    const currentSet = sets[setName] || [];
-    if (
-      onUpdateSet &&
-      currentSet.length < itemsPerSet &&
-      !currentSet.includes(item)
-    ) {
-      onUpdateSet(setName, [...currentSet, item]);
-    }
+  const update = (index: number, next: string[]) => onUpdateSet?.(SET_NAMES[index], next);
+  const handlePick = (item: string) => {
+    if (target < 0 || offered.includes(item)) return;
+    update(target, [...items[target], item]);
   };
-
-  const handleRemoveItem = (setName: SetName, item: string) => {
-    if (!onUpdateSet) return;
-    onUpdateSet(
-      setName,
-      (sets[setName] || []).filter((candidate) => candidate !== item)
-    );
+  const aim = (index: number) => {
+    setPreferred(index);
+    searchRef.current?.focus();
   };
 
   /** The three teams the model would field with this set, the set's own cards in bold. */
-  const renderLineup = (option: OptionAnalysis, items: string[]) => {
-    const mark = (name: string) => (items.includes(name) ? <strong key={name}>{name}</strong> : name);
+  const renderLineup = (option: OptionAnalysis, own: string[]) => {
+    const mark = (name: string) => (own.includes(name) ? <strong key={name}>{name}</strong> : name);
     return (
-      <Box data-testid="option-lineup" sx={{ mb: 1.25, display: 'grid', gap: 0.75 }}>
+      <Box data-testid="option-lineup" sx={{ display: 'grid', gap: 0.75, pt: 0.5 }}>
         {option.teams.map((team, t) => (
           <Box key={TEAM_NAMES[t]}>
-            <Typography variant="caption" component="div" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+            <Typography variant="caption" component="div" color="text.secondary" sx={{ fontWeight: 700 }}>
               {TEAM_NAMES[t]}
               {team.strength !== null && ` · 胜率 ${percent(team.strength)}`}
             </Typography>
-            <Typography variant="caption" component="div" sx={{ lineHeight: 1.5 }}>
+            <Typography variant="caption" component="div" sx={{ '& strong': { color: 'error.dark' } }}>
               {team.heroes.every((hero) => !hero)
                 ? '空'
                 : team.heroes.map((hero, slot) => {
@@ -129,237 +122,261 @@ const AnalysisGrid = ({
     );
   };
 
-  const renderSetCard = (setName: SetName, index: number) => {
-    const items = sets[setName] || [];
-    const setAnalysis = analysis?.find((option) => option.set_index === index);
+  const renderSet = (index: number) => {
+    const own = items[index];
+    const option = analysis?.find((candidate) => candidate.set_index === index);
     const isSelected = selectedIndex === index;
     const isRecommended = recommendedIndex === index;
-    const unseen = items.filter((item) => unknownItems.has(item));
-    const choices = availableItems.filter(
-      (item) => !allSelectedItems.includes(item)
-    );
+    const isTarget = Boolean(onUpdateSet) && target === index;
+    const unseen = own.filter((item) => unknownItems.has(item));
+    const open = !isMobile || (lineupOpen[index] ?? isRecommended);
 
     return (
-      <Grid
-        size={{ xs: 12, md: 4 }}
-        key={setName}
+      <Box
+        component="article"
+        key={SET_NAMES[index]}
         data-testid="analysis-set-card"
         data-ai-recommended={isRecommended ? 'true' : undefined}
+        sx={{
+          minWidth: 0,
+          p: 1.25,
+          display: 'grid',
+          // A phone lays a set out as a row; anything wider stands the three sets side by side.
+          gridTemplateColumns: { xs: 'minmax(0, min(55%, 200px)) minmax(0, 1fr)', sm: 'minmax(0, 1fr)' },
+          gridTemplateAreas: {
+            xs: '"head action" "cards verdict" "details details"',
+            sm: '"head" "cards" "verdict" "details" "action"',
+          },
+          gridTemplateRows: { sm: 'auto auto auto 1fr auto' },
+          columnGap: 1.25,
+          rowGap: 0.75,
+          border: '1.5px solid',
+          borderColor: isSelected ? 'primary.main' : isRecommended ? 'error.main' : 'divider',
+          borderRadius: '12px',
+          bgcolor: isSelected ? 'action.selected' : 'background.paper',
+        }}
       >
-        <Card
+        <Box sx={{ gridArea: 'head', display: 'flex', alignItems: 'center', gap: 0.75, minHeight: 32, minWidth: 0 }}>
+          <Typography component="h3" variant="h3" sx={{ whiteSpace: 'nowrap' }}>
+            第 {index + 1} 组{' '}
+            <Typography component="span" variant="caption" color="text.secondary">
+              ({own.length}/{itemsPerSet})
+            </Typography>
+          </Typography>
+          {isRecommended && (
+            <Chip icon={<StarIcon />} label="推荐" color="error" size="small" sx={{ height: 22 }} />
+          )}
+        </Box>
+
+        <Box
+          data-testid="game-card-list"
+          data-card-layout="portrait-grid"
           sx={{
-            height: '100%',
-            border: '1px solid',
-            borderColor: isSelected || isRecommended ? 'primary.main' : 'divider',
-            position: 'relative',
-            bgcolor: isSelected
-              ? alpha('#456c5f', 0.13)
-              : isRecommended
-                ? alpha('#456c5f', 0.075)
-                : 'background.paper',
-            boxShadow: isRecommended
-              ? '0 0 0 1px rgba(69,108,95,.2), 0 12px 30px rgba(44,41,30,.09)'
-              : '0 8px 22px rgba(44,41,30,.055)',
+            gridArea: 'cards',
+            minWidth: 0,
+            display: 'grid',
+            gridTemplateColumns: `repeat(${itemsPerSet}, minmax(0, 1fr))`,
+            gap: 0.75,
+            maxWidth: { sm: 260 },
+            width: '100%',
+            justifySelf: 'center',
           }}
         >
-          <Box sx={{ position: 'absolute', top: 10, right: 10, left: 10, height: 26, zIndex: 2 }}>
-            {isRecommended && (
-              <Chip
-                icon={<StarIcon />}
-                label="AI 推荐"
-                color="error"
-                variant="outlined"
-                size="small"
-                sx={{ position: 'absolute', top: 0, right: 0, bgcolor: 'background.paper' }}
-              />
-            )}
-            {isSelected && (
-              <Chip
-                icon={<CheckCircleIcon />}
-                label="已选"
-                color="success"
-                size="small"
-                sx={{ position: 'absolute', top: 0, left: 0 }}
-              />
-            )}
-          </Box>
+          {own.map((item) => (
+            <GameCardArt
+              key={item}
+              name={item}
+              kind={kind}
+              onRemove={onUpdateSet ? () => update(index, own.filter((other) => other !== item)) : undefined}
+            />
+          ))}
+          {Array.from({ length: Math.max(0, itemsPerSet - own.length) }, (_, empty) => {
+            const next = isTarget && empty === 0;
+            return (
+              <ButtonBase
+                key={`empty-${empty}`}
+                aria-label={`第 ${index + 1} 组空位`}
+                disabled={!onUpdateSet}
+                onClick={() => aim(index)}
+                sx={{
+                  aspectRatio: '160 / 248',
+                  border: '1.5px dashed',
+                  borderColor: next ? 'primary.main' : 'divider',
+                  borderRadius: '6px',
+                  bgcolor: next ? 'action.hover' : 'transparent',
+                  color: next ? 'primary.main' : 'text.disabled',
+                  fontSize: 22,
+                  '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+                }}
+              >
+                ＋
+              </ButtonBase>
+            );
+          })}
+        </Box>
 
-          <CardContent sx={{ pt: 4.5, px: { xs: 1.5, lg: 1.75 } }}>
-            <Typography component="h3" variant="h6" sx={{ mb: 1, textAlign: 'center' }}>
-              第 {index + 1} 组{' '}
-              <Typography component="span" variant="caption" color="text.secondary">
-                ({items.length}/{itemsPerSet})
+        <Box sx={{ gridArea: 'verdict', alignSelf: 'center', minWidth: 0, textAlign: { sm: 'center' } }}>
+          {option && (
+            <>
+              <Typography
+                component="p"
+                data-testid={`option-score-${index}`}
+                sx={{
+                  fontFamily: option.gap > -TIE ? brandFont : undefined,
+                  fontSize: option.gap > -TIE ? 22 : 20,
+                  fontWeight: 800,
+                  lineHeight: 1.2,
+                  color: option.gap > -TIE ? 'error.main' : 'text.primary',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {option.gap > -TIE ? (
+                  // Stamped like a seal.
+                  <Box
+                    component="span"
+                    sx={{
+                      display: 'inline-block',
+                      px: 0.75,
+                      border: '2px solid',
+                      borderRadius: '6px',
+                      lineHeight: 1.3,
+                      transform: 'rotate(-4deg)',
+                    }}
+                  >
+                    最优
+                  </Box>
+                ) : (
+                  <>
+                    <Typography component="span" color="text.secondary" sx={{ mr: 0.5, fontSize: 12 }}>
+                      比最优低
+                    </Typography>
+                    {Math.abs(option.gap).toFixed(1)}
+                  </>
+                )}
               </Typography>
-            </Typography>
-
-            {onUpdateSet && (
-              <Box sx={{ mb: 1.1 }}>
-                <AutocompleteInput
-                  items={choices}
-                  selectedItems={items}
-                  onAdd={(item) => handleAddItem(setName, item)}
-                  label={roundType === 'hero' ? '输入武将名或拼音搜索武将' : '输入战法名或拼音搜索战法'}
-                  placeholder={roundType === 'hero' ? '输入武将名或拼音搜索武将' : '输入战法名或拼音搜索战法'}
-                  maxItems={itemsPerSet}
-                  disabled={disabled || items.length >= itemsPerSet}
-                />
-              </Box>
-            )}
-
-            <Box
-              data-testid="game-card-list"
-              data-card-layout="portrait-grid"
-              sx={{
-                mb: 1.25,
-                minHeight: { xs: 150, md: 132 },
-                minWidth: 0,
-                display: 'grid',
-                gridTemplateColumns: `repeat(${itemsPerSet}, minmax(0, 1fr))`,
-                alignItems: 'start',
-                gap: { xs: 0.75, lg: 0.9 },
-                p: 0.75,
-                border: '1px dashed',
-                borderColor: 'divider',
-                bgcolor: 'rgba(255,253,247,.5)',
-              }}
-            >
-              {items.map((item) => (
-                <Box key={item} sx={{ minWidth: 0 }}>
-                  <GameCardArt
-                    name={item}
-                    kind={roundType === 'hero' ? 'hero' : 'tactic'}
-                    size="mini"
-                    onRemove={onUpdateSet ? () => handleRemoveItem(setName, item) : undefined}
-                  />
-                </Box>
-              ))}
-              {Array.from({ length: Math.max(0, itemsPerSet - items.length) }).map((_, emptyIndex) => (
-                <Box
-                  key={`empty-${emptyIndex}`}
-                  sx={{
-                    aspectRatio: '160 / 248',
-                    border: '1px dashed',
-                    borderColor: 'divider',
-                    display: 'grid',
-                    placeItems: 'center',
-                    color: 'text.disabled',
-                    fontSize: 12,
-                    textAlign: 'center',
-                    px: 0.5,
-                  }}
-                >
-                  待录入
-                </Box>
-              ))}
-            </Box>
-
-            {unseen.length > 0 && (
               <Typography
                 variant="caption"
+                component="p"
                 color="text.secondary"
-                data-testid="option-unknown-cards"
-                sx={{ mb: 1, display: 'block', textAlign: 'center' }}
+                data-testid={`option-strengths-${index}`}
+                sx={{ mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
               >
-                模型没见过{unseen.join('、')}，按未知卡估算
-              </Typography>
-            )}
-
-            {setAnalysis ? (
-              <>
-                <Box sx={{ mb: 1.15, textAlign: 'center' }}>
-                  <Typography
-                    component="p"
-                    variant="h4"
-                    color={setAnalysis.gap > -TIE ? 'secondary.dark' : 'text.secondary'}
-                    data-testid={`option-score-${index}`}
-                    sx={{ fontVariantNumeric: 'tabular-nums', fontSize: { xs: 27, lg: 30 } }}
-                  >
-                    {setAnalysis.gap > -TIE ? (
-                      '最优'
-                    ) : (
-                      <>
-                        <Typography component="span" color="text.secondary" sx={{ mr: 0.75, fontSize: 15 }}>
-                          比最优低
-                        </Typography>
-                        {Math.abs(setAnalysis.gap).toFixed(1)}
-                      </>
-                    )}
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    data-testid={`option-strengths-${index}`}
-                    sx={{ mt: 0.5, fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    选后三队胜率{' '}
-                    {setAnalysis.teams
-                      .map((team) => (team.strength === null ? '—' : percent(team.strength)))
-                      .join(' / ')}
-                  </Typography>
+                选后三队胜率{' '}
+                <Box component="span" sx={{ color: 'text.primary', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  {option.teams
+                    .map((team) => (team.strength === null ? '—' : percent(team.strength)))
+                    .join(' / ')}
                 </Box>
-
-                <ResponsiveDisclosure label={`第${index + 1}组选后阵容`}>
-                  {renderLineup(setAnalysis, items)}
-                </ResponsiveDisclosure>
-              </>
-            ) : (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mb: 1.25, minHeight: 24, textAlign: 'center' }}
-              >
-                {items.length === itemsPerSet ? '待重新分析' : `还需 ${itemsPerSet - items.length} 项`}
               </Typography>
-            )}
+            </>
+          )}
+        </Box>
 
-            <Button
-              variant={isSelected || isRecommended ? 'contained' : 'outlined'}
-              color="primary"
-              fullWidth
-              onClick={() => onSelectSet(index)}
-              disabled={!setAnalysis}
-              startIcon={isSelected ? <CheckCircleIcon /> : undefined}
-            >
-              {isSelected ? '已选' : '选择本组'}
-            </Button>
-          </CardContent>
-        </Card>
-      </Grid>
+        <Box sx={{ gridArea: 'details', minWidth: 0 }}>
+          {unseen.length > 0 && (
+            <Typography variant="caption" color="text.secondary" data-testid="option-unknown-cards" sx={{ display: 'block' }}>
+              模型没见过{unseen.join('、')}，按未知卡估算
+            </Typography>
+          )}
+          {option && (
+            <>
+              {isMobile && (
+                <ButtonBase
+                  aria-expanded={open}
+                  aria-controls={`${lineupId}-${index}`}
+                  aria-label={`${open ? '收起' : '展开'}第${index + 1}组选后阵容`}
+                  onClick={() => setLineupOpen((current) => ({ ...current, [index]: !open }))}
+                  sx={{
+                    minHeight: 32,
+                    px: 0.5,
+                    ml: -0.5,
+                    borderRadius: '6px',
+                    color: 'primary.dark',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main' },
+                  }}
+                >
+                  选后阵容
+                  {open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                </ButtonBase>
+              )}
+              <Collapse in={open} timeout="auto">
+                <Box id={`${lineupId}-${index}`}>{renderLineup(option, own)}</Box>
+              </Collapse>
+            </>
+          )}
+        </Box>
+
+        {option && (
+          <Button
+            variant={isSelected ? 'contained' : 'outlined'}
+            color="primary"
+            size="small"
+            onClick={() => onSelectSet(index)}
+            startIcon={isSelected ? <CheckCircleIcon /> : undefined}
+            sx={{ gridArea: 'action', minHeight: { xs: 32, sm: 40 }, alignSelf: 'center' }}
+          >
+            {isSelected ? '已选' : '选择本组'}
+          </Button>
+        )}
+      </Box>
     );
   };
 
   return (
-    <Box
-      component="section"
-      aria-label="本轮三组选项"
-      sx={{ mb: 2.5 }}
-    >
-      <Box
-        sx={{
-          mb: 1.25,
-          display: 'flex',
-          alignItems: { xs: 'stretch', sm: 'center' },
-          justifyContent: 'space-between',
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: 1,
-        }}
-      >
-        <Box>
-          <Typography variant="overline" color="error.main">
-            {hasAnalysis ? '选项分析' : '三组选项常驻编辑'}
-          </Typography>
-          <Typography id="round-options-title" component="h2" variant="h5">
-            本轮选择
-          </Typography>
-        </Box>
-        {actions && <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>{actions}</Box>}
+    <Box component="section" aria-label="本轮三组选项" sx={{ minWidth: 0 }}>
+      <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, minHeight: 40 }}>
+        <Typography id="round-options-title" component="h2" variant="h2">
+          本轮三选一
+        </Typography>
+        {actions && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>{actions}</Box>}
       </Box>
 
-      <Grid container spacing={1.25} data-testid="three-option-grid">
-        {renderSetCard('set1', 0)}
-        {renderSetCard('set2', 1)}
-        {renderSetCard('set3', 2)}
-      </Grid>
+      {onUpdateSet && target >= 0 && (
+        <Box sx={{ mb: 1 }}>
+          <CardSearch
+            items={availableItems.filter((item) => !offered.includes(item))}
+            kind={kind}
+            onPick={handlePick}
+            label={`输入${noun}名或拼音搜索${noun}`}
+            placeholder="名字、拼音或首字母"
+            inputRef={searchRef}
+            target={
+              (
+                <Box
+                  component="span"
+                  sx={{
+                    flex: 'none',
+                    px: 0.75,
+                    borderRadius: '6px',
+                    color: 'primary.dark',
+                    bgcolor: 'primary.light',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    lineHeight: '22px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  第 {target + 1} 组
+                </Box>
+              )
+            }
+          />
+        </Box>
+      )}
+
+      <Box
+        data-testid="three-option-grid"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
+          gap: 1,
+          alignItems: 'stretch',
+        }}
+      >
+        {SET_NAMES.map((_, index) => renderSet(index))}
+      </Box>
     </Box>
   );
 };

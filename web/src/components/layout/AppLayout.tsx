@@ -21,24 +21,19 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '116px minmax(0, 1fr)' },
-        gridTemplateRows: { xs: 'auto minmax(0, 1fr)', md: 'minmax(0, 1fr)' },
-      }}
-    >
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
         currentPath={location.pathname}
         hasProgress={Boolean(state.gameState)}
         onResetProgress={handleResetProgress}
       />
-      <Box sx={{ minWidth: 0 }}>
-        <Container component="main" maxWidth="xl" sx={{ py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3, lg: 4 }, minWidth: 0 }}>
-          {children}
-        </Container>
-      </Box>
+      <Container
+        component="main"
+        maxWidth="xl"
+        sx={{ flex: 1, py: { xs: 1.5, sm: 2.5 }, px: { xs: 1.5, sm: 3 }, minWidth: 0 }}
+      >
+        {children}
+      </Container>
     </Box>
   );
 };

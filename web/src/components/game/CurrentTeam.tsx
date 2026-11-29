@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Paper, Typography, Box, Button, Collapse, Alert, Dialog, DialogTitle, DialogContent, DialogActions, Chip, LinearProgress, List, ListItem, ListItemText } from '@mui/material';
+import { Typography, Box, Button, ButtonBase, Alert, Dialog, DialogTitle, DialogContent, DialogActions, Chip, LinearProgress } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
-import TagList from '../common/TagList';
-import AutocompleteInput from '../common/AutocompleteInput';
+import CardList from '../common/CardList';
+import CardSearch from '../common/CardSearch';
 import { LineupSuperseded, runLineup } from '../../services/lineupClient';
 import type { SupportRanking } from '../../services/lineupProtocol';
 import type { CardKind } from '../../services/lineupSearch';
@@ -266,206 +266,175 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     dispatch({ type: 'REMOVE_SUPPORT_SKILL', skill });
   };
 
-  return (
-    <Paper
-      component="section"
-      aria-label="当前阵容"
-      sx={{ p: { xs: 1.25, sm: 1.5 }, mb: 2, borderTop: '3px solid', borderTopColor: 'secondary.main', bgcolor: 'background.paper' }}
-    >
-      <Box sx={{ mb: 1.25 }}>
-        <Box
-          data-testid="current-roster-header"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            flexWrap: 'nowrap',
-            minWidth: 0,
-            maxWidth: '100%',
-          }}
-        >
-          <Typography
-            component="h2"
-            variant="subtitle1"
-            sx={{ height: 44, display: 'flex', alignItems: 'center', px: 0.25, fontSize: { xs: 13, sm: 14 }, fontWeight: 800, whiteSpace: 'nowrap' }}
-          >
-            当前阵容
-          </Typography>
-          {editable && availableHeroes && availableSkills && onUpdateTeam && (
-            <Box sx={{ display: 'flex', gap: 0.5, minWidth: 0 }}>
-              {editMode && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  onClick={handleCancelEdit}
-                  sx={{ height: 44, minHeight: 44, minWidth: 44, px: 0.5, fontSize: 12 }}
-                >
-                  取消
-                </Button>
-              )}
-              <Button
-                size="small"
-                variant={editMode ? "contained" : "outlined"}
-                startIcon={editMode ? <CheckIcon /> : <EditIcon />}
-                aria-label={editMode ? '保存修改' : '编辑队伍'}
-                onClick={handleEditToggle}
-                sx={{
-                  height: 44,
-                  minHeight: 44,
-                  minWidth: { xs: 44, sm: 84 },
-                  width: { xs: 44, sm: 'auto' },
-                  px: { xs: 0, sm: 0.75 },
-                  fontSize: 12,
-                  '& .MuiButton-startIcon': { m: 0, mr: { sm: 0.4 } },
-                  '& svg': { fontSize: 16 },
-                }}
-              >
-                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                  {editMode ? '保存修改' : '编辑队伍'}
-                </Box>
-              </Button>
-            </Box>
-          )}
-          {selectedSeason !== null && (
-            <Chip
-              label={
-                <>
-                  <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                    赛季 {selectedSeason}
-                  </Box>
-                  <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
-                    S{selectedSeason}
-                  </Box>
-                </>
-              }
-              size="small"
-              variant="outlined"
-              color="primary"
-              data-testid="current-season-chip"
-              sx={{ height: 44, minWidth: 0, fontSize: 12, fontWeight: 700, '& .MuiChip-label': { px: { xs: 0.5, sm: 0.75 } } }}
-            />
-          )}
-        </Box>
-      </Box>
-      
-      <Collapse in={editMode}>
-        <Alert severity="info" sx={{ mb: 2 }}>
-          可手动添加或移除队伍中的武将和战法。点击「保存修改」后生效。
-        </Alert>
-      </Collapse>
-      
-      <Box
+  const canEdit = Boolean(editable && availableHeroes && availableSkills && onUpdateTeam);
+
+  /** One ranked candidate in a support dialog. */
+  const candidateRow = (name: string, gain: number, selected: boolean, onClick: () => void) => (
+    <Box component="li" key={name} sx={{ listStyle: 'none', mb: 0.5 }}>
+      <ButtonBase
+        onClick={onClick}
+        aria-pressed={selected}
         sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
-          gap: 3,
-          alignItems: 'start',
+          display: 'flex',
+          width: '100%',
+          px: 1,
+          py: 0.5,
+          justifyContent: 'space-between',
+          gap: 1,
+          border: '1.5px solid',
+          borderColor: selected ? 'primary.main' : 'divider',
+          borderRadius: '8px',
+          bgcolor: selected ? 'action.selected' : 'transparent',
+          '&:hover': { bgcolor: 'action.hover' },
         }}
       >
+        <Typography component="span" data-testid="support-candidate" sx={{ fontWeight: 700 }}>{name}</Typography>
+        <Typography component="span" variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          阵容评分 {signed(gain)}
+        </Typography>
+      </ButtonBase>
+    </Box>
+  );
+
+  return (
+    <Box
+      component="section"
+      aria-label="当前阵容"
+      sx={{ p: 1.25, mb: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper' }}
+    >
+      <Box
+        data-testid="current-roster-header"
+        sx={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 0.5, mb: 0.5, minWidth: 0 }}
+      >
+        <Typography
+          component="h2"
+          variant="h2"
+          sx={{ height: 44, display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', mr: 0.5 }}
+        >
+          当前阵容
+        </Typography>
+        {canEdit && (
+          <>
+            {editMode && (
+              <Button size="small" variant="outlined" onClick={handleCancelEdit} sx={{ height: 44, minWidth: 44, px: 1 }}>
+                取消
+              </Button>
+            )}
+            <Button
+              size="small"
+              variant={editMode ? 'contained' : 'text'}
+              startIcon={editMode ? <CheckIcon /> : <EditIcon />}
+              aria-label={editMode ? '保存修改' : '编辑队伍'}
+              onClick={handleEditToggle}
+              sx={{
+                height: 44,
+                minWidth: { xs: 44, sm: 84 },
+                px: { xs: 0, sm: 1 },
+                '& .MuiButton-startIcon': { m: 0, mr: { sm: 0.5 } },
+                '& svg': { fontSize: 16 },
+              }}
+            >
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                {editMode ? '保存修改' : '编辑队伍'}
+              </Box>
+            </Button>
+          </>
+        )}
+        {selectedSeason !== null && (
+          <Chip
+            label={
+              <>
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                  赛季 {selectedSeason}
+                </Box>
+                <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                  S{selectedSeason}
+                </Box>
+              </>
+            }
+            size="small"
+            variant="outlined"
+            color="primary"
+            data-testid="current-season-chip"
+            sx={{ ml: 'auto', height: 30, fontWeight: 700 }}
+          />
+        )}
+      </Box>
+
+      {editMode && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+          添加或移除后，点「保存修改」生效。
+        </Typography>
+      )}
+
+      <Box sx={{ display: 'grid', gap: 1.5 }}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography component="div" variant="subtitle2" gutterBottom>
+          <Typography component="div" variant="subtitle2" sx={{ mb: 0.5 }}>
             武将 ({(editMode ? editedHeroes.length : heroes.length) + (supportHero ? 1 : 0)})
           </Typography>
-          
-          {editMode ? (
-            <>
-              <AutocompleteInput
-                items={supportAvailableHeroes.filter(h => h !== supportHero && !editedHeroes.includes(h))}
-                selectedItems={editedHeroes}
-                onAdd={handleAddHero}
+          {editMode && (
+            <Box sx={{ mb: 1 }}>
+              <CardSearch
+                items={supportAvailableHeroes.filter((h) => h !== supportHero && !editedHeroes.includes(h))}
+                kind="hero"
+                onPick={handleAddHero}
                 label="添加武将..."
                 placeholder="搜索武将..."
               />
-              <TagList 
-                prefixItems={supportHero ? [supportHero] : []}
-                items={editedHeroes}
-                onRemove={handleRemoveHero}
-                color="primary"
-                highlightItems={supportHero ? [supportHero] : []}
-                onRemoveHighlight={editable ? handleRemoveSupportHero : undefined}
-                heroMetadata={seasonHeroMetadata}
-                horizontal
-                prefixActions={!supportHero ? [{
-                  label: '推荐支援武将',
-                  onClick: handleRecommendHero,
-                  disabled: unchosenSupportHeroes.length === 0,
-                }] : []}
-              />
-            </>
-          ) : (
-            <TagList 
-              prefixItems={supportHero ? [supportHero] : []}
-              items={heroes}
-              color="primary" 
-              editable={false}
-              highlightItems={supportHero ? [supportHero] : []}
-              onRemoveHighlight={editable ? handleRemoveSupportHero : undefined}
-              heroMetadata={seasonHeroMetadata}
-              horizontal
-              dimmedItems={allocatedHeroes}
-              wrapCard={wrapCard && ((item, card) => wrapCard('hero', item, card))}
-              prefixActions={editable && !supportHero ? [{
-                label: '推荐支援武将',
-                onClick: handleRecommendHero,
-                disabled: unchosenSupportHeroes.length === 0,
-              }] : []}
-            />
+            </Box>
           )}
+          <CardList
+            kind="hero"
+            supportItems={supportHero ? [supportHero] : []}
+            onRemoveSupport={editable ? handleRemoveSupportHero : undefined}
+            items={editMode ? editedHeroes : heroes}
+            onRemove={editMode ? handleRemoveHero : undefined}
+            dimmedItems={editMode ? undefined : allocatedHeroes}
+            wrapCard={editMode ? undefined : wrapCard && ((item, card) => wrapCard('hero', item, card))}
+            actions={
+              editable && !supportHero
+                ? [{ label: '推荐支援武将', onClick: handleRecommendHero, disabled: unchosenSupportHeroes.length === 0 }]
+                : []
+            }
+          />
         </Box>
-        
+
         <Box sx={{ minWidth: 0 }}>
-          <Typography component="div" variant="subtitle2" gutterBottom>
+          <Typography component="div" variant="subtitle2" sx={{ mb: 0.5 }}>
             战法 ({(editMode ? editedSkills.length : skills.length) + normalizedSupportSkills.length})
           </Typography>
-          
-          {editMode ? (
-            <>
-              <AutocompleteInput
-                items={supportAvailableSkills.filter(s => !normalizedSupportSkills.includes(s) && !editedSkills.includes(s))}
-                selectedItems={editedSkills}
-                onAdd={handleAddSkill}
+          {editMode && (
+            <Box sx={{ mb: 1 }}>
+              <CardSearch
+                items={supportAvailableSkills.filter((s) => !normalizedSupportSkills.includes(s) && !editedSkills.includes(s))}
+                kind="tactic"
+                onPick={handleAddSkill}
                 label="添加战法..."
                 placeholder="搜索战法..."
               />
-              <TagList 
-                prefixItems={normalizedSupportSkills}
-                items={editedSkills}
-                onRemove={handleRemoveSkill}
-                color="secondary"
-                highlightItems={normalizedSupportSkills}
-                onRemoveHighlight={editable ? handleRemoveSupportSkill : undefined}
-                skillMetadata={seasonSkillMetadata}
-                horizontal
-                prefixActions={Array.from({ length: openSupportSkillSlots }, () => ({
-                  label: '推荐支援战法',
-                  onClick: handleRecommendSkills,
-                  disabled: unchosenSupportSkills.length === 0,
-                }))}
-              />
-            </>
-          ) : (
-            <TagList 
-              prefixItems={normalizedSupportSkills}
-              items={skills}
-              color="secondary" 
-              editable={false}
-              highlightItems={normalizedSupportSkills}
-              onRemoveHighlight={editable ? handleRemoveSupportSkill : undefined}
-              skillMetadata={seasonSkillMetadata}
-              horizontal
-              dimmedItems={allocatedSkills}
-              wrapCard={wrapCard && ((item, card) => wrapCard('skill', item, card))}
-              prefixActions={editable ? Array.from({ length: openSupportSkillSlots }, () => ({
-                label: '推荐支援战法',
-                onClick: handleRecommendSkills,
-                disabled: unchosenSupportSkills.length === 0,
-              })) : []}
-            />
+            </Box>
           )}
+          <CardList
+            kind="tactic"
+            supportItems={normalizedSupportSkills}
+            onRemoveSupport={editable ? handleRemoveSupportSkill : undefined}
+            items={editMode ? editedSkills : skills}
+            onRemove={editMode ? handleRemoveSkill : undefined}
+            dimmedItems={editMode ? undefined : allocatedSkills}
+            wrapCard={editMode ? undefined : wrapCard && ((item, card) => wrapCard('skill', item, card))}
+            actions={
+              editable
+                ? Array.from({ length: openSupportSkillSlots }, () => ({
+                    label: '推荐支援战法',
+                    onClick: handleRecommendSkills,
+                    disabled: unchosenSupportSkills.length === 0,
+                  }))
+                : []
+            }
+          />
         </Box>
       </Box>
 
-      {/* Hero Recommendation Dialog */}
       <Dialog
         open={editable && heroRecDialog}
         onClose={closeSupportDialogs}
@@ -475,78 +444,55 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
       >
         <DialogTitle>推荐支援武将</DialogTitle>
         <DialogContent>
-          <Box sx={{ mb: 2 }}>
-            <Typography component="div" variant="subtitle2" gutterBottom>
-              手动搜索武将：
-            </Typography>
-            <AutocompleteInput
-              items={supportAvailableHeroes.filter(h => !heroes.includes(h) && h !== supportHero)}
-              selectedItems={selectedRecHero ? [selectedRecHero] : []}
-              onAdd={(hero) => setSelectedRecHero(hero)}
+          <Box sx={{ mb: 1.5 }}>
+            <CardSearch
+              items={supportAvailableHeroes.filter((h) => !heroes.includes(h) && h !== supportHero && h !== selectedRecHero)}
+              kind="hero"
+              onPick={(hero) => setSelectedRecHero(hero)}
               label="搜索武将..."
-              placeholder="输入武将名..."
+              placeholder="也可以自己搜一个武将"
             />
           </Box>
           {!heroRec?.result ? (
             heroRec && <SupportProgress request={heroRec} label="候选武将" />
           ) : heroRec.result.single.length > 0 ? (
             <>
-              <Alert severity="success" sx={{ mb: 2 }}>
+              <Alert severity="success" sx={{ mb: 1.5 }}>
                 推荐武将：<strong>{heroRec.result.recommended[0]}</strong>
               </Alert>
-              <Typography component="div" variant="subtitle2" gutterBottom>
-                或从推荐列表中选择（分数为带上后阵容评分的变化）：
+              <Typography component="div" variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
+                分数是带上后阵容评分的变化
               </Typography>
-              <List dense>
-                {heroRec.result.single.slice(0, SUPPORT_LIST_LENGTH).map(({ cards: [hero], lineup }) => {
-                  const isSelected = selectedRecHero === hero;
-                  return (
-                    <ListItem
-                      key={hero}
-                      sx={{
-                        py: 0.5,
-                        cursor: 'pointer',
-                        borderRadius: 1,
-                        border: isSelected ? '2px solid' : '2px solid transparent',
-                        borderColor: isSelected ? 'primary.main' : 'transparent',
-                        bgcolor: isSelected ? 'primary.50' : 'transparent',
-                        '&:hover': { bgcolor: 'action.hover' },
-                        mb: 0.5,
-                      }}
-                      onClick={() => setSelectedRecHero(hero)}
-                    >
-                      <Chip
-                        label={hero}
-                        color={isSelected ? 'primary' : 'default'}
-                        size="small"
-                        sx={{ mr: 1, minWidth: 80 }}
-                      />
-                      <ListItemText
-                        primary={`阵容评分 ${signed(lineup.score - heroRec.result!.base)}`}
-                        primaryTypographyProps={{ variant: 'body2' }}
-                      />
-                    </ListItem>
-                  );
-                })}
-              </List>
+              <Box component="ul" aria-label="候选武将" sx={{ m: 0, p: 0 }}>
+                {heroRec.result.single
+                  .slice(0, SUPPORT_LIST_LENGTH)
+                  .map(({ cards: [hero], lineup }) =>
+                    candidateRow(hero, lineup.score - heroRec.result!.base, selectedRecHero === hero, () =>
+                      setSelectedRecHero(hero)
+                    )
+                  )}
+              </Box>
             </>
           ) : (
             <Alert severity="info">暂无可推荐的武将。</Alert>
           )}
+          {selectedRecHero &&
+            !heroRec?.result?.single
+              .slice(0, SUPPORT_LIST_LENGTH)
+              .some(({ cards: [hero] }) => hero === selectedRecHero) && (
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                已选：{selectedRecHero}
+              </Typography>
+            )}
         </DialogContent>
         <DialogActions>
           <Button onClick={closeSupportDialogs}>关闭</Button>
-          <Button
-            variant="contained"
-            onClick={handleAddHeroToTeam}
-            disabled={!selectedRecHero}
-          >
+          <Button variant="contained" onClick={handleAddHeroToTeam} disabled={!selectedRecHero}>
             设为支援武将
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* Skill Recommendation Dialog */}
       <Dialog
         open={editable && skillRecDialog}
         onClose={closeSupportDialogs}
@@ -556,20 +502,17 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
       >
         <DialogTitle>推荐支援战法</DialogTitle>
         <DialogContent>
-          <Box sx={{ mb: 2 }}>
-            <Typography component="div" variant="subtitle2" gutterBottom>
-              手动搜索战法（还可选 {openSupportSkillSlots} 个）：
-            </Typography>
-            <AutocompleteInput
-              items={supportAvailableSkills.filter(s => !skills.includes(s) && !(supportSkills || []).includes(s) && !selectedRecSkills.includes(s))}
-              selectedItems={selectedRecSkills}
-              onAdd={(skill) => {
+          <Box sx={{ mb: 1.5 }}>
+            <CardSearch
+              items={supportAvailableSkills.filter((s) => !skills.includes(s) && !(supportSkills || []).includes(s) && !selectedRecSkills.includes(s))}
+              kind="tactic"
+              onPick={(skill) => {
                 if (selectedRecSkills.length < openSupportSkillSlots && !selectedRecSkills.includes(skill)) {
                   setSelectedRecSkills([...selectedRecSkills, skill]);
                 }
               }}
               label="搜索战法..."
-              placeholder="输入战法名..."
+              placeholder={`也可以自己搜（还可选 ${openSupportSkillSlots} 个）`}
             />
             {selectedRecSkills.length > 0 && (
               <Box sx={{ mt: 1 }}>
@@ -586,46 +529,23 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
             skillRec && <SupportProgress request={skillRec} label="候选战法" />
           ) : skillRec.result.single.length > 0 ? (
             <>
-              <Alert severity="success" sx={{ mb: 2 }}>
+              <Alert severity="success" sx={{ mb: 1.5 }}>
                 推荐战法：{skillRec.result.recommended.map((skill) => (
                   <Chip key={skill} label={skill} color="secondary" size="small" sx={{ ml: 0.5 }} />
                 ))}
               </Alert>
-              <Typography component="div" variant="subtitle2" gutterBottom>
-                或从推荐列表中选择（分数为单独带上后阵容评分的变化）：
+              <Typography component="div" variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
+                分数是单独带上后阵容评分的变化
               </Typography>
-              <List dense>
-                {skillRec.result.single.slice(0, SUPPORT_LIST_LENGTH).map(({ cards: [skill], lineup }) => {
-                  const isSelected = selectedRecSkills.includes(skill);
-                  return (
-                    <ListItem
-                      key={skill}
-                      sx={{
-                        py: 0.5,
-                        cursor: 'pointer',
-                        borderRadius: 1,
-                        border: isSelected ? '2px solid' : '2px solid transparent',
-                        borderColor: isSelected ? 'secondary.main' : 'transparent',
-                        bgcolor: isSelected ? 'secondary.50' : 'transparent',
-                        '&:hover': { bgcolor: 'action.hover' },
-                        mb: 0.5,
-                      }}
-                      onClick={() => handleToggleRecSkill(skill)}
-                    >
-                      <Chip
-                        label={skill}
-                        color={isSelected ? 'secondary' : 'default'}
-                        size="small"
-                        sx={{ mr: 1, minWidth: 80 }}
-                      />
-                      <ListItemText
-                        primary={`阵容评分 ${signed(lineup.score - skillRec.result!.base)}`}
-                        primaryTypographyProps={{ variant: 'body2' }}
-                      />
-                    </ListItem>
-                  );
-                })}
-              </List>
+              <Box component="ul" aria-label="候选战法" sx={{ m: 0, p: 0 }}>
+                {skillRec.result.single
+                  .slice(0, SUPPORT_LIST_LENGTH)
+                  .map(({ cards: [skill], lineup }) =>
+                    candidateRow(skill, lineup.score - skillRec.result!.base, selectedRecSkills.includes(skill), () =>
+                      handleToggleRecSkill(skill)
+                    )
+                  )}
+              </Box>
             </>
           ) : (
             <Alert severity="info">暂无可推荐的战法。</Alert>
@@ -643,7 +563,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
           </Button>
         </DialogActions>
       </Dialog>
-    </Paper>
+    </Box>
   );
 };
 

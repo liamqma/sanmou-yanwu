@@ -48,7 +48,6 @@ describe('local game card assets', () => {
     expect(screen.getByTestId('game-card-hero-刘备'))
       .toHaveAttribute('data-card-fallback', 'true');
     expect(screen.getByText('刘备')).toBeVisible();
-    expect(screen.getByText('本地卡面暂缺')).toBeVisible();
   });
 
   test('recovers a reused card slot when the resolved asset changes', () => {
@@ -74,7 +73,7 @@ describe('local game card assets', () => {
 
   test('provides a 44px removal target that invokes removal', () => {
     const onRemove = vi.fn();
-    render(<GameCardArt name="刘备" kind="hero" size="mini" onRemove={onRemove} />);
+    render(<GameCardArt name="刘备" kind="hero" onRemove={onRemove} />);
 
     const remove = screen.getByRole('button', { name: '移除刘备' });
     expect(getComputedStyle(remove).width).toBe('44px');

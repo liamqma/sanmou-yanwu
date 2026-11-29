@@ -75,7 +75,6 @@ vi.mock('../CurrentTeam', () => ({ default: () => <div /> }));
 vi.mock('../AnalysisGrid', () => ({
   default: ({ actions }: { actions: ReactNode }) => <div>{actions}</div>,
 }));
-vi.mock('../RecommendationPanel', () => ({ default: () => <div /> }));
 vi.mock('../TeamBuilder', () => ({
   default: () => <div />,
   RosterDragSource: ({ children }: { children: ReactNode }) => children,
@@ -132,6 +131,11 @@ describe('GameBoard roster rescoring', () => {
       support_hero: null,
       support_skills: [],
       round_number: 1,
+    };
+    mocks.state.currentRoundInputs = {
+      set1: ['曹操', '孙权', '袁绍'],
+      set2: ['周瑜', '陆逊', '吕蒙'],
+      set3: ['诸葛亮', '庞统', '黄忠'],
     };
     mocks.state.currentRecommendation = recommendationResponse(1);
     mocks.state.rosterRevision = 0;
@@ -221,15 +225,17 @@ describe('GameBoard roster rescoring', () => {
     });
   });
 
-  test('ignores a pending manual response after a roster rescore starts', async () => {
+  test('ignores a pending first analysis after the roster changes', async () => {
     const manual = deferredRecommendation();
     const rescore = deferredRecommendation();
     mocks.getRecommendation
       .mockImplementationOnce(() => manual.promise)
       .mockImplementationOnce(() => rescore.promise);
+    mocks.state.currentRecommendation = null;
+    mocks.state.recommendationRosterRevision = null;
     const { rerender } = render(<GameBoard />);
 
-    fireEvent.click(screen.getByRole('button', { name: '重新分析' }));
+    // The three sets are complete, so the analysis starts by itself.
     await waitFor(() => expect(mocks.getRecommendation).toHaveBeenCalledTimes(1));
     expect(screen.getByRole('progressbar')).toBeVisible();
 
@@ -256,9 +262,40 @@ describe('GameBoard roster rescoring', () => {
       expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     );
     expect(mocks.dispatch).toHaveBeenCalledWith({
-      type: 'RESCORE_RECOMMENDATION',
+      type: 'SET_RECOMMENDATION',
       recommendation: expect.objectContaining({ recommended_set_index: 2 }),
       rosterRevision: 1,
+    });
+  });
+
+  test('waits for all three sets before analysing', async () => {
+    mocks.state.currentRecommendation = null;
+    mocks.state.recommendationRosterRevision = null;
+    mocks.state.currentRoundInputs = { ...mocks.state.currentRoundInputs, set3: ['诸葛亮'] };
+    render(<GameBoard />);
+    await act(async () => {});
+
+    expect(mocks.getRecommendation).not.toHaveBeenCalled();
+    expect(screen.getByText('还差 2 张，录完自动分析')).toBeVisible();
+    expect(screen.getByRole('button', { name: '确认选择并进入下一轮' })).toBeDisabled();
+  });
+
+  test('offers to analyse again after a failure', async () => {
+    mocks.getRecommendation.mockRejectedValueOnce(new Error('模型加载失败'));
+    mocks.state.currentRecommendation = null;
+    mocks.state.recommendationRosterRevision = null;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<GameBoard />);
+
+    expect(await screen.findByText('获取推荐失败：模型加载失败')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '重新分析' }));
+
+    await waitFor(() => {
+      expect(mocks.dispatch).toHaveBeenCalledWith({
+        type: 'SET_RECOMMENDATION',
+        recommendation: expect.objectContaining({ recommended_set_index: 2 }),
+        rosterRevision: 0,
+      });
     });
   });
 
@@ -313,9 +350,9 @@ describe('GameBoard roster rescoring', () => {
         return pending.promise;
       }
     );
+    mocks.state.currentRecommendation = null;
+    mocks.state.recommendationRosterRevision = null;
     render(<GameBoard />);
-
-    fireEvent.click(screen.getByRole('button', { name: '重新分析' }));
 
     expect(await screen.findByText('分析中 50%')).toBeVisible();
   });
@@ -379,7 +416,7 @@ describe('GameBoard roster rescoring', () => {
     expect(await screen.findByText('图片已复制，可粘贴到微信')).toBeVisible();
   });
 
-  test('automatically recommends a group before exporting when analysis has not run', async () => {
+  test('exports with the analysis that is already running instead of starting another', async () => {
     const recommendation = deferredRecommendation();
     mocks.getRecommendation.mockImplementationOnce(() => recommendation.promise);
     mocks.state.currentRecommendation = null;
@@ -388,8 +425,34 @@ describe('GameBoard roster rescoring', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '复制给微信好友' }));
 
+    await waitFor(() => expect(mocks.copyImageToClipboard).toHaveBeenCalledTimes(1));
+    expect(mocks.getRecommendation).toHaveBeenCalledTimes(1);
+    expect(mocks.renderRoundShareImage).not.toHaveBeenCalled();
+
+    await act(async () => {
+      recommendation.resolve(recommendationResponse(2));
+      await recommendation.promise;
+    });
     await waitFor(() => {
-      expect(mocks.getRecommendation).toHaveBeenCalledWith(
+      expect(mocks.renderRoundShareImage).toHaveBeenCalledWith(
+        expect.objectContaining({ recommendedSetIndex: 2 })
+      );
+    });
+    expect(mocks.getRecommendation).toHaveBeenCalledTimes(1);
+  });
+
+  test('asks for a recommendation before exporting when the analysis failed', async () => {
+    mocks.getRecommendation.mockRejectedValueOnce(new Error('模型加载失败'));
+    mocks.state.currentRecommendation = null;
+    mocks.state.recommendationRosterRevision = null;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<GameBoard />);
+    expect(await screen.findByText('获取推荐失败：模型加载失败')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: '复制给微信好友' }));
+
+    await waitFor(() => {
+      expect(mocks.getRecommendation).toHaveBeenLastCalledWith(
         'hero',
         [
           ['曹操', '孙权', '袁绍'],
@@ -398,13 +461,6 @@ describe('GameBoard roster rescoring', () => {
         ],
         mocks.state.gameState
       );
-    });
-    expect(mocks.copyImageToClipboard).toHaveBeenCalledTimes(1);
-    expect(mocks.renderRoundShareImage).not.toHaveBeenCalled();
-
-    await act(async () => {
-      recommendation.resolve(recommendationResponse(2));
-      await recommendation.promise;
     });
     await waitFor(() => {
       expect(mocks.renderRoundShareImage).toHaveBeenCalledWith(

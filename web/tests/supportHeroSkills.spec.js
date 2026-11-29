@@ -86,7 +86,7 @@ async function setupGameAndCompleteRound1(page) {
   for (let set = 0; set < 3; set++) {
     for (let i = 0; i < 3; i++) {
       const hero = round1Heroes[set * 3 + i];
-      const input = page.getByLabel('输入武将名或拼音搜索武将').nth(set);
+      const input = page.getByLabel('输入武将名或拼音搜索武将');
       await input.click();
       await input.fill(hero);
       await page.getByRole('option', { name: hero }).click();
@@ -94,7 +94,6 @@ async function setupGameAndCompleteRound1(page) {
   }
 
   // Get recommendation, select first set, confirm
-  await page.getByRole('button', { name: '获取 AI 推荐' }).click();
   await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
   await page.getByRole('button', { name: '选择本组' }).first().click();
   const confirmButton = page.getByRole('button', { name: '确认选择并进入下一轮' });

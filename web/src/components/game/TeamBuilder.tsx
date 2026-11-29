@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type PropsWithChildren, type ReactNode } from 'react';
+import { useState, type ComponentType, type PropsWithChildren } from 'react';
 import {
   Alert,
   Box,
@@ -10,7 +10,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Paper,
   Typography,
 } from '@mui/material';
 import { Accessibility } from '@dnd-kit/dom';
@@ -174,7 +173,7 @@ const Slot = ({ kind, name, position, label, disabled = false, support, unseen, 
           alignItems: 'center',
           width: '100%',
           position: 'relative',
-          borderRadius: 1,
+          borderRadius: '6px',
           opacity: isDragging ? 0.5 : 1,
           outline: isDropTarget ? '3px solid' : 'none',
           outlineColor: 'primary.main',
@@ -187,8 +186,8 @@ const Slot = ({ kind, name, position, label, disabled = false, support, unseen, 
                 justifyContent: 'flex-start',
                 border: '1px solid',
                 borderStyle: name ? 'solid' : 'dashed',
-                borderColor: support ? '#456c5f' : name || disabled ? 'divider' : 'secondary.main',
-                bgcolor: name ? 'rgba(255,253,247,.9)' : 'transparent',
+                borderColor: support ? '#456c5f' : name || disabled ? 'divider' : 'primary.main',
+                bgcolor: name ? 'action.hover' : 'transparent',
                 color: name ? 'text.primary' : disabled ? 'text.disabled' : 'primary.main',
                 fontSize: { xs: 11, sm: 13 },
                 fontWeight: name ? 700 : 400,
@@ -202,17 +201,16 @@ const Slot = ({ kind, name, position, label, disabled = false, support, unseen, 
       >
         {isHero ? (
           name ? (
-            <GameCardArt name={name} kind="hero" size="mini" support={support} testIdPrefix="team-slot-card" />
+            <GameCardArt name={name} kind="hero" support={support} testIdPrefix="team-slot-card" />
           ) : (
             <Box
               sx={{
                 aspectRatio: '160 / 248',
                 display: 'grid',
                 placeItems: 'center',
-                border: '1px dashed',
-                borderColor: 'secondary.main',
-                borderRadius: 1,
-                bgcolor: 'rgba(239,229,207,.6)',
+                border: '1.5px dashed',
+                borderColor: 'primary.main',
+                borderRadius: '6px',
                 color: 'primary.main',
                 fontSize: 12,
               }}
@@ -314,46 +312,46 @@ const TeamBuilder = ({
     (slots.some((slot) => slot.hero && slot.skills.includes(null)) &&
       skills.some((skill) => !placed.skills.has(skill)));
 
-  const header: ReactNode = (
-    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
-      <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
-        队伍编排
-      </Typography>
-      <Chip size="small" variant="outlined" label={mode === 'auto' ? '自动分配' : '已手动调整'} />
-      {mode === 'manual' && (
-        <>
-          <Chip size="small" variant="outlined" color="primary" label="重置为自动分配" onClick={onRestoreAuto} />
-          <Chip
-            size="small"
-            variant="outlined"
-            color="primary"
-            label="自动分配剩余格子"
-            onClick={onFillRemaining}
-            disabled={allocating || !canFill}
-          />
-        </>
-      )}
-      {allocating && (
-        <>
-          <CircularProgress size={16} aria-label="正在分配" />
-          <Typography variant="caption" color="text.secondary" role="status">
-            正在分配 {Math.round(progress * 100)}%
-          </Typography>
-        </>
-      )}
-    </Box>
-  );
-
   return (
-    <Paper component="section" aria-label="队伍编排" sx={{ p: { xs: 1.25, sm: 1.5 }, mb: 2, textAlign: 'left' }}>
-      {header}
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        当前阵容中的灰色卡片已编入队伍。可把其余卡片拖入队伍，或点击空位选择。胜率是对常见队伍的预测平均胜率。
+    <Box
+      component="section"
+      aria-label="队伍编排"
+      sx={{ p: 1.25, mb: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper', textAlign: 'left' }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75, mb: 0.5, minHeight: 32 }}>
+        <Typography component="h2" variant="h2">
+          队伍编排
+        </Typography>
+        <Chip size="small" variant="outlined" label={mode === 'auto' ? '自动分配' : '已手动调整'} />
+        {mode === 'manual' && (
+          <>
+            <Chip size="small" variant="outlined" color="primary" label="重置为自动分配" onClick={onRestoreAuto} />
+            <Chip
+              size="small"
+              variant="outlined"
+              color="primary"
+              label="自动分配剩余格子"
+              onClick={onFillRemaining}
+              disabled={allocating || !canFill}
+            />
+          </>
+        )}
+        {allocating && (
+          <>
+            <CircularProgress size={16} aria-label="正在分配" />
+            <Typography variant="caption" color="text.secondary" role="status">
+              正在分配 {Math.round(progress * 100)}%
+            </Typography>
+          </>
+        )}
+      </Box>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+        拖动卡片或点格子调整。胜率是对常见队伍的平均预测。
       </Typography>
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 1.5 }}
+          sx={{ mb: 1 }}
           action={
             <Button color="inherit" size="small" onClick={onRetry}>
               重试
@@ -380,9 +378,8 @@ const TeamBuilder = ({
                 gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', sm: '64px repeat(3, minmax(0, 1fr))' },
                 alignItems: 'center',
                 gap: { xs: 0.5, sm: 1 },
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
+                borderRadius: '8px',
+                bgcolor: 'background.default',
                 p: { xs: 0.75, sm: 1 },
                 minWidth: 0,
               }}
@@ -396,14 +393,17 @@ const TeamBuilder = ({
                   gap: { xs: 1, sm: 0.25 },
                 }}
               >
-                <Typography component="h3" variant="subtitle2" sx={{ fontWeight: 800 }}>
+                <Typography component="h3" variant="h3">
                   {TEAM_NAMES[t]}
                 </Typography>
                 {team.every((slot) => !slot.hero) ? (
                   <Typography variant="caption" color="text.secondary">空</Typography>
                 ) : (
                   strength !== null && (
-                    <Typography variant="caption" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                    <Typography
+                      variant="caption"
+                      sx={{ fontWeight: 700, color: 'primary.dark', fontVariantNumeric: 'tabular-nums' }}
+                    >
                       胜率 {percent(strength)}
                     </Typography>
                   )
@@ -481,7 +481,6 @@ const TeamBuilder = ({
                   <GameCardArt
                     name={name}
                     kind={picker?.kind === 'hero' ? 'hero' : 'tactic'}
-                    size="mini"
                     support={supportItems.has(name)}
                     testIdPrefix="team-picker-card"
                   />
@@ -499,7 +498,7 @@ const TeamBuilder = ({
           <Button onClick={() => setPickerOpen(false)}>取消</Button>
         </DialogActions>
       </Dialog>
-    </Paper>
+    </Box>
   );
 };
 

@@ -170,7 +170,6 @@ try {
       viewport,
       seed: progress(roundOneState, roundOneInputs),
       prepare: async (page) => {
-        await page.getByRole('button', { name: '获取 AI 推荐' }).click();
         await page.getByTestId('option-score-0').waitFor();
       },
     });
@@ -182,7 +181,6 @@ try {
     viewport: viewports.mobile,
     seed: progress(roundOneState, roundOneInputs),
     prepare: async (page) => {
-      await page.getByRole('button', { name: '获取 AI 推荐' }).click();
       await page.getByTestId('option-score-0').waitFor();
       await page.getByRole('button', { name: '展开当前阵容与仓库' }).click();
       await page.getByRole('region', { name: '当前阵容' }).waitFor({ state: 'visible' });

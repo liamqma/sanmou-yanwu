@@ -472,7 +472,7 @@ export async function renderRoundShareImage(
     );
     context.restore();
 
-    set.forEach((name, itemIndex) => {
+    set.forEach((_name, itemIndex) => {
       const card = candidateCards[candidateOffset + itemIndex];
       drawShareCard(
         context,

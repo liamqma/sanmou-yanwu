@@ -1,6 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import {
-  Container,
   Box,
   Typography,
   Grid,
@@ -198,9 +197,6 @@ const TelemetryAnalyticsSection = ({
       sx={{ mb: 4, scrollMarginTop: 24 }}
       data-testid="player-choice-analytics"
     >
-      <Typography variant="overline" color="info.main">
-        ANONYMOUS CHOICES
-      </Typography>
       <Box
         sx={{
           display: 'flex',
@@ -213,11 +209,7 @@ const TelemetryAnalyticsSection = ({
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <InsightsIcon sx={{ color: 'info.main' }} />
-          <Typography
-            id="anonymous-choice-analytics-title"
-            component="h2"
-            variant="h5"
-          >
+          <Typography id="anonymous-choice-analytics-title" component="h2" variant="h2">
             匿名选项统计
           </Typography>
         </Box>
@@ -245,10 +237,8 @@ const TelemetryAnalyticsSection = ({
           </ToggleButton>
         </ToggleButtonGroup>
       </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        匿名选项统计汇总玩家使用本工具时的匿名选择：它只记录游戏每轮三组选项中提供了哪些武将、
-        战法，以及玩家最终选择了什么，不重复计算已有阵容。这里展示的是选择次数和倾向，
-        不代表武将、战法的模型强度，也不会改变 AI 的阵容评分推荐。
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        只统计每轮三组里提供了什么、玩家最后选了什么。这是选择次数，不代表强度，也不影响推荐。
       </Typography>
 
       <Grid container spacing={2.5}>
@@ -287,10 +277,9 @@ const Analytics = () => {
   }, []);
 
   return (
-    <Container maxWidth="xl" disableGutters>
+    <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
       <Box>
         <PageIntro
-          eyebrow="数据复盘"
           title="数据洞察"
           description="看看游戏最常提供哪些武将、战法，以及玩家最常选择什么。"
         />
@@ -302,7 +291,7 @@ const Analytics = () => {
           </Typography>
         )}
       </Box>
-    </Container>
+    </Box>
   );
 };
 

@@ -256,7 +256,7 @@ test.describe('Accessibility and responsive layout', () => {
     ).toBeVisible();
     await expect(
       page.getByLabel('输入武将名或拼音搜索武将'),
-    ).toHaveCount(3);
+    ).toHaveCount(1);
   });
 
   test('the current-roster header stays on one line at 320px', async ({ page }) => {
@@ -346,29 +346,43 @@ test.describe('Accessibility and responsive layout', () => {
     await expect(page.getByRole('region', { name: '10 轮进度，可横向滚动' })).not.toBeVisible();
   });
 
-  test('mobile keeps key recommendation actions visible while details are collapsible', async ({ page }) => {
+  test('mobile keeps every verdict visible, opens the recommended lineup and folds the others', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedGame(page, lateRoundState(), lateRoundInputs());
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
 
-    const firstDetails = page.getByRole('button', { name: '展开第1组选后阵容' });
-    await expect(firstDetails).toBeVisible({ timeout: 60000 });
     // Mobile keeps all three options in document order so the next group is
     // reached by normal vertical scrolling rather than a hidden tab state.
-    await expect(page.getByRole('button', { name: '选择本组' })).toHaveCount(3);
+    await expect(page.getByRole('button', { name: '选择本组' })).toHaveCount(3, { timeout: 60000 });
     await expect(page.getByTestId('mobile-option-switcher')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '展开第2组选后阵容' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '展开第3组选后阵容' })).toBeVisible();
 
-    // The verdict and the win rates stay visible without expanding.
-    await expect(page.getByTestId('option-score-0')).toBeVisible();
-    await expect(page.getByTestId('option-strengths-0')).toBeVisible();
-    await expect(page.getByTestId('option-lineup').first()).not.toBeVisible();
+    // The verdict and the win rates of every set stay visible.
+    for (const set of [0, 1, 2]) {
+      await expect(page.getByTestId(`option-score-${set}`)).toBeVisible();
+      await expect(page.getByTestId(`option-strengths-${set}`)).toBeVisible();
+    }
 
-    // Expanding reveals the lineup this set leads to.
-    await firstDetails.click();
-    await expect(page.getByTestId('option-lineup').first()).toBeVisible();
-    await expect(page.getByTestId('option-lineup').first()).toContainText('队伍一');
+    // Only the recommended set shows the lineup it leads to.
+    const cards = page.getByTestId('analysis-set-card');
+    const recommended = page.locator('[data-testid="analysis-set-card"][data-ai-recommended="true"]');
+    await expect(recommended).toHaveCount(1);
+    await expect(recommended.getByTestId('option-lineup')).toBeVisible();
+    await expect(recommended.getByTestId('option-lineup')).toContainText('队伍一');
+    await expect(page.getByRole('button', { name: /^收起第\d组选后阵容$/ })).toHaveCount(1);
+    const folded = page.getByRole('button', { name: /^展开第\d组选后阵容$/ });
+    await expect(folded).toHaveCount(2);
+
+    // Expanding another set reveals its lineup too.
+    const group = Number((await folded.first().getAttribute('aria-label')).match(/\d/)[0]);
+    const other = cards.nth(group - 1).getByTestId('option-lineup');
+    await expect(other).not.toBeVisible();
+    await folded.first().click();
+    await expect(other).toBeVisible();
+
+    // The confirmation stays within reach at the bottom of the screen.
+    const confirm = page.getByRole('button', { name: '确认选择并进入下一轮' });
+    await expect(confirm).toBeInViewport();
+    await page.getByRole('button', { name: '选择本组' }).first().click();
+    await expect(confirm).toBeEnabled();
   });
 
   test('mobile analytics tables disclose into labelled keyboard-focusable regions', async ({ page }) => {

@@ -1,18 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Typography,
 } from '@mui/material';
-import AutocompleteInput from '../common/AutocompleteInput';
-import TagList from '../common/TagList';
+import CardList from '../common/CardList';
+import CardSearch from '../common/CardSearch';
 import { useGame } from '../../context/GameContext';
 import { validateGameInput } from '../../services/gameLogic';
 import { beginTelemetrySession } from '../../services/telemetry';
@@ -27,12 +25,11 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
   const [skills, setSkills] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const { state, dispatch } = useGame();
-  
+  const skillSearchRef = useRef<HTMLInputElement>(null);
+
   const {
     availableHeroes,
-    heroMetadata,
     availableSkills,
-    skillMetadata,
     heroSkills,
     databaseLoaded,
     maxSeason,
@@ -54,6 +51,8 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
   const handleAddHero = (hero: string) => {
     if (heroes.length < 4) {
       setHeroes([...heroes, hero]);
+      // The fourth hero hands the keyboard to the skills.
+      if (heroes.length === 3) setTimeout(() => skillSearchRef.current?.focus());
     }
   };
 
@@ -95,119 +94,89 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
     );
   }
 
+  const section = (title: string, count: number, total: number, unit: string) => (
+    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 0.75 }}>
+      <Typography component="h2" variant="h2">
+        {title} ({count}/{total})
+      </Typography>
+      <Typography variant="caption" color={count === total ? 'success.dark' : 'text.secondary'}>
+        {count === total ? '已齐' : `还差 ${total - count} ${unit}`}
+      </Typography>
+    </Box>
+  );
+
   return (
-    <Card
-      sx={{
-        maxWidth: 1120,
-        mx: 'auto',
-        borderTop: '3px solid',
-        borderTopColor: 'error.main',
-      }}
-    >
-      <CardContent sx={{ p: { xs: 2, sm: 4 }, '&:last-child': { pb: { xs: 2, sm: 4 } } }}>
-        <Typography
-          component="p"
-          variant="overline"
-          color="error.main"
-          sx={{ display: 'block', mb: 0.5 }}
+    <Box sx={{ maxWidth: 720, mx: 'auto' }}>
+      <Typography component="h1" variant="h1">
+        演武配将与战法推荐
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+        录入开局的 4 名武将和 8 个战法，每轮告诉你选哪一组、三队怎么排。
+      </Typography>
+
+      <FormControl size="small" sx={{ width: { xs: '100%', sm: 160 }, mb: 2 }}>
+        <InputLabel id="season-select-label">当前赛季</InputLabel>
+        <Select
+          labelId="season-select-label"
+          id="season-select"
+          data-testid="season-select"
+          value={selectedSeason ?? ''}
+          label="当前赛季"
+          onChange={(event) => dispatch({ type: 'SET_SEASON', season: Number(event.target.value) })}
         >
-          演武入场 · 备战名册
-        </Typography>
-        <Typography component="h1" variant="h4" sx={{ mb: 0.75 }}>
-          演武配将与战法推荐
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 2.5 }}>
-          登记当前演武开局的 4 名武将与 8 个战法；搜索、拼音与键盘操作均可使用。
-        </Typography>
+          {Array.from({ length: maxSeason }, (_, index) => index + 1).map((season) => (
+            <MenuItem key={season} value={season}>
+              赛季 {season}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
 
-        <FormControl size="small" sx={{ width: { xs: '100%', sm: 160 }, mb: 1 }}>
-          <InputLabel id="season-select-label">当前赛季</InputLabel>
-          <Select
-            labelId="season-select-label"
-            id="season-select"
-            data-testid="season-select"
-            value={selectedSeason ?? ''}
-            label="当前赛季"
-            onChange={(event) => dispatch({ type: 'SET_SEASON', season: Number(event.target.value) })}
-          >
-            {Array.from({ length: maxSeason }, (_, index) => index + 1).map((season) => (
-              <MenuItem key={season} value={season}>
-                赛季 {season}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+          {error}
+        </Alert>
+      )}
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
+      <Box sx={{ mb: 2.5 }}>
+        {section('初始武将', heroes.length, 4, '名')}
+        <CardSearch
+          items={availableHeroes.filter((hero) => !heroes.includes(hero))}
+          kind="hero"
+          onPick={handleAddHero}
+          label="输入武将名或拼音..."
+          placeholder="名字、拼音或首字母，如 gy"
+          disabled={heroes.length >= 4}
+        />
+        {heroes.length > 0 && (
+          <Box sx={{ mt: 1 }}>
+            <CardList kind="hero" items={heroes} onRemove={handleRemoveHero} />
+          </Box>
         )}
+      </Box>
 
-        {/* Heroes Input */}
-        <Box sx={{ mb: 3 }}>
-          <Typography component="h2" variant="h6" gutterBottom sx={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
-            <span>初始武将 ({heroes.length}/4)</span>
-            <Typography component="span" variant="caption" color={heroes.length === 4 ? 'success.dark' : 'text.secondary'}>
-              {heroes.length === 4 ? '名册已齐' : `还需 ${4 - heroes.length} 名`}
-            </Typography>
-          </Typography>
-          <AutocompleteInput
-            items={availableHeroes}
-            selectedItems={heroes}
-            onAdd={handleAddHero}
-            label="输入武将名或拼音..."
-            placeholder="搜索武将..."
-            maxItems={4}
-          />
-          {heroes.length > 0 && (
-            <TagList
-              items={heroes}
-              onRemove={handleRemoveHero}
-              color="primary"
-              heroMetadata={heroMetadata}
-            />
-          )}
-        </Box>
+      <Box sx={{ mb: 2.5 }}>
+        {section('初始战法', skills.length, 8, '个')}
+        <CardSearch
+          items={filteredSkills}
+          kind="tactic"
+          onPick={handleAddSkill}
+          label="输入战法名或拼音..."
+          placeholder="名字、拼音或首字母"
+          disabled={skills.length >= 8}
+          inputRef={skillSearchRef}
+        />
+        {skills.length > 0 && (
+          <Box sx={{ mt: 1 }}>
+            <CardList kind="tactic" items={skills} onRemove={handleRemoveSkill} />
+          </Box>
+        )}
+      </Box>
 
-        {/* Skills Input */}
-        <Box sx={{ mb: 3 }}>
-          <Typography component="h2" variant="h6" gutterBottom sx={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
-            <span>初始战法 ({skills.length}/8)</span>
-            <Typography component="span" variant="caption" color={skills.length === 8 ? 'success.dark' : 'text.secondary'}>
-              {skills.length === 8 ? '战法已齐' : `还需 ${8 - skills.length} 个`}
-            </Typography>
-          </Typography>
-          <AutocompleteInput
-            items={filteredSkills}
-            selectedItems={skills}
-            onAdd={handleAddSkill}
-            label="输入战法名或拼音..."
-            placeholder="搜索战法..."
-            maxItems={8}
-          />
-          {skills.length > 0 && (
-            <TagList
-              items={skills}
-              onRemove={handleRemoveSkill}
-              color="secondary"
-              skillMetadata={skillMetadata}
-            />
-          )}
-        </Box>
-
-        {/* Start Button */}
-        <Button
-          variant="contained"
-          size="large"
-          fullWidth
-          onClick={handleStartGame}
-          disabled={!canStartGame}
-        >
-          开始对局
-        </Button>
-      </CardContent>
-    </Card>
+      <Button variant="contained" size="large" fullWidth onClick={handleStartGame} disabled={!canStartGame}>
+        开始对局
+      </Button>
+    </Box>
   );
 };
 

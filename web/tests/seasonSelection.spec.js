@@ -89,7 +89,7 @@ async function expectCandidateNames(dialog, eligible, known) {
   // The list is the model's ten best candidates. Each must be eligible, and
   // cards the model has never seen are not ranked.
   const ranked = eligible.filter((name) => known.includes(name));
-  const names = dialog.getByRole('list').locator('.MuiChip-label');
+  const names = dialog.getByRole('list').getByTestId('support-candidate');
   await expect(names).toHaveCount(Math.min(10, ranked.length), { timeout: 60000 });
   for (const name of await names.allTextContents()) expect(ranked).toContain(name);
 }
@@ -158,7 +158,7 @@ test.describe('Season selection', () => {
       await expect(page.getByText('无匹配结果')).toBeVisible();
       await capture(page, testInfo, `S${season}-blocks-future-hero-${futureSupportHero}`);
 
-      const recommendedHero = await dialog.getByRole('list').locator('.MuiChip-label').first().innerText();
+      const recommendedHero = await dialog.getByRole('list').getByTestId('support-candidate').first().innerText();
       // Check every cumulative boundary in manual search, not only S1.
       for (let introduction = 1; introduction <= season + 1; introduction++) {
         const witness = heroEntries.find(([name, hero]) =>
@@ -189,10 +189,9 @@ test.describe('Season selection', () => {
         .filter(name => !setupHeroes.includes(name) && name !== futureRoundHero)
         .slice(0, 8)];
       for (let index = 1; index < offered.length; index++) {
-        await page.getByLabel('输入武将名或拼音搜索武将').nth(Math.floor(index / 3)).fill(offered[index]);
+        await page.getByLabel('输入武将名或拼音搜索武将').fill(offered[index]);
         await page.getByRole('option').filter({ has: page.getByText(offered[index], { exact: true }) }).click();
       }
-      await page.getByRole('button', { name: '获取 AI 推荐' }).click();
       await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
       await page.getByRole('button', { name: '选择本组' }).first().click();
       await page.getByRole('button', { name: '确认选择并进入下一轮' }).click();

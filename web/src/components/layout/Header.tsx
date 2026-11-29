@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import {
   Box,
   Button,
@@ -15,9 +15,9 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import QueryStatsOutlinedIcon from '@mui/icons-material/QueryStatsOutlined';
 import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
 import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
-import UpdateIcon from '@mui/icons-material/Update';
 import { Link as RouterLink } from 'react-router-dom';
 import { TRAINING_BATTLES } from '../../data';
+import { brandFont } from '../../theme/theme';
 
 interface HeaderProps {
   currentPath: string;
@@ -25,62 +25,13 @@ interface HeaderProps {
   onResetProgress: () => void;
 }
 
-interface NavItemProps {
-  path: string;
-  label: string;
-  icon: ReactNode;
-  currentPath: string;
-}
+const DESTINATIONS = [
+  { path: '/', label: '对局推荐', Icon: SportsEsportsOutlinedIcon },
+  { path: '/analytics', label: '数据洞察', Icon: QueryStatsOutlinedIcon },
+  { path: '/contributors', label: '战报贡献榜', Icon: EmojiEventsOutlinedIcon },
+];
 
-const RailNavItem = ({ path, label, icon, currentPath }: NavItemProps) => {
-  const active = currentPath === path;
-  return (
-    <Button
-      component={RouterLink}
-      to={path}
-      aria-current={active ? 'page' : undefined}
-      startIcon={icon}
-      sx={{
-        position: 'relative',
-        width: '100%',
-        minWidth: 0,
-        minHeight: 88,
-        px: 0.5,
-        py: 1.25,
-        flexDirection: 'column',
-        gap: 0.75,
-        border: 0,
-        borderRadius: 0,
-        color: active ? 'error.dark' : 'text.secondary',
-        bgcolor: active ? 'error.light' : 'transparent',
-        backgroundImage: 'none',
-        '&::after': active
-          ? {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              bottom: 0,
-              width: 4,
-              bgcolor: 'error.main',
-              boxShadow: 'none',
-            }
-          : undefined,
-        '& .MuiButton-startIcon': { m: 0, '& svg': { fontSize: 28 } },
-        '&:hover': { color: 'primary.dark', bgcolor: 'primary.light' },
-      }}
-    >
-      {label}
-    </Button>
-  );
-};
-
-const Header = ({
-  currentPath,
-  hasProgress,
-  onResetProgress,
-}: HeaderProps) => {
-  const totalBattles = TRAINING_BATTLES;
+const Header = ({ currentPath, hasProgress, onResetProgress }: HeaderProps) => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -90,83 +41,51 @@ const Header = ({
     if (isDesktop) setMenuAnchor(null);
   }, [isDesktop]);
 
-  const openMenu = (event: MouseEvent<HTMLButtonElement>) => {
-    setMenuAnchor(event.currentTarget);
-  };
+  const openMenu = (event: MouseEvent<HTMLButtonElement>) => setMenuAnchor(event.currentTarget);
   const closeMenu = () => setMenuAnchor(null);
   const resetProgress = () => {
     closeMenu();
     onResetProgress();
   };
-  const current = (path: string) =>
-    currentPath === path ? ('page' as const) : undefined;
+  const current = (path: string) => (currentPath === path ? ('page' as const) : undefined);
 
   return (
     <Box
       component="header"
       sx={{
-        position: { xs: 'relative', md: 'sticky' },
-        top: 0,
-        zIndex: 20,
-        minHeight: { xs: 66, md: '100vh' },
-        height: { md: '100vh' },
-        overflowY: { md: 'auto' },
-        bgcolor: 'background.paper',
-        color: 'text.primary',
-        backgroundImage: 'none',
-        borderRight: { md: '1px solid', borderColor: 'divider' },
-        borderBottom: { xs: '1px solid', md: 0 },
+        minHeight: 52,
+        px: { xs: 1.5, sm: 3 },
         display: 'flex',
-        flexDirection: { xs: 'row', md: 'column' },
         alignItems: 'center',
-        justifyContent: { xs: 'space-between', md: 'flex-start' },
+        gap: { xs: 1, md: 3 },
+        bgcolor: 'background.paper',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
       }}
     >
-      <Box
-        sx={{
-          width: { xs: 'auto', md: '100%' },
-          minHeight: { xs: 65, md: 112 },
-          px: { xs: 2, md: 1 },
-          py: { xs: 1, md: 2 },
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: { xs: 'flex-start', md: 'center' },
-          gap: { xs: 1.5, md: 0 },
-          borderBottom: { md: '1px solid' },
-          borderColor: 'divider',
-        }}
-      >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: { xs: 1, md: 'none' }, minWidth: 0 }}>
         <Box
           aria-hidden="true"
           sx={{
             display: 'grid',
             placeItems: 'center',
-            width: { xs: 43, md: 58 },
-            height: { xs: 43, md: 58 },
-            flexShrink: 0,
-            border: '1px solid',
-            borderColor: 'error.main',
-            outline: '1px solid rgba(168,57,47,.3)',
-            outlineOffset: -5,
-            fontFamily: '"Songti SC", STSong, Georgia, serif',
-            fontSize: { xs: 27, md: 36 },
-            fontWeight: 850,
+            width: 30,
+            height: 30,
+            flex: 'none',
+            borderRadius: '5px',
+            color: '#fffaf0',
+            bgcolor: 'error.main',
+            fontFamily: brandFont,
+            fontSize: 20,
+            fontWeight: 800,
             lineHeight: 1,
-            color: 'error.main',
           }}
         >
           谋
         </Box>
         <Typography
           component="div"
-          sx={{
-            display: { xs: 'block', md: 'none' },
-            fontFamily: '"Songti SC", STSong, Georgia, serif',
-            fontSize: 21,
-            fontWeight: 800,
-            letterSpacing: '0.18em',
-            whiteSpace: 'nowrap',
-          }}
+          sx={{ fontFamily: brandFont, fontSize: 18, fontWeight: 800, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}
         >
           演武参谋
         </Typography>
@@ -175,39 +94,44 @@ const Header = ({
       <Box
         component="nav"
         aria-label="主要导航"
-        sx={{ display: { xs: 'none', md: 'flex' }, width: '100%', flexDirection: 'column', flex: 1 }}
+        sx={{ display: { xs: 'none', md: 'flex' }, alignSelf: 'stretch', gap: 0.5, flex: 1 }}
       >
-        <RailNavItem path="/" label="对局推荐" icon={<SportsEsportsOutlinedIcon />} currentPath={currentPath} />
-        <RailNavItem path="/analytics" label="数据洞察" icon={<QueryStatsOutlinedIcon />} currentPath={currentPath} />
-        <RailNavItem path="/contributors" label="战报贡献榜" icon={<EmojiEventsOutlinedIcon />} currentPath={currentPath} />
+        {DESTINATIONS.map(({ path, label }) => {
+          const active = currentPath === path;
+          return (
+            <Button
+              key={path}
+              component={RouterLink}
+              to={path}
+              aria-current={current(path)}
+              sx={{
+                px: 1.5,
+                borderRadius: 0,
+                color: active ? 'text.primary' : 'text.secondary',
+                boxShadow: active ? 'inset 0 -3px #a8392f' : 'none',
+                '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
+              }}
+            >
+              {label}
+            </Button>
+          );
+        })}
       </Box>
 
-      <Box
-        sx={{
-          display: { xs: 'none', md: 'grid' },
-          width: '100%',
-          gap: 0.5,
-          px: 1,
-          py: 1.5,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          '& .MuiButton-root': { minWidth: 0, px: 0.5 },
-        }}
-      >
+      <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1.5 }}>
+        {TRAINING_BATTLES > 0 && (
+          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+            学自 {TRAINING_BATTLES} 场战报
+          </Typography>
+        )}
         {hasProgress && (
           <Button color="error" size="small" startIcon={<RestartAltOutlinedIcon />} onClick={onResetProgress}>
             重置
           </Button>
         )}
-        {totalBattles > 0 && (
-          <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center', lineHeight: 1.35 }}>
-            <UpdateIcon sx={{ fontSize: 12, verticalAlign: -2, mr: 0.25 }} />
-            {totalBattles} 场
-          </Typography>
-        )}
       </Box>
 
-      <Box component="nav" aria-label="移动导航" sx={{ display: { xs: 'block', md: 'none' }, flexShrink: 0, pr: 2 }}>
+      <Box component="nav" aria-label="移动导航" sx={{ display: { xs: 'block', md: 'none' }, flex: 'none' }}>
         <Button
           id="mobile-navigation-button"
           aria-controls={menuOpen ? 'mobile-navigation-menu' : undefined}
@@ -215,26 +139,34 @@ const Header = ({
           aria-expanded={menuOpen ? 'true' : undefined}
           aria-label="菜单"
           color="inherit"
-          size="small"
           variant="text"
           onClick={openMenu}
-          sx={{ minWidth: 44, width: 44, height: 44, p: 0, color: 'text.primary' }}
+          sx={{ minWidth: 44, width: 44, height: 44, p: 0, mr: -1, color: 'text.primary' }}
         >
-          <MenuOutlinedIcon sx={{ fontSize: 34 }} />
+          <MenuOutlinedIcon />
         </Button>
-        <Menu id="mobile-navigation-menu" anchorEl={menuAnchor} keepMounted open={menuOpen} onClose={closeMenu} MenuListProps={{ 'aria-labelledby': 'mobile-navigation-button' }}>
-          <MenuItem component={RouterLink} to="/" aria-current={current('/')} onClick={closeMenu}>
-            <ListItemIcon><SportsEsportsOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>对局推荐</ListItemText>
-          </MenuItem>
-          <MenuItem component={RouterLink} to="/analytics" aria-current={current('/analytics')} onClick={closeMenu}>
-            <ListItemIcon><QueryStatsOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>数据洞察</ListItemText>
-          </MenuItem>
-          <MenuItem component={RouterLink} to="/contributors" aria-current={current('/contributors')} onClick={closeMenu}>
-            <ListItemIcon><EmojiEventsOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>战报贡献榜</ListItemText>
-          </MenuItem>
+        <Menu
+          id="mobile-navigation-menu"
+          anchorEl={menuAnchor}
+          keepMounted
+          open={menuOpen}
+          onClose={closeMenu}
+          MenuListProps={{ 'aria-labelledby': 'mobile-navigation-button' }}
+        >
+          {DESTINATIONS.map(({ path, label, Icon }) => (
+            <MenuItem key={path} component={RouterLink} to={path} aria-current={current(path)} onClick={closeMenu}>
+              <ListItemIcon>
+                <Icon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{label}</ListItemText>
+            </MenuItem>
+          ))}
           {hasProgress && (
             <MenuItem onClick={resetProgress} sx={{ color: 'error.main' }}>
-              <ListItemIcon sx={{ color: 'inherit' }}><RestartAltOutlinedIcon fontSize="small" /></ListItemIcon><ListItemText>重置进度</ListItemText>
+              <ListItemIcon sx={{ color: 'inherit' }}>
+                <RestartAltOutlinedIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>重置进度</ListItemText>
             </MenuItem>
           )}
         </Menu>

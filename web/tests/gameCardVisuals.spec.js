@@ -65,7 +65,6 @@ test.describe('local game-card presentation', () => {
       },
       roundInputs()
     );
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
 
     const groups = page.getByTestId('analysis-set-card');
     await expect(groups).toHaveCount(3);
@@ -185,7 +184,6 @@ test.describe('local game-card presentation', () => {
 
   test('preserves the selected group and offers while a support change finishes rescoring', async ({ page }) => {
     await seedGame(page, roundState(), roundInputs());
-    await page.getByRole('button', { name: '获取 AI 推荐' }).click();
     await expect(page.getByTestId('option-score-0')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: '选择本组' }).first().click();
     const offered = () =>
@@ -305,7 +303,7 @@ test.describe('local game-card presentation', () => {
     const optionLists = optionSection.getByTestId('game-card-list');
     await expect(optionLists).toHaveCount(3);
 
-    const firstOptionCards = optionLists.first().locator('[data-card-size="mini"]');
+    const firstOptionCards = optionLists.first().locator('[data-testid^="game-card-"]');
     await expect(firstOptionCards).toHaveCount(3);
     for (const card of await firstOptionCards.all()) {
       const box = await card.boundingBox();
@@ -325,7 +323,7 @@ test.describe('local game-card presentation', () => {
     await expect(rosterLists).toHaveCount(2);
     await expect(rosterLists.first()).toHaveAttribute('data-card-layout', 'portrait-grid');
 
-    const rosterCard = rosterLists.first().locator('[data-card-size="mini"]').first();
+    const rosterCard = rosterLists.first().locator('[data-testid^="game-card-"]').first();
     const rosterBox = await rosterCard.boundingBox();
     expect(rosterBox).toBeTruthy();
     expect(rosterBox.height / rosterBox.width).toBeGreaterThan(1.45);
