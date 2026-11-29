@@ -5,7 +5,9 @@ const heroes = ['关羽', '甘宁', '诸葛亮', '关银屏', '刘备', '孙权'
 
 const search = (onPick = vi.fn()) => {
   render(<CardSearch items={heroes} kind="hero" onPick={onPick} label="搜索武将" />);
-  return { input: screen.getByRole('combobox', { name: '搜索武将' }), onPick };
+  const input = screen.getByRole('combobox', { name: '搜索武将' });
+  input.focus();
+  return { input, onPick };
 };
 const names = () => screen.queryAllByRole('option').map((option) => option.getAttribute('aria-label'));
 
@@ -30,7 +32,6 @@ describe('CardSearch', () => {
 
   test('Enter picks the first match, then the box clears and keeps focus', () => {
     const { input, onPick } = search();
-    input.focus();
 
     fireEvent.change(input, { target: { value: 'gy' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -59,6 +60,19 @@ describe('CardSearch', () => {
 
     expect(input).toHaveValue('');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  test('puts the matches away while the box is not in use and keeps what was typed', () => {
+    const { input } = search();
+
+    fireEvent.change(input, { target: { value: 'gy' } });
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.blur(input);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveValue('gy');
+
+    fireEvent.focus(input);
+    expect(names()).toEqual(['关羽', '关银屏']);
   });
 
   test('says when nothing matches', () => {

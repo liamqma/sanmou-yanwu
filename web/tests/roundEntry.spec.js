@@ -20,12 +20,34 @@ test('a phone enters the three sets through one search box and gets the analysis
   await expect(section.getByText('第 1 组', { exact: true })).toBeVisible();
   await expect(page.getByText('还差 9 张，录完自动分析')).toBeVisible();
 
-  // Initials are enough, and Enter takes the first match.
+  // Initials are enough. The matches float over the page: nothing below the box moves.
+  const teams = page.getByRole('region', { name: '队伍编排' });
+  const tops = async () => [(await cards.nth(0).boundingBox()).y, (await teams.boundingBox()).y];
+  const before = await tops();
   await search.fill('gy');
   await expect(page.getByRole('option', { name: '关羽', exact: true })).toBeVisible();
+  expect(await tops()).toEqual(before);
+
+  // One row of matches, right under the box, clear of the keyboard and drawn over the confirm bar.
+  const panel = page.getByRole('listbox');
+  const panelBox = await panel.boundingBox();
+  const searchBox = await search.boundingBox();
+  expect(await page.getByRole('option').count()).toBeLessThanOrEqual(5);
+  expect(panelBox.y).toBeGreaterThanOrEqual(searchBox.y + searchBox.height);
+  expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(844 * 0.55);
+  expect(
+    await panel.evaluate((list) => {
+      const box = list.getBoundingClientRect();
+      return list.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 6));
+    })
+  ).toBe(true);
+
+  // Enter takes the first match, and the page is where it was when the matches go.
   const first = await page.getByRole('option').first().getAttribute('aria-label');
   await search.press('Enter');
   await expect(cards.nth(0).getByTestId(`game-card-hero-${first}`)).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  expect(await tops()).toEqual(before);
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
 
@@ -70,4 +92,31 @@ test('a phone enters the three sets through one search box and gets the analysis
   await expect(confirm).toBeDisabled();
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('on a wide screen the matches also float over the sets', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedGame(
+    page,
+    makeGameState({ roundNumber: 1, heroes: fixtureHeroes.slice(0, 4), skills: anySkills(8) }),
+    { set1: [], set2: [], set3: [] }
+  );
+
+  const search = page.getByLabel('输入武将名或拼音搜索武将');
+  const sets = page.getByTestId('three-option-grid');
+  await expect(search).toBeVisible();
+  const before = (await sets.boundingBox()).y;
+
+  await search.fill('z');
+  const panel = page.getByRole('listbox');
+  await expect(panel).toBeVisible();
+  expect(await page.getByRole('option').count()).toBeGreaterThan(5);
+  expect((await sets.boundingBox()).y).toBe(before);
+  // The panel is as wide as the box and covers the top of the sets.
+  const panelBox = await panel.boundingBox();
+  expect(panelBox.y + panelBox.height).toBeGreaterThan(before);
+
+  await search.press('Escape');
+  await expect(panel).toHaveCount(0);
+  expect((await sets.boundingBox()).y).toBe(before);
 });

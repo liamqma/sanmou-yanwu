@@ -122,6 +122,7 @@ describe('AnalysisGrid entry', () => {
   };
   const pick = (query: string) => {
     const input = screen.getByRole('combobox', { name: '输入武将名或拼音搜索武将' });
+    input.focus();
     fireEvent.change(input, { target: { value: query } });
     fireEvent.keyDown(input, { key: 'Enter' });
   };

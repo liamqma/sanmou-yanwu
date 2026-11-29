@@ -1,12 +1,29 @@
-import { useId, useState, type ReactNode, type Ref } from 'react';
-import { Box, InputBase, Typography } from '@mui/material';
+import { useId, useState, type FocusEvent, type ReactNode, type Ref } from 'react';
+import { Box, InputBase, Popper, Typography, useMediaQuery } from '@mui/material';
+import type { PopperProps } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import useAutocomplete from '@mui/material/useAutocomplete';
 import SearchIcon from '@mui/icons-material/Search';
 import GameCardArt from './GameCardArt';
 import type { GameAssetKind } from '../../gameAssets';
 import { filterByPinyin } from '../../utils/pinyin';
 
-const RESULT_LIMIT = 10;
+/** A phone shows one row of matches, so the panel stays above the keyboard. */
+const RESULT_LIMIT = { phone: 5, wide: 10 };
+
+type PopperModifier = NonNullable<PopperProps['modifiers']>[number];
+
+/** Keeps the floating panel as wide as the search box. */
+const sameWidth: PopperModifier = {
+  name: 'sameWidth',
+  enabled: true,
+  phase: 'beforeWrite',
+  requires: ['computeStyles'],
+  fn: ({ state }) => {
+    state.styles.popper.width = `${state.rects.reference.width}px`;
+  },
+};
+const POPPER_MODIFIERS: PopperModifier[] = [sameWidth, { name: 'offset', options: { offset: [0, 6] } }];
 
 interface CardSearchProps {
   /** Cards that can be picked, most likely first. */
@@ -25,6 +42,7 @@ interface CardSearchProps {
 /**
  * One search box for a run of picks: type a name, its pinyin or its initials,
  * then tap a card or press Enter. The box clears and keeps focus for the next.
+ * The matches float over the page, so nothing below the box moves.
  */
 const CardSearch = ({
   items,
@@ -37,7 +55,11 @@ const CardSearch = ({
   inputRef,
 }: CardSearchProps) => {
   const [query, setQuery] = useState('');
-  const open = query.trim().length > 0;
+  const [focused, setFocused] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
+  const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'));
+  const limit = isPhone ? RESULT_LIMIT.phone : RESULT_LIMIT.wide;
+  const open = focused && query.trim().length > 0;
   const { getRootProps, getInputProps, getListboxProps, getOptionProps, groupedOptions } =
     useAutocomplete<string, false, false, false>({
       id: useId(),
@@ -52,7 +74,7 @@ const CardSearch = ({
         if (reason === 'escape') setQuery('');
       },
       filterOptions: (options, state) =>
-        filterByPinyin(options, state.inputValue).slice(0, RESULT_LIMIT),
+        filterByPinyin(options, state.inputValue).slice(0, limit),
       onInputChange: (_event, value, reason) => {
         if (reason === 'input' || reason === 'clear') setQuery(value);
       },
@@ -63,11 +85,14 @@ const CardSearch = ({
       },
     });
   const options = groupedOptions as string[];
+  const inputProps = getInputProps();
 
   return (
     <Box {...getRootProps()} sx={{ minWidth: 0 }}>
       <Box
+        ref={setAnchor}
         sx={{
+          scrollMarginTop: 8,
           display: 'flex',
           alignItems: 'center',
           gap: 0.75,
@@ -87,15 +112,37 @@ const CardSearch = ({
           placeholder={placeholder}
           inputRef={inputRef}
           inputProps={{
-            ...getInputProps(),
+            ...inputProps,
             'aria-label': label,
             enterKeyHint: 'done',
             autoCorrect: 'off',
+            onFocus: (event) => {
+              setFocused(true);
+              inputProps.onFocus?.(event as FocusEvent<HTMLInputElement>);
+              // On a touch screen, lift the box so its matches clear the keyboard.
+              if (
+                anchor &&
+                window.matchMedia?.('(pointer: coarse)').matches &&
+                anchor.getBoundingClientRect().top > 120
+              ) {
+                anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
+              }
+            },
+            onBlur: (event) => {
+              setFocused(false);
+              inputProps.onBlur?.(event as FocusEvent<HTMLInputElement>);
+            },
           }}
           sx={{ fontSize: 16, '& input': { py: 1 } }}
         />
       </Box>
-      {open && (
+      <Popper
+        open={open}
+        anchorEl={anchor}
+        placement="bottom-start"
+        modifiers={POPPER_MODIFIERS}
+        sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
+      >
         <Box
           component="ul"
           {...getListboxProps()}
@@ -103,11 +150,15 @@ const CardSearch = ({
           aria-label="匹配的卡"
           sx={{
             m: 0,
-            mt: 0.75,
-            p: 0,
+            p: 0.75,
             display: 'grid',
             gridTemplateColumns: { xs: 'repeat(5, minmax(0, 1fr))', sm: 'repeat(10, minmax(0, 72px))' },
             gap: 0.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '12px',
+            bgcolor: 'background.paper',
+            boxShadow: 8,
           }}
         >
           {options.map((option, index) => {
@@ -157,7 +208,7 @@ const CardSearch = ({
             </Typography>
           )}
         </Box>
-      )}
+      </Popper>
     </Box>
   );
 };
