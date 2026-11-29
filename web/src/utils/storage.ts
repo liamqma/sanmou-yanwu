@@ -25,7 +25,6 @@ const getLocalStorage = (): Storage | null => {
   try {
     return window.localStorage;
   } catch {
-    // Some browser/privacy contexts expose Window but throw on storage access.
     return null;
   }
 };
@@ -155,7 +154,6 @@ export const storage = {
     return Number.isInteger(season) && season >= 1 ? season : null;
   },
 
-  /** Team builder state; validated by `parseStoredTeamBuilder`. */
   saveTeamBuilder: (value: unknown): void => {
     const progressStorage = getLocalStorage();
     if (!progressStorage) return;

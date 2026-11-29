@@ -1,10 +1,3 @@
-// One command, both checks, one scoreboard.
-//   OPENSSL_CONF=/dev/null node compare.mjs            human-readable
-//   OPENSSL_CONF=/dev/null node compare.mjs --json     machine-readable
-//   options: --seeds N (forward sims per battle, default 40)  --no-forward  --top N (residual rows, default 25)
-//            --residuals train|heldOut|others|new (which split the residual tables rank, default train)
-// Check 1 (teacher-forced replay): per-event predictions vs the report, train / held-out side by side.
-// Check 2 (forward simulation): seeded engine runs per reported lineup vs the real outcome distribution.
 import { loadAll } from './load.mjs';
 import { loadModel } from './model.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
@@ -38,7 +31,6 @@ function split(recs) {
   return Object.fromEntries(SPLITS.map(([k]) => [k, summarize(recs.filter((r) => r.split === k))]));
 }
 
-/** Residual ranking: categories by total excess error mass (sum of rel err beyond 2%) on one split (train by default). */
 const RESIDUAL_SPLIT = (() => { const i = args.indexOf('--residuals'); return i >= 0 ? args[i + 1] : 'train'; })();
 function residuals(recs, keyf, top) {
   const m = new Map();
@@ -56,7 +48,6 @@ function residuals(recs, keyf, top) {
     cat: o.cat, n: o.n, unpredicted: o.unpredicted,
     median: quant(o.errs, 0.5), p90: quant(o.errs, 0.9), bias: quant(o.signed, 0.5),
     within5: o.errs.length ? o.errs.filter((e) => e <= 0.05).length / o.errs.length : null,
-    // excess: how much error this category contributes beyond the ±2% noise floor (unpredicted events count 1 each)
     excess: o.errs.reduce((s, e) => s + Math.min(1, Math.max(0, e - 0.02)), 0) + o.unpredicted,
   }));
   rows.sort((a, b) => b.excess - a.excess);
@@ -74,7 +65,6 @@ export function runReplay(model, battles) {
   return { recs: all, trackingIssues: issues };
 }
 
-/** Chained replay: share of heroes whose predicted end troops are within 5% of full strength (500 soldiers) of the report. */
 export function chainedScoreboard(model, battles, full = 10000) {
   const rows = battles.flatMap((b) => chainedReplay(b, model).heroes);
   const one = (xs) => { const err = xs.map((r) => Math.abs(r.pred - r.actual)); return { heroes: xs.length, within5: xs.length ? err.filter((x) => x <= 0.05 * full).length / xs.length : null, within10: xs.length ? err.filter((x) => x <= 0.1 * full).length / xs.length : null, medianAbs: quant(err, 0.5), p90Abs: quant(err, 0.9), bias: xs.length ? xs.reduce((a, r) => a + r.pred - r.actual, 0) / xs.length : null }; };
@@ -119,10 +109,6 @@ export function replayScoreboard(recs, top = 25) {
   return out;
 }
 
-/**
- * The reproduction criteria (STATUS.md) per split. Replay: dice from the report, amounts from the model.
- * Forward: only the opening is given. rows: [{ name, target, values: {split: number}, pass(v), fmt(v) }].
- */
 export async function criteria(model, battles, seeds = 200) {
   const { forwardScoreboard } = await import('./forward.mjs');
   const sb = replayScoreboard(runReplay(model, battles).recs, 1);
@@ -131,7 +117,7 @@ export async function criteria(model, battles, seeds = 200) {
   const keys = SPLITS.map(([k]) => k).filter((k) => battles.some((b) => b.split === k));
   const per = (f) => Object.fromEntries(keys.map((k) => [k, f(k)]));
   const p1 = (v) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`), f3 = (v) => (v == null ? '-' : v.toFixed(3));
-  const within = (o) => (o.events ? o.predicted * o.within5 / o.events : null); // unpredicted events count as misses
+  const within = (o) => (o.events ? o.predicted * o.within5 / o.events : null);
   return {
     counts: per((k) => battles.filter((b) => b.split === k).length),
     rows: [

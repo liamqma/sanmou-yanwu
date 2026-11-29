@@ -15,7 +15,6 @@ import {
 
 const ENDPOINT = '/api/telemetry/rounds';
 const MAX_UPLOAD_BATCH = 8;
-// The weekly telemetry builder rejects any other shape.
 const MODEL_VERSION_RE = /^[1-9]\d*:[0-9a-f]{16}$/;
 
 let flushInFlight: Promise<void> | null = null;
@@ -121,7 +120,6 @@ export const beginTelemetrySession = (): void => {
   try {
     startTelemetrySession();
   } catch {
-    // Best effort only: the first recorded round will retry session creation.
   }
 };
 
@@ -147,8 +145,6 @@ export const flushTelemetryQueue = async (
         try {
           result = (await response.json()) as { ok?: boolean };
         } catch {
-          // A local static dev server may answer this path with HTML. Retain the
-          // queue rather than treating that as a successful telemetry upload.
         }
 
         if (response.ok && result?.ok === true) {
@@ -156,14 +152,11 @@ export const flushTelemetryQueue = async (
           continue;
         }
         if ([400, 413, 422].includes(response.status)) {
-          // Validation failures are permanent for this schema. Drop only that
-          // poison batch, then allow later events to make progress.
           removeTelemetryEvents(batch.map((event) => event.event_id));
           continue;
         }
         return;
       } catch {
-        // Offline/network/D1 failures retain the queue for a later retry.
         return;
       }
     }
@@ -183,7 +176,6 @@ export const recordRoundTelemetry = (input: RoundTelemetryInput): void => {
     enqueueTelemetryEvent(event);
     void flushTelemetryQueue();
   } catch {
-    // Telemetry is deliberately unable to block a confirmed game choice.
   }
 };
 

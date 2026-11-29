@@ -40,7 +40,6 @@ const addProgress = async (context, value) => {
   }, value);
 };
 
-// The cards of the model's most common teams: a roster it has plenty to say about.
 const fullRoster = () => {
   const teams = lineupModel.references.slice(0, 4);
   const cards = (names, ids, catalog) =>

@@ -1,10 +1,7 @@
-// Formations and allocation points.
 import { PROP as P, C } from './formulas.mjs';
 
-export const FRONT_POS = new Set([2, 5, 8]); // confirmed from formation effect events (front row = positions 2/5/8)
+export const FRONT_POS = new Set([2, 5, 8]);
 
-// Formation effects (database text; values checked against BattleFormationAffect events)
-// positions: the grid cell of slot 1 / 2 / 3 (report ids)
 export const FORMATIONS = {
   101: { name: '一字阵', positions: [2, 5, 8], front: [[P.DMG_TAKEN, -0.08]] },
   201: { name: '箕形阵', positions: [5, 6, 10], front: [[P.DMG_TAKEN, -0.06]], back: [[P.DMG_DEALT, 0.12]] },
@@ -17,5 +14,4 @@ export const FORMATIONS = {
 };
 
 export const formationList = () => Object.entries(FORMATIONS).map(([id, f]) => ({ id: Number(id), name: f.name, positions: f.positions, front: f.positions.map((p) => FRONT_POS.has(p)) }));
-/** Allocation points of a hero: 50, plus RED_ALLOC per 红度 level. */
 export const allocPoints = (red = 0) => 50 + C.RED_ALLOC * red;

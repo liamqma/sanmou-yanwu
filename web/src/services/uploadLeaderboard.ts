@@ -38,7 +38,6 @@ const isDate = (value: unknown): value is string => {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 
-/** Python's artifact builder sorts Unicode strings by code point, not UTF-16. */
 const compareCodePoints = (left: string, right: string): number => {
   const leftCharacters = [...left];
   const rightCharacters = [...right];
@@ -106,7 +105,6 @@ export function parseUploadLeaderboard(
   return value as unknown as UploadLeaderboardData;
 }
 
-/** Daily cache key matches the leaderboard's daily publication cadence. */
 export function uploadLeaderboardUrl(date = new Date()): string {
   return `${ENDPOINT}?v=${date.toISOString().slice(0, 10)}`;
 }

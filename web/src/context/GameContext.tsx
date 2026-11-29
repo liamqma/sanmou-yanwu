@@ -186,7 +186,6 @@ export const gameReducer = (state: ReducerState, action: GameAction): ReducerSta
     case 'RESET_GAME':
       storage.clearGameProgress();
       storage.clearTeamBuilder();
-      // Preserve database state when resetting - it doesn't need to be reloaded.
       return {
         ...initialState,
         availableHeroes: state.availableHeroes,
@@ -363,7 +362,6 @@ export const GameProvider = ({ children, databaseItems }: GameProviderProps) => 
     initializeTelemetry();
   }, []);
 
-  // Load database items from props (passed from index.tsx)
   useEffect(() => {
     if (databaseItems) {
       const maxSeason =
@@ -380,21 +378,18 @@ export const GameProvider = ({ children, databaseItems }: GameProviderProps) => 
     }
   }, [databaseItems]);
 
-  // Keep season preference separate from resettable in-progress game data.
   useEffect(() => {
     if (state.databaseLoaded) {
       storage.saveSelectedSeason(state.selectedSeason);
     }
   }, [state.databaseLoaded, state.selectedSeason]);
 
-  // Auto-save game progress to versioned local storage whenever it changes.
   useEffect(() => {
     if (state.gameState) {
       storage.saveGameProgress(state.gameState, state.currentRoundInputs);
     }
   }, [state.gameState, state.currentRoundInputs]);
 
-  // Load saved progress on mount.
   useEffect(() => {
     const savedProgress = storage.loadGameProgress();
     if (savedProgress?.gameState) {

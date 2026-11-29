@@ -6,11 +6,6 @@ interface GameLoadingPanelProps {
   variant?: 'page' | 'panel' | 'inline';
 }
 
-/**
- * A loading surface that belongs to the same visual world as the Yanwu board.
- * Keeping this shared prevents lazy routes and data-backed panels from briefly
- * falling back to MUI's generic spinner treatment.
- */
 const GameLoadingPanel = ({
   label,
   detail = '正在整备演武案牍…',

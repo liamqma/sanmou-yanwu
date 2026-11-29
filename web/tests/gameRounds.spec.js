@@ -3,17 +3,10 @@ const database = require('../public/game-data/database.json');
 const lineupModel = require('../public/game-data/lineup_model.json');
 const { seedGame } = require('./helpers');
 
-// Merged database (see web/scripts/merge_database.js):
-//   - heroes: orange heroes only. Each hero has a `skill` field naming its
-//     signature (hero-exclusive) skill.
-//   - skills: { color, desc, shadow? }. Hero-skill draft rules apply to both
-//     heroes[*].skill signatures and skills explicitly marked `shadow`.
 const orangeHeroes = Object.keys(database.heroes || {}).sort();
 
-// Pick 4 orange heroes for initial setup
 const heroesToSelect = orangeHeroes.slice(0, 4);
 
-// Build skill lists from the real database
 const HERO_SKILL_SET = new Set(
   [
     ...Object.values(database.heroes || {}).map(h => h.skill).filter(Boolean),
@@ -29,13 +22,11 @@ const allOrangeRegularSkills = regularSkills
   .filter((s) => database.skills[s]?.color === 'orange')
   .sort();
 
-// 4 purple regular skills
 const purpleSkills = regularSkills
   .filter((s) => database.skills[s]?.color === 'purple')
   .sort()
   .slice(0, 4);
 
-// 3 orange regular skills + 1 orange signature skill.
 const orangeRegularSkills = regularSkills
   .filter((s) => database.skills[s]?.color === 'orange')
   .sort()
@@ -46,7 +37,6 @@ const oneHeroSkill = heroSkills
 
 const skillsToSelect = [...purpleSkills, ...orangeRegularSkills, ...oneHeroSkill];
 
-// Pick a purple skill and an orange skill for the round test
 const aPurpleSkill = regularSkills
   .filter((s) => database.skills[s]?.color === 'purple')
   .sort()[0];
@@ -54,11 +44,10 @@ const anOrangeSkill = regularSkills
   .filter(
     (s) =>
       database.skills[s]?.color === 'orange' &&
-      !orangeRegularSkills.includes(s) // not already used in setup
+      !orangeRegularSkills.includes(s)
   )
   .sort()[0];
 
-// Additional heroes for round 1 (not used in setup)
 const round1Heroes = orangeHeroes.filter((h) => !heroesToSelect.includes(h)).slice(0, 9);
 
 test.describe('Game Rounds - Skill Selection', () => {
@@ -76,13 +65,10 @@ test.describe('Game Rounds - Skill Selection', () => {
       });
     });
 
-    // ── Reset any saved progress and complete initial setup ──
-    // Clear cookies/storage to avoid restoring previous game state
     await page.context().clearCookies();
     await page.goto('/');
     await expect(page.getByText('初始武将')).toBeVisible({ timeout: 30000 });
 
-    // Select 4 heroes
     for (const heroName of heroesToSelect) {
       const heroInput = page.getByLabel('输入武将名或拼音...');
       await heroInput.click();
@@ -90,7 +76,6 @@ test.describe('Game Rounds - Skill Selection', () => {
       await page.getByRole('option', { name: heroName }).click();
     }
 
-    // Select 8 skills
     for (const skillName of skillsToSelect) {
       const skillInput = page.getByLabel('输入战法名或拼音...');
       await skillInput.click();
@@ -98,10 +83,8 @@ test.describe('Game Rounds - Skill Selection', () => {
       await page.getByRole('option', { name: skillName }).click();
     }
 
-    // Start the game
     await page.getByRole('button', { name: '开始对局' }).click();
 
-    // ── Round 1 (hero round) - fill 3 sets of 3 heroes each ──
     await expect(
       page.getByRole('heading', { level: 1, name: '第 1 轮：选择武将' }),
     ).toHaveCount(1);
@@ -116,7 +99,6 @@ test.describe('Game Rounds - Skill Selection', () => {
     for (let set = 0; set < 3; set++) {
       for (let i = 0; i < 3; i++) {
         const hero = round1Heroes[set * 3 + i];
-        // One search box fills the three sets in turn.
         const input = page.getByLabel('输入武将名或拼音搜索武将');
         await input.click();
         await input.fill(hero);
@@ -124,15 +106,12 @@ test.describe('Game Rounds - Skill Selection', () => {
       }
     }
 
-    // The analysis starts once the third set is complete; select the first set and confirm.
     await expect(page.getByText('推荐：第')).toBeVisible({ timeout: 60000 });
     await page.getByRole('button', { name: '选择本组' }).first().click();
     const confirmButton = page.getByRole('button', { name: '确认选择并进入下一轮' });
     await expect(confirmButton).toBeEnabled({ timeout: 5000 });
     await confirmButton.click();
 
-    // The confirmed round is logged asynchronously without blocking the move
-    // to round 2. It contains the complete pre-choice decision context.
     await expect.poll(() => loggedRounds.length).toBe(1);
     expect(loggedRounds[0]).toMatchObject({
       round_number: 1,
@@ -146,30 +125,24 @@ test.describe('Game Rounds - Skill Selection', () => {
       ],
       chosen_index: 0,
     });
-    // The event carries the lineup model's scores.
     const [event] = loggedRounds;
     expect(event.model_version).toBe(lineupModel.version);
     expect(event.model_version).toMatch(/^[1-9]\d*:[0-9a-f]{16}$/);
     expect(event.paired_scores).toHaveLength(3);
     expect(Math.max(...event.paired_scores)).toBe(event.paired_scores[event.recommended_index]);
-    // And the player-choice probabilities that were shown beside them.
     expect(event.preference_model_version).toMatch(/^preference-v2:[0-9a-f]{16}$/);
     expect(event.preference_probabilities).toHaveLength(3);
     expect(event.preference_probabilities.reduce((sum, probability) => sum + probability, 0)).toBeCloseTo(1, 6);
 
-    // ── Round 2 (skill round) - verify only orange skills appear ──
     await expect(
       page.getByRole('heading', { level: 1, name: '第 2 轮：选择战法' }),
     ).toHaveCount(1);
 
-    // Type a purple skill name - should show no options
     const skillInput = page.getByLabel('输入战法名或拼音搜索战法').first();
     await skillInput.click();
     await skillInput.fill(aPurpleSkill);
-    // The search says so when the query matches no available (orange-only) option.
     await expect(page.getByText('无匹配结果')).toBeVisible({ timeout: 3000 });
 
-    // Clear and type an orange skill name - should show the option
     await skillInput.fill('');
     await skillInput.fill(anOrangeSkill);
     const orangeOption = page.getByRole('option', { name: anOrangeSkill });
@@ -209,8 +182,6 @@ test.describe('Game Rounds - Skill Selection', () => {
         round_number: 9,
         round_history: [],
         round7_interstitial_dismissed: true,
-        // Deliberately omit round9_interstitial_dismissed. Restored states that
-        // predate the new field must stop at the round-8/9 qualification gate.
       },
       {
         set1: roundNineOffers.slice(0, 2),

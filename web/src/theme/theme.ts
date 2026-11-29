@@ -85,7 +85,6 @@ const gold = uiColors.gold[500];
 const accessibleGold = uiColors.gold[700];
 const rule = uiColors.neutral[200];
 
-/** The brush-lettered face, kept for the brand mark and the verdict. */
 export const brandFont = '"Songti SC", STSong, Georgia, serif';
 
 const subtleShadow = '0 1px 2px rgba(44, 41, 30, 0.06)';
@@ -231,7 +230,6 @@ export const theme = createTheme({
           borderRadius: 16,
           backgroundColor: surface,
           boxShadow: overlayShadow,
-          // Phones give the dialog nearly the whole width.
           '@media (max-width:599.95px)': { margin: 12, width: 'calc(100% - 24px)', maxHeight: 'calc(100% - 24px)' },
         },
       },

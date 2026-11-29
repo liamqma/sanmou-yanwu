@@ -4,7 +4,6 @@ import { LineupScorer, MASK, type LineupModelMeta } from '../lineupModel';
 import { LineupEngine, type CardKind } from '../lineupSearch';
 import parity from './fixtures/lineupParity.json';
 
-// Results of data/lineup_net.py on the same model; regenerate both with `make export-lineup`.
 const TOLERANCE = 1e-3;
 const gameData = resolve(__dirname, '../../../public/game-data');
 const meta = JSON.parse(readFileSync(resolve(gameData, 'lineup_model.json'), 'utf8')) as LineupModelMeta;

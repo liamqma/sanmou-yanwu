@@ -17,18 +17,15 @@ export type TeamBuilderMode = 'auto' | 'manual';
 export interface LayoutPosition {
   team: number;
   slot: number;
-  /** `'hero'` or the skill slot index. */
   field: 'hero' | 0 | 1;
 }
 
 export interface MoveSource {
   kind: 'hero' | 'skill';
   name: string;
-  /** `null` when the item comes from 当前阵容. */
   from: LayoutPosition | null;
 }
 
-/** `null` returns the item to 当前阵容. */
 export type MoveTarget = LayoutPosition | null;
 
 export interface StoredTeamBuilder {
@@ -50,7 +47,6 @@ export const cloneLayout = (layout: TeamLayout): TeamLayout =>
     team.map((slot) => ({ hero: slot.hero, skills: [slot.skills[0], slot.skills[1]] }))
   );
 
-/** The layout as the lineup model takes it: 9 hero slots and 18 skill slots, '' for empty. */
 export const layoutCards = (layout: TeamLayout): LayoutCards => ({
   layoutHeroes: layout.flatMap((team) => team.map((slot) => slot.hero ?? '')),
   layoutSkills: layout.flatMap((team) =>
@@ -58,7 +54,6 @@ export const layoutCards = (layout: TeamLayout): LayoutCards => ({
   ),
 });
 
-/** Layout of the model's teams, optionally strongest team first. */
 export function layoutFromTeams(teams: TeamView[], strongestFirst: boolean): TeamLayout {
   const ordered = strongestFirst
     ? [...teams].sort((a, b) => (b.strength ?? -1) - (a.strength ?? -1))
@@ -88,10 +83,6 @@ export function placedItems(layout: TeamLayout): { heroes: Set<string>; skills: 
   return { heroes, skills };
 }
 
-/**
- * Keep only pool items, each at most once, never a skill without a hero, and
- * never a hero's own signature skill.
- */
 export function normalizeLayout(
   layout: unknown,
   heroes: string[],
@@ -154,19 +145,13 @@ const itemAt = (layout: TeamLayout, at: LayoutPosition): string | null => {
   return at.field === 'hero' ? slot.hero : slot.skills[at.field];
 };
 
-/**
- * Apply one move. A hero carries its skills; moving onto an occupied slot swaps
- * the two slots. Invalid moves return the layout unchanged.
- */
 export function applyMove(
   layout: TeamLayout,
   source: MoveSource,
   target: MoveTarget,
   defaultSkill: Record<string, string>
 ): TeamLayout {
-  // Dropping a 当前阵容 card back onto 当前阵容 is not a move.
   if (target === null && !source.from) return layout;
-  // The layout can change during a drag or while the picker is open.
   const from =
     source.from && itemAt(layout, source.from) === source.name
       ? source.from

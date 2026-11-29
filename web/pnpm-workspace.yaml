@@ -1,8 +1,3 @@
-# Reuse one dependency graph store across local checkouts
-# worktrees. pnpm automatically disables this optimization in CI.
 enableGlobalVirtualStore: true
 
-# Homebrew/Corepack and the CI setup action own pnpm installation. Do not make
-# an already-installed compatible pnpm bootstrap a second CLI before commands
-# such as `pnpm start` can run.
 pmOnFail: ignore

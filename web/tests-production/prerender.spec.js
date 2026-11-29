@@ -4,9 +4,6 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const database = require('../public/game-data/database.json');
 
 async function capturePendingHydrationEvidence(page, outputPath) {
-  // Playwright's high-level screenshot waits for document.fonts.ready, which
-  // cannot settle while this test deliberately holds the startup bundle. CDP
-  // captures the actual pending-hydration surface without releasing that gate.
   const session = await page.context().newCDPSession(page);
   try {
     const { data } = await session.send('Page.captureScreenshot', {
@@ -101,7 +98,6 @@ test.describe('with JavaScript disabled', () => {
     await expect(page.getByRole('heading', { name: '初始武将 (0/4)' }))
       .toBeVisible();
 
-    // The statistics themselves load in the browser; the page still says what it is.
     await page.goto('/analytics');
     await expect(
       page.getByText('看看游戏最常提供哪些武将、战法，以及玩家最常选择什么。')

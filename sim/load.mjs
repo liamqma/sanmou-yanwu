@@ -1,5 +1,3 @@
-// Loader: battle reports + metadata + catalogue + database -> normalised battle objects.
-// Zero dependencies. Run `node load.mjs` for a corpus summary, `node load.mjs --dump <battleID>` for a readable log.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -10,10 +8,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DB_PATH = path.join(HERE, '..', 'web/public/game-data/database.json');
 
 let _research = null;
-/**
- * The directory of captured reports. It lives outside the repository: $SGMDTX_RESEARCH, else a directory named
- * `sgmdtx-research` next to this checkout or next to one of its parent directories (a git worktree sits deeper).
- */
+
+
+
 export function researchDir() {
   if (_research) return _research;
   if (process.env.SGMDTX_RESEARCH) {
@@ -29,23 +26,18 @@ export function researchDir() {
 }
 const reportsDir = () => path.join(researchDir(), 'reports');
 const catalogPath = () => path.join(researchDir(), 'tools/direct-battle-import/catalog.json');
-/** Whether the captured reports are there. Lineups typed by name are simulated without them. */
 export function hasReports() {
   try { return fs.existsSync(reportsDir()); } catch { return false; }
 }
-// Other players' samples (knockout captures, no metadata.json) that were measured once as an untouched hold-out
-// and then merged: half train, half held-out ("others"). A sample folder not listed here is still fresh: every
-// battle of it is held out and reported as "new".
 export const MERGED_SAMPLES = new Set(['2026-11-29-yanwu-cross-knockout']);
 
 export const PROP = { 1: '武力', 2: '智力', 3: '统率', 4: '先攻' };
-export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' }; // basicArmsId; mapping checked against database troop field in summary()
+export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
 export const LOSS_EVENTS = new Set(['SoldierNumLossNormal', 'SoldierNumLossByHeroSkill', 'SoldierNumLossByBuff']);
 
 const readJson = (p) => JSON.parse(p.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(p)).toString('utf8') : fs.readFileSync(p, 'utf8'));
 
 let _db = null;
-/** The game database of the repository (heroes, skills, bonds). */
 export function loadDatabase() {
   return (_db ??= readJson(DB_PATH));
 }
@@ -62,9 +54,6 @@ export function loadStatic() {
     const s = db.skills[name];
     return { id, name, type: s?.type ?? null, prob: s?.prob ?? null, desc: s?.desc ?? null };
   };
-  // The catalogue (report ids) and the database (names) disagree on a few heroes: the database keeps two versions
-  // of some heroes ("孙坚" / "孙坚2") and drops "夫人" ("祝融夫人" -> "祝融"). The version is identified by the
-  // innate skill the hero actually carries; the name alone is only the fallback.
   const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
   const dbHeroFor = (name, skillNames = []) => {
     const cands = Object.entries(db.heroes).filter(([k]) => k === name || baseName(k) === baseName(name));
@@ -76,12 +65,9 @@ export function loadStatic() {
     const h = dbHeroFor(name, skillNames);
     return { id, name, dbName: h?.dbName ?? null, camp: h?.camp ?? null, troop: h?.troop ?? null, stats: h?.stats ?? null, innate: h?.skill ?? null };
   };
-  // name -> id as used by the captured reports (filled by loadAll); the catalogue lists several ids per name and
-  // the fitted tables are keyed by the id the reports use, so the first catalogue id is only the fallback.
   const corpus = { skillIds: new Map(), heroIds: new Map(), heroNames: new Map() };
   const firstId = (name, table) => { const hit = Object.entries(table).find(([, v]) => v.name === name); return hit ? Number(hit[0]) : null; };
   const skillIdByName = (name) => corpus.skillIds.get(name) ?? firstId(name, catalog.skills);
-  /** Database hero name -> { heroId, name (catalogue / report name) }; falls back to the catalogue by name. */
   const heroIdByDbName = (dbName) => {
     if (corpus.heroIds.has(dbName)) return { heroId: corpus.heroIds.get(dbName), name: corpus.heroNames.get(dbName) };
     const id = firstId(dbName, catalog.heroes) ?? firstId(baseName(dbName), catalog.heroes);
@@ -91,13 +77,11 @@ export function loadStatic() {
   return _static;
 }
 
-/** Deterministic hold-out by battleID hash: one in `mod` battles. */
 export function isHeldOut(battleId, mod = 5) {
   const h = createHash('sha1').update(String(battleId)).digest();
   return h.readUInt32BE(0) % mod === 0;
 }
 
-/** train | heldOut (own battles, 1 in 5) | others (merged samples of other players, 1 in 2) | new (fresh sample). */
 function splitOf(battleId, folder) {
   if (fs.existsSync(path.join(reportsDir(), folder, 'metadata.json'))) return isHeldOut(battleId) ? 'heldOut' : 'train';
   if (!MERGED_SAMPLES.has(folder)) return 'new';
@@ -105,7 +89,7 @@ function splitOf(battleId, folder) {
 }
 
 function listReportFiles() {
-  const out = new Map(); // battleId -> {file, folder}
+  const out = new Map();
   for (const folder of fs.readdirSync(reportsDir()).sort()) {
     const dir = path.join(reportsDir(), folder, 'details');
     if (!fs.existsSync(dir)) continue;
@@ -118,7 +102,6 @@ function listReportFiles() {
 }
 
 const _metaCache = new Map();
-/** Lineup / result summaries by battle id: `metadata.json`, else the knockout capture's `raw/NNN.json` dumps (newest first). */
 function folderMeta(folder, ids = []) {
   if (!_metaCache.has(folder)) {
     const dir = path.join(reportsDir(), folder);
@@ -141,7 +124,6 @@ function normSide(raw, role, st) {
   const heroes = [...raw.army_member]
     .sort((a, b) => a.index - b.index)
     .map((m) => {
-      // red: 红度 of the skill card (orderLevel) / of the hero (evolutionNum); drafted cards are 0, support picks carry the player's own
       const skills = m.skills.map((s) => ({ ...st.skillInfo(s.skillId), level: s.level, red: s.orderLevel ?? 0 }));
       const info = st.heroInfo(m.heros_id, skills.map((k) => k.name));
       return {
@@ -151,7 +133,7 @@ function normSide(raw, role, st) {
         camp: info.camp,
         dbTroop: info.troop,
         dbStats: info.stats,
-        slot: m.index, // 1..3
+        slot: m.index,
         position: formation.positions[m.index - 1] ?? null,
         troopType: m.basicArmsId,
         troopName: TROOP[m.basicArmsId] ?? String(m.basicArmsId),
@@ -190,7 +172,6 @@ export function loadBattle(battleId, entry, st = loadStatic()) {
   const bs = meta.battleSettlement;
   const sides = [normSide(bs.attacker, 'attacker', st), normSide(bs.defensive, 'defensive', st)];
   const events = b.events.map((e) => normEvent(e, st));
-  // split: setup (before first BattleRound), rounds
   const rounds = [];
   const setup = [];
   let cur = null;
@@ -235,7 +216,6 @@ export function loadAll() {
   const battles = [];
   for (const [id, entry] of files) battles.push(loadBattle(id, { ...entry, ids: byFolder.get(entry.folder) }, st));
   battles.sort((a, b) => (a.timeStamp - b.timeStamp) || a.id.localeCompare(b.id));
-  // identity tables only (which id a name has in the reports); no battle outcome or value is read here
   const sc = new Map(), hc = new Map();
   for (const b of battles) for (const s of b.sides) for (const h of s.heroes) {
     for (const k of h.skills) { if (!sc.has(k.name)) sc.set(k.name, new Map()); sc.get(k.name).set(k.id, (sc.get(k.name).get(k.id) ?? 0) + 1); }
@@ -248,7 +228,6 @@ export function loadAll() {
   return _all;
 }
 
-// ---------- readable dump ----------
 export function fmtEvent(e, b, st = loadStatic()) {
   const f = e.f;
   const side = (t) => (Number(t) === b.sides[0].teamId ? 'A' : Number(t) === b.sides[1].teamId ? 'D' : '?');

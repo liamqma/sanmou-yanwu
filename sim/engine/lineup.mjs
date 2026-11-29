@@ -1,4 +1,3 @@
-// Lineups typed by name, many-seed summaries and a readable battle log.
 import { simulate } from './engine.mjs';
 import { formationList, allocPoints } from './formations.mjs';
 import { C } from './formulas.mjs';
@@ -12,21 +11,12 @@ export const FULL_TROOPS = 10000;
 export { formationList, allocPoints };
 
 const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
-/** Database hero by the typed name ("孙坚2" is the second version; "祝融夫人" is "祝融"). */
 export function findHero(db, name) {
   if (db.heroes[name]) return { dbName: name, ...db.heroes[name] };
   const hit = Object.entries(db.heroes).find(([k]) => baseName(k) === baseName(name));
   return hit ? { dbName: hit[0], ...hit[1] } : null;
 }
 
-/**
- * Engine lineup from names.
- * spec.sides[i]: { formation: name, heroes: [{ name, skills: [carried names], troop?: '盾'|'弓'|'枪'|'骑',
- *   alloc?: 'wl'|'zl'|'ts'|'xg' (where the points go; default the highest stat), points?: number,
- *   red?: 0..5 (hero), skillRed?: [innate, first, second], troops?: number }] }
- * ids: { skillId(name), heroId(dbName) } map names to the ids the fitted tables use (optional).
- * Throws an Error with a readable message on unknown names.
- */
 export function buildLineup(spec, db, ids = {}) {
   const sides = spec.sides.map((side, idx) => {
     const fm = formationList().find((f) => f.name === side.formation || f.id === side.formation);
@@ -55,7 +45,6 @@ export function buildLineup(spec, db, ids = {}) {
   return { sides };
 }
 
-/** Skills of a lineup without a hand-written engine definition: `none` do nothing, `generic` are parsed from the text. */
 export function skillNotes(lineup) {
   const none = new Set(), generic = new Set();
   for (const s of lineup.sides) for (const h of s.heroes) for (const k of h.skills) {
@@ -69,13 +58,11 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) * p)] : 0; };
 const CLASSES = ['attacker', 'defensive', 'draw'];
 
-/** Shrink the simulated outcome probabilities toward the base rates (lambda and prior fitted on train battles). */
 export function calibrate(p, cal) {
   if (!cal) return p;
   return Object.fromEntries(CLASSES.map((c) => [c, (1 - cal.lambda) * p[c] + cal.lambda * cal.prior[c]]));
 }
 
-/** Run `seeds` battles and summarise them. opts: { seeds, seed, model, data, constants, onProgress(done, total) }. */
 export function simulateMany(lineup, { seeds = 200, seed = 1, model = null, data = null, constants = C, onProgress = null } = {}) {
   const runs = [];
   for (let s = 0; s < seeds; s++) {
@@ -105,7 +92,6 @@ export function simulateMany(lineup, { seeds = 200, seed = 1, model = null, data
   };
 }
 
-/** One sample battle as readable lines per round: [{ round, lines: [{ text, kind }] }], plus the winner. */
 export function sampleBattle(lineup, { seed = 1, model = null, data = null, constants = C, sideNames = ['A', 'B'] } = {}) {
   const r = simulate(lineup, { seed, constants, model, data, log: true });
   const name = new Map(lineup.sides.flatMap((s, i) => s.heroes.map((h) => [`${s.teamId}_${h.heroId}`, `${sideNames[i]}·${h.dbName ?? h.name}`])));

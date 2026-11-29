@@ -1,4 +1,3 @@
-"""Tests for the aggregate-only D1 workflow observation report."""
 from __future__ import annotations
 
 import json

@@ -15,11 +15,8 @@ import GameCardArt from '../common/GameCardArt';
 
 interface AnalysisGridProps {
   sets: CurrentRoundInputs;
-  /** The best lineup the model finds with each set added to the pool. */
   analysis?: OptionAnalysis[];
-  /** Offered or owned cards the model has never seen. */
   unknown?: UnknownCards;
-  /** How often players pick each set; shown beside the verdict, never part of it. */
   preference?: PreferencePrediction | null;
   selectedIndex: number | null;
   recommendedIndex?: number;
@@ -29,7 +26,6 @@ interface AnalysisGridProps {
   onUpdateSet?: (setName: SetName, items: string[]) => void;
   itemsPerSet?: number;
   actions?: ReactNode;
-  /** Put the keyboard in the search box when the round opens (not on touch screens). */
   focusSearch?: boolean;
 }
 
@@ -50,13 +46,8 @@ const pill = {
   fontVariantNumeric: 'tabular-nums',
   '& b': { color: 'text.primary', fontWeight: 700 },
 } as const;
-/** A gap below this rounds to 0.0 and is shown as a tie with the best set. */
 const TIE = 0.05;
 
-/**
- * The round's three offered sets: one search box fills them in turn, and each
- * set shows the model's verdict and the lineup it leads to.
- */
 const AnalysisGrid = ({
   sets,
   analysis,
@@ -76,7 +67,6 @@ const AnalysisGrid = ({
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const lineupId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
-  /** The set the player tapped; otherwise picks go to the first set with room. */
   const [preferred, setPreferred] = useState<number | null>(null);
   const [lineupOpen, setLineupOpen] = useState<Record<number, boolean>>({});
   useEffect(() => {
@@ -104,7 +94,6 @@ const AnalysisGrid = ({
     searchRef.current?.focus();
   };
 
-  /** The three teams the model would field with this set, the set's own cards in bold. */
   const renderLineup = (option: OptionAnalysis, own: string[]) => {
     const mark = (name: string) => (own.includes(name) ? <strong key={name}>{name}</strong> : name);
     return (
@@ -161,7 +150,6 @@ const AnalysisGrid = ({
           minWidth: 0,
           p: 1.25,
           display: 'grid',
-          // A phone lays a set out as a row; anything wider stands the three sets side by side.
           gridTemplateColumns: { xs: 'minmax(0, min(55%, 200px)) minmax(0, 1fr)', sm: 'minmax(0, 1fr)' },
           gridTemplateAreas: {
             xs: '"head action" "cards verdict" "details details"',
@@ -251,7 +239,6 @@ const AnalysisGrid = ({
                 }}
               >
                 {option.gap > -TIE ? (
-                  // Stamped like a seal.
                   <Box
                     component="span"
                     sx={{

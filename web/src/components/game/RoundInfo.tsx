@@ -5,7 +5,6 @@ interface RoundInfoProps {
   roundNumber: number;
 }
 
-/** The round's title and where it sits in the ten rounds. */
 const RoundInfo = ({ roundNumber }: RoundInfoProps) => (
   <Box
     component="section"

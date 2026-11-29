@@ -4,10 +4,6 @@ export type UploaderNameValidation =
   | { valid: true; value: string }
   | { valid: false; error: string };
 
-/**
- * Match the daily importer: blank/whitespace names and strings containing only
- * emoji joiners are anonymous; every nonblank name remains byte-for-byte exact.
- */
 export function isNamedUploaderName(
   value: string | null | undefined
 ): value is string {
@@ -15,7 +11,6 @@ export function isNamedUploaderName(
   return value.replaceAll('\u200d', '').trim().length > 0;
 }
 
-/** Keep exact printable Unicode; never trim or normalize a contributor name. */
 export function validateUploaderName(value: string): UploaderNameValidation {
   if ([...value].length > MAX_UPLOADER_NAME_CODE_POINTS) {
     return {

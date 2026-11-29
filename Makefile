@@ -1,4 +1,3 @@
-# Run Python via uv (manages .venv automatically from pyproject.toml + uv.lock)
 PY := uv run python
 TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
@@ -36,7 +35,6 @@ clean:
 	rm -rf .pytest_cache .coverage htmlcov
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 
-# A valid warm cache performs no network request.
 sync-yanwu-corpus:
 	$(PY) data/sync_yanwu_corpus.py --manifest "$(YANWU_MANIFEST)" --cache-dir "$(YANWU_CACHE_DIR)"
 
@@ -46,7 +44,6 @@ train-lineup: sync-yanwu-corpus
 export-lineup:
 	uv run --group neural python -m data.export_lineup_model
 
-# The raw SQL export is read only and never copied into the repository.
 build-telemetry:
 	@test -n "$(EXPORT)" || { echo "Usage: make build-telemetry EXPORT=/path/to/round_telemetry.sql"; exit 2; }
 	$(PY) data/build_telemetry_data.py "$(EXPORT)" --state "$(TELEMETRY_STATE)"

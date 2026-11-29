@@ -1,17 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const database = require('../public/game-data/database.json');
 
-// Merged database (see web/scripts/merge_database.js) schema:
-//   - heroes: orange heroes only (no `color` field on entries). Each hero has
-//     a `skill` field naming its signature (hero-exclusive) skill.
-//   - skills: { color, desc, shadow? }. Hero-skill draft rules apply to both
-//     heroes[*].skill signatures and skills explicitly marked `shadow`.
 const orangeHeroes = Object.keys(database.heroes || {}).sort();
 
-// Pick 4 orange heroes for the test
 const heroesToSelect = orangeHeroes.slice(0, 4);
 
-// Build skill lists from the real database
 const HERO_SKILL_SET = new Set(
   [
     ...Object.values(database.heroes || {}).map(h => h.skill).filter(Boolean),
@@ -24,13 +17,11 @@ const allSkillNames = Object.keys(database.skills || {});
 const regularSkills = allSkillNames.filter(n => !HERO_SKILL_SET.has(n));
 const heroSkills   = allSkillNames.filter(n => HERO_SKILL_SET.has(n)).sort();
 
-// 4 purple regular skills
 const purpleSkills = regularSkills
   .filter((s) => database.skills[s]?.color === 'purple')
   .sort()
   .slice(0, 4);
 
-// 3 orange regular skills + 1 orange signature skill.
 const orangeRegularSkills = regularSkills
   .filter((s) => database.skills[s]?.color === 'orange')
   .sort()
@@ -47,11 +38,9 @@ test.describe('Initial Setup', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
-    // 1. Navigate and wait for the setup form to load
     await page.goto('/');
     await expect(page.getByText('初始武将')).toBeVisible({ timeout: 30000 });
 
-    // Verify we start at 0/4 heroes and 0/8 skills
     await expect(page.getByText('初始武将 (0/4)')).toBeVisible();
     await expect(page.getByText('初始战法 (0/8)')).toBeVisible();
     await expect(
@@ -74,11 +63,9 @@ test.describe('Initial Setup', () => {
       page.getByText('录入当前阵容', { exact: true }),
     ).toHaveCount(0);
 
-    // Start button should be disabled
     const startButton = page.getByRole('button', { name: '开始对局' });
     await expect(startButton).toBeDisabled();
 
-    // ── Select 4 orange heroes ──
     for (let i = 0; i < heroesToSelect.length; i++) {
       const heroName = heroesToSelect[i];
 
@@ -93,15 +80,12 @@ test.describe('Initial Setup', () => {
       await expect(page.getByText(`初始武将 (${i + 1}/4)`)).toBeVisible();
     }
 
-    // Assert all 4 heroes are displayed as portrait cards.
     for (const heroName of heroesToSelect) {
       await expect(page.getByTestId(`game-card-hero-${heroName}`).first()).toBeVisible();
     }
 
-    // Hero input is disabled after 4 selections
     await expect(page.getByLabel('输入武将名或拼音...')).toBeDisabled();
 
-    // Confirm each selected hero is in the merged DB (which is orange-only).
     for (const heroName of heroesToSelect) {
       expect(
         !!database.heroes?.[heroName],
@@ -109,7 +93,6 @@ test.describe('Initial Setup', () => {
       ).toBe(true);
     }
 
-    // ── Select 8 skills: 4 purple + 3 orange regular + 1 orange signature ──
     for (let i = 0; i < skillsToSelect.length; i++) {
       const skillName = skillsToSelect[i];
 
@@ -124,15 +107,12 @@ test.describe('Initial Setup', () => {
       await expect(page.getByText(`初始战法 (${i + 1}/8)`)).toBeVisible();
     }
 
-    // Assert all 8 skills are displayed as portrait cards.
     for (const skillName of skillsToSelect) {
       await expect(page.getByTestId(`game-card-tactic-${skillName}`).first()).toBeVisible();
     }
 
-    // Skill input is disabled after 8 selections
     await expect(page.getByLabel('输入战法名或拼音...')).toBeDisabled();
 
-    // Verify skill colors: 4 purple + 4 orange (3 regular + 1 hero)
     const selectedPurple = skillsToSelect.filter(
       (s) => database.skills?.[s]?.color === 'purple' && !HERO_SKILL_SET.has(s)
     );
@@ -147,10 +127,8 @@ test.describe('Initial Setup', () => {
     expect(selectedOrangeRegular.length + selectedHeroSkills.length).toBe(4);
     expect(selectedHeroSkills.length).toBeLessThanOrEqual(1);
 
-    // Start button should now be enabled with 4 heroes + 8 skills
     await expect(startButton).toBeEnabled();
 
-    // Starting the game keeps the compact mobile header and adds progress actions.
     await startButton.click();
     const roundHeading = page.getByRole('heading', {
       level: 1,

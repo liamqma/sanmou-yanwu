@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Fail-closed helpers for the bounded D1 telemetry-retention workflow.
-
-The workflow deliberately passes only aggregate query results to this module.
-No command prints a D1 row ID, cursor value, raw event, or identifier.
-"""
 from __future__ import annotations
 
 import argparse
@@ -67,13 +62,11 @@ _LEGACY_ROUND_CONSTRAINT = '"round_number" BETWEEN 1 AND 8'
 
 
 class TelemetryRetentionError(ValueError):
-    """Raised when a retention precondition or aggregate result is unsafe."""
+    pass
 
 
 @dataclass(frozen=True, repr=False)
 class TableSnapshot:
-    """Aggregate-only table metadata returned by one Wrangler query."""
-
     table_sql: str
     row_count: int
     min_id: int | None
@@ -83,8 +76,6 @@ class TableSnapshot:
 
 @dataclass(frozen=True)
 class MigrationDecision:
-    """Safe workflow status without row-level or cursor-level details."""
-
     migration_required: bool
 
     @property
@@ -106,7 +97,6 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_json_document(path: Path, description: str) -> Any:
-    """Load strict JSON without echoing potentially sensitive input."""
     try:
         return json.loads(
             path.read_text(encoding="utf-8"),
@@ -203,7 +193,6 @@ def parse_table_snapshot(
     *,
     require_sequence: bool = False,
 ) -> TableSnapshot:
-    """Parse one aggregate table-metadata row from Wrangler JSON."""
     rows = _wrangler_result_rows(wrangler_json)
     if len(rows) != 1:
         raise TelemetryRetentionError(
@@ -254,7 +243,6 @@ def parse_table_snapshot(
 
 
 def schema_has_autoincrement(table_sql: str) -> bool:
-    """Validate the table target/id declaration and return its ID mode."""
     stripped = table_sql.strip().rstrip(";")
     if ";" in stripped or _TABLE_PREFIX_RE.match(stripped) is None:
         raise TelemetryRetentionError(
@@ -290,7 +278,6 @@ def _schema_comparison_key(table_sql: str) -> str:
 
 
 def load_canonical_table_sql(path: Path) -> str:
-    """Load the final schema through SQLite, matching sqlite_master output."""
     try:
         migration_sql = path.read_text(encoding="utf-8")
     except OSError as exc:
@@ -357,7 +344,6 @@ def validate_reset_target(
     snapshot: TableSnapshot,
     canonical_table_sql: str,
 ) -> str:
-    """Allow reset only for an exact known eight- or ten-round table."""
     actual = _schema_comparison_key(snapshot.table_sql)
     if actual == _schema_comparison_key(canonical_table_sql):
         return "current-ten-round"
@@ -374,7 +360,6 @@ def verify_reset_result(
     snapshot: TableSnapshot,
     canonical_table_sql: str,
 ) -> None:
-    """Verify the reset installed the current schema and a safe sequence."""
     _validate_schema_compatibility(snapshot.table_sql, canonical_table_sql)
     if not schema_has_autoincrement(snapshot.table_sql):
         raise TelemetryRetentionError(
@@ -391,7 +376,6 @@ def verify_reset_result(
 
 
 def load_validated_cursor(path: Path) -> int:
-    """Read the committed aggregate checkpoint and return its safe cursor."""
     state = load_json_document(path, "committed telemetry state")
     try:
         validate_state(state)
@@ -404,7 +388,6 @@ def load_validated_cursor(path: Path) -> int:
 
 
 def load_validated_event_count(path: Path, description: str) -> int:
-    """Read one aggregate checkpoint and return its validated event count."""
     state = load_json_document(path, description)
     try:
         validate_state(state)
@@ -422,7 +405,6 @@ def calculate_published_event_increment(
     *,
     reset_checkpoint: bool = False,
 ) -> int:
-    """Return newly published valid events, accounting for explicit resets."""
     previous_count = _non_negative_integer(
         previous_count,
         "previous validated-event count",
@@ -447,7 +429,6 @@ def append_published_event_summary(
     *,
     reset_checkpoint: bool = False,
 ) -> None:
-    """Append aggregate-only published event counts to a GitHub summary."""
     new_event_count = _non_negative_integer(
         new_event_count,
         "new validated-event count",
@@ -478,7 +459,6 @@ def evaluate_preflight(
     cursor: int,
     canonical_table_sql: str,
 ) -> MigrationDecision:
-    """Refuse an unsafe rebuild and decide whether migration 0002 is needed."""
     cursor = _non_negative_integer(cursor, "committed telemetry cursor")
     _validate_schema_compatibility(snapshot.table_sql, canonical_table_sql)
     migration_required = not schema_has_autoincrement(snapshot.table_sql)
@@ -504,7 +484,6 @@ def verify_migration(
     cursor: int,
     canonical_table_sql: str,
 ) -> None:
-    """Verify the rebuild preserved rows and established a safe sequence."""
     cursor = _non_negative_integer(cursor, "committed telemetry cursor")
     _validate_schema_compatibility(before.table_sql, canonical_table_sql)
     _validate_schema_compatibility(after.table_sql, canonical_table_sql)
@@ -536,7 +515,6 @@ def verify_migration(
 
 
 def render_bounded_purge_sql(cursor: int) -> str:
-    """Create the private runner-temporary bounded deletion batch."""
     cursor = _non_negative_integer(cursor, "committed telemetry cursor")
     return (
         'DELETE FROM "round_telemetry"\n'
@@ -552,7 +530,6 @@ def render_bounded_purge_sql(cursor: int) -> str:
 
 
 def write_bounded_purge_sql(path: Path, cursor: int) -> None:
-    """Atomically write purge SQL with owner-only permissions."""
     content = render_bounded_purge_sql(cursor)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_name: str | None = None
@@ -577,7 +554,6 @@ def write_bounded_purge_sql(path: Path, cursor: int) -> None:
 
 
 def parse_rows_deleted(wrangler_json: Any) -> int:
-    """Extract the affected-row count from one Wrangler command result."""
     executions = _find_wrangler_executions(wrangler_json)
     if len(executions) != 1:
         raise TelemetryRetentionError(
@@ -605,7 +581,6 @@ def parse_rows_deleted(wrangler_json: Any) -> int:
 
 
 def parse_remaining_old_rows(wrangler_json: Any) -> int:
-    """Extract one aggregate post-purge backlog count."""
     rows = _wrangler_result_rows(wrangler_json)
     if (
         len(rows) != 1
@@ -944,7 +919,7 @@ def main(argv: list[str] | None = None) -> int:
                 reset_checkpoint=args.reset_checkpoint,
             )
             print("Aggregate telemetry publication report appended.")
-        else:  # pragma: no cover - argparse enforces the command choices.
+        else:  # pragma: no cover
             raise TelemetryRetentionError("unknown retention command")
     except (OSError, sqlite3.Error, TelemetryRetentionError) as exc:
         print(f"Telemetry retention failed: {exc}", file=sys.stderr)

@@ -1,7 +1,3 @@
-// Engine calibration on the TRAIN split: per-skill trigger-rate, damage and heal scales so that the forward engine
-// reproduces each skill's hits per round, damage per hit and healing per round in the reports, then the outcome
-// calibration (shrink toward the base rates). Writes the `engine` and `calibration` blocks of fitted.json.
-//   OPENSSL_CONF=/dev/null node calibrate.mjs [--seeds 30] [--iters 6] [--print]
 import fs from 'node:fs';
 import { loadAll, loadStatic } from './load.mjs';
 import { loadModel, FITTED_PATH } from './model.mjs';
@@ -9,10 +5,9 @@ import { simulate, lineupFromBattle } from './lineup.mjs';
 import { simulateBattle, fitCalibration } from './forward.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? Number(process.argv[i + 1]) : d; };
-const MIN_HITS = 40, MIN_BATTLES = 3; // a skill needs this much train evidence before it gets its own scale
+const MIN_HITS = 40, MIN_BATTLES = 3;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
-/** Real per-skill tallies of one battle: hits and damage on enemies, healing, by skill name. */
 function realTally(b, st) {
   const sideOf = new Map(b.sides.flatMap((s, i) => s.heroes.map((h) => [`${s.teamId}_${h.heroId}`, i])));
   const out = new Map();
@@ -58,7 +53,6 @@ export function calibrateEngine({ seeds = 30, iters = 6, print = false } = {}) {
   const model = loadModel();
   const cal = { rate: {}, dmg: {}, heal: {} };
   model.engine = cal;
-  // which skills react to the trigger rate at all: one pass with every rate at 1.5
   const base = tally(train, model, seeds);
   for (const k of base.keys()) cal.rate[k] = 1.5;
   const probe = tally(train, model, seeds);

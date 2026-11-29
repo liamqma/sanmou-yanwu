@@ -27,7 +27,6 @@ const NOT_EVALUATED: LayoutEvaluation = {
 
 interface State {
   mode: TeamBuilderMode;
-  /** Pool the layout belongs to; differs from the current pool while auto mode re-allocates. */
   poolKey: string;
   layout: TeamLayout;
 }
@@ -40,7 +39,6 @@ function initialState(heroes: string[], skills: string[], poolKey: string): Stat
   return { mode: stored.mode, poolKey: current ? poolKey : '', layout };
 }
 
-/** Three-team layout for the pool: allocated by the lineup model until the user moves something. */
 export function useTeamBuilder(heroes: string[], skills: string[]) {
   const poolKey = layoutPoolKey(heroes, skills);
   const [state, setState] = useState<State>(() => initialState(heroes, skills, poolKey));
@@ -58,7 +56,6 @@ export function useTeamBuilder(heroes: string[], skills: string[]) {
     []
   );
 
-  // While auto mode waits for the new pool's teams, show the old ones without cards that left.
   const layout = useMemo(
     () =>
       state.poolKey === poolKey
@@ -67,7 +64,6 @@ export function useTeamBuilder(heroes: string[], skills: string[]) {
     [state.layout, state.poolKey, poolKey]
   );
 
-  /** Allocate from scratch, or fill `start`, in the worker. Only the latest request finishes. */
   const run = useCallback(
     (start: TeamLayout | undefined, done: (layout: TeamLayout) => void) => {
       const requestId = ++requestRef.current;
@@ -134,7 +130,6 @@ export function useTeamBuilder(heroes: string[], skills: string[]) {
         if (current) setEvaluated({ layout, value });
       },
       () => {
-        // Superseded by a newer layout, or the model is unavailable: allocation reports that.
       }
     );
     return () => {

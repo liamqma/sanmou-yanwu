@@ -36,14 +36,11 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
     selectedSeason,
   } = state;
 
-  // Hero skills already selected count
   const heroSkillSet = new Set(heroSkills);
   const selectedHeroSkillCount = skills.filter(s => heroSkillSet.has(s)).length;
 
-  // Filter available skills: exclude already-selected, and limit hero skills to 1
   const filteredSkills = availableSkills.filter(s => {
-    if (skills.includes(s)) return false; // already selected
-    // If it's a hero skill and we already have 1, block more
+    if (skills.includes(s)) return false;
     if (heroSkillSet.has(s) && selectedHeroSkillCount >= 1) return false;
     return true;
   });
@@ -51,7 +48,6 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
   const handleAddHero = (hero: string) => {
     if (heroes.length < 4) {
       setHeroes([...heroes, hero]);
-      // The fourth hero hands the keyboard to the skills.
       if (heroes.length === 3) setTimeout(() => skillSearchRef.current?.focus());
     }
   };

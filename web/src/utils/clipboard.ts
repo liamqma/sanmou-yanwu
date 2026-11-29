@@ -1,9 +1,3 @@
-/**
- * Copy a PNG to the system clipboard. Accepting a promise lets callers start
- * the Clipboard API write during the user gesture while card artwork is still
- * being rendered. Browsers without binary clipboard support return false so
- * the caller can offer a visible share/download fallback.
- */
 export async function copyImageToClipboard(
   png: Blob | Promise<Blob>
 ): Promise<boolean> {

@@ -7,18 +7,13 @@ interface CardListProps {
   kind: GameAssetKind;
   items: string[];
   onRemove?: (item: string) => void;
-  /** Support picks: listed first and marked. */
   supportItems?: string[];
   onRemoveSupport?: (item: string) => void;
-  /** Empty slots that start an action, e.g. recommending a support pick. */
   actions?: Array<{ label: string; onClick: () => void; disabled?: boolean }>;
-  /** Cards shown greyed out. */
   dimmedItems?: ReadonlySet<string>;
-  /** Wraps each card, e.g. to make it draggable. */
   wrapCard?: (item: string, card: ReactNode) => ReactNode;
 }
 
-/** A grid of card portraits. */
 const CardList = ({
   kind,
   items,
@@ -104,7 +99,6 @@ const CardList = ({
           <span aria-hidden="true">＋</span>
         </ButtonBase>
       ))}
-      {/* Cards still on the bench come before the ones already placed. */}
       {[...items.filter((item) => !dimmedItems?.has(item)), ...items.filter((item) => dimmedItems?.has(item))].map(
         (item) => renderCard(item, false)
       )}

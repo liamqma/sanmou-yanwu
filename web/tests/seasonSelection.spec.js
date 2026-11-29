@@ -20,7 +20,6 @@ const olderSeason = 3;
 
 const futureHeroes = heroEntries
   .filter(([, hero]) => hero.season > olderSeason)
-  // Keep the latest-season heroes independent of setup and active offers.
   .sort(([, a], [, b]) => a.season - b.season)
   .map(([name]) => name);
 const eligibleHeroes = heroEntries
@@ -86,8 +85,6 @@ async function capture(page, testInfo, name) {
 }
 
 async function expectCandidateNames(dialog, eligible, known) {
-  // The list is the model's ten best candidates. Each must be eligible, and
-  // cards the model has never seen are not ranked.
   const ranked = eligible.filter((name) => known.includes(name));
   const names = dialog.getByRole('list').getByTestId('support-candidate');
   await expect(names).toHaveCount(Math.min(10, ranked.length), { timeout: 60000 });
@@ -138,7 +135,6 @@ test.describe('Season selection', () => {
 
       await page.goto('/');
       await chooseSeason(page, season);
-      // Newer heroes and tactics remain valid initial-setup entries.
       await selectSetupItems(page);
       await page.getByRole('button', { name: '开始对局' }).click();
       await expect(page.getByText(`赛季 ${season}`, { exact: true })).toBeVisible();
@@ -153,13 +149,11 @@ test.describe('Season selection', () => {
         .filter(([name, hero]) => hero.season <= season && !setupHeroes.includes(name))
         .map(([name]) => name), lineupModel.heroes);
       const search = dialog.getByLabel('搜索武将...');
-      // This independent future hero is neither owned nor in an active offer.
       await search.fill(futureSupportHero);
       await expect(page.getByText('无匹配结果')).toBeVisible();
       await capture(page, testInfo, `S${season}-blocks-future-hero-${futureSupportHero}`);
 
       const recommendedHero = await dialog.getByRole('list').getByTestId('support-candidate').first().innerText();
-      // Check every cumulative boundary in manual search, not only S1.
       for (let introduction = 1; introduction <= season + 1; introduction++) {
         const witness = heroEntries.find(([name, hero]) =>
           hero.season === introduction && !setupHeroes.includes(name) &&
@@ -176,14 +170,11 @@ test.describe('Season selection', () => {
       await dialog.getByRole('button', { name: '关闭' }).click();
       await checkSupportSkills(page, season, testInfo);
 
-      // CurrentTeam's ordinary editor deliberately shares the support pool.
       await page.getByRole('button', { name: '编辑队伍' }).click();
       await page.getByLabel('添加武将...').fill(futureSupportHero);
       await expect(page.getByText('无匹配结果')).toBeVisible();
       await page.getByRole('button', { name: '取消', exact: true }).click();
 
-      // Complete only the first draft round to also exercise unrestricted
-      // future-season tactic entry through the real round-2 UI.
       const offered = [futureRoundHero, ...heroEntries
         .map(([name]) => name)
         .filter(name => !setupHeroes.includes(name) && name !== futureRoundHero)
@@ -206,7 +197,6 @@ test.describe('Season selection', () => {
 
   for (const season of [4, 5, 7]) {
     test(`S${season} allows later-season support heroes but still excludes owned and offered heroes`, async ({ page }, testInfo) => {
-      // Use the latest hero season to prove that "all" is not capped at S4/S7.
       const latestHeroSeason = Math.max(...heroEntries.map(([, hero]) => hero.season));
       const laterHeroes = heroEntries.filter(([name, hero]) =>
         hero.season === latestHeroSeason && !setupHeroes.includes(name) && name !== futureRoundHero
@@ -228,7 +218,6 @@ test.describe('Season selection', () => {
       await expectCandidateNames(dialog, heroEntries
         .filter(([name]) => !setupHeroes.includes(name) && name !== futureRoundHero)
         .map(([name]) => name), lineupModel.heroes);
-      // Accept the actual engine suggestion before exercising manual search.
       const recommendedHero = await dialog.getByRole('alert').locator('strong').innerText();
       await dialog.getByRole('button', { name: '设为支援武将' }).click();
       await expect(page.getByTestId(`game-card-hero-${recommendedHero}`).locator('..')).toContainText('★ 支援');
@@ -259,7 +248,6 @@ test.describe('Season selection', () => {
       await page.getByRole('button', { name: '保存修改' }).click();
       await expect(page.getByTestId(`game-card-hero-${editorHero}`)).toBeVisible();
 
-      // Reload observes the application's writes, rather than injecting state.
       await page.reload();
       await expect(supportCard).toBeVisible();
       await expect(supportCard.locator('..')).toContainText('★ 支援');

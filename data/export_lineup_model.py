@@ -15,8 +15,8 @@ import torch
 
 from . import lineup_net as L
 
-FORMAT = 9      # 遥测 model_version 的第一段；旧的线性模型用到 8
-STRENGTH_WEIGHT, PRIOR_WEIGHT, REFERENCES = 3.0, 0.5, 128      # 与 lineup_net 命令行的默认值相同
+FORMAT = 9
+STRENGTH_WEIGHT, PRIOR_WEIGHT, REFERENCES = 3.0, 0.5, 128
 UNKNOWN_HEROES, UNKNOWN_SKILLS = ["未知武将甲", "未知武将乙"], ["未知战法甲", "未知战法乙"]
 
 
@@ -27,7 +27,6 @@ def load_scorer(checkpoint):
 
 
 def export(checkpoint, scorer, references):
-    """返回（权重二进制, 说明 JSON）。两个网络各自用不到的头不导出。"""
     saved = torch.load(checkpoint, weights_only=False)
     tensors, chunks, offset = {}, [], 0
     for net, unused in (("model", ("strength.", "matchup.")), ("judge", ("hero_bias", "skill_bias"))):
@@ -55,7 +54,6 @@ def export(checkpoint, scorer, references):
 
 
 def fixtures(scorer, references, version):
-    """参考实现在一批卡池上的结果。搜索次数比网站用的少，只为对拍跑得快。"""
     rng = random.Random(0)
     heroes, skills = scorer.vocab.heroes[2:], scorer.vocab.skills[2:]
 
@@ -63,7 +61,6 @@ def fixtures(scorer, references, version):
         return round(float(x), 6)
 
     def pool(teams, n_heroes, n_skills, unknown=0):
-        """从几支常见队伍凑一个卡池，不够的随机补，可以再掺几张模型没见过的卡。"""
         picked = rng.sample(references, teams)
         h = list(dict.fromkeys(x for t in picked for x, _ in t))
         s = list(dict.fromkeys(x for t in picked for _, pair in t for x in pair))
@@ -105,7 +102,7 @@ def fixtures(scorer, references, version):
         h, s = pool(3, *size)
         _, _, (state_h, state_s) = L.search(h, s, scorer, None, 2)
         layout_h, layout_s = state_h[:9], state_s[:18]
-        for p in rng.sample(range(9), 4):      # 拿掉四名武将和他们的战法，再拿掉另外几个战法
+        for p in rng.sample(range(9), 4):
             layout_h[p] = layout_s[2 * p] = layout_s[2 * p + 1] = L.EMPTY
         for p in rng.sample(range(18), 3):
             layout_s[p] = L.EMPTY

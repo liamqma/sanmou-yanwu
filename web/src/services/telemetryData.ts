@@ -271,7 +271,6 @@ const preferenceFeatureParts = (
     return null;
   }
   const item = (value: unknown) => isShortString(value, 64);
-  // Lineup scores have weights of their own, in the same shapes as the shared ones.
   const shared =
     (parts[0] === 'score' || parts[0] === 'round_score') && parts[1] === 'lineup'
       ? [parts[0], ...parts.slice(2)]
@@ -1071,12 +1070,10 @@ export const loadTelemetryData = (
   return cached;
 };
 
-/** Only data that has already loaded, so a recommendation never waits on the network. */
 export const getCachedTelemetryData = (): TelemetryData | null => resolved;
 
 export const preloadTelemetryData = (): void => {
   void loadTelemetryData().catch(() => {
-    // The draft works without the telemetry file.
   });
 };
 

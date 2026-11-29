@@ -1,7 +1,3 @@
-// Fit per-(skillId, buffId) damage definitions on the TRAIN split and write fitted.json.
-//   type  phys | mag : crit events' damageType when seen, else the description, else the lower-dispersion fit
-//   coef  median implied coefficient over clean train hits (no crit / 抵御 / 虚弱 / capped / proxy states)
-// Run: OPENSSL_CONF=/dev/null node fit.mjs
 import fs from 'node:fs';
 import { loadAll, loadStatic, LOSS_EVENTS } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
@@ -10,14 +6,14 @@ import { FITTED_PATH } from './model.mjs';
 
 const DAMAGE_RULES_TYPE = (a) => (a.phys.length + a.physAll.length === 0) !== (a.mag.length + a.magAll.length === 0) || a.ruleTyped;
 const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
-const RED_MIN_N = 8; // hits needed at a 红度 level (and at level 0) before the level gets its own fitted scale
+const RED_MIN_N = 8;
 
 export function fitSkills(constants = F.C, { minN = 4 } = {}) {
   const { battles } = loadAll();
   const st = loadStatic();
   const train = battles.filter((b) => b.split === 'train');
   const statLookup = buildStatLookup(train);
-  const acc = new Map(); // key -> {name, skillType, phys: [], mag: [], critTypes: {1:n,2:n}, n}
+  const acc = new Map();
   for (const b of train) {
     walk(b, (t, e, i) => {
       if (!LOSS_EVENTS.has(e.name) || e.name === 'SoldierNumLossNormal') return;
@@ -36,11 +32,9 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
       for (const type of rule?.type ? [rule.type(inp)] : ['phys', 'mag']) {
         const ad = attackDefence(inp, type, constants, rule);
         if (!ad) continue;
-        // skills with a coefficient law are fitted as a scale on that law (expected ~1)
         const base = rule?.coef ? rule.coef(inp) * (type === 'mag' ? constants.MAG_SCALE : 1) : 1;
         if (!(base > 0)) continue;
         const m = damageMultiplier(inp, type, inp.skillType, constants, rule);
-        // invert F.damage for the coefficient: actual / hit = S1 * coef + flat * (FLAT_COEF ? coef : 1)
         const S1 = F.scaledBase(ad.A, ad.D, inp.troops, constants) * m.props * inp.counter;
         const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1);
         const y = actual / m.hit;
@@ -68,30 +62,23 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
     else if (sp && sm) { type = sp.disp <= sm.disp ? 'phys' : 'mag'; typeSrc = 'dispersion'; }
     else if (sp || sm) { type = sp ? 'phys' : 'mag'; typeSrc = 'only-fit'; }
     let s = type === 'phys' ? sp : type === 'mag' ? sm : null;
-    // 红度: where train has enough hits at 红度 0, the coefficient is the 红度-0 median and the higher levels are
-    // collected per skill (all its damage sources pooled) for the skill's own level table
     const lv = type ? a.byRed[type] : {};
     if (s && (lv[0]?.length ?? 0) >= RED_MIN_N) {
       const c0 = quant(lv[0], 0.5);
       s = { ...s, med: c0 };
       for (const [L, xs] of Object.entries(lv)) if (Number(L) > 0) { const o = ((redAcc[a.skillId] ??= {})[L] ??= []); for (const x of xs) o.push(x / c0); }
     }
-    // nearest description percentage (for the ledger; the fitted value is what the model uses)
     let descCoef = null;
     if (s) for (const d of specs) if (descCoef == null || Math.abs(Math.log(d.coef / s.med)) < Math.abs(Math.log(descCoef / s.med))) descCoef = d.coef;
-    // expected value from the text: description % (x MAG_SCALE for 谋略), or 1 when a coefficient law is defined
     const expect = !s ? null : a.ruleCoef ? 1 : descCoef != null ? descCoef * (type === 'mag' ? constants.MAG_SCALE : 1) : null;
     const ratio = expect ? s.med / expect : null;
     skills[key] = {
       name: a.name, skillType: a.skillType, type, typeSrc, rule: !!a.rule, direct: !!a.direct,
       expect: expect != null ? +expect.toFixed(4) : null, ratio: ratio != null ? +ratio.toFixed(4) : null,
-      // the model uses the text value when the fit agrees within 3%; otherwise the fitted value (a formula gap)
       useText: ratio != null && Math.abs(ratio - 1) <= 0.03, coef: s ? +s.med.toFixed(4) : null, n: s?.n ?? 0, nEvents: a.n,
       disp: s ? +s.disp.toFixed(4) : null, descCoef, skillId: a.skillId, altType: type === 'phys' ? (sm ? { coef: +sm.med.toFixed(4), disp: +sm.disp.toFixed(4) } : null) : (sp ? { coef: +sp.med.toFixed(4), disp: +sp.disp.toFixed(4) } : null),
     };
   }
-  // skill-level 红度 table: replaces the default RED_STEP law for the levels train has enough hits of
-  // (innate skills grow by skill-specific steps)
   for (const v of Object.values(skills)) {
     const t = redAcc[v.skillId]; if (!t) continue;
     for (const [L, xs] of Object.entries(t)) if (xs.length >= RED_MIN_N) (v.red ??= {})[L] = +quant(xs, 0.5).toFixed(4);
@@ -99,7 +86,6 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
   return skills;
 }
 
-/** Heal rate per (skillId, buffId): median implied rate over uncapped train heals, stat mode from the description. */
 export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   const { battles } = loadAll();
   const train = battles.filter((b) => b.split === 'train');
@@ -112,7 +98,6 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
       if (!inp || inp.lifesteal) return;
       if (!acc.has(inp.key)) {
         const specs = F.parseHealSpecs(inp.desc);
-        // no 治疗率 but "伤害的X%...恢复兵力": the heal is a share of the hit the healer just dealt
         const share = !specs.length && /伤害的\d+%[^。；]*恢复/.test(inp.desc ?? '');
         acc.set(inp.key, { name: inp.skillName, specs, mode: share ? 'share' : specs[0]?.mode ?? 'zl', xs: [], n: 0 });
       }
@@ -137,11 +122,6 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   return heals;
 }
 
-/**
- * Skill-caused property changes: value = a + b * stat, per (skill, property, sign, target relation).
- * The influencing stat (none / 武力 / 智力 / 统率 / 先攻 / highest) is the one with the smallest train residual;
- * a stat is only kept when it beats the constant by a clear margin.
- */
 export function fitProps({ minN = 4 } = {}) {
   const { battles } = loadAll();
   const train = battles.filter((b) => b.split === 'train');
@@ -174,7 +154,7 @@ export function fitProps({ minN = 4 } = {}) {
       }
       const res = pts.map((p) => Math.abs(A + B * p.x - p.y) / Math.max(1, Math.abs(p.y)));
       const med = quant(res, 0.5), p90 = quant(res, 0.9);
-      const score = med + 0.25 * p90 + (mode ? 0.004 : 0); // small penalty for using a stat
+      const score = med + 0.25 * p90 + (mode ? 0.004 : 0);
       if (!best || score < best.score) best = { mode, a: A, b: B, med, p90, score, n: pts.length };
     }
     if (best) props[key] = { name: a.name, mode: best.mode, a: +best.a.toFixed(3), b: +best.b.toFixed(5), n: best.n, med: +best.med.toFixed(4), p90: +best.p90.toFixed(4) };
@@ -186,9 +166,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const skills = fitSkills();
   const heals = fitHeals();
   const props = fitProps();
-  // the engine scales and the outcome calibration belong to calibrate.mjs; a replay refit keeps them
   const prev = fs.existsSync(FITTED_PATH) ? JSON.parse(fs.readFileSync(FITTED_PATH, 'utf8')) : {};
-  // skillIds: the report id of every database skill (identity only), so the engine can key the tables without the reports
   const st = loadStatic();
   const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, st.skillIdByName(name)]).filter(([, id]) => id != null));
   const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds, engine: prev.engine, calibration: prev.calibration };

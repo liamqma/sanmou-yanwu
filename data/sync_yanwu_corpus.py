@@ -9,7 +9,7 @@ from pathlib import Path
 try:
     from catalog import InvalidCatalogError, load_catalog
     from yanwu_corpus import InvalidYanwuCorpus, sync_corpus
-except ModuleNotFoundError:  # Support ``python -m data.sync_yanwu_corpus``.
+except ModuleNotFoundError:
     from .catalog import InvalidCatalogError, load_catalog
     from .yanwu_corpus import InvalidYanwuCorpus, sync_corpus
 

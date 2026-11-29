@@ -1,4 +1,3 @@
-"""Tests for safe D1 AUTOINCREMENT migration and bounded retention."""
 from __future__ import annotations
 
 import contextlib

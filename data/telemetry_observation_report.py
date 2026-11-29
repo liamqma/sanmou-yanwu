@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Render the aggregate-only D1 observation section for GitHub Actions."""
 from __future__ import annotations
 
 import argparse
@@ -10,11 +9,10 @@ from typing import Any
 
 
 class ObservationReportError(ValueError):
-    """Raised when Wrangler output does not match the expected contract."""
+    pass
 
 
 def find_field(value: Any, field: str) -> Any:
-    """Find the first matching field in Wrangler's nested JSON responses."""
     if isinstance(value, dict):
         if field in value:
             return value[field]
@@ -48,10 +46,6 @@ def parse_observation(
     info: Any,
     retention: Any,
 ) -> tuple[int, int]:
-    """Extract database bytes and old-row count from pinned Wrangler output."""
-    # Wrangler 4.112.0 converts the Cloudflare API's `file_size` field to
-    # `database_size` before emitting JSON. Retain the API name as a
-    # compatibility fallback for older/newer output shapes.
     size_value = find_field(info, "database_size")
     if size_value is None:
         size_value = find_field(info, "file_size")

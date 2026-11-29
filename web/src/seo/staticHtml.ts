@@ -15,11 +15,6 @@ export const escapeHtml = (value: unknown): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-// The static rewrites below anchor on markup that Vite emits into the built
-// index.html. If a future Vite/template change moves or reshapes any of these
-// anchors, a silent `.replace()` no-op would ship route HTML with a missing
-// React tree or an unreplaced title/description while every test stays green.
-// Failing closed turns that regression into a loud build error instead.
 const replaceOrThrow = (
   source: string,
   pattern: RegExp | string,
@@ -36,10 +31,6 @@ const replaceOrThrow = (
   return source.replace(pattern, () => replacement);
 };
 
-// Keep the prerendered React tree rendered for crawlers while this fixed
-// sibling masks the short client-side state reconciliation. The inline
-// bootstrap runs in <head>, before the first paint. If the client bundle never
-// becomes ready, the timeout fails open and exposes the static page.
 const hydrationCurtainHead = `
     <style data-hydration-curtain-styles="true">
       [data-hydration-curtain="true"] {
