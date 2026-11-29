@@ -10,8 +10,6 @@ const CATALOG_VERSION_MODULE_ID = 'virtual:catalog-version';
 const RESOLVED_CATALOG_VERSION_MODULE_ID = `\0${CATALOG_VERSION_MODULE_ID}`;
 const LINEUP_MODEL_MODULE_ID = 'virtual:lineup-model';
 const RESOLVED_LINEUP_MODEL_MODULE_ID = `\0${LINEUP_MODEL_MODULE_ID}`;
-const YANWU_GUIDE_MODULE_ID = 'virtual:yanwu-guide';
-const RESOLVED_YANWU_GUIDE_MODULE_ID = `\0${YANWU_GUIDE_MODULE_ID}`;
 const GAME_ASSETS_MODULE_ID = 'virtual:game-assets-manifest';
 const RESOLVED_GAME_ASSETS_MODULE_ID = `\0${GAME_ASSETS_MODULE_ID}`;
 const DATABASE_PATH = fileURLToPath(
@@ -26,9 +24,9 @@ const GAME_ASSETS_PATH = fileURLToPath(
 
 // Vite 8's dev server refuses to let JS import files under `public/`, but
 // `public/game-data/database.json` must stay the single canonical, publicly
-// downloadable database. This virtual module inlines that one file at build
-// time (synchronous in dev, prod build, and Vitest) and watches it in dev, so
-// the app can keep synchronously importing the database without a second copy.
+// downloadable database. This virtual module inlines the fields the app reads
+// at build time (synchronous in dev, prod build, and Vitest) and watches the
+// file in dev, so the app can import the database without a second copy.
 const gameDatabase = () => ({
   name: 'game-database',
   enforce: 'pre',
@@ -36,7 +34,6 @@ const gameDatabase = () => ({
     if (id === DATABASE_MODULE_ID) return RESOLVED_DATABASE_MODULE_ID;
     if (id === CATALOG_VERSION_MODULE_ID) return RESOLVED_CATALOG_VERSION_MODULE_ID;
     if (id === LINEUP_MODEL_MODULE_ID) return RESOLVED_LINEUP_MODEL_MODULE_ID;
-    if (id === YANWU_GUIDE_MODULE_ID) return RESOLVED_YANWU_GUIDE_MODULE_ID;
     if (id === GAME_ASSETS_MODULE_ID) return RESOLVED_GAME_ASSETS_MODULE_ID;
   },
   load(id) {
@@ -46,16 +43,22 @@ const gameDatabase = () => ({
       return `export default ${JSON.stringify(manifest)};`;
     }
     if (id === RESOLVED_LINEUP_MODEL_MODULE_ID) {
-      // The weights are fetched at run time; the page itself only shows these two facts.
+      // The weights are fetched at run time; the page only needs these facts.
       this.addWatchFile(LINEUP_MODEL_PATH);
-      const { version, battles } = JSON.parse(readFileSync(LINEUP_MODEL_PATH, 'utf8'));
-      return `export default ${JSON.stringify({ version, battles })};`;
+      const model = JSON.parse(readFileSync(LINEUP_MODEL_PATH, 'utf8'));
+      // The first two vocabulary entries are the unknown and empty-slot tokens.
+      const priors = (names, values) =>
+        Object.fromEntries(names.map((name, index) => [name, values[index]]).slice(2));
+      return `export default ${JSON.stringify({
+        version: model.version,
+        battles: model.battles,
+        popularity: {
+          heroes: priors(model.heroes, model.hero_prior),
+          skills: priors(model.skills, model.skill_prior),
+        },
+      })};`;
     }
-    if (
-      id !== RESOLVED_DATABASE_MODULE_ID &&
-      id !== RESOLVED_CATALOG_VERSION_MODULE_ID &&
-      id !== RESOLVED_YANWU_GUIDE_MODULE_ID
-    ) {
+    if (id !== RESOLVED_DATABASE_MODULE_ID && id !== RESOLVED_CATALOG_VERSION_MODULE_ID) {
       return;
     }
 
@@ -64,15 +67,18 @@ const gameDatabase = () => ({
     if (id === RESOLVED_CATALOG_VERSION_MODULE_ID) {
       return `export default ${JSON.stringify(catalogVersion(database))};`;
     }
-    if (id === RESOLVED_YANWU_GUIDE_MODULE_ID) {
-      return `export default ${JSON.stringify(database.yanwuGuide ?? {})};`;
-    }
-
-    // The matchup matrix and long-form editorial notes are only needed by the
-    // lazy guide route. Keep them out of the eagerly loaded gameplay database
-    // while retaining one public canonical JSON file.
-    const { yanwuGuide: _guide, ...gameDatabase } = database;
-    return `export default ${JSON.stringify(gameDatabase)};`;
+    // The public JSON carries more game facts than the app reads.
+    const pick = (items, keys) =>
+      Object.fromEntries(
+        Object.entries(items).map(([name, item]) => [
+          name,
+          Object.fromEntries(keys.filter((key) => key in item).map((key) => [key, item[key]])),
+        ])
+      );
+    return `export default ${JSON.stringify({
+      heroes: pick(database.heroes, ['skill', 'season']),
+      skills: pick(database.skills, ['color', 'season', 'shadow']),
+    })};`;
   },
 });
 

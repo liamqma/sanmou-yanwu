@@ -1,8 +1,7 @@
 # S17 catalog sources and normalization
 
 This update adds 钟会、王平, their signature skills 怀锋献策、无当飞军,
-and ordinary tactics 保境安民、随机应变 to `database.json`. It does not assign
-speculative guide rankings or change existing guide data.
+and ordinary tactics 保境安民、随机应变 to `database.json`.
 
 ## Heroes: level 50, without allocated points or team bonuses
 
@@ -46,10 +45,9 @@ pages' `mj_desc` values were cross-checked against the user's four screenshots:
 
 All four screenshots show **指挥**, **100% activation**, orange quality and all
 four troop icons. The first three have the source trait **辅助**; 随机应变 has
-**防御**. These source traits are recorded here, not inserted into `category`:
-that database field is paired with a guide `ranking`, which the new entries do
-not yet have. Signature skills remain linked to their heroes and are not ordinary
-draftable tactics.
+**防御**. These source traits are recorded here only; `database.json` has no
+field for them. Signature skills remain linked to their heroes and are not
+ordinary draftable tactics.
 
 For every `low → high` level-up range, use **high**, as explicitly requested.
 Preserve fixed probabilities, durations, stack counts and scaling clauses.

@@ -22,7 +22,6 @@ async function capturePendingHydrationEvidence(page, outputPath) {
 const PRERENDERED_ROUTES = [
   ['/', '演武配将与战法推荐'],
   ['/analytics', '数据洞察'],
-  ['/guides/yanwu', '三国谋定天下演武武将、战法与阵容指南'],
   ['/contributors', '战报贡献榜'],
   ['/404.html', '页面未找到'],
 ];
@@ -107,10 +106,6 @@ test.describe('with JavaScript disabled', () => {
     await expect(
       page.getByText('看看游戏最常提供哪些武将、战法，以及玩家最常选择什么。')
     ).toBeVisible();
-
-    await page.goto('/guides/yanwu');
-    await expect(page.getByRole('heading', { name: '强队阵容' })).toBeVisible();
-    await expect(page.getByText(/但丁与你/).first()).toBeVisible();
   });
 });
 
@@ -345,13 +340,10 @@ test('hydrates without replacing content and client navigation still works', asy
     })
   ).toBeVisible();
 
-  await page.getByRole('link', { name: '演武攻略' }).click();
-  await expect(page).toHaveURL(/\/guides\/yanwu$/);
+  await page.getByRole('link', { name: '数据洞察' }).click();
+  await expect(page).toHaveURL(/\/analytics$/);
   await expect(
-    page.getByRole('heading', {
-      level: 1,
-      name: '三国谋定天下演武武将、战法与阵容指南',
-    })
+    page.getByRole('heading', { level: 1, name: '数据洞察' })
   ).toBeVisible();
 
   expect(

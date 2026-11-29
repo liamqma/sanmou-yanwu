@@ -159,7 +159,6 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
             label="输入武将名或拼音..."
             placeholder="搜索武将..."
             maxItems={4}
-            heroMetadata={heroMetadata}
           />
           {heroes.length > 0 && (
             <TagList
@@ -186,7 +185,6 @@ const SetupForm = ({ onStartGame }: SetupFormProps = {}) => {
             label="输入战法名或拼音..."
             placeholder="搜索战法..."
             maxItems={8}
-            skillMetadata={skillMetadata}
           />
           {skills.length > 0 && (
             <TagList

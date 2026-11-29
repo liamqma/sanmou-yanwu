@@ -1,12 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { database } from '../../data';
 import { api } from '../api';
 import { runLineup } from '../lineupClient';
-import { heroRankingRank, skillRankingRank } from '../../utils/rankings';
 
 vi.mock('../lineupClient', () => ({ runLineup: vi.fn() }));
 
 const compareChineseNames = (a: string, b: string): number =>
   a.localeCompare(b, 'zh-Hans-CN');
+
+const model = JSON.parse(
+  readFileSync(resolve(__dirname, '../../../public/game-data/lineup_model.json'), 'utf8')
+);
+// The first two vocabulary entries are the unknown and empty-slot tokens.
+const priors = (names: string[], values: number[]) =>
+  new Map(names.map((name, index) => [name, values[index]] as const).slice(2));
+const byPrior = (prior: Map<string, number>) => (a: string, b: string) =>
+  (prior.get(b) ?? -Infinity) - (prior.get(a) ?? -Infinity) || compareChineseNames(a, b);
 
 describe('database items', () => {
   test('keeps full catalogs and exposes season metadata with a combined maximum', async () => {
@@ -23,50 +33,30 @@ describe('database items', () => {
     expect(items.maxSeason).toBe(expectedMaxSeason);
 
     for (const name of heroNames) {
-      expect(items.heroMetadata[name]?.season).toBe(database.heroes[name].season);
-      expect(items.heroMetadata[name]?.ranking).toBe(database.heroes[name].ranking);
-      expect(items.heroMetadata[name]).not.toHaveProperty('label');
-      expect(items.heroMetadata[name]).not.toHaveProperty('rank');
+      expect(items.heroMetadata[name]).toEqual({ season: database.heroes[name].season });
     }
     for (const name of skillNames) {
-      expect(items.skillMetadata[name]?.season).toBe(database.skills[name].season);
-      expect(items.skillMetadata[name]?.ranking).toBe(database.skills[name].ranking);
-      expect(items.skillMetadata[name]?.category).toBe(database.skills[name].category);
-      expect(items.skillMetadata[name]).not.toHaveProperty('tier');
-      expect(items.skillMetadata[name]).not.toHaveProperty('note');
+      expect(items.skillMetadata[name]).toEqual({ season: database.skills[name].season });
     }
   });
 
-  test('sorts heroes and skills by presentation ranking then Chinese name', async () => {
+  test('lists the cards players field most first, then by Chinese name', async () => {
     const items = await api.getDatabaseItems();
-    const expectedHeroes = Object.keys(database.heroes).sort((a, b) => {
-      const rankingDelta =
-        heroRankingRank(database.heroes[a].ranking) -
-        heroRankingRank(database.heroes[b].ranking);
-      return rankingDelta || compareChineseNames(a, b);
-    });
+    const heroPrior = priors(model.heroes, model.hero_prior);
+    const skillPrior = priors(model.skills, model.skill_prior);
 
-    expect(items.heroes).toEqual(expectedHeroes);
-    for (const ranking of ['S', 'A', 'B', 'C', 'D'] as const) {
-      const tierHeroes = items.heroes.filter(
-        (hero) => items.heroMetadata[hero]?.ranking === ranking
-      );
-      expect(tierHeroes).toEqual([...tierHeroes].sort(compareChineseNames));
-    }
+    expect(items.heroes).toEqual(Object.keys(database.heroes).sort(byPrior(heroPrior)));
+    expect(heroPrior.get(items.heroes[0])).toBe(Math.max(...heroPrior.values()));
+    const fielded = items.heroes.filter((hero) => heroPrior.has(hero));
+    expect(items.heroes.slice(0, fielded.length)).toEqual(fielded);
+    const unseen = items.heroes.slice(fielded.length);
+    expect(unseen).toEqual([...unseen].sort(compareChineseNames));
 
-    for (const skills of [
-      items.skills,
-      items.regularSkills,
-      items.orangeRegularSkills,
-      items.heroSkills,
-    ]) {
-      expect(skills).toEqual([...skills].sort((a, b) => {
-        const rankingDelta =
-          skillRankingRank(database.skills[a].ranking) -
-          skillRankingRank(database.skills[b].ranking);
-        return rankingDelta || compareChineseNames(a, b);
-      }));
+    for (const skills of [items.skills, items.regularSkills, items.orangeRegularSkills]) {
+      expect(skills).toEqual([...skills].sort(byPrior(skillPrior)));
     }
+    expect(skillPrior.get(items.regularSkills[0])).toBe(Math.max(...skillPrior.values()));
+    expect(items.heroSkills).toEqual([...items.heroSkills].sort(compareChineseNames));
   });
 
   test('treats explicitly marked shadow skills as hero skills only', async () => {

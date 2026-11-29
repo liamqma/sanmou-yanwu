@@ -7,7 +7,6 @@ import createEmotionCache from './createEmotionCache';
 import Analytics from './pages/Analytics';
 import Contributors from './pages/Contributors';
 import NotFound from './pages/NotFound';
-import YanwuGuide from './pages/YanwuGuide';
 import type { RouteComponents } from './routeComponents';
 import { api } from './services/api';
 import {
@@ -31,7 +30,6 @@ export interface PrerenderedRoute {
 const routeComponents: RouteComponents = {
   Analytics,
   Contributors,
-  YanwuGuide,
   NotFound,
 };
 

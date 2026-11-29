@@ -11,7 +11,6 @@ interface GameCardArtProps {
   recommended?: boolean;
   disabled?: boolean;
   support?: boolean;
-  ranking?: string | null;
   onRemove?: () => void;
   artOnly?: boolean;
   imagePosition?: string;
@@ -30,7 +29,6 @@ const GameCardArt = ({
   recommended = false,
   disabled = false,
   support = false,
-  ranking,
   onRemove,
   artOnly = false,
   imagePosition = 'center',
@@ -132,7 +130,7 @@ const GameCardArt = ({
         </Typography>
         {!isCompact && !isMini && (
           <Typography component="span" sx={{ display: 'block', mt: 0.25, color: '#cbb994', fontSize: 10 }}>
-            {ranking || (fallback ? '本地卡面暂缺' : qualityLabel(entry?.quality))}
+            {fallback ? '本地卡面暂缺' : qualityLabel(entry?.quality)}
           </Typography>
         )}
       </Box>}

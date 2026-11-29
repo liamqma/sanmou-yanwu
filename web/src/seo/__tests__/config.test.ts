@@ -22,17 +22,17 @@ describe('SEO route configuration', () => {
   });
 
   test('normalizes trailing slashes and falls back to noindex metadata', () => {
-    expect(findSeoRoute('/guides/yanwu/').path).toBe('/guides/yanwu');
+    expect(findSeoRoute('/analytics/').path).toBe('/analytics');
     expect(findSeoRoute('/missing')).toEqual(NOT_FOUND_SEO);
     expect(NOT_FOUND_SEO.index).toBe(false);
   });
 
   test('builds absolute canonical URLs and page schema', () => {
-    const route = findSeoRoute('/guides/yanwu');
+    const route = findSeoRoute('/analytics');
     const canonical = canonicalUrl(route);
     const structuredData = buildStructuredData(route);
 
-    expect(canonical).toBe(`${SITE.origin}/guides/yanwu`);
+    expect(canonical).toBe(`${SITE.origin}/analytics`);
     expect(structuredData).toEqual(
       expect.objectContaining({
         '@context': 'https://schema.org',

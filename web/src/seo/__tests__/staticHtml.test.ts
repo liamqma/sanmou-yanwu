@@ -42,16 +42,16 @@ describe('renderSeoHtml', () => {
   });
 
   test('injects canonical, robots, and social metadata before </head>', () => {
-    const guide = findSeoRoute('/guides/yanwu');
-    const html = renderRouteHtml(guide);
+    const contributors = findSeoRoute('/contributors');
+    const html = renderRouteHtml(contributors);
     expect(html).toContain(
-      `<link rel="canonical" href="${escapeHtml(canonicalUrl(guide))}" data-seo-managed="true" />`
+      `<link rel="canonical" href="${escapeHtml(canonicalUrl(contributors))}" data-seo-managed="true" />`
     );
     expect(html).toContain(
       '<meta name="robots" content="index,follow,max-image-preview:large" data-seo-managed="true" />'
     );
     expect(html).toContain(
-      `<meta property="og:title" content="${escapeHtml(guide.title)}" data-seo-managed="true" />`
+      `<meta property="og:title" content="${escapeHtml(contributors.title)}" data-seo-managed="true" />`
     );
     // Head injection must land inside <head>, not after </head>.
     expect(html.indexOf('data-seo-managed="true"')).toBeLessThan(

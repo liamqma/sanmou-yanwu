@@ -18,7 +18,6 @@ const routes = [
   ['advisor', '/'],
   ['analytics', '/analytics'],
   ['contributors', '/contributors'],
-  ['guide', '/guides/yanwu'],
   ['not-found', '/route-that-does-not-exist'],
 ];
 

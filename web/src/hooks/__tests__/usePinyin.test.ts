@@ -29,9 +29,9 @@ describe('toPinyin', () => {
 describe('usePinyin().filterByPinyin', () => {
   const items = ['孙权', '陆逊', '诸葛亮'];
 
-  const filter = (...args: any[]) => {
+  const filter = (list: string[], query: string) => {
     const { result } = renderHook(() => usePinyin());
-    return (result.current.filterByPinyin as (...a: any[]) => any)(...args);
+    return result.current.filterByPinyin(list, query);
   };
 
   test('returns [] for an empty query', () => {
@@ -45,15 +45,5 @@ describe('usePinyin().filterByPinyin', () => {
   test('matches by pinyin prefix', () => {
     expect(filter(items, 'sun')).toEqual(['孙权']);
     expect(filter(items, 'zhuge')).toEqual(['诸葛亮']);
-  });
-
-  test('excludes items passed in excludeItems', () => {
-    expect(filter(items, 'lu', ['陆逊'])).toEqual([]);
-  });
-
-  test('supports a custom getSearchText accessor', () => {
-    const objs = [{ name: '孙权' }, { name: '陆逊' }];
-    const result = filter(objs, 'sun', [], (o: any) => o.name);
-    expect(result).toEqual([{ name: '孙权' }]);
   });
 });

@@ -3,9 +3,7 @@ name = "sanmou"
 version = "0.1.0"
 description = "Sanmou battle data analytics"
 requires-python = ">=3.12,<3.13"
-dependencies = [
-    "openpyxl>=3.1.5",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [

@@ -183,10 +183,6 @@ def raw_cache_path(asset: Mapping[str, Any], cache_dir: Path) -> Path:
     return cache_dir / f"{asset['sha256']}.ywrlib.json"
 
 
-def default_normalized_cache_path(manifest_path: Path, cache_dir: Path) -> Path:
-    return normalized_cache_path(load_manifest(manifest_path), cache_dir)
-
-
 def _parse_timestamp(value: Any, description: str) -> str:
     if not isinstance(value, str) or not value:
         raise InvalidYanwuCorpus(f"{description} must be a non-empty timestamp")

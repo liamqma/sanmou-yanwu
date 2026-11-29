@@ -1,90 +1,39 @@
-import { database } from '../data';
+import { database, POPULARITY } from '../data';
 import type { DatabaseItems, RoundType, GameState, Recommendation } from '../types/game';
-import { heroRankingRank, skillRankingRank } from '../utils/rankings';
 import { runLineup } from './lineupClient';
 
 const compareChineseNames = (a: string, b: string): number =>
   a.localeCompare(b, 'zh-Hans-CN');
 
+/** Most fielded first; cards the lineup model never saw go last. Ties sort by name. */
+const byPopularity =
+  (popularity: Record<string, number>) =>
+  (a: string, b: string): number =>
+    (popularity[b] ?? -Infinity) - (popularity[a] ?? -Infinity) || compareChineseNames(a, b);
+
 /** Nothing in this module is HTTP: the catalog is bundled and the lineup model runs in a worker. */
 export const api = {
   /**
-   * Get all available heroes and skills from the merged database.
-   *
-   * Schema reminder:
-   *  - database.heroes: orange heroes only (filtered at merge time, no `color` field).
-   *    Each hero has a `skill` field naming its signature (hero-exclusive) skill.
-   *  - database.skills: ALL skill colors present (orange + purple). Entries are
-   *    `{ color, desc, shadow? }`. Hero-skill draft rules apply when a skill is
-   *    either referenced by `heroes[*].skill` or explicitly marked `shadow`.
+   * Heroes and skills of the bundled catalog. A skill follows hero-skill draft
+   * rules when a hero names it as its signature or it is marked `shadow`.
    */
   getDatabaseItems: async (): Promise<DatabaseItems> => {
-    const heroEntries = Object.entries(database.heroes || {});
-    const allSkillEntries = Object.entries(database.skills || {});
-    const compareHeroes = (
-      [nameA, heroA]: (typeof heroEntries)[number],
-      [nameB, heroB]: (typeof heroEntries)[number]
-    ) => {
-      const rankingA = heroRankingRank(heroA.ranking);
-      const rankingB = heroRankingRank(heroB.ranking);
-      return rankingA !== rankingB
-        ? rankingA - rankingB
-        : compareChineseNames(nameA, nameB);
-    };
-    const compareSkills = (
-      [nameA, skillA]: (typeof allSkillEntries)[number],
-      [nameB, skillB]: (typeof allSkillEntries)[number]
-    ) => {
-      const rankingA = skillRankingRank(skillA.ranking);
-      const rankingB = skillRankingRank(skillB.ranking);
-      return rankingA !== rankingB
-        ? rankingA - rankingB
-        : compareChineseNames(nameA, nameB);
-    };
-    const sortedHeroEntries = [...heroEntries].sort(compareHeroes);
-    const heroes = sortedHeroEntries.map(([n]) => n);
-    const heroMetadata = Object.fromEntries(
-      heroEntries.map(([name, hero]) => [name, {
-        ranking: hero.ranking,
-        season: hero.season,
-      }])
-    );
+    const heroEntries = Object.entries(database.heroes);
+    const skillEntries = Object.entries(database.skills);
+    const compareSkills = byPopularity(POPULARITY.skills);
 
-    // Hero skills include catalog signatures plus explicitly marked 影 skills.
     const heroSkillSet = new Set([
-      ...heroEntries.map(([, h]) => h.skill).filter(Boolean),
-      ...allSkillEntries
-        .filter(([, skill]) => skill.shadow === true)
-        .map(([name]) => name),
+      ...heroEntries.map(([, hero]) => hero.skill).filter(Boolean),
+      ...skillEntries.filter(([, skill]) => skill.shadow === true).map(([name]) => name),
     ]);
     const heroSkills = [...heroSkillSet].sort(compareChineseNames);
-
-    const skillMetadata = Object.fromEntries(
-      allSkillEntries.map(([name, skill]) => [name, {
-        ranking: skill.ranking,
-        category: skill.category,
-        season: skill.season,
-      }])
-    );
-    const regularSkills = allSkillEntries
-      .filter(([name]) => !heroSkillSet.has(name))
-      .sort(compareSkills)
-      .map(([name]) => name);
-    const orangeRegularSkills = allSkillEntries
-      .filter(([name, s]) => !heroSkillSet.has(name) && s.color === 'orange')
-      .sort(compareSkills)
-      .map(([name]) => name);
-    const skillByName = new Map(allSkillEntries);
-    const allSkills = [...new Set([...regularSkills, ...heroSkills])].sort((nameA, nameB) => {
-      const skillA = skillByName.get(nameA);
-      const skillB = skillByName.get(nameB);
-      const rankingA = skillRankingRank(skillA?.ranking);
-      const rankingB = skillRankingRank(skillB?.ranking);
-      return rankingA !== rankingB
-        ? rankingA - rankingB
-        : compareChineseNames(nameA, nameB);
-    });
-    const maxSeason = [...heroEntries, ...allSkillEntries].reduce(
+    const regular = skillEntries.filter(([name]) => !heroSkillSet.has(name));
+    const names = (entries: typeof skillEntries) =>
+      entries.map(([name]) => name).sort(compareSkills);
+    const seasons = (entries: [string, { season: number }][]) =>
+      Object.fromEntries(entries.map(([name, item]) => [name, { season: item.season }]));
+    const regularSkills = names(regular);
+    const maxSeason = [...heroEntries, ...skillEntries].reduce(
       (latest, [, item]) =>
         Number.isInteger(item.season) && item.season >= 1
           ? Math.max(latest, item.season)
@@ -93,12 +42,12 @@ export const api = {
     );
 
     return {
-      heroes,
-      heroMetadata,
-      skillMetadata,
-      skills: allSkills,
+      heroes: heroEntries.map(([name]) => name).sort(byPopularity(POPULARITY.heroes)),
+      heroMetadata: seasons(heroEntries),
+      skillMetadata: seasons(skillEntries),
+      skills: [...new Set([...regularSkills, ...heroSkills])].sort(compareSkills),
       regularSkills,
-      orangeRegularSkills,
+      orangeRegularSkills: names(regular.filter(([, skill]) => skill.color === 'orange')),
       heroSkills,
       maxSeason,
     };

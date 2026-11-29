@@ -766,8 +766,6 @@ const GameBoard = () => {
           recommendedIndex={currentRecommendation?.recommended_set_index}
           onSelectSet={handleSelectOption}
           roundType={roundType}
-          heroMetadata={heroMetadata}
-          skillMetadata={skillMetadata}
           availableItems={availableItems}
           onUpdateSet={handleUpdateSet}
           itemsPerSet={itemsPerSet}

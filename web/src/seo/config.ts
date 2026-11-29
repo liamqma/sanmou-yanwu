@@ -14,7 +14,6 @@ export interface SeoRoute {
   heading: string;
   navLabel: string;
   index: boolean;
-  ogType: 'website' | 'article';
 }
 
 export const SEO_ROUTES: readonly SeoRoute[] = [
@@ -22,11 +21,10 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     path: '/',
     title: '三国谋定天下演武配将与战法推荐｜演武参谋',
     description:
-      '三国谋定天下演武配将工具，基于历史战报数据推荐武将与战法，并提供三队编排、赛季筛选、选择分析和演武攻略。',
+      '三国谋定天下演武配将工具，基于历史战报数据推荐武将与战法，并提供三队编排、赛季筛选和选择分析。',
     heading: '演武配将与战法推荐',
     navLabel: '对局推荐',
     index: true,
-    ogType: 'website',
   },
   {
     path: '/analytics',
@@ -36,17 +34,6 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     heading: '数据洞察',
     navLabel: '数据洞察',
     index: true,
-    ogType: 'website',
-  },
-  {
-    path: '/guides/yanwu',
-    title: '三国谋定天下演武武将战法排行与强队攻略｜演武参谋',
-    description:
-      '查看三国谋定天下演武国家武将榜、战法推荐、冠军与 S/A/B 强队阵容，以及阵容克制关系。',
-    heading: '三国谋定天下演武武将、战法与阵容指南',
-    navLabel: '演武攻略',
-    index: true,
-    ogType: 'article',
   },
   {
     path: '/contributors',
@@ -56,7 +43,6 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     heading: '战报贡献榜',
     navLabel: '战报贡献榜',
     index: true,
-    ogType: 'website',
   },
 ] as const;
 
@@ -67,7 +53,6 @@ export const NOT_FOUND_SEO: SeoRoute = {
   heading: '页面未找到',
   navLabel: '页面未找到',
   index: false,
-  ogType: 'website',
 };
 
 export const normalizePath = (path: string) => {

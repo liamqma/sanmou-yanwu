@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('RouteSeo', () => {
   test('writes canonical, social, robots, and structured metadata', async () => {
-    const route = findSeoRoute('/guides/yanwu');
+    const route = findSeoRoute('/contributors');
     renderRouteSeo(route.path);
 
     await waitFor(() => expect(document.title).toBe(route.title));

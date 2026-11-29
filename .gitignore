@@ -33,11 +33,8 @@ venv.bak/
 # uv
 .uv-cache/
 
-# Verified, regenerable external Yanwu release corpus
-.cache/yanwu/
-
-# Trained lineup models
-.cache/lineup-net/
+# Regenerable local data: the external Yanwu corpus, trained lineup models
+.cache/
 
 # pnpm (only used when a local store is explicitly selected)
 .pnpm-store/
@@ -84,7 +81,7 @@ htmlcov/
 .dmypy.json
 dmypy.json
 
-# Local guide source (contains provider contact details; import derived data only)
+# Local guide workbooks (contain the provider's contact details; never commit)
 三谋吕布-演武.xlsx
 三谋演武-飞将吕布.xlsx
 三谋演武-但丁与你.xlsx

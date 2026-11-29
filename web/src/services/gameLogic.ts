@@ -9,21 +9,19 @@ export const ROUND_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 interface RoundDefinition {
   roundType: RoundType;
   itemsPerSet: number;
-  cycleNumber: number;
-  roundInCycle: number;
 }
 
 const ROUND_DEFINITIONS: Record<number, RoundDefinition> = {
-  1: { roundType: 'hero', itemsPerSet: 3, cycleNumber: 1, roundInCycle: 1 },
-  2: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 1, roundInCycle: 2 },
-  3: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 1, roundInCycle: 3 },
-  4: { roundType: 'hero', itemsPerSet: 3, cycleNumber: 2, roundInCycle: 1 },
-  5: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 2, roundInCycle: 2 },
-  6: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 2, roundInCycle: 3 },
-  7: { roundType: 'hero', itemsPerSet: 2, cycleNumber: 3, roundInCycle: 1 },
-  8: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 3, roundInCycle: 2 },
-  9: { roundType: 'hero', itemsPerSet: 2, cycleNumber: 4, roundInCycle: 1 },
-  10: { roundType: 'skill', itemsPerSet: 3, cycleNumber: 4, roundInCycle: 2 },
+  1: { roundType: 'hero', itemsPerSet: 3 },
+  2: { roundType: 'skill', itemsPerSet: 3 },
+  3: { roundType: 'skill', itemsPerSet: 3 },
+  4: { roundType: 'hero', itemsPerSet: 3 },
+  5: { roundType: 'skill', itemsPerSet: 3 },
+  6: { roundType: 'skill', itemsPerSet: 3 },
+  7: { roundType: 'hero', itemsPerSet: 2 },
+  8: { roundType: 'skill', itemsPerSet: 3 },
+  9: { roundType: 'hero', itemsPerSet: 2 },
+  10: { roundType: 'skill', itemsPerSet: 3 },
 };
 
 const getRoundDefinition = (roundNumber: number): RoundDefinition => {
@@ -101,40 +99,6 @@ export const getRoundType = (roundNumber: number): RoundType => {
  */
 export const getItemsPerSet = (roundNumber: number): number => {
   return getRoundDefinition(roundNumber).itemsPerSet;
-};
-
-export interface RoundInfo {
-  roundType: RoundType;
-  roundNumber: number;
-  cycleNumber: number;
-  roundInCycle: number;
-  itemsPerSet: number;
-  title: string;
-  description: string;
-}
-
-/**
- * Get round information for display.
- */
-export const getRoundInfo = (roundNumber: number): RoundInfo => {
-  const {
-    roundType,
-    itemsPerSet,
-    cycleNumber,
-    roundInCycle,
-  } = getRoundDefinition(roundNumber);
-
-  const typeText = roundType === 'hero' ? '武将' : '战法';
-
-  return {
-    roundType,
-    roundNumber,
-    cycleNumber,
-    roundInCycle,
-    itemsPerSet,
-    title: `第 ${roundNumber} 轮：选择${typeText}`,
-    description: `第 ${cycleNumber} 周期，第 ${roundInCycle} 步：从 3 组选项中选 1 组（每组 ${itemsPerSet} 个${roundType === 'hero' ? '武将' : '战法'}）`,
-  };
 };
 
 export interface ValidationResult {

@@ -3,7 +3,6 @@
  * Mirrors `context/GameContext` and `services/gameLogic`.
  */
 import type { Dispatch } from 'react';
-import type { HeroRanking, SkillCategory, SkillRanking } from './domain';
 import type { UnknownCards } from '../services/lineupProtocol';
 import type { TeamView } from '../services/lineupSearch';
 
@@ -35,12 +34,9 @@ export interface GameState {
 
 /** Per-hero / per-skill display metadata derived from database.json. */
 export interface HeroMeta {
-  ranking?: HeroRanking;
   season?: number;
 }
 export interface SkillMeta {
-  ranking?: SkillRanking;
-  category?: SkillCategory;
   season?: number;
 }
 

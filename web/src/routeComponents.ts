@@ -3,7 +3,6 @@ import { lazy, type ComponentType } from 'react';
 export interface RouteComponents {
   Analytics: ComponentType;
   Contributors: ComponentType;
-  YanwuGuide: ComponentType;
   NotFound: ComponentType;
 }
 
@@ -13,6 +12,5 @@ export interface RouteComponents {
 export const clientRouteComponents: RouteComponents = {
   Analytics: lazy(() => import('./pages/Analytics')),
   Contributors: lazy(() => import('./pages/Contributors')),
-  YanwuGuide: lazy(() => import('./pages/YanwuGuide')),
   NotFound: lazy(() => import('./pages/NotFound')),
 };

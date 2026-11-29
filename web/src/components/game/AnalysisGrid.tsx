@@ -11,15 +11,12 @@ import {
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import StarIcon from '@mui/icons-material/Star';
 import { alpha } from '@mui/material/styles';
-import { formatHeroRanking, formatSkillRanking } from '../../utils/itemMetadata';
 import type { UnknownCards } from '../../services/lineupProtocol';
 import type {
   CurrentRoundInputs,
-  HeroMeta,
   OptionAnalysis,
   RoundType,
   SetName,
-  SkillMeta,
 } from '../../types/game';
 import ResponsiveDisclosure from '../common/ResponsiveDisclosure';
 import AutocompleteInput from '../common/AutocompleteInput';
@@ -35,8 +32,6 @@ interface AnalysisGridProps {
   recommendedIndex?: number;
   onSelectSet: (index: number) => void;
   roundType: RoundType;
-  heroMetadata?: Record<string, HeroMeta> | null;
-  skillMetadata?: Record<string, SkillMeta> | null;
   availableItems?: string[];
   onUpdateSet?: (setName: SetName, items: string[]) => void;
   itemsPerSet?: number;
@@ -62,8 +57,6 @@ const AnalysisGrid = ({
   recommendedIndex,
   onSelectSet,
   roundType,
-  heroMetadata = null,
-  skillMetadata = null,
   availableItems = [],
   onUpdateSet,
   itemsPerSet = 3,
@@ -78,15 +71,6 @@ const AnalysisGrid = ({
     ...(sets.set2 || []),
     ...(sets.set3 || []),
   ];
-
-  const itemChipLabel = (item: string) => {
-    if (roundType === 'hero') {
-      const tag = formatHeroRanking(heroMetadata?.[item]);
-      return tag ? `${item} · ${tag}` : item;
-    }
-    const tag = formatSkillRanking(skillMetadata?.[item]);
-    return tag ? `${item} · ${tag}` : item;
-  };
 
   const handleAddItem = (setName: SetName, item: string) => {
     const currentSet = sets[setName] || [];
@@ -218,8 +202,6 @@ const AnalysisGrid = ({
                   placeholder={roundType === 'hero' ? '输入武将名或拼音搜索武将' : '输入战法名或拼音搜索战法'}
                   maxItems={itemsPerSet}
                   disabled={disabled || items.length >= itemsPerSet}
-                  heroMetadata={roundType === 'hero' ? heroMetadata : null}
-                  skillMetadata={roundType === 'skill' ? skillMetadata : null}
                 />
               </Box>
             )}
@@ -241,29 +223,16 @@ const AnalysisGrid = ({
                 bgcolor: 'rgba(255,253,247,.5)',
               }}
             >
-              {items.map((item) => {
-                const rankingLabel = itemChipLabel(item);
-                return (
-                  <Box key={item} sx={{ minWidth: 0 }}>
-                    <GameCardArt
-                      name={item}
-                      kind={roundType === 'hero' ? 'hero' : 'tactic'}
-                      size="mini"
-                      ranking={rankingLabel === item ? null : rankingLabel}
-                      onRemove={onUpdateSet ? () => handleRemoveItem(setName, item) : undefined}
-                    />
-                    {rankingLabel !== item && (
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ mt: 0.35, display: 'block', textAlign: 'center', lineHeight: 1.2 }}
-                      >
-                        {rankingLabel}
-                      </Typography>
-                    )}
-                  </Box>
-                );
-              })}
+              {items.map((item) => (
+                <Box key={item} sx={{ minWidth: 0 }}>
+                  <GameCardArt
+                    name={item}
+                    kind={roundType === 'hero' ? 'hero' : 'tactic'}
+                    size="mini"
+                    onRemove={onUpdateSet ? () => handleRemoveItem(setName, item) : undefined}
+                  />
+                </Box>
+              ))}
               {Array.from({ length: Math.max(0, itemsPerSet - items.length) }).map((_, emptyIndex) => (
                 <Box
                   key={`empty-${emptyIndex}`}

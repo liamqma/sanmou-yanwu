@@ -84,7 +84,6 @@ const jade = uiColors.jade[600];
 const seal = uiColors.seal[500];
 const gold = uiColors.gold[500];
 const accessibleGold = uiColors.gold[700];
-const purple = uiColors.purple[500];
 const rule = uiColors.neutral[300];
 
 const subtleShadow = '0 2px 8px rgba(44, 41, 30, 0.06)';
@@ -250,22 +249,3 @@ export const theme = createTheme({
     MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: ink, color: uiColors.neutral[0], borderRadius: 2, boxShadow: raisedShadow } } },
   },
 });
-
-// Keep the game-specific vocabulary used by the card/layout components while
-// mapping it onto the light website palette.
-export const gameColors = {
-  charcoal: paper,
-  ink: paperLight,
-  inkRaised: paperDeep,
-  gold,
-  goldBright: accessibleGold,
-  jade,
-  ember: seal,
-  purple,
-  rule,
-  text: ink,
-  paper,
-  paperLight,
-  paperDeep,
-  seal,
-};

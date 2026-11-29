@@ -182,7 +182,7 @@ export const renderSeoHtml = (
   const seoHead = `
     <meta name="robots" content="${robots}" data-seo-managed="true" />
     <link rel="canonical" href="${escapeHtml(canonical)}" data-seo-managed="true" />
-    <meta property="og:type" content="${route.ogType}" data-seo-managed="true" />
+    <meta property="og:type" content="website" data-seo-managed="true" />
     <meta property="og:site_name" content="${escapeHtml(SITE.name)}" data-seo-managed="true" />
     <meta property="og:locale" content="${SITE.locale}" data-seo-managed="true" />
     <meta property="og:title" content="${escapeHtml(route.title)}" data-seo-managed="true" />

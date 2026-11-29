@@ -1,6 +1,12 @@
-import { database, defaultSkill } from './data';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defaultSkill } from './data';
 import { getGameAsset } from './gameAssets';
 import { api } from './services/api';
+
+const database = JSON.parse(
+  readFileSync(resolve(__dirname, '../public/game-data/database.json'), 'utf8')
+);
 
 // The S17 catalog is a public data contract, checked against the source pages
 // and the user-supplied level-1 -> level-10 screenshots (see S17_SOURCES.md).
@@ -13,7 +19,7 @@ describe('S17 catalog', () => {
       ['王平', '无当飞军'],
     ]) {
       expect(items.heroes).toContain(hero);
-      expect(items.heroMetadata[hero]).toEqual({ season: 17, ranking: undefined });
+      expect(items.heroMetadata[hero]).toEqual({ season: 17 });
       expect(items.heroSkills).toContain(signature);
       expect(items.regularSkills).not.toContain(signature);
       expect(getGameAsset(hero, 'hero')?.quality).toBe('orange');
@@ -23,9 +29,7 @@ describe('S17 catalog', () => {
     for (const skill of ['保境安民', '随机应变']) {
       expect(items.orangeRegularSkills).toContain(skill);
       expect(items.heroSkills).not.toContain(skill);
-      expect(items.skillMetadata[skill]).toEqual({
-        season: 17, ranking: undefined, category: undefined,
-      });
+      expect(items.skillMetadata[skill]).toEqual({ season: 17 });
       expect(getGameAsset(skill, 'tactic')?.tacticType).toBe('指挥');
     }
   });
@@ -44,7 +48,11 @@ describe('S17 catalog', () => {
       condition: '缘分关系2人在同一部队时激活效果',
       members: ['姜维', '钟会', '邓艾'],
     });
-    expect(Object.values(database.bonds).some((bond) => bond.members.includes('王平')))
+    expect(
+      Object.values<{ members: string[] }>(database.bonds).some((bond) =>
+        bond.members.includes('王平')
+      )
+    )
       .toBe(false);
   });
 
