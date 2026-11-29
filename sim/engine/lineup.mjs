@@ -1,4 +1,4 @@
-// Lineups typed by name, many-seed summaries and a readable battle log. Shared by sim/cli.mjs and the web worker.
+// Lineups typed by name, many-seed summaries and a readable battle log.
 import { simulate } from './engine.mjs';
 import { formationList, allocPoints } from './formations.mjs';
 import { C } from './formulas.mjs';
@@ -23,7 +23,7 @@ export function findHero(db, name) {
  * Engine lineup from names.
  * spec.sides[i]: { formation: name, heroes: [{ name, skills: [carried names], troop?: '盾'|'弓'|'枪'|'骑',
  *   alloc?: 'wl'|'zl'|'ts'|'xg' (where the points go; default the highest stat), points?: number,
- *   red?: 0..5 (hero), skillRed?: [innate, first, second], troops?: number, slot?: 1..3 (default: its order) }] }
+ *   red?: 0..5 (hero), skillRed?: [innate, first, second], troops?: number }] }
  * ids: { skillId(name), heroId(dbName) } map names to the ids the fitted tables use (optional).
  * Throws an Error with a readable message on unknown names.
  */
@@ -33,7 +33,6 @@ export function buildLineup(spec, db, ids = {}) {
     if (!fm) throw new Error(`未知阵型“${side.formation}”`);
     if (!side.heroes?.length || side.heroes.length > 3) throw new Error('每侧需要 1 到 3 名武将');
     const heroes = side.heroes.map((h, j) => {
-      const slot = h.slot ?? j + 1;
       const hero = findHero(db, h.name);
       if (!hero) throw new Error(`未知武将“${h.name}”`);
       const stats = STAT_KEYS.map((k) => hero.stats[k]);
@@ -47,7 +46,7 @@ export function buildLineup(spec, db, ids = {}) {
         return { id: ids.skillId?.(n) ?? 0, name: n, type: info.type, prob: info.prob, desc: info.desc, red: h.skillRed?.[k] ?? 0 };
       });
       return {
-        heroId: ids.heroId?.(hero.dbName) ?? 900000 + idx * 10 + j, name: hero.dbName, dbName: hero.dbName, slot, position: fm.positions[slot - 1],
+        heroId: ids.heroId?.(hero.dbName) ?? 900000 + idx * 10 + j, name: hero.dbName, dbName: hero.dbName, slot: j + 1, position: fm.positions[j],
         troopType: TROOP_ID[h.troop] ?? TROOP_ID[hero.troop] ?? 1, camp: hero.camp, troops: h.troops ?? FULL_TROOPS, stats, red: h.red ?? 0, skills,
       };
     });
@@ -107,7 +106,7 @@ export function simulateMany(lineup, { seeds = 200, seed = 1, model = null, data
 }
 
 /** One sample battle as readable lines per round: [{ round, lines: [{ text, kind }] }], plus the winner. */
-export function sampleBattle(lineup, { seed = 1, model = null, data = null, constants = C, sideNames = ['甲', '乙'] } = {}) {
+export function sampleBattle(lineup, { seed = 1, model = null, data = null, constants = C, sideNames = ['A', 'B'] } = {}) {
   const r = simulate(lineup, { seed, constants, model, data, log: true });
   const name = new Map(lineup.sides.flatMap((s, i) => s.heroes.map((h) => [`${s.teamId}_${h.heroId}`, `${sideNames[i]}·${h.dbName ?? h.name}`])));
   const N = (team, hero) => name.get(`${Number(team)}_${hero}`) ?? '?';

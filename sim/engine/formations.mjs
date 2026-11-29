@@ -1,4 +1,4 @@
-// Formations and allocation points: the light part of the simulator that the page itself needs.
+// Formations and allocation points.
 import { PROP as P, C } from './formulas.mjs';
 
 export const FRONT_POS = new Set([2, 5, 8]); // confirmed from formation effect events (front row = positions 2/5/8)

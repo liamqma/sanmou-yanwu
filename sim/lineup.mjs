@@ -1,18 +1,19 @@
-// Node side of the engine: static game data for it, and lineups taken from captured reports.
-import { loadStatic } from './load.mjs';
+// Node side of the engine: the game data it reads, and lineups taken from captured reports.
+import { loadDatabase } from './load.mjs';
 import { prescanInitialProps, hkey } from './replay.mjs';
-import * as F from '../web/src/sim/formulas.mjs';
-import { simulate as run } from '../web/src/sim/engine.mjs';
+import * as F from './engine/formulas.mjs';
+import { simulate as run } from './engine/engine.mjs';
 
-let _data = null;
+const _data = new WeakMap();
 /** Game database tables the engine reads, and the report id of a skill name (the fitted tables are keyed by it). */
-export function engineData() {
-  if (!_data) { const st = loadStatic(); _data = { bonds: st.db.bonds ?? {}, skills: st.db.skills, skillId: st.skillIdByName }; }
-  return _data;
+export function engineData(model) {
+  const ids = model?.skillIds ?? {};
+  if (!_data.has(ids)) { const db = loadDatabase(); _data.set(ids, { bonds: db.bonds ?? {}, skills: db.skills, skillId: (name) => ids[name] ?? 0 }); }
+  return _data.get(ids);
 }
 
 export function simulate(lineup, opts = {}) {
-  return run(lineup, { data: engineData(), ...opts });
+  return run(lineup, { data: engineData(opts.model), ...opts });
 }
 
 /**

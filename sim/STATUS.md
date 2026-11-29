@@ -1,12 +1,19 @@
 # Battle simulator — status ledger
 
+A command-line prototype: nothing in `web/` uses it yet. It is fitted to captured battle reports and measured
+against them; the plan is to refine it as more reports are collected.
+
 Corpus: 155 battle reports. 128 are the owner's own battles (101 train / 27 held-out, sha1(battleID) % 5 == 0).
 27 are other players' battles from the 2026-11-28 跨州淘汰赛 1/8 finals: measured once as an untouched hold-out,
 then merged (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not listed in `MERGED_SAMPLES`
 (`load.mjs`) is fresh: all of it is held out and reported as "new". Every constant is fitted on train only.
 Last update: 2026-11-29 (round 5).
 
-## Commands (run in `sim/`, Node 24, no dependencies; reports are read from `$SGMDTX_RESEARCH/reports`)
+## Commands (run in `sim/`, Node 24, no dependencies)
+
+The captured reports live outside the repository: `$SGMDTX_RESEARCH`, else a directory named `sgmdtx-research`
+next to the checkout or next to one of its parent directories. Lineups typed by name and the smoke test's first
+three checks need no reports (only `fitted.json` and `web/public/game-data/database.json`).
 
     OPENSSL_CONF=/dev/null node cli.mjs --summary [--seeds 200]            # match rates of the corpus against the criteria
     OPENSSL_CONF=/dev/null node cli.mjs --battle <id> [--seeds 200] [--log] # a report: simulated distribution next to the real totals
@@ -15,7 +22,7 @@ Last update: 2026-11-29 (round 5).
     OPENSSL_CONF=/dev/null node compare.mjs [--seeds N] [--top N] [--residuals train|heldOut|others|new] [--no-forward] [--json]
     OPENSSL_CONF=/dev/null node fit.mjs [--heals]     # replay tables (damage / heal / property laws, 红度 tables) -> fitted.json
     OPENSSL_CONF=/dev/null node calibrate.mjs         # engine scales per skill + outcome shrink -> fitted.json
-    OPENSSL_CONF=/dev/null node export-model.mjs      # web/src/sim/model.json for the site (tables + held-out accuracy)
+    OPENSSL_CONF=/dev/null node --test                # smoke test (smoke.test.mjs); not part of CI
     OPENSSL_CONF=/dev/null node tune.mjs [--variants] # global damage constants (prints; paste into formulas.mjs)
     OPENSSL_CONF=/dev/null node load.mjs --dump <id>  # readable event log of a report
 
@@ -23,14 +30,14 @@ Hero spec of `cli.mjs`: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][
 "皇甫嵩2" / "诸葛亮2" / "周瑜2" are the second versions).
 
 Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
-columns improve -> `export-model.mjs`.
+columns improve.
 
-Files. Shared with the site (`web/src/sim/`, browser-safe): `formulas.mjs` formulas and constants, `formations.mjs`,
-`skills.mjs` per-skill laws (replay) and definitions (engine), `engine.mjs` forward simulator, `lineup.mjs` lineups
-by name, many-seed summaries and the readable sample battle, `model.json` exported tables. The site's page is
-`/simulator`; it runs the engine in a Web Worker (`web/src/workers/simulator.worker.ts`). Node only (`sim/`): `load.mjs` reports -> battle objects,
-`replay.mjs` state tracker + predictions + chained replay, `fit.mjs`, `calibrate.mjs`, `forward.mjs`, `compare.mjs`,
-`cli.mjs`, `lineup.mjs` (lineup of a report), `model.mjs`, `fitted.json`.
+Files. `engine/` is the simulator itself and imports no Node module, so a page can bundle it later: `formulas.mjs`
+formulas and constants, `formations.mjs`, `skills.mjs` per-skill laws (replay) and definitions (engine), `engine.mjs`
+forward simulator, `lineup.mjs` lineups by name, many-seed summaries and a readable sample battle. The tools around
+it: `load.mjs` reports -> battle objects, `replay.mjs` state tracker + predictions + chained replay, `fit.mjs`,
+`calibrate.mjs`, `forward.mjs`, `compare.mjs`, `cli.mjs`, `lineup.mjs` (lineup of a report), `model.mjs`,
+`fitted.json` (fitted tables, engine scales, skill ids), `smoke.test.mjs`.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -82,7 +89,7 @@ about ±0.03 log-loss and ±4 points of coverage.
 Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
 (see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
 in the corpus has one (141 hand-written, 42 parsed from the description, 0 missing of 2,649 slots). Of the 239
-database skills 72 are parsed from the description only and 26 have none (the site names them when they are in a
+database skills 72 are parsed from the description only and 26 have none (`cli.mjs` names them when they are in a
 lineup): 慎思笃行, 裸衣血战, 古之恶来, 携民渡江, 虎踞江东, 兴王定霸, 弦无虛发, 膂力过人, 麻沸散, 顾盼生姿, 龙吟四海, 忠烈勇武,
 智令从计, 穷追不舍, 万夫莫当, 任人择势, 勇冠三军, 坚壁清野, 计逐穷寇, 来好息师, 谈笑诛心, 以战养战, 强袭, 临危勇烈, 曲辞谄媚, 猿臂善射.
 

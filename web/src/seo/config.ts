@@ -27,15 +27,6 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     index: true,
   },
   {
-    path: '/simulator',
-    title: '三国谋定天下演武战斗模拟｜演武参谋',
-    description:
-      '摆好双方的武将、战法和阵型，模拟三国谋定天下演武战斗，估算胜负概率、每名武将的伤害和剩余兵力。',
-    heading: '战斗模拟',
-    navLabel: '战斗模拟',
-    index: true,
-  },
-  {
     path: '/analytics',
     title: '三国谋定天下演武数据与武将战法排行｜演武参谋',
     description:

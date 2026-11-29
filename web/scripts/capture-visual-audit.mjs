@@ -16,7 +16,6 @@ const lineupModel = JSON.parse(
 
 const routes = [
   ['advisor', '/'],
-  ['simulator', '/simulator'],
   ['analytics', '/analytics'],
   ['contributors', '/contributors'],
   ['not-found', '/route-that-does-not-exist'],

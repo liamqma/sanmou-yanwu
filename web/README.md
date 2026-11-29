@@ -23,7 +23,6 @@ pnpm build       # Prerendered build in build/ for Cloudflare Pages
 | Route | Page |
 |---|---|
 | `/` | Draft advisor |
-| `/simulator` | Battle simulator (engine in `src/sim/`, runs in a Web Worker) |
 | `/analytics` | Anonymous choice statistics from telemetry |
 | `/contributors` | Contributor leaderboard (uploads closed, frozen) |
 

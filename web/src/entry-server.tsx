@@ -7,7 +7,6 @@ import createEmotionCache from './createEmotionCache';
 import Analytics from './pages/Analytics';
 import Contributors from './pages/Contributors';
 import NotFound from './pages/NotFound';
-import Simulator from './pages/Simulator';
 import type { RouteComponents } from './routeComponents';
 import { api } from './services/api';
 import {
@@ -32,7 +31,6 @@ const routeComponents: RouteComponents = {
   Analytics,
   Contributors,
   NotFound,
-  Simulator,
 };
 
 export const renderRoute = async (

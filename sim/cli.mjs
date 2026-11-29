@@ -6,12 +6,13 @@
 //   --summary [--seeds 200]                       match rates of the whole corpus against the criteria
 //   --a "<side>" [--af 阵型] --b "<side>" [--bf 阵型] [--seeds 200] [--seed 1] [--log]     two lineups by name
 //     side:  名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2; ...   (innate skill is automatic)
-import { loadAll, loadStatic, fmtEvent } from './load.mjs';
-import { loadModel } from './model.mjs';
+// Only the first three need the captured reports; lineups by name run on fitted.json and the game database.
+import { loadAll, loadDatabase, fmtEvent } from './load.mjs';
+import { loadModel, loadEngineModel } from './model.mjs';
 import { simulate, lineupFromBattle, engineData } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
-import { buildLineup, simulateMany, TROOP_NAME } from '../web/src/sim/lineup.mjs';
-import { FORMATIONS } from '../web/src/sim/engine.mjs';
+import { buildLineup, simulateMany, sampleBattle, TROOP_NAME } from './engine/lineup.mjs';
+import { FORMATIONS } from './engine/engine.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : d; };
@@ -58,11 +59,24 @@ function printResult(res, real = null) {
   if (res.notes.generic.length) console.log(`definition parsed from the description only (damage / heal / state clauses): ${res.notes.generic.join(', ')}`);
 }
 
+const outcome = (winner) => (winner === 'attacker' ? 'A wins' : winner === 'defensive' ? 'B wins' : 'draw');
+
+/** One sample battle of a report lineup in the report's event vocabulary (compare with `load.mjs --dump`). */
 function printLog(lineup, model, seed) {
   const r = simulate(lineup, { seed, constants: model.C, model, log: true });
   const b = { sides: lineup.sides.map((s) => ({ teamId: s.teamId })) };
-  console.log(`\n--- sample battle (seed ${seed}): ${r.winner === 'attacker' ? 'A wins' : r.winner === 'defensive' ? 'B wins' : 'draw'} after ${r.rounds} rounds ---`);
+  console.log(`\n--- sample battle (seed ${seed}): ${outcome(r.winner)} after ${r.rounds} rounds ---`);
   for (const e of r.log) console.log(fmtEvent(e, b));
+}
+
+/** One sample battle of a lineup typed by name, as readable lines. */
+function printSample(lineup, model, seed) {
+  const r = sampleBattle(lineup, { seed, constants: model.C, model, data: engineData(model) });
+  console.log(`\n--- sample battle (seed ${seed}): ${outcome(r.winner)} after ${r.rounds} rounds ---`);
+  for (const { round, lines } of r.log) {
+    console.log(round ? `round ${round}` : 'setup');
+    for (const line of lines) console.log(`  ${line.text}`);
+  }
 }
 
 /** Event-by-event replay of one report: dice from the report, amounts from the model; lists the largest deviations. */
@@ -93,12 +107,10 @@ async function printSummary(model, battles, seeds) {
 
 async function main() {
   const seeds = Number(arg('--seeds', 200)), seed = Number(arg('--seed', 1));
-  const model = loadModel();
-  const st = loadStatic();
-  const { battles } = loadAll(); // also fills the name -> report id tables used for lineups typed by name
-  if (has('--summary')) return printSummary(model, battles, seeds);
+  if (has('--summary')) return printSummary(loadModel(), loadAll().battles, seeds);
   if (has('--battle')) {
-    const b = battles.find((x) => x.id === arg('--battle'));
+    const model = loadModel();
+    const b = loadAll().battles.find((x) => x.id === arg('--battle'));
     if (!b) fail(`unknown battle id "${arg('--battle')}"`);
     const lineup = lineupFromBattle(b, model);
     console.log(`battle ${b.id} (${b.folder})${b.split === 'train' ? '' : `  [${b.split} battle]`}`);
@@ -108,7 +120,7 @@ async function main() {
     const real = { result: b.result, rounds: b.endRound, heroes: new Map(), side: b.sides.map((s) => s.heroes.reduce((a, h) => a + (tot(s, h)?.totalDamage ?? 0), 0)) };
     for (const s of b.sides) for (const h of s.heroes) real.heroes.set(`${s.teamId}_${h.heroId}`, { damage: tot(s, h)?.totalDamage ?? 0, healing: tot(s, h)?.totalHealing ?? 0, troops: h.endTroops });
     console.log(`same lineup as arguments (stats then come from the database, not from the report):\n   ${lineup.sides.map((s, i) => `--${i === 0 ? 'a' : 'b'} "${s.heroes.map((h) => `${h.dbName ?? h.name}@${TROOP_NAME[h.troopType] ?? '盾'}${h.red ? `*${h.red}` : ''}:${h.skills.slice(1).map((k) => k.name).join(',')}`).join('; ')}" --${i === 0 ? 'af' : 'bf'} ${FORMATIONS[s.formationId]?.name}`).join(' ')}`);
-    printResult(simulateMany(lineup, { seeds, seed, model, data: engineData(), constants: model.C }), real);
+    printResult(simulateMany(lineup, { seeds, seed, model, data: engineData(model), constants: model.C }), real);
     if (has('--log')) printLog(lineup, model, seed);
     return;
   }
@@ -117,13 +129,19 @@ async function main() {
     console.log('usage:\n  node cli.mjs --battle <battleID> [--seeds 200] [--log]\n  node cli.mjs --battle <battleID> --replay [--top 20]\n  node cli.mjs --summary [--seeds 200]\n  node cli.mjs --a "名字:战法,战法; ..." [--af 阵型] --b "..." [--bf 阵型] [--seeds 200] [--seed 1] [--log]\n  hero spec: 名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2   (innate skill is added automatically)');
     process.exit(a || bb ? 1 : 0);
   }
+  const model = loadEngineModel();
+  const data = engineData(model);
   let lineup;
   try {
-    lineup = buildLineup({ sides: [parseSide(a, arg('--af', '一字阵')), parseSide(bb, arg('--bf', '一字阵'))] }, st.db, { skillId: st.skillIdByName, heroId: (n) => st.heroIdByDbName(n).heroId });
+    lineup = buildLineup({ sides: [parseSide(a, arg('--af', '一字阵')), parseSide(bb, arg('--bf', '一字阵'))] }, loadDatabase(), { skillId: data.skillId });
   } catch (err) { fail(err.message); }
   printLineup(lineup);
-  printResult(simulateMany(lineup, { seeds, seed, model, data: engineData(), constants: model.C }));
-  if (has('--log')) printLog(lineup, model, seed);
+  printResult(simulateMany(lineup, { seeds, seed, model, data, constants: model.C }));
+  if (has('--log')) printSample(lineup, model, seed);
 }
 
-await main();
+try {
+  await main();
+} catch (err) {
+  fail(err.message);
+}

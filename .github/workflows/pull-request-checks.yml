@@ -53,10 +53,6 @@ jobs:
               web/*)
                 web=true
                 ;;
-              sim/*)
-                # web tests compare web/src/sim/model.json with sim/fitted.json
-                web=true
-                ;;
               data/*)
                 data=true
                 ;;

@@ -4,8 +4,8 @@
 // State tracking uses only what the game logged (property events carry absolute results; troop events carry
 // result troop counts). A prediction never reads the value it predicts.
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
-import * as F from '../web/src/sim/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, isFemale } from '../web/src/sim/skills.mjs';
+import * as F from './engine/formulas.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, isFemale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 

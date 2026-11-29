@@ -1,8 +1,8 @@
 // CHECK 2: forward simulation vs real reports. Seeded engine runs per reported lineup; distributions are compared
 // with the single real outcome of each battle, so with 128 reports this is a COARSE check (see STATUS.md).
-import { Battle } from '../web/src/sim/engine.mjs';
-import { coverage } from '../web/src/sim/skills.mjs';
-import { calibrate } from '../web/src/sim/lineup.mjs';
+import { Battle } from './engine/engine.mjs';
+import { coverage } from './engine/skills.mjs';
+import { calibrate } from './engine/lineup.mjs';
 import { simulate, lineupFromBattle, engineData } from './lineup.mjs';
 
 export { calibrate };
@@ -131,7 +131,7 @@ export function setupCheck(model, battles) {
       if (inRound) { if (e.tab === 1) { sys = e.name === 'DoTargetSkillTargetBuff' && e.f.skillId === -10000; if (!sys) break; continue; } if (!sys) break; }
       if (PE.test(e.name)) real.set(`${e.f.teamId}_${e.f.heroId}|${e.f.propertyId}`, e.f.resultPropertyValue / 10000);
     }
-    const bt = new Battle(lineupFromBattle(b, model), { seed: 1, constants: model.C, model, data: engineData() });
+    const bt = new Battle(lineupFromBattle(b, model), { seed: 1, constants: model.C, model, data: engineData(model) });
     bt.setup();
     for (const h of bt.heroes) {
       for (let p = 1; p <= 4; p++) { const r = real.get(`${h.key}|${p}`); if (r == null) continue; out.stats.n++; if (Math.abs(h.stat[p] - r) <= 1) out.stats.ok++; }

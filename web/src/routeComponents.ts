@@ -4,7 +4,6 @@ export interface RouteComponents {
   Analytics: ComponentType;
   Contributors: ComponentType;
   NotFound: ComponentType;
-  Simulator: ComponentType;
 }
 
 // Keep page-level code splitting in the browser. The build-time renderer
@@ -14,5 +13,4 @@ export const clientRouteComponents: RouteComponents = {
   Analytics: lazy(() => import('./pages/Analytics')),
   Contributors: lazy(() => import('./pages/Contributors')),
   NotFound: lazy(() => import('./pages/NotFound')),
-  Simulator: lazy(() => import('./pages/Simulator')),
 };

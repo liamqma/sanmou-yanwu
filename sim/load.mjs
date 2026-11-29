@@ -7,11 +7,32 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-// Captured reports live outside the repository (SGMDTX_RESEARCH overrides the location).
-export const RESEARCH_DIR = process.env.SGMDTX_RESEARCH ?? '/Users/lma2/atlassian/sgmdtx-research';
-export const REPORTS_DIR = path.join(RESEARCH_DIR, 'reports');
-export const CATALOG_PATH = path.join(RESEARCH_DIR, 'tools/direct-battle-import/catalog.json');
 export const DB_PATH = path.join(HERE, '..', 'web/public/game-data/database.json');
+
+let _research = null;
+/**
+ * The directory of captured reports. It lives outside the repository: $SGMDTX_RESEARCH, else a directory named
+ * `sgmdtx-research` next to this checkout or next to one of its parent directories (a git worktree sits deeper).
+ */
+export function researchDir() {
+  if (_research) return _research;
+  if (process.env.SGMDTX_RESEARCH) {
+    const dir = path.resolve(process.env.SGMDTX_RESEARCH);
+    if (!fs.existsSync(dir)) throw new Error(`SGMDTX_RESEARCH points to a missing directory: ${dir}`);
+    return (_research = dir);
+  }
+  for (let dir = path.resolve(HERE, '..'); path.dirname(dir) !== dir; dir = path.dirname(dir)) {
+    const candidate = path.join(path.dirname(dir), 'sgmdtx-research');
+    if (fs.existsSync(candidate)) return (_research = candidate);
+  }
+  throw new Error('captured reports not found: set SGMDTX_RESEARCH to the sgmdtx-research directory');
+}
+const reportsDir = () => path.join(researchDir(), 'reports');
+const catalogPath = () => path.join(researchDir(), 'tools/direct-battle-import/catalog.json');
+/** Whether the captured reports are there. Lineups typed by name are simulated without them. */
+export function hasReports() {
+  try { return fs.existsSync(reportsDir()); } catch { return false; }
+}
 // Other players' samples (knockout captures, no metadata.json) that were measured once as an untouched hold-out
 // and then merged: half train, half held-out ("others"). A sample folder not listed here is still fresh: every
 // battle of it is held out and reported as "new".
@@ -23,11 +44,17 @@ export const LOSS_EVENTS = new Set(['SoldierNumLossNormal', 'SoldierNumLossByHer
 
 const readJson = (p) => JSON.parse(p.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(p)).toString('utf8') : fs.readFileSync(p, 'utf8'));
 
+let _db = null;
+/** The game database of the repository (heroes, skills, bonds). */
+export function loadDatabase() {
+  return (_db ??= readJson(DB_PATH));
+}
+
 let _static = null;
 export function loadStatic() {
   if (_static) return _static;
-  const catalog = readJson(CATALOG_PATH);
-  const db = readJson(DB_PATH);
+  const catalog = readJson(catalogPath());
+  const db = loadDatabase();
   const heroName = (id) => catalog.heroes[id]?.name ?? `hero${id}`;
   const skillName = (id) => (id === -1 || id === 0 || id == null ? '普攻' : catalog.skills[id]?.name ?? `skill${id}`);
   const skillInfo = (id) => {
@@ -72,15 +99,15 @@ export function isHeldOut(battleId, mod = 5) {
 
 /** train | heldOut (own battles, 1 in 5) | others (merged samples of other players, 1 in 2) | new (fresh sample). */
 function splitOf(battleId, folder) {
-  if (fs.existsSync(path.join(REPORTS_DIR, folder, 'metadata.json'))) return isHeldOut(battleId) ? 'heldOut' : 'train';
+  if (fs.existsSync(path.join(reportsDir(), folder, 'metadata.json'))) return isHeldOut(battleId) ? 'heldOut' : 'train';
   if (!MERGED_SAMPLES.has(folder)) return 'new';
   return isHeldOut(battleId, 2) ? 'others' : 'train';
 }
 
 function listReportFiles() {
   const out = new Map(); // battleId -> {file, folder}
-  for (const folder of fs.readdirSync(REPORTS_DIR).sort()) {
-    const dir = path.join(REPORTS_DIR, folder, 'details');
+  for (const folder of fs.readdirSync(reportsDir()).sort()) {
+    const dir = path.join(reportsDir(), folder, 'details');
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).sort()) {
       const m = f.match(/^(\d+)\.json(\.gz)?$/);
@@ -94,7 +121,7 @@ const _metaCache = new Map();
 /** Lineup / result summaries by battle id: `metadata.json`, else the knockout capture's `raw/NNN.json` dumps (newest first). */
 function folderMeta(folder, ids = []) {
   if (!_metaCache.has(folder)) {
-    const dir = path.join(REPORTS_DIR, folder);
+    const dir = path.join(reportsDir(), folder);
     const p = path.join(dir, 'metadata.json');
     let meta = {};
     if (fs.existsSync(p)) meta = readJson(p);

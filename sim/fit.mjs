@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { loadAll, loadStatic, LOSS_EVENTS } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
-import * as F from '../web/src/sim/formulas.mjs';
+import * as F from './engine/formulas.mjs';
 import { FITTED_PATH } from './model.mjs';
 
 const DAMAGE_RULES_TYPE = (a) => (a.phys.length + a.physAll.length === 0) !== (a.mag.length + a.magAll.length === 0) || a.ruleTyped;
@@ -188,7 +188,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const props = fitProps();
   // the engine scales and the outcome calibration belong to calibrate.mjs; a replay refit keeps them
   const prev = fs.existsSync(FITTED_PATH) ? JSON.parse(fs.readFileSync(FITTED_PATH, 'utf8')) : {};
-  const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, engine: prev.engine, calibration: prev.calibration };
+  // skillIds: the report id of every database skill (identity only), so the engine can key the tables without the reports
+  const st = loadStatic();
+  const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, st.skillIdByName(name)]).filter(([, id]) => id != null));
+  const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds, engine: prev.engine, calibration: prev.calibration };
   fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
   const rows = Object.entries(skills).sort((a, b) => b[1].nEvents - a[1].nEvents);
   console.log(`fitted ${rows.length} (skill, buff) damage sources -> ${FITTED_PATH}`);
