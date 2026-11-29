@@ -32,7 +32,7 @@ test.describe('team builder', () => {
     await expect(placedHeroCards(page)).toHaveCount(9);
     await expect(page.locator('[data-testid^="team-slot-skill-"]')).toHaveCount(18);
     await expect(builder.getByText('自动分配')).toBeVisible();
-    await expect(builder.getByTestId('team-builder-team-1')).toContainText('胜率');
+    await expect(builder.getByTestId('team-builder-team-1')).toContainText('评分');
 
     const hero = await firstPlacedHero(page);
     const roster = page.getByRole('region', { name: '当前阵容' });

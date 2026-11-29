@@ -43,18 +43,18 @@ const softmax = (values: number[]): [number, number, number] => {
   return exponentials.map((value) => value / total) as [number, number, number];
 };
 
-/** Thousandths that add up to exactly 1: what the page shows and telemetry stores. */
 export const normalizePreferenceForDisplay = (
-  probabilities: [number, number, number]
+  probabilities: [number, number, number],
+  units = 1000
 ): [number, number, number] => {
-  const scaled = probabilities.map((probability) => probability * 1000);
-  const units = scaled.map(Math.floor);
+  const scaled = probabilities.map((probability) => probability * units);
+  const whole = scaled.map(Math.floor);
   const order = [0, 1, 2].sort(
-    (left, right) => scaled[right] - units[right] - (scaled[left] - units[left]) || left - right
+    (left, right) => scaled[right] - whole[right] - (scaled[left] - whole[left]) || left - right
   );
-  const remainder = 1000 - units.reduce((sum, value) => sum + value, 0);
-  for (let index = 0; index < remainder; index += 1) units[order[index % 3]] += 1;
-  return units.map((value) => value / 1000) as [number, number, number];
+  const remainder = units - whole.reduce((sum, value) => sum + value, 0);
+  for (let index = 0; index < remainder; index += 1) whole[order[index % 3]] += 1;
+  return whole.map((value) => value / units) as [number, number, number];
 };
 
 /** How likely players are to pick each offered set, from past choices. */

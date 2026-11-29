@@ -78,7 +78,7 @@ describe('TeamBuilder', () => {
     setup();
     expect(screen.getByRole('region', { name: '队伍编排' })).toBeVisible();
     const team = within(screen.getByTestId('team-builder-team-1'));
-    expect(team.getByText('胜率 60%')).toBeVisible();
+    expect(team.getByText('评分 60')).toBeVisible();
     expect(within(screen.getByTestId('team-builder-team-2')).getByText('空')).toBeVisible();
     expect(team.getByRole('button', { name: '队伍一刘备战法1：战法甲' })).toHaveTextContent('战法甲');
     expect(screen.getByText('自动分配')).toBeVisible();

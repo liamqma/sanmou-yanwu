@@ -98,7 +98,7 @@ export const getRoundShareTeamScoreLines = (team: ShareTeam): string[] =>
     ? ['空']
     : team.strength === null
       ? []
-      : [`胜率 ${Math.round(team.strength * 100)}%`];
+      : [`评分 ${Math.round(team.strength * 100)}`];
 
 /** Exported for deterministic layout tests without requiring a browser canvas. */
 export const getRoundShareImageLayout = (

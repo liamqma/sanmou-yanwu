@@ -62,7 +62,6 @@ const pointerSensors = [
   }),
 ];
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 /** Drag-and-drop context shared by the team builder and 当前阵容. */
 export const TeamBuilderDndProvider = ({ onMove, children }: PropsWithChildren<{ onMove: OnMove }>) => (
@@ -346,7 +345,7 @@ const TeamBuilder = ({
         )}
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-        拖动卡片或点格子调整。胜率是对常见队伍的平均预测。
+        拖动卡片或点格子调整。评分是模型估计的队伍强度，满分 100，淘汰赛队伍平均约 50。
       </Typography>
       {error && (
         <Alert
@@ -404,7 +403,7 @@ const TeamBuilder = ({
                       variant="caption"
                       sx={{ fontWeight: 700, color: 'primary.dark', fontVariantNumeric: 'tabular-nums' }}
                     >
-                      胜率 {percent(strength)}
+                      评分 {Math.round(strength * 100)}
                     </Typography>
                   )
                 )}

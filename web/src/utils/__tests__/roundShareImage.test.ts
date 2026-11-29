@@ -32,7 +32,7 @@ describe('getRoundShareImageLayout', () => {
 
   test('labels each team with its predicted win rate', () => {
     const slots = [{ hero: '刘备', skills: [null, null] as [null, null] }];
-    expect(getRoundShareTeamScoreLines({ slots, strength: 0.62 })).toEqual(['胜率 62%']);
+    expect(getRoundShareTeamScoreLines({ slots, strength: 0.62 })).toEqual(['评分 62']);
     expect(getRoundShareTeamScoreLines({ slots, strength: null })).toEqual([]);
     expect(getRoundShareTeamScoreLines({ slots: [], strength: null })).toEqual(['空']);
   });

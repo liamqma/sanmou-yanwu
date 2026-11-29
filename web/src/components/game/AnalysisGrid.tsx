@@ -8,6 +8,7 @@ import StarIcon from '@mui/icons-material/Star';
 import type { UnknownCards } from '../../services/lineupProtocol';
 import type { CurrentRoundInputs, OptionAnalysis, RoundType, SetName } from '../../types/game';
 import type { PreferencePrediction } from '../../types/telemetryData';
+import { normalizePreferenceForDisplay } from '../../services/preferenceModel';
 import { brandFont } from '../../theme/theme';
 import CardSearch from '../common/CardSearch';
 import GameCardArt from '../common/GameCardArt';
@@ -34,7 +35,21 @@ interface AnalysisGridProps {
 
 const SET_NAMES: SetName[] = ['set1', 'set2', 'set3'];
 const TEAM_NAMES = ['队伍一', '队伍二', '队伍三'];
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
+const teamScore = (strength: number | null): string =>
+  strength === null ? '—' : String(Math.round(strength * 100));
+const pill = {
+  display: 'inline-flex',
+  gap: 0.5,
+  px: 1,
+  borderRadius: '999px',
+  bgcolor: 'action.hover',
+  color: 'text.secondary',
+  fontSize: 12,
+  lineHeight: '22px',
+  whiteSpace: 'nowrap',
+  fontVariantNumeric: 'tabular-nums',
+  '& b': { color: 'text.primary', fontWeight: 700 },
+} as const;
 /** A gap below this rounds to 0.0 and is shown as a tie with the best set. */
 const TIE = 0.05;
 
@@ -74,6 +89,7 @@ const AnalysisGrid = ({
   const unknownItems = new Set(isHero ? unknown?.heroes : unknown?.skills);
   const items = SET_NAMES.map((name) => sets[name] || []);
   const offered = items.flat();
+  const playerShares = preference && normalizePreferenceForDisplay(preference.probabilities, 100);
   const firstOpen = items.findIndex((set) => set.length < itemsPerSet);
   const target =
     preferred !== null && items[preferred].length < itemsPerSet ? preferred : firstOpen;
@@ -97,7 +113,7 @@ const AnalysisGrid = ({
           <Box key={TEAM_NAMES[t]}>
             <Typography variant="caption" component="div" color="text.secondary" sx={{ fontWeight: 700 }}>
               {TEAM_NAMES[t]}
-              {team.strength !== null && ` · 胜率 ${percent(team.strength)}`}
+              {team.strength !== null && ` · 评分 ${teamScore(team.strength)}`}
             </Typography>
             <Typography variant="caption" component="div" sx={{ '& strong': { color: 'error.dark' } }}>
               {team.heroes.every((hero) => !hero)
@@ -258,32 +274,16 @@ const AnalysisGrid = ({
                   </>
                 )}
               </Typography>
-              <Typography
-                variant="caption"
-                component="p"
-                color="text.secondary"
-                data-testid={`option-strengths-${index}`}
-                sx={{ mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
-              >
-                选后三队胜率{' '}
-                <Box component="span" sx={{ color: 'text.primary', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                  {option.teams
-                    .map((team) => (team.strength === null ? '—' : percent(team.strength)))
-                    .join(' / ')}
+              <Box sx={{ mt: 0.75, display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: { sm: 'center' } }}>
+                <Box component="span" data-testid={`option-strengths-${index}`} sx={pill}>
+                  评分 <b>{option.teams.map((team) => teamScore(team.strength)).join(' · ')}</b>
                 </Box>
-              </Typography>
-              {preference && (
-                <Typography
-                  variant="caption"
-                  component="p"
-                  color="text.secondary"
-                  data-testid={`option-preference-${index}`}
-                  sx={{ mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
-                >
-                  玩家选择概率 {(preference.probabilities[index] * 100).toFixed(1)}%
-                  <Box component="span" sx={{ whiteSpace: 'nowrap' }}>（仅供参考）</Box>
-                </Typography>
-              )}
+                {playerShares && (
+                  <Box component="span" data-testid={`option-preference-${index}`} sx={pill}>
+                    玩家选择 <b>{Math.round(playerShares[index] * 100)}%</b>
+                  </Box>
+                )}
+              </Box>
             </>
           )}
         </Box>
@@ -393,6 +393,18 @@ const AnalysisGrid = ({
       >
         {SET_NAMES.map((_, index) => renderSet(index))}
       </Box>
+      {analysis && analysis.length > 0 && (
+        <Typography
+          variant="caption"
+          component="p"
+          color="text.secondary"
+          data-testid="option-legend"
+          sx={{ mt: 1 }}
+        >
+          评分：模型估计的队伍强度，满分 100，淘汰赛队伍平均约 50。
+          {preference && '玩家选择：其他玩家选这一组的估计比例，仅供参考。'}
+        </Typography>
+      )}
     </Box>
   );
 };

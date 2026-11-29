@@ -41,7 +41,7 @@ describe('AnalysisGrid', () => {
     expect(screen.getByTestId('option-score-1')).toHaveTextContent('比最优低1.3');
     // A gap that rounds to 0.0 is a tie.
     expect(screen.getByTestId('option-score-2')).toHaveTextContent('最优');
-    expect(screen.getByTestId('option-strengths-0')).toHaveTextContent('选后三队胜率 51% / 25% / —');
+    expect(screen.getByTestId('option-strengths-0')).toHaveTextContent('评分 51 · 25 · —');
   });
 
   test('shows how likely players are to pick each set without moving the recommendation', () => {
@@ -57,9 +57,9 @@ describe('AnalysisGrid', () => {
       />
     );
 
-    expect(screen.getByTestId('option-preference-0')).toHaveTextContent('玩家选择概率 20.1%（仅供参考）');
-    expect(screen.getByTestId('option-preference-1')).toHaveTextContent('玩家选择概率 70.0%（仅供参考）');
-    expect(screen.getByTestId('option-preference-2')).toHaveTextContent('玩家选择概率 9.9%（仅供参考）');
+    expect(screen.getByTestId('option-preference-0')).toHaveTextContent('玩家选择 20%');
+    expect(screen.getByTestId('option-preference-1')).toHaveTextContent('玩家选择 70%');
+    expect(screen.getByTestId('option-preference-2')).toHaveTextContent('玩家选择 10%');
     // Players favour the second set; the model's verdict is untouched.
     const cards = screen.getAllByTestId('analysis-set-card');
     expect(cards[0]).toHaveAttribute('data-ai-recommended', 'true');
@@ -95,7 +95,7 @@ describe('AnalysisGrid', () => {
     );
 
     const lineup = within(screen.getAllByTestId('option-lineup')[0]);
-    expect(lineup.getByText('队伍一 · 胜率 51%')).toBeInTheDocument();
+    expect(lineup.getByText('队伍一 · 评分 51')).toBeInTheDocument();
     expect(lineup.getByText('A').tagName).toBe('STRONG');
     // Only the offered cards are bold, not what the model moves around them.
     expect(lineup.getByText('战法乙').tagName).not.toBe('STRONG');

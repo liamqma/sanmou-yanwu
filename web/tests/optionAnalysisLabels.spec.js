@@ -45,10 +45,10 @@ test.describe('选项分析', () => {
     for (const i of [0, 1, 2]) {
       await expect(page.getByTestId(`option-score-${i}`)).toHaveText(/^(最优|比最优低\d+\.\d)$/);
       await expect(page.getByTestId(`option-strengths-${i}`)).toHaveText(
-        /^选后三队胜率 (\d+%|—) \/ (\d+%|—) \/ (\d+%|—)$/
+        /^评分 (\d+|—) · (\d+|—) · (\d+|—)$/
       );
       await expect(page.getByTestId(`option-preference-${i}`)).toHaveText(
-        /^玩家选择概率 \d+\.\d%（仅供参考）$/
+        /^玩家选择 \d+%$/
       );
       // The lineup after the pick fields the offered heroes, in bold.
       const lineup = cards.nth(i).getByTestId('option-lineup');
