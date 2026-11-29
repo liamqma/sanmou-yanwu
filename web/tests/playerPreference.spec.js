@@ -45,9 +45,8 @@ test('player-choice probabilities are shown for reference and never move the rec
   const recommendedIndex = () =>
     cards.evaluateAll((nodes) => nodes.findIndex((node) => node.dataset.aiRecommended === 'true'));
   // Players with no favourite split evenly.
-  await expect(page.getByTestId('option-preference-0')).toHaveText('玩家选择概率 33.4%（仅供参考）', {
-    timeout: 30000,
-  });
+  await expect(page.getByTestId('option-preference-0')).toHaveText('玩家选择 34%', { timeout: 30000 });
+  await expect(page.getByTestId('option-legend')).toContainText('仅供参考');
   const recommended = await recommendedIndex();
   expect(recommended).toBeGreaterThanOrEqual(0);
 
@@ -58,11 +57,13 @@ test('player-choice probabilities are shown for reference and never move the rec
 
   const probabilities = [0.045, 0.045, 0.045];
   probabilities[preferred] = 0.91;
+  const shown = [4, 4, 4];
+  shown[preferred] = 91;
+  shown[preferred === 0 ? 1 : 0] = 5;
   for (const index of [0, 1, 2]) {
-    await expect(page.getByTestId(`option-preference-${index}`)).toHaveText(
-      `玩家选择概率 ${(probabilities[index] * 100).toFixed(1)}%（仅供参考）`,
-      { timeout: 30000 }
-    );
+    await expect(page.getByTestId(`option-preference-${index}`)).toHaveText(`玩家选择 ${shown[index]}%`, {
+      timeout: 30000,
+    });
   }
   expect(await recommendedIndex()).toBe(recommended);
   await expect(cards.nth(recommended).getByText('推荐', { exact: true })).toBeVisible();
