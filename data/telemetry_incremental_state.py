@@ -34,11 +34,13 @@ from build_telemetry_data import (
     ROUND_TYPES,
     TWO_ITEM_HERO_ROUNDS,
     InvalidTelemetryError,
+    LINEUP_SCORE_SOURCE,
     _MODEL_VERSION_RE,
     _PREFERENCE_MODEL_VERSION_RE,
     _is_int,
     _is_short_string,
     _minimum_preference_feature_support,
+    _preference_feature_id,
     _preference_feature_parts,
     _preference_features,
     _preference_quality_gate_passes,
@@ -58,6 +60,11 @@ FTRL_BETA = 1.0
 FTRL_L1 = 0.0
 FTRL_L2 = PREFERENCE_L2
 ONLINE_SCORE_FEATURE_LIMIT = 10.0
+# Model formats from 9 on score a whole lineup. On the same offers its score
+# gaps are about a third of the gaps of the roster-strength score the model
+# was first trained on.
+LINEUP_MODEL_FORMAT = 9
+LINEUP_SCORE_SCALE = 3.0
 SESSION_HLL_PRECISION = 10
 SESSION_HLL_REGISTER_COUNT = 1 << SESSION_HLL_PRECISION
 CALIBRATION_BIN_COUNT = 10
@@ -644,18 +651,34 @@ def estimated_session_count(state: Mapping[str, Any]) -> int:
     return max(0, int(round(estimate)))
 
 
+def _scores_lineups(event: Mapping[str, Any]) -> bool:
+    model_format = int(str(event["model_version"]).split(":", 1)[0])
+    return model_format >= LINEUP_MODEL_FORMAT
+
+
 def _online_preference_features(
     event: Mapping[str, Any],
     option_index: int,
 ) -> dict[str, float]:
     features = _preference_features(event, option_index)
+    lineup = _scores_lineups(event)
     for feature_id, value in list(features.items()):
         parts = _preference_feature_parts(feature_id)
         if parts and parts[0] in {"score", "round_score"}:
-            features[feature_id] = max(
+            if lineup:
+                value *= LINEUP_SCORE_SCALE
+            value = max(
                 -ONLINE_SCORE_FEATURE_LIMIT,
                 min(ONLINE_SCORE_FEATURE_LIMIT, value),
             )
+            features[feature_id] = value
+            if lineup:
+                # Weights of their own, learned on top of the shared ones.
+                features[
+                    _preference_feature_id(
+                        parts[0], LINEUP_SCORE_SOURCE, *parts[1:]
+                    )
+                ] = value
     return features
 
 
@@ -951,6 +974,8 @@ def _fold_event(
         for index, score in enumerate(paired_scores)
         if index != recommended_index
     )
+    if _scores_lineups(event):
+        margin *= LINEUP_SCORE_SCALE
     margin_counts = state["analytics"]["score_margins"][
         _score_margin_bucket(max(0.0, margin))
     ]

@@ -54,6 +54,7 @@ MIN_HOLDOUT_EVENTS = 36
 MIN_FEATURE_SUPPORT = 10
 MAX_PREFERENCE_FEATURES = 5_000
 PREFERENCE_FEATURE_SCHEMA_VERSION = 1
+LINEUP_SCORE_SOURCE = "lineup"
 PREFERENCE_MODEL_FAMILY = "conditional-choice-logit"
 PREFERENCE_L2 = 0.05
 PREFERENCE_ITERATIONS = 200
@@ -1363,14 +1364,19 @@ def _preference_feature_parts(
     if _preference_feature_id(*parts) != feature_id:
         return None
     kind = parts[0]
-    if parts == ["score"]:
+    if kind in {"score", "round_score"} and parts[1:2] == [LINEUP_SCORE_SOURCE]:
+        # The same shapes as below, for the weights lineup scores have of their own.
+        shared = [kind, *parts[2:]]
+    else:
+        shared = parts
+    if shared == ["score"]:
         return parts
     if (
         kind == "round_score"
-        and len(parts) == 2
-        and _is_int(parts[1])
-        and parts[1] in ROUND_TYPES
-        and parts[1] <= maximum_round_number
+        and len(shared) == 2
+        and _is_int(shared[1])
+        and shared[1] in ROUND_TYPES
+        and shared[1] <= maximum_round_number
     ):
         return parts
     if (
