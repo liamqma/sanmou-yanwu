@@ -30,19 +30,24 @@ const Simulator = () => {
   const [progress, setProgress] = useState(0);
   const [output, setOutput] = useState<SimOutput | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const restored = useRef(false);
+  const [restored, setRestored] = useState(false);
   const resultRef = useRef<HTMLHeadingElement>(null);
 
-  // The stored draft is read after mount so the prerendered page and the first client render agree.
+  // The stored draft is read after mount so the prerendered page and the first client render agree;
+  // saving starts on the render after that, so the empty first form never replaces the draft.
   useEffect(() => {
     const stored = loadForm();
     if (stored) setForm(stored);
     setTeams(storedTeams());
-    restored.current = true;
+    setRestored(true);
   }, []);
   useEffect(() => {
-    if (restored.current) saveForm(form);
-  }, [form]);
+    if (restored) saveForm(form);
+  }, [form, restored]);
+  // Move focus to the result once it is on the page, so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (output) resultRef.current?.focus();
+  }, [output]);
 
   const update = (next: SimulatorForm) => {
     setForm(next);
@@ -58,10 +63,7 @@ const Simulator = () => {
     setProgress(0);
     setFailure(null);
     runSimulation(toSpec(form), setProgress)
-      .then((result) => {
-        setOutput(result);
-        window.requestAnimationFrame(() => resultRef.current?.focus());
-      })
+      .then(setOutput)
       .catch((error: Error) => setFailure(error.message))
       .finally(() => setRunning(false));
   };

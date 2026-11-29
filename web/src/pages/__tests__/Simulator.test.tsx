@@ -48,7 +48,7 @@ describe('Simulator', () => {
     expect(within(screen.getByRole('region', { name: '对方' })).getByLabelText('阵型')).toHaveTextContent('箕形阵');
     fireEvent.click(screen.getByRole('button', { name: '开始模拟' }));
 
-    expect(await screen.findByRole('heading', { level: 2, name: '模拟结果' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: '模拟结果' })).toHaveFocus();
     expect(vi.mocked(runSimulation).mock.calls[0][0].sides[0].heroes[0]).toMatchObject({ name: '姜维', slot: 1, skills: ['胜敌益强', '惩前毖后'] });
     expect(screen.getByRole('img', { name: '我方胜 80%，平局 4%，对方胜 16%' })).toBeInTheDocument();
     const mine = within(screen.getByRole('table', { name: '我方武将' }));
@@ -62,6 +62,15 @@ describe('Simulator', () => {
     fireEvent.click(screen.getByRole('button', { name: '展开一场示例战斗' }));
     expect(screen.getByRole('heading', { level: 3, name: '第 1 回合' })).toBeVisible();
     await waitFor(() => expect(JSON.parse(localStorage.getItem(SIMULATOR_STORAGE_KEY) ?? '{}').form).toEqual(exampleForm()));
+  });
+
+  test('restores the stored draft without replacing it by the empty first form', async () => {
+    const stored = JSON.stringify({ version: 1, form: exampleForm() });
+    localStorage.setItem(SIMULATOR_STORAGE_KEY, stored);
+    renderPage();
+    await waitFor(() => expect(slot('我方一号位').getByLabelText('武将')).toHaveValue('姜维'));
+    expect(localStorage.getItem(SIMULATOR_STORAGE_KEY)).toBe(stored);
+    expect(screen.getByRole('button', { name: '开始模拟' })).toBeEnabled();
   });
 
   test('shows a failure and clears the result when the lineup changes', async () => {
