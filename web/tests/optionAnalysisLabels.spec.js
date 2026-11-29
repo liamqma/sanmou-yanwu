@@ -41,14 +41,12 @@ test.describe('选项分析', () => {
     await expect(recommended.locator('[data-testid^="option-score-"]')).toHaveText('最优');
     for (const i of [0, 1, 2]) {
       await expect(page.getByTestId(`option-score-${i}`)).toHaveText(/^(最优|比最优低\d+\.\d)$/);
-      await expect(page.getByTestId(`option-strengths-${i}`)).toHaveText(
-        /^评分 (\d+|—) · (\d+|—) · (\d+|—)$/
-      );
       await expect(page.getByTestId(`option-preference-${i}`)).toHaveText(
         /^玩家选择 \d+%$/
       );
       const lineup = cards.nth(i).getByTestId('option-lineup');
       await expect(lineup).toContainText('队伍一');
+      await expect(lineup.getByTestId('option-team-score').first()).toHaveText(/^评分 \d+$/);
       const offered = candidates.slice(3 * i, 3 * i + 3);
       const bold = await lineup.locator('strong').allTextContents();
       expect(bold.length).toBeGreaterThan(0);

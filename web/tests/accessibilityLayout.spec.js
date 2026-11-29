@@ -353,7 +353,6 @@ test.describe('Accessibility and responsive layout', () => {
 
     for (const set of [0, 1, 2]) {
       await expect(page.getByTestId(`option-score-${set}`)).toBeVisible();
-      await expect(page.getByTestId(`option-strengths-${set}`)).toBeVisible();
     }
 
     const cards = page.getByTestId('analysis-set-card');

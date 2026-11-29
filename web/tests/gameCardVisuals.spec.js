@@ -189,7 +189,7 @@ test.describe('local game-card presentation', () => {
       page.locator('[data-testid="analysis-set-card"] [data-testid^="game-card-hero-"]').evaluateAll(
         (cards) => cards.map((card) => card.getAttribute('data-testid'))
       );
-    const strengths = () => page.locator('[data-testid^="option-strengths-"]').allTextContents();
+    const strengths = () => page.getByTestId('option-team-score').allTextContents();
     const offeredBefore = await offered();
     const strengthsBefore = await strengths();
     expect(offeredBefore).toHaveLength(6);
