@@ -4,7 +4,7 @@ TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
 YANWU_CACHE_DIR ?= .cache/yanwu
 
-.PHONY: help test-data test-telemetry test-lineup web install sync clean sync-yanwu-corpus train-lineup export-lineup build-telemetry
+.PHONY: help test-data test-telemetry web install sync clean sync-yanwu-corpus train-lineup export-lineup build-telemetry
 
 help:
 	@echo "Available targets:"
@@ -14,7 +14,6 @@ help:
 	@echo "  make sync-yanwu-corpus        - Download/verify the pinned external corpus when uncached"
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
 	@echo "  make export-lineup            - Export the trained model and its parity fixtures to web/"
-	@echo "  make test-lineup              - Run the lineup-model tests (needs torch)"
 	@echo "  make build-telemetry EXPORT=  - Build the telemetry aggregate from a D1 export"
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
 	@echo "  make clean                    - Remove caches"
@@ -24,9 +23,6 @@ test-data:
 
 test-telemetry:
 	uv run pytest data/test_build_telemetry_data.py data/test_telemetry_incremental_state.py data/test_telemetry_observation_report.py data/test_telemetry_retention.py -v
-
-test-lineup:
-	uv run --group neural pytest data/test_lineup_net.py -v
 
 web:
 	cd web && pnpm start

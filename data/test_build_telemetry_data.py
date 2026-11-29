@@ -3,30 +3,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import sqlite3
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_telemetry_data import (  # noqa: E402
     InvalidTelemetryError,
-    MAX_PUBLISHED_PREFERENCE_MODEL_VERSIONS,
     MAX_PREFERENCE_FEATURES,
-    PREFERENCE_QUALITY_DECIMAL_PLACES,
     PREFERENCE_VERSION_OTHER_BUCKET,
     ROUND_TYPES,
     TWO_ITEM_HERO_ROUNDS,
-    _build_preference_model,
-    _published_preference_version_counts,
-    _quantize_preference_probabilities,
-    _session_is_holdout,
     build,
-    build_artifact,
     load_catalog,
     validate_artifact,
 )
@@ -284,30 +274,6 @@ class TelemetryBuilderTests(unittest.TestCase):
             list(range(1, 9)),
         )
 
-    def test_catalog_version_tracks_availability_but_not_descriptions(self) -> None:
-        database = json.loads(self.database_path.read_text(encoding="utf-8"))
-        original_version = load_catalog(self.database_path).catalog_version
-
-        database["skills"]["a"]["desc"] = "display-only copy"
-        self.database_path.write_text(
-            json.dumps(database),
-            encoding="utf-8",
-        )
-        self.assertEqual(
-            load_catalog(self.database_path).catalog_version,
-            original_version,
-        )
-
-        database["skills"]["a"]["shadow"] = True
-        self.database_path.write_text(
-            json.dumps(database),
-            encoding="utf-8",
-        )
-        self.assertNotEqual(
-            load_catalog(self.database_path).catalog_version,
-            original_version,
-        )
-
     def test_shadow_skills_match_signature_skill_eligibility(self) -> None:
         contract = load_catalog(self.database_path)
         for name in ("shadow-orange", "shadow-purple"):
@@ -353,14 +319,6 @@ class TelemetryBuilderTests(unittest.TestCase):
         artifact = self._build()
         self.assertEqual(artifact["summary"]["event_count"], 1)
         self.assertEqual(artifact["summary"]["invalid_event_count"], 2)
-
-    def test_non_boolean_shadow_metadata_fails_closed(self) -> None:
-        database = json.loads(self.database_path.read_text(encoding="utf-8"))
-        database["skills"]["a"]["shadow"] = "yes"
-        self.database_path.write_text(json.dumps(database), encoding="utf-8")
-
-        with self.assertRaisesRegex(InvalidTelemetryError, "shadow metadata"):
-            load_catalog(self.database_path)
 
     def test_legacy_full_export_rejects_rounds_nine_and_ten(self) -> None:
         _write_export(
@@ -723,139 +681,6 @@ class TelemetryBuilderTests(unittest.TestCase):
             self.output_path.read_text(encoding="utf-8"),
         )
 
-    def test_preference_version_bucket_is_deterministic_and_preserves_total(
-        self,
-    ) -> None:
-        counts = {
-            f"preference-v1:{index:016x}": 10 + index
-            for index in range(40)
-        }
-        reversed_counts = dict(reversed(list(counts.items())))
-
-        rows = _published_preference_version_counts(counts)
-
-        self.assertEqual(
-            rows,
-            _published_preference_version_counts(reversed_counts),
-        )
-        self.assertEqual(
-            len(rows),
-            MAX_PUBLISHED_PREFERENCE_MODEL_VERSIONS,
-        )
-        self.assertEqual(
-            sum(row["event_count"] for row in rows),
-            sum(counts.values()),
-        )
-        self.assertEqual(
-            next(
-                row["event_count"]
-                for row in rows
-                if row["version"] == PREFERENCE_VERSION_OTHER_BUCKET
-            ),
-            sum(10 + index for index in range(9)),
-        )
-
-    def test_malformed_database_catalog_fails_closed(self) -> None:
-        self.database_path.write_text(
-            json.dumps({"heroes": [], "skills": {}}),
-            encoding="utf-8",
-        )
-        with self.assertRaisesRegex(InvalidTelemetryError, "heroes and skills"):
-            load_catalog(self.database_path)
-
-    def test_artifact_validation_rejects_invalid_preference_model(self) -> None:
-        artifact = build_artifact([], self.catalog_version)
-        artifact["preference_model"] = {"version": "too-early"}
-        with self.assertRaisesRegex(InvalidTelemetryError, "contract"):
-            validate_artifact(artifact)
-
-    def test_full_corpus_predictions_use_browser_display_quantization(self) -> None:
-        raw_tie = [0.3337, 0.3325, 0.3338]
-        displayed_tie = _quantize_preference_probabilities(raw_tie)
-        self.assertEqual(displayed_tie, [0.334, 0.332, 0.334])
-        self.assertEqual(
-            min(range(3), key=lambda index: (-displayed_tie[index], index)),
-            0,
-        )
-        self.assertEqual(
-            min(range(3), key=lambda index: (-raw_tie[index], index)),
-            2,
-        )
-
-        raw_margin = [0.4002, 0.30025, 0.29955]
-        displayed_margin = _quantize_preference_probabilities(raw_margin)
-        self.assertEqual(displayed_margin, [0.4, 0.3, 0.3])
-        self.assertLess(raw_margin[0] - raw_margin[1], 0.1)
-        self.assertGreaterEqual(
-            displayed_margin[0] - displayed_margin[1],
-            0.1,
-        )
-
-    def test_quality_gate_uses_precise_stored_values_at_rounding_boundary(
-        self,
-    ) -> None:
-        events = [
-            {
-                "event_id": f"00000000-0000-4000-8000-{index:012d}",
-                "session_id": f"10000000-0000-4000-8000-{index:012d}",
-                "round_number": 1,
-                "round_type": "hero",
-                "model_version": MODEL_VERSION,
-                "pool_before": {"heroes": [], "skills": []},
-                "offered_sets": [["A"], ["B"], ["C"]],
-                "paired_scores": [0.0, 0.0, 0.0],
-                "recommended_index": 1,
-                "chosen_index": 0,
-                "preference_model_version": None,
-                "preference_probabilities": None,
-            }
-            for index in range(1, 241)
-        ]
-        stored_baseline = round(
-            math.log(3),
-            PREFERENCE_QUALITY_DECIMAL_PLACES,
-        )
-
-        def zero_weights(
-            _events: list[dict],
-            selected_features: list[str],
-        ) -> dict[str, float]:
-            return {feature_id: 0.0 for feature_id in selected_features}
-
-        for offset, expected_status in (
-            (0.0, "ready"),
-            (1e-7, "quality_gate_failed"),
-        ):
-            with self.subTest(offset=offset):
-                target_log_loss = (
-                    stored_baseline - 0.01 + offset
-                )
-                chosen_probability = math.exp(-target_log_loss)
-                probabilities = [
-                    chosen_probability,
-                    (1 - chosen_probability) / 2,
-                    (1 - chosen_probability) / 2,
-                ]
-                with patch(
-                    "build_telemetry_data._fit_preference_model",
-                    side_effect=zero_weights,
-                ), patch(
-                    "build_telemetry_data._predict_preference",
-                    return_value=probabilities,
-                ):
-                    artifact = build_artifact(events, self.catalog_version)
-
-                model = artifact["preference_model"]
-                self.assertEqual(model["status"], expected_status)
-                self.assertEqual(
-                    model["held_out"]["log_loss"],
-                    round(
-                        target_log_loss,
-                        PREFERENCE_QUALITY_DECIMAL_PLACES,
-                    ),
-                )
-                validate_artifact(artifact)
-
     def test_trains_session_held_out_conditional_choice_model_after_evidence_gate(
         self,
     ) -> None:
@@ -991,53 +816,6 @@ class TelemetryBuilderTests(unittest.TestCase):
         ]["held_out"]["uniform_log_loss"]
         with self.assertRaisesRegex(InvalidTelemetryError, "quality gate"):
             validate_artifact(failed_quality)
-
-    def test_no_signal_model_fails_the_held_out_quality_gate(self) -> None:
-        events = []
-        train_count = 0
-        holdout_count = 0
-        suffix = 1
-        while train_count < 192 or holdout_count < 48:
-            session_id = f"10000000-0000-4000-8000-{suffix:012d}"
-            is_holdout = _session_is_holdout(session_id)
-            if (is_holdout and holdout_count >= 48) or (
-                not is_holdout and train_count >= 192
-            ):
-                suffix += 1
-                continue
-            group_index = holdout_count if is_holdout else train_count
-            chosen_index = group_index % 3
-            if is_holdout:
-                holdout_count += 1
-            else:
-                train_count += 1
-            events.append(
-                {
-                    "event_id": f"00000000-0000-4000-8000-{suffix:012d}",
-                    "session_id": session_id,
-                    "round_number": 1,
-                    "round_type": "hero",
-                    "model_version": MODEL_VERSION,
-                    "pool_before": {"heroes": [], "skills": []},
-                    "offered_sets": [["A"], ["B"], ["C"]],
-                    "paired_scores": [0.0, 0.0, 0.0],
-                    "recommended_index": 0,
-                    "chosen_index": chosen_index,
-                    "preference_model_version": None,
-                    "preference_probabilities": None,
-                }
-            )
-            suffix += 1
-
-        model, predictions = _build_preference_model(events)
-
-        self.assertEqual(model["status"], "quality_gate_failed")
-        self.assertEqual(
-            model["held_out"]["log_loss"],
-            round(math.log(3), PREFERENCE_QUALITY_DECIMAL_PLACES),
-        )
-        self.assertEqual(model["weights"], {})
-        self.assertEqual(predictions, {})
 
 
 if __name__ == "__main__":

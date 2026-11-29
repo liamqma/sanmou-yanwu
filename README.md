@@ -19,7 +19,7 @@ the browser to build teams and recommend heroes and skills.
 | `make sync-yanwu-corpus` | Download and verify the pinned Yanwu corpus into `.cache/yanwu/`. |
 | `make build-telemetry EXPORT=<sql>` | Update telemetry from a D1 export. |
 | `make web` | Start the dev server on http://localhost:3000. |
-| `make test-data`, `make test-telemetry`, `make test-lineup` | Python tests. |
+| `make test-data`, `make test-telemetry` | Python tests. |
 
 ## Recommendation pipeline
 
