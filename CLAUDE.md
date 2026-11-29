@@ -1,7 +1,1 @@
 @AGENTS.md
-
-@README.md
-
-@GAME_RULE.md
-
-@DEVELOPMENT.md

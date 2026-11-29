@@ -245,3 +245,28 @@ Still over-confident: predictions of about 82% came true 62% of the time on trai
 5. Definitions for the 26 database skills that have none (no report carries them, so they can only follow the text).
 6. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add
    the folder to `MERGED_SAMPLES` and refit.
+
+## Facts that lived only in code comments
+
+- Nothing leaks from outcomes: every constant and table is fitted on the train split, a replay prediction never reads
+  the value it predicts, and lineups, base stats and id tables are built from setup data alone.
+- The report catalogue and the database disagree on some heroes: the database keeps two versions of some (孙坚 and
+  孙坚2) and drops 夫人 (祝融夫人 is 祝融). A hero's version is identified by the innate skill it carries; the name is a
+  fallback. The catalogue lists several ids per skill name, the fitted tables are keyed by the id the reports use, and
+  `fitted.json` stores that id for every database skill so the engine runs without the reports.
+- `fitted.json` has two writers. `fit.mjs` writes the replay tables and carries over the engine and calibration blocks,
+  which belong to `calibrate.mjs`. `fit.mjs` keeps the description's value when the fit agrees within 3% and treats a
+  larger gap as a gap in the formula. `tune.mjs` fits the global constants only on normal attacks and on skills whose
+  coefficient comes straight from the description.
+- `engine/` imports no Node module and takes the database and fitted tables as arguments, so a page could bundle it.
+  Its event log uses the report's event names and fields.
+- Two assumptions sit in constants: the front row is grid cells 2, 5 and 8 (confirmed from formation events), and a
+  hero with no logged stats gets the database stats with all allocation points on its top stat (136 of 183 observed
+  player-hero pairs do that).
+- Hypotheses in `engine/skills.mjs`: 上兵伐谋 (1.296 + 0.105 per round, n=39); 玉玺 (attack stat is the holder's 统率);
+  惩前毖后 (+8.5% per 1000 healed by the team, capped at +66.7%); 不屈意志 (x0.405 at 统率 about 275, no law);
+  怀锋献策 (normal attacks on the 施策 holder x0.90, n=12; stat share fitted on two values).
+- Values fitted against the description: 围师必阙 3.25 (text 180%); 刚烈 1.54 (text 80%); 固镇襄樊 34.5% / 17.5% (text
+  30% / 15%); 星罗棋布 +24% against the front row (text 20%); 云行雨施 x0.62 with re-rolls not modelled.
+- Skills of the third and fourth batches use text values and the default law; trigger chances "受X影响" keep the text
+  value.
