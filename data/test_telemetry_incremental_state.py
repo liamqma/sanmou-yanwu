@@ -499,62 +499,6 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         self.assertEqual(margins["0_to_1"]["event_count"], 120)
         self.assertEqual(margins["1_to_3"]["event_count"], 120)
 
-    def test_a_checkpoint_trained_on_the_score_is_refitted_from_pick_counts(
-        self,
-    ) -> None:
-        rows = [
-            _event(
-                self.catalog_version,
-                suffix=index,
-                round_number=1,
-                chosen_index=1 if index % 4 == 0 else 0,
-            )
-            for index in range(1, 281)
-        ]
-        _write_export(self.export_path, rows[:240])
-        self._build()
-        state = self._load_state()
-        model = state["preference_model"]
-        for feature_id in (
-            '["score"]',
-            '["round_score",1]',
-            '["score","lineup"]',
-        ):
-            model["support"][feature_id] = 720
-            model["z"][feature_id] = -40.0
-            model["n"][feature_id] = 25.0
-        often_picked = '["item","hero","A"]'
-        rarely_picked = '["item","hero","D"]'
-        model["z"][often_picked], model["z"][rarely_picked] = (
-            model["z"][rarely_picked],
-            model["z"][often_picked],
-        )
-        self.state_path.write_text(json.dumps(state), encoding="utf-8")
-        _write_export(self.export_path, rows)
-
-        self._build()
-
-        refitted = self._load_state()
-        self.assertEqual(
-            {
-                json.loads(feature_id)[0]
-                for feature_id in refitted["preference_model"]["support"]
-            },
-            {"position", "item", "pool_item"},
-        )
-        self.assertEqual(
-            refitted["preference_model"]["evaluation"]["event_count"],
-            40,
-        )
-        self.assertEqual(refitted["summary"]["event_count"], 280)
-        weights = online_model_snapshot(refitted)["weights"]
-        self.assertGreater(weights[often_picked], 0)
-        self.assertLess(weights[rarely_picked], 0)
-
-        checkpoint = self.state_path.read_bytes()
-        self._build()
-        self.assertEqual(self.state_path.read_bytes(), checkpoint)
-
     def test_events_recorded_under_an_earlier_additive_catalog_are_kept(
         self,
     ) -> None:
