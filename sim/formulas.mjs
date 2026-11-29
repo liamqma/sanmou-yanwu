@@ -23,7 +23,7 @@ export const C = {
   PEN_K: 1, // 破甲 / 看破: defence * (1 - PEN_K * pen)
   FLAT_COEF: 1, // 1 if the flat part is multiplied by the skill coefficient
   FLAT_COUNTER: 0, // 1 if the flat part is multiplied by the troop-type counter
-  DEALT_MODE: 'add', // how p10 / p11|p12 / category bonus combine: 'add' | 'catmul' | 'mul'
+  DEALT_MODE: 'catmul', // (1 + p10 + p11|p12) * (1 + category bonus p70|p63|p64); alternatives 'add' | 'mul'
   TAKEN_MODE: 'typeadd', // how p13 / p14|p15 / category reduction combine: 'typeadd' = (1+p13+p14)(1+cat) | 'semi' | 'add' | 'mul'
   // healing: amount = rate * (H(stats) + HEAL_TROOPS * healerTroops / 1000) * (1 + 受到治疗 p31), capped by the wounded pool
   HEAL_A: 1.41, HEAL_B: -71, // H = A * 智力 + B                          ("受智力影响")

@@ -45,10 +45,10 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
         const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1);
         const y = actual / m.hit;
         const raw = (constants.FLAT_COEF ? y / (S1 + fl) : (y - fl) / S1) / base;
-        const c = raw / F.redScale(inp.red, constants);
+        const c = raw / (rule?.ownRed ? 1 : F.redScale(inp.red, constants));
         if (!(c > 0) || !Number.isFinite(c)) continue;
         a[type + 'All'].push(c);
-        if (clean) { a[type].push(c); (a.byRed[type][inp.red] ??= []).push(raw); }
+        if (clean) { a[type].push(c); if (!rule?.ownRed) (a.byRed[type][inp.red] ??= []).push(raw); }
       }
     }, { statLookup });
   }

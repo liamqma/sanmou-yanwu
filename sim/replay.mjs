@@ -389,7 +389,7 @@ export function predictDamage(inp, model) {
     if (!rb) return null;
     // text value (description % or law) when the train fit agrees with it, else the fitted coefficient
     const k = def.useText ? (rb.rule?.coef ? 1 : def.expect) : def.coef;
-    type = rb.type; coef = rb.base * k * (def.red?.[inp.red] ?? F.redScale(inp.red, model.C)); cat = inp.skillType; rule = rb.rule;
+    type = rb.type; coef = rb.base * k * (rb.rule?.ownRed ? 1 : def.red?.[inp.red] ?? F.redScale(inp.red, model.C)); cat = inp.skillType; rule = rb.rule;
   }
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;

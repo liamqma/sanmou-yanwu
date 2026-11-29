@@ -200,11 +200,11 @@ export class Battle {
 
   // ---------- damage / heal ----------
   /** type 'phys'|'mag', cat 'normal'|'主动'|'追击'|'指挥'|'被动'. Returns damage dealt (0 if evaded). */
-  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, credit = null, ignoreDef = false, noCrit = false }) {
+  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, credit = null, ignoreDef = false, noCrit = false, noRed = false }) {
     if (!vic.alive || !att.alive) return 0;
     const E = this.E;
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) this.call(o, sk, 'onBeforeHit', att, vic, type, skill);
-    coef *= F.redScale(skill?.red, this.C) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
+    coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     if (!noEvade && vic.p(P.EVADE) > 0 && this.chance(vic.p(P.EVADE))) { this.emit('EvadeDamageSuccess', { teamId: vic.teamId, heroId: vic.heroId, srcTeamId: att.teamId, srcHeroId: att.heroId }, tab); for (const sk of vic.skills) this.call(vic, sk, 'onEvade', att); return 0; }
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
@@ -341,6 +341,8 @@ export class Battle {
       case 'enemy_2': return this.sampleByRow(en, 2);
       case 'enemy_3': return this.sampleByRow(en, 3);
       case 'enemy_lowest': return en.length ? [en.reduce((a, b) => (b.troops < a.troops ? b : a))] : [];
+      case 'enemy_stat_1_min': case 'enemy_stat_2_min': case 'enemy_stat_3_min': case 'enemy_stat_4_min': { const k = Number(spec[11]); return en.length ? [en.reduce((a, b) => (b.stat[k] < a.stat[k] ? b : a))] : []; }
+      case 'enemy_stat_1_max': case 'enemy_stat_2_max': case 'enemy_stat_3_max': case 'enemy_stat_4_max': { const k = Number(spec[11]); return en.length ? [en.reduce((a, b) => (b.stat[k] > a.stat[k] ? b : a))] : []; }
       case 'self': return [h];
       case 'attack_target': return h.lastTarget?.alive ? [h.lastTarget] : this.sampleByRow(en, 1);
       case 'ally_all': return al;
