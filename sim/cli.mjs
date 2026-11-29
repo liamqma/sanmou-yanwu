@@ -3,26 +3,15 @@ import { loadAll, loadDatabase, fmtEvent } from './load.mjs';
 import { loadModel, loadEngineModel } from './model.mjs';
 import { simulate, lineupFromBattle, engineData } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
-import { buildLineup, simulateMany, sampleBattle, TROOP_NAME } from './engine/lineup.mjs';
+import { buildLineup, parseSide, simulateMany, sampleBattle, TROOP_NAME } from './engine/lineup.mjs';
 import { FORMATIONS } from './engine/engine.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : d; };
 const has = (n) => argv.includes(n);
-const STAT = { 武力: 'wl', 智力: 'zl', 统率: 'ts', 先攻: 'xg' };
 const pct = (x) => (x == null ? '-' : `${(x * 100).toFixed(1)}%`);
 const pad = (s, n) => { const w = [...String(s)].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 2 : 1), 0); return String(s) + ' '.repeat(Math.max(0, n - w)); };
 const fail = (msg) => { console.error(`error: ${msg}`); process.exit(1); };
-
-function parseSide(text, formation) {
-  const heroes = text.split(/[;；]/).map((x) => x.trim()).filter(Boolean).map((p) => {
-    const [head, skills = ''] = p.split(/[:：]/);
-    const m = head.trim().match(/^([^@+*]+)(?:@([盾弓枪骑]))?(?:\+(武力|智力|统率|先攻))?(?:\*(\d))?$/);
-    if (!m) fail(`cannot read hero spec "${head}"`);
-    return { name: m[1].trim(), troop: m[2], alloc: m[3] ? STAT[m[3]] : undefined, red: m[4] ? Number(m[4]) : 0, skills: skills.split(/[,，、]/).map((x) => x.trim()).filter(Boolean) };
-  });
-  return { formation, heroes };
-}
 
 function printLineup(lineup) {
   lineup.sides.forEach((s, i) => {

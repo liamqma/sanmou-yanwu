@@ -11,6 +11,17 @@ export const FULL_TROOPS = 10000;
 export { formationList, allocPoints };
 
 const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
+export function parseSide(text, formation) {
+  const stat = Object.fromEntries(Object.entries(STAT_NAME).map(([key, name]) => [name, key]));
+  const heroes = text.split(/[;；]/).map((part) => part.trim()).filter(Boolean).map((part) => {
+    const [head, skills = ''] = part.split(/[:：]/);
+    const m = head.trim().match(/^([^@+*]+)(?:@([盾弓枪骑]))?(?:\+(武力|智力|统率|先攻))?(?:\*(\d))?$/);
+    if (!m) throw new Error(`cannot read hero spec "${head}"`);
+    return { name: m[1].trim(), troop: m[2], alloc: m[3] ? stat[m[3]] : undefined, red: m[4] ? Number(m[4]) : 0, skills: skills.split(/[,，、]/).map((name) => name.trim()).filter(Boolean) };
+  });
+  return { formation, heroes };
+}
+
 export function findHero(db, name) {
   if (db.heroes[name]) return { dbName: name, ...db.heroes[name] };
   const hit = Object.entries(db.heroes).find(([k]) => baseName(k) === baseName(name));
