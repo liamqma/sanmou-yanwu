@@ -93,6 +93,13 @@ database skills 72 are parsed from the description only and 26 have none (`cli.m
 lineup): 慎思笃行, 裸衣血战, 古之恶来, 携民渡江, 虎踞江东, 兴王定霸, 弦无虛发, 膂力过人, 麻沸散, 顾盼生姿, 龙吟四海, 忠烈勇武,
 智令从计, 穷追不舍, 万夫莫当, 任人择势, 勇冠三军, 坚壁清野, 计逐穷寇, 来好息师, 谈笑诛心, 以战养战, 强袭, 临危勇烈, 曲辞谄媚, 猿臂善射.
 
+More train reports alone no longer move the replay (tables fitted in memory on a part of the train reports, same
+held-out reports): with 15 / 29 / 58 / 87 / 116 train reports the 27 own held-out reports give 72.4 / 71.6 / 74.6 /
+76.0 / 75.8% of damage events within ±5% and 70.8 / 73.0 / 76.2 / 76.5 / 77.0% of heal events. The 15 reports of
+other players that are in train reach 61.1% even in-sample (56.7% before they were added), and adding them moved
+the 12 held-out ones from 75.9% to 76.5%: those 12 were the easier half from the start. What is left is missing
+or wrong rules, not too few reports of the kind already fitted.
+
 ## New in rounds 4-5
 
 - 红度 is in the report summary, not hidden: `evolutionNum` (hero) and `orderLevel` per skill (the innate skill's
