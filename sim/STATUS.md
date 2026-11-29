@@ -25,9 +25,10 @@ Hero spec of `cli.mjs`: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][
 Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
 columns improve -> `export-model.mjs`.
 
-Files. Shared with the site (`web/src/sim/`, browser-safe): `formulas.mjs` formulas and constants, `skills.mjs`
-per-skill laws (replay) and definitions (engine), `engine.mjs` forward simulator, `lineup.mjs` lineups by name and
-many-seed summaries, `model.json` exported tables. Node only (`sim/`): `load.mjs` reports -> battle objects,
+Files. Shared with the site (`web/src/sim/`, browser-safe): `formulas.mjs` formulas and constants, `formations.mjs`,
+`skills.mjs` per-skill laws (replay) and definitions (engine), `engine.mjs` forward simulator, `lineup.mjs` lineups
+by name, many-seed summaries and the readable sample battle, `model.json` exported tables. The site's page is
+`/simulator`; it runs the engine in a Web Worker (`web/src/workers/simulator.worker.ts`). Node only (`sim/`): `load.mjs` reports -> battle objects,
 `replay.mjs` state tracker + predictions + chained replay, `fit.mjs`, `calibrate.mjs`, `forward.mjs`, `compare.mjs`,
 `cli.mjs`, `lineup.mjs` (lineup of a report), `model.mjs`, `fitted.json`.
 
@@ -80,7 +81,10 @@ about ±0.03 log-loss and ±4 points of coverage.
 
 Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
 (see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
-in the corpus has one (141 hand-written, 42 parsed from the description, 0 missing of 2,649 slots).
+in the corpus has one (141 hand-written, 42 parsed from the description, 0 missing of 2,649 slots). Of the 239
+database skills 72 are parsed from the description only and 26 have none (the site names them when they are in a
+lineup): 慎思笃行, 裸衣血战, 古之恶来, 携民渡江, 虎踞江东, 兴王定霸, 弦无虛发, 膂力过人, 麻沸散, 顾盼生姿, 龙吟四海, 忠烈勇武,
+智令从计, 穷追不舍, 万夫莫当, 任人择势, 勇冠三军, 坚壁清野, 计逐穷寇, 来好息师, 谈笑诛心, 以战养战, 强袭, 临危勇烈, 曲辞谄媚, 猿臂善射.
 
 ## New in rounds 4-5
 
@@ -224,5 +228,6 @@ Still over-confident: predictions of about 82% came true 62% of the time on trai
 2. Heroes act less often in the simulation (launches 3.75 vs 4.18): control states and death timing per round.
 3. Replay: shared damage (庇佑), proxy hits, the dealt floor, 援护; then the heal law for 智力 + 统率.
 4. Over-confidence in the 60-90% band: noise the engine lacks (allocation split, order).
-5. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add
+5. Definitions for the 26 database skills that have none (no report carries them, so they can only follow the text).
+6. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add
    the folder to `MERGED_SAMPLES` and refit.

@@ -5,7 +5,11 @@
 //
 // Rule status (confirmed / hypothesis) is tracked in sim/STATUS.md; anything marked HYP here is a guess.
 import * as F from './formulas.mjs';
+import { FORMATIONS, FRONT_POS } from './formations.mjs';
 import { skillDef, PROB_FIX } from './skills.mjs';
+
+export { FORMATIONS, FRONT_POS };
+const P = F.PROP;
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -18,21 +22,6 @@ export function mulberry32(seed) {
   };
 }
 
-export const FRONT_POS = new Set([2, 5, 8]); // confirmed from formation effect events (front row = positions 2/5/8)
-const P = F.PROP;
-
-// Formation effects (database text; values checked against BattleFormationAffect events)
-// positions: the grid cell of slot 1 / 2 / 3 (report ids)
-export const FORMATIONS = {
-  101: { name: '一字阵', positions: [2, 5, 8], front: [[P.DMG_TAKEN, -0.08]] },
-  201: { name: '箕形阵', positions: [5, 6, 10], front: [[P.DMG_TAKEN, -0.06]], back: [[P.DMG_DEALT, 0.12]] },
-  301: { name: '雁形阵', positions: [4, 5, 8], front: [[P.TS, 20]], back: [[P.DMG_DEALT, 0.15]] },
-  401: { name: '鱼鳞阵', positions: [2, 6, 10], front: [[P.EVADE, 0.12]], back: [[P.CRIT_RATE, 0.08], [P.MAGCRIT_RATE, 0.08]] },
-  501: { name: '锥形阵', positions: [4, 5, 10], front: [[P.DMG_DEALT, 0.16]], back: [[P.DMG_TAKEN, -0.05]] },
-  601: { name: '方圆阵', positions: [2, 5, 10], front: [[P.DMG_TAKEN, -0.05]], back: [[P.DOUBLE_RATE, 0.4]] },
-  701: { name: '钩行阵', positions: [4, 6, 8], front: [[P.DMG_TAKEN, -0.08]], back: [[P.DOUBLE_RATE, 0.25]] },
-  801: { name: '偃月阵', positions: [2, 6, 8], front: [[P.DMG_DEALT, 0.14]], back: [[P.DMG_TAKEN, -0.05]] },
-};
 // Team troop-type bonus when two heroes share a basic troop type; it applies to all three heroes
 // (observed BattleSoldierType buffs 5002 盾 / 5008 弓 / 5004 枪 / 5006 骑)
 const TROOP_PAIR = { 1: [[P.DMG_TAKEN, -0.035]], 2: [[P.DMG_DEALT, 0.035]], 3: [[P.DMG_DEALT, 0.021], [P.DMG_TAKEN, -0.014]], 4: [[P.DMG_DEALT, 0.014], [P.DMG_TAKEN, -0.021]] };

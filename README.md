@@ -56,3 +56,5 @@ the browser to build teams and recommend heroes and skills.
 
 - `data/`: battles and the offline builders.
 - `web/`: the React app and the Cloudflare Pages telemetry function.
+- `sim/`: tools that fit the battle simulator (`web/src/sim/`) to captured battle reports and measure it; see
+  [sim/STATUS.md](sim/STATUS.md).

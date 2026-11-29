@@ -42,6 +42,7 @@ function App({ databaseItems, routeComponents }: AppProps) {
     Analytics,
     Contributors,
     NotFound,
+    Simulator,
   } = routeComponents;
   const routeFallback = (
     <GameLoadingPanel
@@ -61,6 +62,7 @@ function App({ databaseItems, routeComponents }: AppProps) {
             <Suspense fallback={routeFallback}>
               <Routes>
                 <Route path="/" element={<GameAdvisor />} />
+                <Route path="/simulator" element={<Simulator />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/contributors" element={<Contributors />} />
                 <Route path="*" element={<NotFound />} />

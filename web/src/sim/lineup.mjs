@@ -1,5 +1,6 @@
 // Lineups typed by name, many-seed summaries and a readable battle log. Shared by sim/cli.mjs and the web worker.
-import { FORMATIONS, FRONT_POS, simulate } from './engine.mjs';
+import { simulate } from './engine.mjs';
+import { formationList, allocPoints } from './formations.mjs';
 import { C } from './formulas.mjs';
 import { HAND, skillDef } from './skills.mjs';
 
@@ -8,9 +9,7 @@ export const TROOP_NAME = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
 export const STAT_KEYS = ['wl', 'zl', 'ts', 'xg'];
 export const STAT_NAME = { wl: '武力', zl: '智力', ts: '统率', xg: '先攻' };
 export const FULL_TROOPS = 10000;
-export const formationList = () => Object.entries(FORMATIONS).map(([id, f]) => ({ id: Number(id), name: f.name, positions: f.positions, front: f.positions.map((p) => FRONT_POS.has(p)) }));
-/** Allocation points of a hero: 50, plus RED_ALLOC per 红度 level. */
-export const allocPoints = (red = 0) => 50 + C.RED_ALLOC * red;
+export { formationList, allocPoints };
 
 const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
 /** Database hero by the typed name ("孙坚2" is the second version; "祝融夫人" is "祝融"). */
@@ -24,7 +23,7 @@ export function findHero(db, name) {
  * Engine lineup from names.
  * spec.sides[i]: { formation: name, heroes: [{ name, skills: [carried names], troop?: '盾'|'弓'|'枪'|'骑',
  *   alloc?: 'wl'|'zl'|'ts'|'xg' (where the points go; default the highest stat), points?: number,
- *   red?: 0..5 (hero), skillRed?: [innate, first, second], troops?: number }] }
+ *   red?: 0..5 (hero), skillRed?: [innate, first, second], troops?: number, slot?: 1..3 (default: its order) }] }
  * ids: { skillId(name), heroId(dbName) } map names to the ids the fitted tables use (optional).
  * Throws an Error with a readable message on unknown names.
  */
@@ -34,6 +33,7 @@ export function buildLineup(spec, db, ids = {}) {
     if (!fm) throw new Error(`未知阵型“${side.formation}”`);
     if (!side.heroes?.length || side.heroes.length > 3) throw new Error('每侧需要 1 到 3 名武将');
     const heroes = side.heroes.map((h, j) => {
+      const slot = h.slot ?? j + 1;
       const hero = findHero(db, h.name);
       if (!hero) throw new Error(`未知武将“${h.name}”`);
       const stats = STAT_KEYS.map((k) => hero.stats[k]);
@@ -47,7 +47,7 @@ export function buildLineup(spec, db, ids = {}) {
         return { id: ids.skillId?.(n) ?? 0, name: n, type: info.type, prob: info.prob, desc: info.desc, red: h.skillRed?.[k] ?? 0 };
       });
       return {
-        heroId: ids.heroId?.(hero.dbName) ?? 900000 + idx * 10 + j, name: hero.dbName, dbName: hero.dbName, slot: j + 1, position: fm.positions[j],
+        heroId: ids.heroId?.(hero.dbName) ?? 900000 + idx * 10 + j, name: hero.dbName, dbName: hero.dbName, slot, position: fm.positions[slot - 1],
         troopType: TROOP_ID[h.troop] ?? TROOP_ID[hero.troop] ?? 1, camp: hero.camp, troops: h.troops ?? FULL_TROOPS, stats, red: h.red ?? 0, skills,
       };
     });
@@ -107,9 +107,9 @@ export function simulateMany(lineup, { seeds = 200, seed = 1, model = null, data
 }
 
 /** One sample battle as readable lines per round: [{ round, lines: [{ text, kind }] }], plus the winner. */
-export function sampleBattle(lineup, { seed = 1, model = null, data = null, constants = C } = {}) {
+export function sampleBattle(lineup, { seed = 1, model = null, data = null, constants = C, sideNames = ['甲', '乙'] } = {}) {
   const r = simulate(lineup, { seed, constants, model, data, log: true });
-  const name = new Map(lineup.sides.flatMap((s, i) => s.heroes.map((h) => [`${s.teamId}_${h.heroId}`, `${i === 0 ? '甲' : '乙'}·${h.dbName ?? h.name}`])));
+  const name = new Map(lineup.sides.flatMap((s, i) => s.heroes.map((h) => [`${s.teamId}_${h.heroId}`, `${sideNames[i]}·${h.dbName ?? h.name}`])));
   const N = (team, hero) => name.get(`${Number(team)}_${hero}`) ?? '?';
   const rounds = []; let cur = { round: 0, lines: [] };
   const push = (text, kind) => cur.lines.push({ text, kind });

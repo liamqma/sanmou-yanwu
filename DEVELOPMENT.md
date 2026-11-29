@@ -16,6 +16,7 @@ Run only the tests for the areas you changed.
 |---|---|
 | `web/**` | From `web/`: `pnpm typecheck`, `pnpm test`, and `pnpm build`. Add `pnpm test:e2e` when the change affects UI flow or rendered behavior (first run: `pnpm exec playwright install`). |
 | `data/**` | `make test-data`. For lineup-model changes, also run `make test-lineup`, then `make export-lineup` and the web tests, which compare the browser implementation with the exported fixtures. For telemetry changes, run `make build-telemetry EXPORT=<D1 SQL export>`; the empty migration is a safe local input. |
+| `sim/**`, `web/src/sim/**` | From `sim/`: `node cli.mjs --summary` (needs the captured reports, see `sim/STATUS.md`), then `node export-model.mjs` and the web tests. |
 | Markdown only | Nothing to run. |
 
 - Fresh checkouts need `pnpm install --frozen-lockfile` in `web/` and
