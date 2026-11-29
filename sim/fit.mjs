@@ -10,11 +10,12 @@ import { FITTED_PATH } from './model.mjs';
 
 const DAMAGE_RULES_TYPE = (a) => (a.phys.length + a.physAll.length === 0) !== (a.mag.length + a.magAll.length === 0) || a.ruleTyped;
 const quant = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
+const RED_MIN_N = 8; // hits needed at a 红度 level (and at level 0) before the level gets its own fitted scale
 
 export function fitSkills(constants = F.C, { minN = 4 } = {}) {
   const { battles } = loadAll();
   const st = loadStatic();
-  const train = battles.filter((b) => !b.heldOut);
+  const train = battles.filter((b) => b.split === 'train');
   const statLookup = buildStatLookup(train);
   const acc = new Map(); // key -> {name, skillType, phys: [], mag: [], critTypes: {1:n,2:n}, n}
   for (const b of train) {
@@ -22,7 +23,7 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
       if (!LOSS_EVENTS.has(e.name) || e.name === 'SoldierNumLossNormal') return;
       const inp = damageInputs(t, e, i);
       if (!inp) return;
-      if (!acc.has(inp.key)) acc.set(inp.key, { name: inp.skillName, skillType: inp.skillType, skillId: inp.skillId, buffId: inp.buffId, phys: [], mag: [], physAll: [], magAll: [], crit: { 1: 0, 2: 0 }, n: 0 });
+      if (!acc.has(inp.key)) acc.set(inp.key, { name: inp.skillName, skillType: inp.skillType, skillId: inp.skillId, buffId: inp.buffId, phys: [], mag: [], physAll: [], magAll: [], crit: { 1: 0, 2: 0 }, n: 0, byRed: { phys: {}, mag: {} } });
       const a = acc.get(inp.key);
       a.n++;
       if (inp.ctx.crit) a.crit[inp.ctx.crit.damageType] = (a.crit[inp.ctx.crit.damageType] ?? 0) + 1;
@@ -43,14 +44,16 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
         const S1 = F.scaledBase(ad.A, ad.D, inp.troops, constants) * m.props * inp.counter;
         const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1);
         const y = actual / m.hit;
-        const c = (constants.FLAT_COEF ? y / (S1 + fl) : (y - fl) / S1) / base;
+        const raw = (constants.FLAT_COEF ? y / (S1 + fl) : (y - fl) / S1) / base;
+        const c = raw / F.redScale(inp.red, constants);
         if (!(c > 0) || !Number.isFinite(c)) continue;
         a[type + 'All'].push(c);
-        if (clean) a[type].push(c);
+        if (clean) { a[type].push(c); (a.byRed[type][inp.red] ??= []).push(raw); }
       }
     }, { statLookup });
   }
   const skills = {};
+  const redAcc = {};
   for (const [key, a] of acc) {
     const desc = st.db.skills[a.name]?.desc ?? '';
     const specs = F.parseDamageSpecs(desc);
@@ -64,7 +67,15 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
     else if (hasMag && !hasPhys) { type = 'mag'; typeSrc = 'description'; }
     else if (sp && sm) { type = sp.disp <= sm.disp ? 'phys' : 'mag'; typeSrc = 'dispersion'; }
     else if (sp || sm) { type = sp ? 'phys' : 'mag'; typeSrc = 'only-fit'; }
-    const s = type === 'phys' ? sp : type === 'mag' ? sm : null;
+    let s = type === 'phys' ? sp : type === 'mag' ? sm : null;
+    // 红度: where train has enough hits at 红度 0, the coefficient is the 红度-0 median and the higher levels are
+    // collected per skill (all its damage sources pooled) for the skill's own level table
+    const lv = type ? a.byRed[type] : {};
+    if (s && (lv[0]?.length ?? 0) >= RED_MIN_N) {
+      const c0 = quant(lv[0], 0.5);
+      s = { ...s, med: c0 };
+      for (const [L, xs] of Object.entries(lv)) if (Number(L) > 0) { const o = ((redAcc[a.skillId] ??= {})[L] ??= []); for (const x of xs) o.push(x / c0); }
+    }
     // nearest description percentage (for the ledger; the fitted value is what the model uses)
     let descCoef = null;
     if (s) for (const d of specs) if (descCoef == null || Math.abs(Math.log(d.coef / s.med)) < Math.abs(Math.log(descCoef / s.med))) descCoef = d.coef;
@@ -76,8 +87,14 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
       expect: expect != null ? +expect.toFixed(4) : null, ratio: ratio != null ? +ratio.toFixed(4) : null,
       // the model uses the text value when the fit agrees within 3%; otherwise the fitted value (a formula gap)
       useText: ratio != null && Math.abs(ratio - 1) <= 0.03, coef: s ? +s.med.toFixed(4) : null, n: s?.n ?? 0, nEvents: a.n,
-      disp: s ? +s.disp.toFixed(4) : null, descCoef, altType: type === 'phys' ? (sm ? { coef: +sm.med.toFixed(4), disp: +sm.disp.toFixed(4) } : null) : (sp ? { coef: +sp.med.toFixed(4), disp: +sp.disp.toFixed(4) } : null),
+      disp: s ? +s.disp.toFixed(4) : null, descCoef, skillId: a.skillId, altType: type === 'phys' ? (sm ? { coef: +sm.med.toFixed(4), disp: +sm.disp.toFixed(4) } : null) : (sp ? { coef: +sp.med.toFixed(4), disp: +sp.disp.toFixed(4) } : null),
     };
+  }
+  // skill-level 红度 table: replaces the default RED_STEP law for the levels train has enough hits of
+  // (innate skills grow by skill-specific steps)
+  for (const v of Object.values(skills)) {
+    const t = redAcc[v.skillId]; if (!t) continue;
+    for (const [L, xs] of Object.entries(t)) if (xs.length >= RED_MIN_N) (v.red ??= {})[L] = +quant(xs, 0.5).toFixed(4);
   }
   return skills;
 }
@@ -85,7 +102,7 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
 /** Heal rate per (skillId, buffId): median implied rate over uncapped train heals, stat mode from the description. */
 export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   const { battles } = loadAll();
-  const train = battles.filter((b) => !b.heldOut);
+  const train = battles.filter((b) => b.split === 'train');
   const statLookup = buildStatLookup(train);
   const acc = new Map();
   for (const b of train) {
@@ -101,11 +118,12 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
       }
       const a = acc.get(inp.key); a.n++;
       if (inp.forbid || inp.actual <= 0 || inp.actual >= inp.wounded) return;
-      if (a.mode === 'share') { const last = t.lastLossBy.get(inp.src.key); if (last > 0) a.xs.push(inp.actual / last); return; }
+      const red = F.redScale(inp.red, constants);
+      if (a.mode === 'share') { const last = t.lastLossBy.get(inp.src.key); if (last > 0) a.xs.push(inp.actual / last / red); return; }
       if (Object.values(inp.stats).some((x) => x == null)) return;
       const H = (F.healBase(inp.stats, a.mode, constants) + constants.HEAL_TROOPS * inp.troops / 1000) * (1 + inp.healTaken);
       if (!(H > 0)) return;
-      a.xs.push(inp.actual / H);
+      a.xs.push(inp.actual / H / red);
     }, { statLookup });
   }
   const heals = {};
@@ -126,7 +144,7 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
  */
 export function fitProps({ minN = 4 } = {}) {
   const { battles } = loadAll();
-  const train = battles.filter((b) => !b.heldOut);
+  const train = battles.filter((b) => b.split === 'train');
   const statLookup = buildStatLookup(train);
   const st = loadStatic();
   const acc = new Map();
@@ -168,17 +186,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const skills = fitSkills();
   const heals = fitHeals();
   const props = fitProps();
-  const out = { generated: 'fit.mjs on train split', constants: F.C, skills, heals, props };
+  // the engine scales and the outcome calibration belong to calibrate.mjs; a replay refit keeps them
+  const prev = fs.existsSync(FITTED_PATH) ? JSON.parse(fs.readFileSync(FITTED_PATH, 'utf8')) : {};
+  const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, engine: prev.engine, calibration: prev.calibration };
   fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
-  // outcome calibration of the forward engine (train battles only), stored for cli.mjs
-  {
-    const { loadModel } = await import('./model.mjs');
-    const { simulateBattle, fitCalibration } = await import('./forward.mjs');
-    const model = loadModel();
-    const train = loadAll().battles.filter((b) => !b.heldOut);
-    out.calibration = fitCalibration(train.map((b) => ({ actual: b.result, p: simulateBattle(b, model, 40).p })));
-    fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
-  }
   const rows = Object.entries(skills).sort((a, b) => b[1].nEvents - a[1].nEvents);
   console.log(`fitted ${rows.length} (skill, buff) damage sources -> ${FITTED_PATH}`);
   if (process.argv.includes('--heals')) for (const [k, v] of Object.entries(heals).sort((a, b) => b[1].nEvents - a[1].nEvents)) console.log(`${(v.name + ' ' + k).padEnd(30)} n=${String(v.nEvents).padStart(4)} mode=${v.mode} rate=${v.rate} ±${v.disp != null ? (v.disp * 100).toFixed(1) + '%' : '-'} desc=${v.descRate ?? '-'}`);

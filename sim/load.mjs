@@ -2,17 +2,24 @@
 // Zero dependencies. Run `node load.mjs` for a corpus summary, `node load.mjs --dump <battleID>` for a readable log.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-export const REPORTS_DIR = '/Users/lma2/atlassian/sgmdtx-research/reports';
-export const CATALOG_PATH = '/Users/lma2/atlassian/sgmdtx-research/tools/direct-battle-import/catalog.json';
-export const DB_PATH = '/Users/lma2/atlassian/sanmou/web/public/game-data/database.json';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+// Captured reports live outside the repository (SGMDTX_RESEARCH overrides the location).
+export const RESEARCH_DIR = process.env.SGMDTX_RESEARCH ?? '/Users/lma2/atlassian/sgmdtx-research';
+export const REPORTS_DIR = path.join(RESEARCH_DIR, 'reports');
+export const CATALOG_PATH = path.join(RESEARCH_DIR, 'tools/direct-battle-import/catalog.json');
+export const DB_PATH = path.join(HERE, '..', 'web/public/game-data/database.json');
+// Folders measured as an untouched hold-out: never used for fitting, reported as their own column.
+export const FRESH_FOLDERS = new Set(['2026-11-29-yanwu-cross-knockout']);
 
 export const PROP = { 1: '武力', 2: '智力', 3: '统率', 4: '先攻' };
 export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' }; // basicArmsId; mapping checked against database troop field in summary()
 export const LOSS_EVENTS = new Set(['SoldierNumLossNormal', 'SoldierNumLossByHeroSkill', 'SoldierNumLossByBuff']);
 
-const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const readJson = (p) => JSON.parse(p.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(p)).toString('utf8') : fs.readFileSync(p, 'utf8'));
 
 let _static = null;
 export function loadStatic() {
@@ -67,19 +74,28 @@ function listReportFiles() {
     const dir = path.join(REPORTS_DIR, folder, 'details');
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).sort()) {
-      if (!f.endsWith('.json') || f.endsWith('-cache.json')) continue;
-      const id = f.slice(0, -5);
-      if (!out.has(id)) out.set(id, { file: path.join(dir, f), folder });
+      const m = f.match(/^(\d+)\.json(\.gz)?$/);
+      if (m && !out.has(m[1])) out.set(m[1], { file: path.join(dir, f), folder });
     }
   }
   return out;
 }
 
 const _metaCache = new Map();
-function folderMeta(folder) {
+/** Lineup / result summaries by battle id: `metadata.json`, else the knockout capture's `raw/NNN.json` dumps (newest first). */
+function folderMeta(folder, ids = []) {
   if (!_metaCache.has(folder)) {
-    const p = path.join(REPORTS_DIR, folder, 'metadata.json');
-    _metaCache.set(folder, fs.existsSync(p) ? readJson(p) : {});
+    const dir = path.join(REPORTS_DIR, folder);
+    const p = path.join(dir, 'metadata.json');
+    let meta = {};
+    if (fs.existsSync(p)) meta = readJson(p);
+    else if (fs.existsSync(path.join(dir, 'raw'))) {
+      for (const f of fs.readdirSync(path.join(dir, 'raw')).filter((x) => /^\d+\.json$/.test(x)).sort().reverse()) {
+        if (ids.every((id) => meta[id])) break;
+        for (const [id, v] of Object.entries(readJson(path.join(dir, 'raw', f)))) if (!meta[id] && v?.battleSettlement) meta[id] = v;
+      }
+    }
+    _metaCache.set(folder, meta);
   }
   return _metaCache.get(folder);
 }
@@ -89,7 +105,8 @@ function normSide(raw, role, st) {
   const heroes = [...raw.army_member]
     .sort((a, b) => a.index - b.index)
     .map((m) => {
-      const skills = m.skills.map((s) => ({ ...st.skillInfo(s.skillId), level: s.level }));
+      // red: 红度 of the skill card (orderLevel) / of the hero (evolutionNum); drafted cards are 0, support picks carry the player's own
+      const skills = m.skills.map((s) => ({ ...st.skillInfo(s.skillId), level: s.level, red: s.orderLevel ?? 0 }));
       const info = st.heroInfo(m.heros_id, skills.map((k) => k.name));
       return {
         heroId: m.heros_id,
@@ -103,6 +120,7 @@ function normSide(raw, role, st) {
         troopType: m.basicArmsId,
         troopName: TROOP[m.basicArmsId] ?? String(m.basicArmsId),
         level: m.hero_lv,
+        red: m.evolutionNum ?? 0,
         originTroops: m.origin_troop_num,
         endTroops: m.troop_num,
         endDead: m.dead_num,
@@ -131,7 +149,7 @@ function normEvent(e, st) {
 export function loadBattle(battleId, entry, st = loadStatic()) {
   const raw = readJson(entry.file);
   const b = raw.battles[0];
-  const meta = folderMeta(entry.folder)[battleId];
+  const meta = folderMeta(entry.folder, entry.ids)[battleId];
   if (!meta) throw new Error(`no metadata for ${battleId} in ${entry.folder}`);
   const bs = meta.battleSettlement;
   const sides = [normSide(bs.attacker, 'attacker', st), normSide(bs.defensive, 'defensive', st)];
@@ -153,7 +171,7 @@ export function loadBattle(battleId, entry, st = loadStatic()) {
   return {
     id: String(battleId),
     folder: entry.folder,
-    heldOut: isHeldOut(battleId),
+    split: FRESH_FOLDERS.has(entry.folder) ? 'new' : isHeldOut(battleId) ? 'heldOut' : 'train',
     timeStamp: meta.timeStamp,
     endRound: meta.endRound,
     drawNum: meta.drawNum,
@@ -176,8 +194,10 @@ export function loadAll() {
   if (_all) return _all;
   const st = loadStatic();
   const files = listReportFiles();
+  const byFolder = new Map();
+  for (const [id, entry] of files) { if (!byFolder.has(entry.folder)) byFolder.set(entry.folder, []); byFolder.get(entry.folder).push(id); }
   const battles = [];
-  for (const [id, entry] of files) battles.push(loadBattle(id, entry, st));
+  for (const [id, entry] of files) battles.push(loadBattle(id, { ...entry, ids: byFolder.get(entry.folder) }, st));
   battles.sort((a, b) => (a.timeStamp - b.timeStamp) || a.id.localeCompare(b.id));
   // identity tables only (which id a name has in the reports); no battle outcome or value is read here
   const sc = new Map(), hc = new Map();
@@ -238,7 +258,7 @@ export function fmtEvent(e, b, st = loadStatic()) {
 
 export function dumpBattle(b, st = loadStatic()) {
   const lines = [];
-  lines.push(`battle ${b.id} folder=${b.folder} result=${b.result} endRound=${b.endRound} heldOut=${b.heldOut}`);
+  lines.push(`battle ${b.id} folder=${b.folder} result=${b.result} endRound=${b.endRound} split=${b.split}`);
   for (const s of b.sides) {
     lines.push(`${s.role === 'attacker' ? 'A' : 'D'} team=${s.teamId} ${s.player} formation=${s.formationName}(${s.formationId}) pos=${s.positions}`);
     for (const h of s.heroes) lines.push(`   slot${h.slot} pos${h.position} ${h.name}(${h.heroId}) ${h.troopName} db=${JSON.stringify(h.dbStats)} start=${h.originTroops} end=${h.endTroops} dead=${h.endDead} wound=${h.endWound} skills=${h.skills.map((k) => `${k.name}[${k.type ?? '?'} ${k.prob ?? '?'}]`).join(' / ')}`);
@@ -250,18 +270,18 @@ export function dumpBattle(b, st = loadStatic()) {
 function summary() {
   const { battles } = loadAll();
   const res = { attacker: 0, defensive: 0, draw: 0 };
-  let held = 0;
+  const splits = {};
   const skillUse = new Map();
   const troopCheck = new Map();
   for (const b of battles) {
     res[b.result]++;
-    if (b.heldOut) held++;
+    splits[b.split] = (splits[b.split] ?? 0) + 1;
     for (const s of b.sides) for (const h of s.heroes) {
       const k = `${h.troopType}:${h.dbTroop}`; troopCheck.set(k, (troopCheck.get(k) ?? 0) + 1);
       for (const k2 of h.skills) skillUse.set(k2.name, (skillUse.get(k2.name) ?? 0) + 1);
     }
   }
-  console.log(`battles=${battles.length} heldOut=${held} results=${JSON.stringify(res)}`);
+  console.log(`battles=${battles.length} splits=${JSON.stringify(splits)} results=${JSON.stringify(res)}`);
   console.log('basicArmsId:dbTroop counts', Object.fromEntries(troopCheck));
   const top = [...skillUse.entries()].sort((a, b) => b[1] - a[1]);
   console.log(`distinct skills=${top.length}; top:`, top.slice(0, 40).map(([n, c]) => `${n}×${c}`).join(' '));

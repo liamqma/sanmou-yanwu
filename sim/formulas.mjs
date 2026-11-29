@@ -33,7 +33,15 @@ export const C = {
   RESIST_ROUND: 0.75, // logged 抵御 rate minus this = mean real rate (the log rounds up)
   AMBUSH_SHARE: 0.5, // 伏兵 absorbs this share of a hit
   WOUND_RATE: 0.85, // share of each loss that becomes wounded (recoverable)
+  STAT_K: 0.0011, // default "受X影响" law where no fit exists: text value * (1 + STAT_K * stat) (median slope of the fitted laws)
+  RED_STEP: 0.03, // every 红度 level of a skill card raises its values (damage, heal, property amounts) by this share
+  RED_ALLOC: 10, // every 红度 level of a hero adds this many allocation points to the base 50
 };
+
+/** Value scale of a skill card at a 红度 level. */
+export function redScale(red, c = C) {
+  return 1 + c.RED_STEP * (red ?? 0);
+}
 
 export const PROP = {
   WL: 1, ZL: 2, TS: 3, XG: 4,

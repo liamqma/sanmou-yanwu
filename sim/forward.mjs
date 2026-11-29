@@ -46,7 +46,10 @@ export function simulateBattle(b, model, seeds) {
     for (const [k, v] of Object.entries(h.bySkill)) bySkill.set(k, (bySkill.get(k) ?? 0) + v / runs.length);
     for (const [k, v] of Object.entries(h.healBySkill)) healBySkill.set(k, (healBySkill.get(k) ?? 0) + v / runs.length);
   }
-  return { p, rounds: mean(runs.map((r) => r.rounds)), sideDmg, sideHeal, sideTroops, perHero, bySkill, healBySkill };
+  // 5%-95% band of the per-side total damage and of the round count over the runs
+  const band = (xs) => [quant(xs, 0.05), quant(xs, 0.95)];
+  const bands = { sideDmg: [0, 1].map((i) => band(runs.map((r) => r.heroes.filter((h) => h.side === i).reduce((x, h) => x + h.damage, 0)))), rounds: band(runs.map((r) => r.rounds)) };
+  return { p, rounds: mean(runs.map((r) => r.rounds)), sideDmg, sideHeal, sideTroops, perHero, bySkill, healBySkill, bands };
 }
 
 function actuals(b) {
@@ -97,7 +100,14 @@ function scoreSet(rows, cal) {
   const skillGap = (key) => { const m = new Map(); for (const r of rows) { for (const [k, v] of r.act[key]) { const o = m.get(k) ?? { actual: 0, sim: 0 }; o.actual += v; m.set(k, o); } for (const [k, v] of r.sim[key]) { const o = m.get(k) ?? { actual: 0, sim: 0 }; o.sim += v; m.set(k, o); } }
     const tot = [...m.values()].reduce((a, o) => ({ actual: a.actual + o.actual, sim: a.sim + o.sim }), { actual: 0, sim: 0 });
     return { total: tot, rows: [...m.entries()].map(([k, o]) => ({ skill: k, actual: Math.round(o.actual), sim: Math.round(o.sim), gap: Math.round(o.sim - o.actual) })).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 25) }; };
+  // coverage: how often the real value lies inside the simulated 5%-95% band (a perfect simulator gives about 90%)
+  const inBand = (v, [lo, hi]) => (v >= lo && v <= hi ? 1 : 0);
+  const dmgCov = rows.flatMap((r) => [0, 1].map((i) => (r.act.sideDmg[i] > 200 ? inBand(r.act.sideDmg[i], r.sim.bands.sideDmg[i]) : null))).filter((x) => x != null);
+  const dmgBoth = rows.map((r) => ([0, 1].every((i) => inBand(r.act.sideDmg[i], r.sim.bands.sideDmg[i])) ? 1 : 0));
+  // expected calibration error over the three outcome probabilities (five equal-width bins)
+  const ece = [0, 1, 2, 3, 4].reduce((s, k) => { const v = cells.filter((x) => x.p >= k / 5 && (x.p < (k + 1) / 5 || (k === 4 && x.p <= 1))); return v.length ? s + v.length / cells.length * Math.abs(mean(v.map((x) => x.p)) - mean(v.map((x) => x.hit))) : s; }, 0);
   return {
+    coverage: { sideDamage: mean(dmgCov), sideDamageN: dmgCov.length, battleDamage: mean(dmgBoth), rounds: mean(rows.map((r) => inBand(r.actualRounds, r.sim.bands.rounds))), n: rows.length }, ece,
     damageBySkill: skillGap('bySkill'), healingBySkill: skillGap('healBySkill'),
     n: rows.length, actualFreq: freq, simFreq: Object.fromEntries(CLASSES.map((c) => [c, mean(rows.map((r) => r.p[c]))])),
     logLossCalibrated: llCal, reliability: [relBin(0, 0.05), relBin(0.05, 0.35), relBin(0.35, 0.65), relBin(0.65, 0.95), relBin(0.95, 1.01)],
@@ -139,16 +149,17 @@ export function setupCheck(model, battles) {
 }
 
 export function forwardScoreboard(model, battles, { seeds = 40 } = {}) {
-  const rows = battles.map((b) => { const sim = simulateBattle(b, model, seeds); return { id: b.id, heldOut: b.heldOut, actual: b.result, actualRounds: b.endRound, p: sim.p, sim, act: actuals(b) }; });
+  const rows = battles.map((b) => { const sim = simulateBattle(b, model, seeds); return { id: b.id, split: b.split, actual: b.result, actualRounds: b.endRound, p: sim.p, sim, act: actuals(b) }; });
   const allSkills = battles.flatMap((b) => b.sides.flatMap((s) => s.heroes.flatMap((h) => h.skills)));
   const cov = coverage(allSkills);
   const uniq = (a) => [...new Set(a)];
   const noneCount = new Map(); for (const n of cov.none) noneCount.set(n, (noneCount.get(n) ?? 0) + 1);
-  const cal = fitCalibration(rows.filter((r) => !r.heldOut));
+  const cal = fitCalibration(rows.filter((r) => r.split === 'train'));
+  const sets = ['train', 'heldOut', 'new'];
   return {
     seeds, calibration: cal,
-    setup: { train: setupCheck(model, battles.filter((b) => !b.heldOut)), heldOut: setupCheck(model, battles.filter((b) => b.heldOut)) },
-    train: scoreSet(rows.filter((r) => !r.heldOut), cal), heldOut: scoreSet(rows.filter((r) => r.heldOut), cal),
+    setup: Object.fromEntries(sets.map((k) => [k, setupCheck(model, battles.filter((b) => b.split === k))])),
+    ...Object.fromEntries(sets.map((k) => [k, scoreSet(rows.filter((r) => r.split === k), cal)])),
     skillCoverage: { slots: allSkills.length, hand: cov.hand.length, generic: cov.generic.length, none: cov.none.length, distinctHand: uniq(cov.hand).length, distinctGeneric: uniq(cov.generic).length, distinctNone: uniq(cov.none).length,
       topMissing: [...noneCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([n, c]) => `${n}×${c}`) },
   };
@@ -160,21 +171,22 @@ export function printForward(f) {
   const c = f.skillCoverage;
   console.log(`skill definitions: ${c.hand} slots hand-written (${c.distinctHand} skills), ${c.generic} generic-from-description (${c.distinctGeneric}), ${c.none} without definition (${c.distinctNone}) of ${c.slots}`);
   console.log(`  most frequent skills without a definition: ${c.topMissing.join(' ')}`);
-  for (const [name, s] of [['train', f.train], ['held-out', f.heldOut]]) {
+  for (const [name, s, key] of [['train', f.train, 'train'], ['held-out', f.heldOut, 'heldOut'], ['new', f.new, 'new']]) {
     if (!s) continue;
     console.log(`-- ${name} (n=${s.n}) --`);
-    { const q = f.setup?.[name === 'train' ? 'train' : 'heldOut']; if (q) console.log(`  setup state vs report before round 1: stats ${q.stats.ok}/${q.stats.n} (${pct(q.stats.ok / Math.max(1, q.stats.n))}) within 1 point; other properties ${q.props.ok}/${q.props.n} (${pct(q.props.ok / Math.max(1, q.props.n))}; lower bound, random-target skills differ by draw)`); }
+    { const q = f.setup?.[key]; if (q) console.log(`  setup state vs report before round 1: stats ${q.stats.ok}/${q.stats.n} (${pct(q.stats.ok / Math.max(1, q.stats.n))}) within 1 point; other properties ${q.props.ok}/${q.props.n} (${pct(q.props.ok / Math.max(1, q.props.n))}; lower bound, random-target skills differ by draw)`); }
     console.log(`  outcome freq actual A/D/draw ${CLASSES.map((k) => pct(s.actualFreq[k])).join(' / ')} | simulated ${CLASSES.map((k) => pct(s.simFreq[k])).join(' / ')}`);
     console.log(`  3-class log-loss ${s.logLoss.toFixed(3)} (always-predict-frequencies baseline ${s.baselineLogLoss.toFixed(3)}), Brier ${s.brier.toFixed(3)}, accuracy ${pct(s.accuracy)}; winner called right in decisive battles ${pct(s.decisiveAccuracy)} (n=${s.decisiveN})`);
     console.log(`  calibrated log-loss (shrink ${pct(f.calibration.lambda)} toward the train base rates; lambda fitted on train): ${s.logLossCalibrated.toFixed(3)}`);
     console.log(`  reliability (predicted -> happened): ${s.reliability.filter((r) => r.n).map((r) => `${pct(r.predicted)} -> ${pct(r.happened)} (n=${r.n})`).join(', ')}`);
     console.log(`  draw probability: ${pct(s.drawCalib.simDrawWhenActualDraw)} when the real battle was a draw, ${pct(s.drawCalib.simDrawWhenDecisive)} when it was decisive`);
     console.log(`  rounds: actual mean ${s.rounds.actualMean.toFixed(2)}, simulated mean ${s.rounds.simMean.toFixed(2)}, MAE ${s.rounds.mae.toFixed(2)}`);
+    console.log(`  real value inside the simulated 5%-95% band: per-side damage ${pct(s.coverage.sideDamage)} of ${s.coverage.sideDamageN} sides (both sides ${pct(s.coverage.battleDamage)} of battles), rounds ${pct(s.coverage.rounds)} of battles; calibration error (ECE) ${s.ece.toFixed(3)}`);
     console.log(`  per-side total damage: median |rel err| ${pct(s.sideDamage.medianAbs)}, bias ${pct(s.sideDamage.bias)}, within ±25% ${pct(s.sideDamage.within25)} (n=${s.sideDamage.n})`);
     console.log(`  per-side total healing: median |rel err| ${pct(s.sideHealing.medianAbs)}, bias ${pct(s.sideHealing.bias)} (n=${s.sideHealing.n}); troops left: median |rel err| ${pct(s.sideTroopsLeft.medianAbs)}, bias ${pct(s.sideTroopsLeft.bias)}`);
     console.log(`  per-hero damage: median |rel err| ${pct(s.heroDamage.medianAbs)}, bias ${pct(s.heroDamage.bias)} (n=${s.heroDamage.n}); per-hero healing: median |rel err| ${pct(s.heroHealing.medianAbs)}, bias ${pct(s.heroHealing.bias)} (n=${s.heroHealing.n})`);
     console.log(`  主动/追击 launches per hero: actual mean ${s.launches.actualMeanPerHero.toFixed(2)}, simulated mean ${s.launches.simMeanPerHero.toFixed(2)}, MAE ${s.launches.mae.toFixed(2)}`);
-    if (name === 'train') {
+    {
       const g = s.damageBySkill, h = s.healingBySkill;
       console.log(`  total damage over all battles: actual ${Math.round(g.total.actual)}, simulated ${Math.round(g.total.sim)} (${pct(g.total.sim / g.total.actual - 1)}); healing: actual ${Math.round(h.total.actual)}, simulated ${Math.round(h.total.sim)} (${pct(h.total.sim / h.total.actual - 1)})`);
       console.log(`  largest damage gaps by skill (sim - actual): ${g.rows.slice(0, 18).map((r) => `${r.skill} ${r.gap > 0 ? '+' : ''}${r.gap} (${r.actual})`).join(', ')}`);

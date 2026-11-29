@@ -87,6 +87,7 @@ export class Tracker {
     this.blockHits = new Map(); // `${parentIdx}|${victimKey}|${skillKey}` -> hits so far in that block
     this.teamHeal = [0, 0]; // cumulative healing received per side
     this.lastLossBy = new Map(); // attacker key -> size of the last loss it caused (传递伤害 source)
+    this.lastLossOf = new Map(); // victim key -> size of the last loss it took
   }
 
   hero(teamId, heroId) { return this.heroes.get(hkey(teamId, heroId)); }
@@ -111,7 +112,7 @@ export class Tracker {
       // 136 of 183 observed (player, hero) pairs in train do exactly that)
       const top = [1, 2, 3, 4].reduce((a, k) => (db[DB_STAT[k]] > db[DB_STAT[a]] ? k : a), 1);
       h.statSrc[id] = 'db';
-      return db[DB_STAT[id]] + (id === top ? 50 : 0);
+      return db[DB_STAT[id]] + (id === top ? 50 + F.C.RED_ALLOC * (h.meta.red ?? 0) : 0);
     }
     h.statSrc[id] = 'none';
     return null;
@@ -132,6 +133,8 @@ export class Tracker {
         const exp = prev + sign(e.name) * f.changePropertyValue;
         if (Math.abs(exp - f.resultPropertyValue) > 1) this.issues.push({ i: e.i, kind: 'prop-chain', hero: h.name, prop: f.propertyId, prev, change: sign(e.name) * f.changePropertyValue, result: f.resultPropertyValue });
         h.prop.set(f.propertyId, f.resultPropertyValue);
+        if (f.propertyId <= 4 && sign(e.name) > 0) h.lastStatUp = f.propertyId;
+        if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
         break;
       }
       case 'HeroPropertyUnChanged': { const h = this.hero(f.teamId, f.heroId); if (h) h.prop.set(f.propertyId, f.resultPropertyValue); break; }
@@ -139,7 +142,7 @@ export class Tracker {
         const h = this.hero(f.teamId, e.name === 'SoldierNumLossNormal' ? f.heroId : f.targetHeroId); if (!h) break;
         if (h.troops - f.changeSoldierNum !== f.resultSoldierNum) this.issues.push({ i: e.i, kind: 'troop-chain', hero: h.name, prev: h.troops, change: -f.changeSoldierNum, result: f.resultSoldierNum });
         h.troops = f.resultSoldierNum; h.wounded = f.woundSoldierNum;
-        { const src = e.name === 'SoldierNumLossNormal' ? hkey(f.srcTeamId, f.srcHeroId) : e.name === 'SoldierNumLossByHeroSkill' ? hkey(f.team2Id, f.heroId) : hkey(f.damageSourceTeamId, f.damageSourceHeroId); this.lastLossBy.set(src, f.changeSoldierNum); }
+        { const src = e.name === 'SoldierNumLossNormal' ? hkey(f.srcTeamId, f.srcHeroId) : e.name === 'SoldierNumLossByHeroSkill' ? hkey(f.team2Id, f.heroId) : hkey(f.damageSourceTeamId, f.damageSourceHeroId); this.lastLossBy.set(src, f.changeSoldierNum); this.lastLossOf.set(h.key, f.changeSoldierNum); }
         break;
       }
       case 'RecoverHeroSoldierNum': {
@@ -222,6 +225,8 @@ export function damageParties(t, e) {
 }
 
 export const skillKey = (skillId, buffId) => `${skillId}|${buffId ?? ''}`;
+/** 红度 of the skill card a hero carries (0 when the hero does not carry it, e.g. a granted skill). */
+export const skillRed = (h, skillId) => h?.skills.find((k) => k.id === skillId)?.red ?? 0;
 
 /**
  * Everything the damage formula needs for one loss event, from tracked state + observed random outcomes.
@@ -262,8 +267,12 @@ export function damageInputs(t, e, i) {
   const hk = `${parIdx}|${victim.key}|${key0}`;
   const hitIndex = t.blockHits.get(hk) ?? 0;
   t.blockHits.set(hk, hitIndex + 1);
+  // seq: how many earlier hits of this source the block already holds, on any victim
+  const sk = `${parIdx}||${key0}`;
+  const seq = t.blockHits.get(sk) ?? 0;
+  t.blockHits.set(sk, seq + 1);
   return {
-    t, trigIndex: blocks.indexOf(parIdx), hitIndex,
+    t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, red: skillRed(credited, skillId),
     kind, skillId, buffId, key: kind === 'normal' ? 'normal' : skillKey(skillId, buffId), skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange,
     troops: attacker.troops, victimTroops: victim.troops,
@@ -348,6 +357,24 @@ export function ruleBase(inp, def, c = F.C) {
   return { type, base, rule };
 }
 
+/**
+ * Definition from the description for a damage source the train split never fitted: the first damage clause
+ * (type from the hit's crit event when there is one, alternating for "兵刃和谋略"), marked `text`.
+ */
+const _textDefs = new Map();
+export function textDef(inp, model) {
+  const specs = F.parseDamageSpecs(inp.t.st.skillInfo(inp.skillId).desc);
+  const rule = damageRule(inp);
+  if (!specs.length && !rule?.coef) return null;
+  const s = specs[0] ?? { coef: 1, type: 'auto' };
+  let type = rule?.type ? rule.type(inp) : s.type === 'both' ? (inp.hitIndex % 2 === 0 ? 'phys' : 'mag') : s.type;
+  if (inp.ctx.crit) type = inp.ctx.crit.damageType === 2 ? 'mag' : 'phys';
+  if (type === 'auto') type = (inp.a.wl ?? 0) >= (inp.a.zl ?? 0) ? 'phys' : 'mag';
+  const k = `${inp.key}|${type}`;
+  if (!_textDefs.has(k)) _textDefs.set(k, { type, coef: rule?.coef ? 1 : s.coef * (type === 'mag' ? model.C.MAG_SCALE : 1), useText: false, text: true });
+  return _textDefs.get(k);
+}
+
 /** Predict one damage event. model.skills: Map(key -> {type, coef}); returns {pred, type, coef} or null. */
 export function predictDamage(inp, model) {
   let type, coef, cat, rule = null;
@@ -355,13 +382,14 @@ export function predictDamage(inp, model) {
   else {
     const r0 = damageRule(inp);
     if (r0?.direct) { const v = r0.direct(inp); return v == null ? null : { pred: v, type: 'direct', coef: null, direct: true }; }
-    const def = model.skills.get(inp.key);
-    if (!def || def.coef == null) return null;
+    let def = model.skills.get(inp.key);
+    if (!def || def.coef == null) def = textDef(inp, model);
+    if (!def) return null;
     const rb = ruleBase(inp, def, model.C);
     if (!rb) return null;
     // text value (description % or law) when the train fit agrees with it, else the fitted coefficient
     const k = def.useText ? (rb.rule?.coef ? 1 : def.expect) : def.coef;
-    type = rb.type; coef = rb.base * k; cat = inp.skillType; rule = rb.rule;
+    type = rb.type; coef = rb.base * k * (def.red?.[inp.red] ?? F.redScale(inp.red, model.C)); cat = inp.skillType; rule = rb.rule;
   }
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;
@@ -388,7 +416,7 @@ export function healInputs(t, e, i) {
   const info = lifesteal ? { name: func?.propId === 57 ? '攻心' : '倒戈', desc: null } : st.skillInfo(f.skillId);
   return {
     t, tgt, src, forbid, func, lifesteal, key: lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId), skillName: info.name, desc: info.desc, buffId: f.buffId,
-    actual: f.changeSoldierNum, wounded: tgt.wounded, troops: src.troops,
+    actual: f.changeSoldierNum, wounded: tgt.wounded, troops: src.troops, red: lifesteal ? 0 : skillRed(src, f.skillId),
     stats: { wl: t.stat(src, 1), zl: t.stat(src, 2), ts: t.stat(src, 3), xg: t.stat(src, 4) },
     healTaken: t.prop(tgt, F.PROP.HEAL_TAKEN) / 10000,
   };
@@ -404,12 +432,15 @@ export function predictHeal(inp, model) {
     if (last == null) return null;
     v = Math.ceil(last * inp.t.prop(inp.src, pid) / 10000);
   } else {
-    const def = model.heals?.get(inp.key);
-    if (!def || def.rate == null) return null;
-    if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = def.rate * last; }
+    let def = model.heals?.get(inp.key);
+    // never fitted on train: the description's first heal clause
+    if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
+    if (!def) return null;
+    const rate = def.rate * F.redScale(inp.red, model.C);
+    if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
     else {
       if (Object.values(inp.stats).some((x) => x == null)) return null;
-      v = F.heal({ rate: def.rate, stats: inp.stats, mode: def.mode, healTaken: inp.healTaken, troops: inp.troops }, model.C);
+      v = F.heal({ rate, stats: inp.stats, mode: def.mode, healTaken: inp.healTaken, troops: inp.troops }, model.C);
     }
   }
   if (inp.forbid) v *= inp.forbid.badlyHurtRatio / 100;
@@ -441,7 +472,8 @@ export function propEventInputs(t, e) {
   if (!(unit > 0.02)) return null;
   const rel = src === tgt ? 'self' : src.side === tgt.side ? 'ally' : 'enemy';
   const stats = [1, 2, 3, 4].map((k) => t.stat(src, k));
-  return { key: `${anc.f.skillId}|${p}|${sgn > 0 ? '+' : '-'}|${rel}`, skillId: anc.f.skillId, prop: p, sgn, src, tgt, unit, value: e.f.changePropertyValue / unit, actual: e.f.changePropertyValue, stats };
+  const red = F.redScale(skillRed(src, anc.f.skillId));
+  return { key: `${anc.f.skillId}|${p}|${sgn > 0 ? '+' : '-'}|${rel}`, skillId: anc.f.skillId, prop: p, sgn, src, tgt, unit, red, value: e.f.changePropertyValue / unit / red, actual: e.f.changePropertyValue, stats };
 }
 
 /** Value of the influencing stat for a fitted mode: 0 none, 1..4 source stat, 5 source's highest stat. */
@@ -456,7 +488,7 @@ export function predictPropChange(inp, model) {
   if (!def) return null;
   const x = propStat(inp.stats, def.mode);
   if (x == null) return null;
-  return (def.a + def.b * x) * inp.unit;
+  return (def.a + def.b * x) * inp.unit * inp.red;
 }
 
 /**
@@ -469,7 +501,7 @@ export function replayBattle(b, model) {
     if (LOSS_EVENTS.has(e.name)) {
       const inp = damageInputs(t, e, i);
       if (!inp) return;
-      const base = { battle: b.id, heldOut: b.heldOut, i: e.i, round: t.round, attacker: inp.attacker.name, victim: inp.victim.name, flags: inp.flags };
+      const base = { battle: b.id, split: b.split, i: e.i, round: t.round, attacker: inp.attacker.name, victim: inp.victim.name, flags: inp.flags };
       const p = predictDamage(inp, model);
       const cat = inp.kind === 'normal' ? '普攻' : `${inp.skillName}#${inp.buffId ?? 'S'}`;
       if (!p) recs.push({ ...base, check: 'damage', cat, pred: null, actual: inp.actual, reason: model.skills.has(inp.key) ? 'no-stat' : 'no-coef' });
@@ -488,12 +520,12 @@ export function replayBattle(b, model) {
       if (!inp) return;
       const v = predictPropChange(inp, model);
       const st = t.st;
-      recs.push({ battle: b.id, heldOut: b.heldOut, i: e.i, round: t.round, attacker: inp.src.name, victim: inp.tgt.name, flags: [], check: 'prop', cat: `${st.skillName(inp.skillId)} p${inp.prop}${inp.sgn > 0 ? '+' : '-'}`, pred: v, actual: inp.actual });
+      recs.push({ battle: b.id, split: b.split, i: e.i, round: t.round, attacker: inp.src.name, victim: inp.tgt.name, flags: [], check: 'prop', cat: `${st.skillName(inp.skillId)} p${inp.prop}${inp.sgn > 0 ? '+' : '-'}`, pred: v, actual: inp.actual });
     } else if (e.name === 'RecoverHeroSoldierNum') {
       const inp = healInputs(t, e, i);
       if (!inp) return;
       const cat = inp.lifesteal ? inp.skillName : `${inp.skillName}#${inp.buffId}`;
-      const base = { battle: b.id, heldOut: b.heldOut, i: e.i, round: t.round, attacker: inp.src.name, victim: inp.tgt.name, flags: inp.forbid ? ['断粮'] : [] };
+      const base = { battle: b.id, split: b.split, i: e.i, round: t.round, attacker: inp.src.name, victim: inp.tgt.name, flags: inp.forbid ? ['断粮'] : [] };
       const v = predictHeal(inp, model);
       // a heal cannot exceed the wounded pool (rule); pool-capped heals are reported apart
       const capped = inp.actual >= inp.wounded;
@@ -502,6 +534,51 @@ export function replayBattle(b, model) {
     }
   }, { statLookup: model.statLookup });
   return { recs, issues: t.issues };
+}
+
+/**
+ * Chained replay: the dice come from the report (who launched, who was hit, crits), the amounts from the model.
+ * Troops and wounded evolve by the PREDICTED losses and heals, so errors accumulate to the end of the battle.
+ * Returns one row per hero: predicted vs reported troops at the end.
+ */
+export function chainedReplay(b, model) {
+  const sim = new Map();
+  let fix = null, unpredicted = 0, events = 0;
+  const S = (h) => sim.get(h.key);
+  const t = walk(b, (t, e, i) => {
+    if (!sim.size) for (const h of t.heroes.values()) sim.set(h.key, { troops: h.startTroops, wounded: 0 });
+    if (fix) { t.lastLossBy.set(fix.src, fix.v); fix = null; }
+    if (LOSS_EVENTS.has(e.name)) {
+      const inp = damageInputs(t, e, i);
+      if (!inp) return;
+      events++;
+      const vs = S(inp.victim);
+      inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops;
+      const p = predictDamage(inp, model);
+      let d;
+      if (!p) { unpredicted++; d = inp.actual; }
+      else d = inp.preChange != null && inp.preChange > 0 ? p.pred * inp.actual / inp.preChange : p.pred;
+      d = Math.max(0, Math.min(vs.troops, Math.ceil(d)));
+      vs.troops -= d; vs.wounded += Math.floor(d * model.C.WOUND_RATE);
+      const f = e.f;
+      fix = { src: e.name === 'SoldierNumLossNormal' ? hkey(f.srcTeamId, f.srcHeroId) : e.name === 'SoldierNumLossByHeroSkill' ? hkey(f.team2Id, f.heroId) : hkey(f.damageSourceTeamId, f.damageSourceHeroId), v: d };
+    } else if (e.name === 'RecoverHeroSoldierNum') {
+      const inp = healInputs(t, e, i);
+      if (!inp) return;
+      events++;
+      const ts = S(inp.tgt);
+      inp.troops = S(inp.src).troops;
+      let v = predictHeal(inp, model);
+      if (v == null) { unpredicted++; v = inp.actual; }
+      v = Math.max(0, Math.min(ts.wounded, Math.round(v)));
+      ts.troops += v; ts.wounded -= v;
+    } else if (e.name === 'TroopNumAdd' || e.name === 'TroopNumReduce') {
+      const h = t.hero(e.f.teamId, e.f.heroId);
+      if (h) S(h).troops = Math.max(0, S(h).troops + (e.name === 'TroopNumAdd' ? 1 : -1) * e.f.changeNum);
+    }
+  }, { statLookup: model.statLookup });
+  const heroes = [...t.heroes.values()].map((h) => ({ battle: b.id, split: b.split, key: h.key, name: h.name, side: h.side, start: h.startTroops, pred: S(h)?.troops ?? h.startTroops, actual: h.troops }));
+  return { heroes, events, unpredicted };
 }
 
 export { LOSS_EVENTS, F };

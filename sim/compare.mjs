@@ -2,11 +2,12 @@
 //   OPENSSL_CONF=/dev/null node compare.mjs            human-readable
 //   OPENSSL_CONF=/dev/null node compare.mjs --json     machine-readable
 //   options: --seeds N (forward sims per battle, default 40)  --no-forward  --top N (residual rows, default 25)
+//            --residuals train|heldOut|new (which split the residual tables rank, default train)
 // Check 1 (teacher-forced replay): per-event predictions vs the report, train / held-out side by side.
 // Check 2 (forward simulation): seeded engine runs per reported lineup vs the real outcome distribution.
 import { loadAll } from './load.mjs';
 import { loadModel } from './model.mjs';
-import { replayBattle } from './replay.mjs';
+import { replayBattle, chainedReplay } from './replay.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -32,15 +33,17 @@ export function summarize(recs) {
   };
 }
 
+export const SPLITS = [['train', 'train'], ['heldOut', 'held-out'], ['new', 'new']];
 function split(recs) {
-  return { train: summarize(recs.filter((r) => !r.heldOut)), heldOut: summarize(recs.filter((r) => r.heldOut)) };
+  return Object.fromEntries(SPLITS.map(([k]) => [k, summarize(recs.filter((r) => r.split === k))]));
 }
 
-/** Residual ranking: categories by total excess error mass (sum of rel err beyond 2%) on TRAIN only. */
+/** Residual ranking: categories by total excess error mass (sum of rel err beyond 2%) on one split (train by default). */
+const RESIDUAL_SPLIT = (() => { const i = args.indexOf('--residuals'); return i >= 0 ? args[i + 1] : 'train'; })();
 function residuals(recs, keyf, top) {
   const m = new Map();
   for (const r of recs) {
-    if (r.heldOut) continue;
+    if (r.split !== RESIDUAL_SPLIT) continue;
     for (const k of [].concat(keyf(r))) {
       if (!m.has(k)) m.set(k, { cat: k, n: 0, unpredicted: 0, errs: [], signed: [] });
       const o = m.get(k);
@@ -69,6 +72,13 @@ export function runReplay(model, battles) {
     issues += iss.filter((x) => x.kind === 'troop-chain' || (x.kind === 'prop-chain' && x.prop !== 174)).length;
   }
   return { recs: all, trackingIssues: issues };
+}
+
+/** Chained replay: share of heroes whose predicted end troops are within 5% of full strength (500 soldiers) of the report. */
+export function chainedScoreboard(model, battles, full = 10000) {
+  const rows = battles.flatMap((b) => chainedReplay(b, model).heroes);
+  const one = (xs) => { const err = xs.map((r) => Math.abs(r.pred - r.actual)); return { heroes: xs.length, within5: xs.length ? err.filter((x) => x <= 0.05 * full).length / xs.length : null, within10: xs.length ? err.filter((x) => x <= 0.1 * full).length / xs.length : null, medianAbs: quant(err, 0.5), p90Abs: quant(err, 0.9), bias: xs.length ? xs.reduce((a, r) => a + r.pred - r.actual, 0) / xs.length : null }; };
+  return { rows, ...Object.fromEntries(SPLITS.map(([k]) => [k, one(rows.filter((r) => r.split === k))])) };
 }
 
 export function replayScoreboard(recs, top = 25) {
@@ -112,7 +122,7 @@ export function replayScoreboard(recs, top = 25) {
 const pct = (x) => (x == null ? '   -  ' : (x * 100).toFixed(1).padStart(5) + '%');
 function line(label, s) {
   const f = (o) => `n=${String(o.predicted).padStart(5)}/${String(o.events).padEnd(5)} ±1%:${pct(o.within1)} ±5%:${pct(o.within5)} med:${pct(o.median)} p90:${pct(o.p90)} bias:${pct(o.bias)}`;
-  return `${label.padEnd(22)} train ${f(s.train)} | held-out ${f(s.heldOut)}`;
+  return `${label.padEnd(22)} ${SPLITS.filter(([k]) => s[k].events).map(([k, name]) => `${name} ${f(s[k])}`).join(' | ')}`;
 }
 
 function printReplay(sb, tracking) {
@@ -131,9 +141,10 @@ function printReplay(sb, tracking) {
   console.log(line('  skill heals (uncapped)', sb.heal.skillUncapped));
   console.log(line('  倒戈/攻心 (uncapped)', sb.heal.lifestealUncapped));
   console.log(line('  capped by wounded pool', sb.heal.poolCapped));
-  for (const [k, v] of Object.entries(sb)) if (!['damage', 'residuals', 'wound', 'heal'].includes(k)) console.log(line(k === 'prop' ? 'skill property changes' : k, v));
+  for (const [k, v] of Object.entries(sb)) if (!['damage', 'residuals', 'wound', 'heal', 'chained'].includes(k)) console.log(line(k === 'prop' ? 'skill property changes' : k, v));
+  if (sb.chained) console.log(`chained replay, troops at the end (predicted amounts, reported dice): ${SPLITS.filter(([k]) => sb.chained[k].heroes).map(([k, name]) => `${name} n=${sb.chained[k].heroes} within 500: ${pct(sb.chained[k].within5)} within 1000: ${pct(sb.chained[k].within10)} median |err| ${Math.round(sb.chained[k].medianAbs)} p90 ${Math.round(sb.chained[k].p90Abs)} bias ${Math.round(sb.chained[k].bias)}`).join(' | ')}`);
   const tbl = (title, rows) => {
-    console.log(`-- top residuals ${title} (train only; excess = Σ max(0, relErr − 2%), unpredicted events count 1) --`);
+    console.log(`-- top residuals ${title} (${RESIDUAL_SPLIT} only; excess = Σ max(0, relErr − 2%), unpredicted events count 1) --`);
     for (const r of rows) console.log(`  ${String(r.cat).padEnd(28)} n=${String(r.n).padStart(5)} unpred=${String(r.unpredicted).padStart(4)} med:${pct(r.median)} p90:${pct(r.p90)} bias:${pct(r.bias)} ±5%:${pct(r.within5)} excess=${r.excess.toFixed(1)}`);
   };
   tbl('by skill', sb.residuals.bySkill);
@@ -149,6 +160,7 @@ async function main() {
   const model = loadModel();
   const { recs, trackingIssues } = runReplay(model, battles);
   const sb = replayScoreboard(recs, opt('--top', 25));
+  { const { rows, ...c } = chainedScoreboard(model, battles); sb.chained = c; }
   let forward = null;
   if (!flag('--no-forward')) {
     try {
@@ -160,7 +172,7 @@ async function main() {
       if (!flag('--json')) { printReplay(sb, trackingIssues); console.log('== CHECK 2: forward simulation == (forward.mjs not present yet)'); }
     }
   } else if (!flag('--json')) printReplay(sb, trackingIssues);
-  if (flag('--json')) console.log(JSON.stringify({ battles: { total: battles.length, train: battles.filter((b) => !b.heldOut).length, heldOut: battles.filter((b) => b.heldOut).length }, replay: { trackingIssues, ...sb }, forward }, null, 1));
+  if (flag('--json')) console.log(JSON.stringify({ battles: { total: battles.length, ...Object.fromEntries(SPLITS.map(([k]) => [k, battles.filter((b) => b.split === k).length])) }, replay: { trackingIssues, ...sb }, forward }, null, 1));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();

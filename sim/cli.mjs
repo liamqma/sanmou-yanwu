@@ -24,6 +24,7 @@ import { loadModel } from './model.mjs';
 import { simulate, lineupFromBattle } from './engine.mjs';
 import { HAND, skillDef } from './skills.mjs';
 import { calibrate } from './forward.mjs';
+import { replayBattle, chainedReplay } from './replay.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : d; };
@@ -144,6 +145,22 @@ function printLog(lineup, model, seed) {
   for (const e of r.log) console.log(fmtEvent(e, b));
 }
 
+/** Event-by-event replay of one report: dice from the report, amounts from the model; lists the largest deviations. */
+function printReplay(b, model, top) {
+  const { recs } = replayBattle(b, model);
+  const ev = recs.filter((r) => r.check === 'damage' || r.check === 'heal');
+  const rel = (r) => Math.abs(r.pred - r.actual) / Math.max(1, Math.abs(r.actual));
+  const line = (name, xs) => { const p = xs.filter((r) => r.pred != null); const ok = p.filter((r) => rel(r) <= 0.05).length; return `${name}: ${xs.length} events, ${pct(ok / Math.max(1, xs.length))} within ±5%, ${xs.length - p.length} not predicted`; };
+  console.log(`\nreplay (dice from the report, amounts from the model)\n  ${line('damage', ev.filter((r) => r.check === 'damage'))}\n  ${line('heal', ev.filter((r) => r.check === 'heal'))}`);
+  const ch = chainedReplay(b, model);
+  console.log(`\n${pad('troops at the end', 16)}${'replayed'.padStart(10)}${'real'.padStart(8)}${'diff'.padStart(8)}`);
+  for (const h of ch.heroes) console.log(`${pad(`${h.side === 0 ? 'A' : 'B'} ${h.name}`, 16)}${String(h.pred).padStart(10)}${String(h.actual).padStart(8)}${String(h.pred - h.actual).padStart(8)}`);
+  const worst = ev.map((r) => ({ ...r, err: r.pred == null ? Infinity : rel(r) })).sort((x, y) => y.err - x.err || Math.abs((y.pred ?? 0) - y.actual) - Math.abs((x.pred ?? 0) - x.actual)).slice(0, top);
+  console.log(`\nlargest deviations (event index as in \`node load.mjs --dump ${b.id}\`)`);
+  console.log(`${'event'.padStart(6)} ${'rd'.padStart(2)}  ${pad('kind', 6)}${pad('source', 22)}${pad('by -> on', 26)}${'model'.padStart(7)}${'real'.padStart(7)}${'err'.padStart(8)}  flags`);
+  for (const r of worst) console.log(`${String(r.i).padStart(6)} ${String(r.round).padStart(2)}  ${pad(r.check, 6)}${pad(r.cat, 22)}${pad(`${r.attacker} -> ${r.victim}`, 26)}${(r.pred == null ? '-' : String(Math.round(r.pred))).padStart(7)}${String(r.actual).padStart(7)}${(r.pred == null ? 'none' : pct(r.err)).padStart(8)}  ${[...r.flags, r.capped ? 'capped' : ''].filter(Boolean).join(',')}`);
+}
+
 function main() {
   const seeds = Number(arg('--seeds', 200)), seed = Number(arg('--seed', 1));
   const model = loadModel();
@@ -153,8 +170,9 @@ function main() {
     const b = battles.find((x) => x.id === arg('--battle'));
     if (!b) fail(`unknown battle id "${arg('--battle')}"`);
     const lineup = lineupFromBattle(b, model);
-    console.log(`battle ${b.id} (${b.folder})${b.heldOut ? '  [held-out battle]' : ''}`);
+    console.log(`battle ${b.id} (${b.folder})${b.split === 'train' ? '' : `  [${b.split} battle]`}`);
     printLineup(lineup, (s) => st.catalog.formations[s.formationId]?.name ?? s.formationId);
+    if (has('--replay')) { printReplay(b, model, Number(arg('--top', 20))); return; }
     const real = { result: b.result, rounds: b.endRound, heroes: new Map() };
     for (const s of b.sides) for (const h of s.heroes) { const t = b.heroTotals.find((x) => x.teamHeroKey === `${s.teamId}_${h.heroId}`); real.heroes.set(`${s.teamId}_${h.heroId}`, { damage: t?.totalDamage ?? 0, healing: t?.totalHealing ?? 0, troops: h.endTroops }); }
     console.log(`same lineup as arguments (stats then come from the database + --alloc, not from the report):\n   ${specLine(lineup, (s) => st.catalog.formations[s.formationId]?.name ?? s.formationId)}`);

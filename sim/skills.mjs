@@ -3,7 +3,7 @@
 //   2. generic(): effect list parsed from the description for 主动 / 追击 skills (damage / heal / control clauses).
 // A skill with neither is a no-op in the engine and is listed by `coverage()`.
 // Values marked HYP ignore the description's "受X影响" scaling (the scaling law is not fitted yet).
-import { PROP as P } from './formulas.mjs';
+import { PROP as P, C } from './formulas.mjs';
 
 // ---------- damage laws shared with the teacher-forced replay ----------
 // Keyed by skill name or "skillId|buffId". coef(x) returns the description-scale coefficient for one hit
@@ -44,7 +44,8 @@ export const DAMAGE_RULES = {
   '402101|4021011': { coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
   '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
   '403001|4030014': { coef: lin(2.6, 0.0020, (x) => diff(x.a.ts, x.v.ts)) },
-  '102501|1025014': { coef: lin(0.5, 0.0012, (x) => (x.a.wl == null || x.v.wl == null || x.a.zl == null || x.v.zl == null ? null : x.a.wl - x.v.wl + x.a.zl - x.v.zl)) },
+  // 怀锋献策: the first strike of an action is 兵刃 (武力 difference), the second 谋略 (智力 difference)
+  '102501|1025014': { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: (x) => (x.seq % 2 === 0 ? lin(0.5, 0.0017, (y) => diff(y.a.wl, y.v.wl)) : lin(0.5, 0.0022, (y) => diff(y.a.zl, y.v.zl)))(x) },
   '402801|4028010': { coef: lin(0.6, 0.0021, (x) => x.a.ts) },
   // "无视统率": defence 0 (dispersion 2.0% / 0.7%); 纵马横枪 +20% vs a target with a negative state
   '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
@@ -73,6 +74,16 @@ export const DAMAGE_RULES = {
   '20960|209601': { direct: (x) => ambushHolder(x)?.lastAbsorb ?? null },
   // 暗渡阴平: 逃兵 on self = 10% of current troops (rounded up)
   '21040|210400': { direct: (x) => Math.ceil(0.1 * x.victimTroops) },
+  // 连环计 传递伤害: 25% "受智力影响" of the hit the 连环 holder just took (0.328 at 智力 286, 0.333 at 300)
+  '200401|2004012': { direct: (x) => { const p = x.t.parent(); const holder = p && x.t.hero(p.f.teamId, p.f.heroId); const L = holder && x.t.lastLossOf.get(holder.key); const zl = x.t.stat(x.credited, 2); return L == null || zl == null ? null : Math.ceil(0.25 * (1 + C.STAT_K * zl) * L); } },
+  // 太平授道: 100% 谋略 "受其提升的属性影响": the attack stat is the stat that was just raised on the executor
+  '403401|4034013': { type: () => 'mag', attack: (x) => x.t.stat(x.attacker, x.attacker.lastStatUp ?? 2) },
+  // text laws of skills the train split has few or no hits of
+  伏兵四起: { coef: () => 1.2 }, // 100% to 140% at random; the roll is not logged
+  铁骑横冲: { coef: (x) => 4.0 * Math.max(0, 1 - 0.25 * (x.round - 1)) },
+  千里突袭: { coef: (x) => (x.seq === 0 ? lin(2.8, K_XG, (y) => diff(y.a.xg, y.v.xg))(x) : 1.0) },
+  及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
+  弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
   // 风袭逍遥 传递伤害: half of the hit that triggered it (rounded up)
   '400101|4001011': { direct: (x) => { const v = x.t.lastLossBy.get(x.attacker.key); return v == null ? null : Math.ceil(0.5 * v); } },
 };
@@ -438,7 +449,16 @@ Object.assign(HAND, {
   怀锋献策: {
     onSetup(bt, h, sk) { const al = others(bt, h); if (!al.length) return; const bk = al.filter((x) => !x.front); const t = bt.pick(bk.length ? bk : al); sk.counters.to = t.key; const r = 0.131 + 0.000266 * h.stat[3]; bt.addProp(t, 1, r * h.stat[1]); bt.addProp(t, 2, r * h.stat[2]); }, // share 20.7% at 统率 287, 21.75% at 325 (HYP: two values)
     takenFactorFor(bt, h, sk, vic, att, skill) { return vic.key === sk.counters.to && skill && skill === att.skills[0] ? 0.9 : 1; },
-    onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); const k = Math.max(0.2, 1 + 0.0012 * (actor.stat[1] - v.stat[1] + actor.stat[2] - v.stat[2])); both(bt, actor, v, 0.5 * k, sk, '指挥', h); } },
+    // 施策: a 兵刃 hit gives 文韬 (max 3); a 谋略 hit spends one for a 武略 layer (max 5): 破甲 and 看破 +12% "受统率影响"
+    // (16.3% in the reports), cleared after the target's two strikes
+    onBeforeHit(bt, h, sk, att, vic, type) {
+      if (att.key !== sk.counters.to) return;
+      const c = sk.counters;
+      if (type === 'phys') c.wentao = Math.min(3, (c.wentao ?? 0) + 1);
+      else if ((c.wentao ?? 0) > 0) { c.wentao--; if ((c.wulve ?? 0) < 5) { c.wulve = (c.wulve ?? 0) + 1; const v = V(bt, sk, 48, 1, 'ally', h, 0.12 * (1 + C.STAT_K * h.stat[3])); (c.undo ??= []).push(bt.addProp(att, P.ARMOR_PEN, v), bt.addProp(att, P.MAG_PEN, v)); } }
+    },
+    // two strikes per action: 兵刃 on the lowest-武力 enemy (60%, else random), then 谋略 on the lowest-智力 enemy
+    onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0017 * (actor.stat[1] - v.stat[1])), type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0022 * (actor.stat[2] - v.stat[2])) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } for (const u of sk.counters.undo ?? []) u(); sk.counters.undo = []; sk.counters.wulve = 0; },
   },
   千机重城: {
     // the layer is granted when an ally starts its action: 37 grants in 48 ally actions (3 train battles) -> 0.8 (HYP,
@@ -479,6 +499,41 @@ Object.assign(HAND, {
   定军扬威: { onLaunch(bt, h, sk) { const v = h.lastTarget; if (!v?.alive) return; for (const k of [4, 1]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -V(bt, sk, k, -1, 'enemy', h, 18)) }); bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = h.lastTarget; const c = 4.0 * Math.max(0, 1 - 0.25 * (bt.round - 1)); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   诡道玄机: { onRoundStart(bt, h, sk) { if (!bt.chance(0.9)) return; const [v] = bt.targets(h, 'enemy_1'); if (v) { if (v.states.has('混乱')) bt.hit(h, v, { coef: 3.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); bt.control(v, '混乱', 2); } } },
+});
+
+// ---- fourth batch: skills first met in other players' lineups (2026-11-28 sample) or only in the database.
+// Text values; "受X影响" amounts use the default law text * (1 + STAT_K * stat) (HYP until the corpus has them).
+const sc = (h, stat) => 1 + C.STAT_K * h.stat[stat];
+const opposite = (bt, h) => bt.enemies(h).filter((x) => isFemale(x.name) !== isFemale(h.name)).length;
+Object.assign(HAND, {
+  伏兵四起: { onLaunch(bt, h, sk) { const undo = bt.addProp(h, P.CRIT_RATE, 0.25); for (let i = 0; i < 4 && h.alive; i++) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 1.0 + 0.4 * bt.rand(), type: 'phys', cat: '主动', skill: sk, tab: 3 }); } undo(); } },
+  潜师袭远: {
+    onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.side !== h.side || !info.skill || info.skill !== att.skills[0]) return; const c = sk.counters; c.n = (c.n ?? 0) + 1; if (c.n % 2) return; const k = `l@${bt.round}`; if ((c[k] ?? 0) >= 6) return; c[k] = (c[k] ?? 0) + 1; timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.03 * sc(h, 2))]], 1); if (c[k] === 6) timed(bt, h, sk.name, [[P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.1 * sc(h, 2))]], 1); },
+    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length && bt.chance(0.5)) healBy(bt, h, minBy(al, (x) => x.troops), sk, 1.6); },
+  },
+  雄踞西凉: {
+    onSetup(bt, h, sk) { const mates = bt.sample(others(bt, h), 2); sk.counters.mates = mates.map((x) => x.key); for (const t of mates) timed(bt, t, sk.name, [[P.PURSUIT_DMG, V(bt, sk, 64, 1, 'ally', h, 0.2 * sc(h, 3))]], 3); },
+    onAnyActEnd(bt, h, sk, actor) { if (bt.round <= 3 && sk.counters.mates?.includes(actor.key) && actor.alive && !actor.states.has('缴械') && bt.chance(Math.min(1, 0.5 * sc(h, 3)))) bt.normalAttack(actor); },
+  },
+  骁勇之姿: { onSetup(bt, h) { bt.addProp(h, P.DOUBLE_RATE, 0.6); bt.addProp(h, P.DMG_DEALT, 0.1); } },
+  素衣约俭: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (bt.round > 4 || vic.side !== h.side) return; const c = sk.counters; c.acc = (c.acc ?? 0) + dmg; while (c.acc >= 2000) { c.acc -= 2000; const low = [...bt.allies(h)].sort((a, b) => a.troops - b.troops).slice(0, 2); for (const t of low) { if (stack(sk, `s:${t.key}@${bt.round}`, 4)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.15 * sc(h, 2))]], 1); if (bt.chance(0.5)) resist(t); } } } },
+  无当飞军: {
+    onSetup(bt, h, sk) { for (const t of bt.allies(h)) if (t.troopType === 2) { timed(bt, t, sk.name, [[P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.14 * sc(h, 3))]], 3); t.noCounter = 3; t.wudang = sk; } },
+    onAnyDealt(bt, h, sk, att, vic) { if (bt.round > 3 || att.wudang !== sk || !vic.alive || !bt.chance(Math.min(1, 0.35 * sc(h, 3)))) return; const k = `f:${vic.key}@${bt.round}`; if (stack(sk, k, 3)) timed(bt, vic, sk.name, [[P.DMG_TAKEN, 0.04]], 1); },
+    onRoundEnd(bt, h, sk) { for (const v of bt.enemies(h)) { const n = sk.counters[`f:${v.key}@${bt.round}`] ?? 0; if (n > 0) bt.hit(h, v, { coef: 1.0 * (1 + 0.25 * n) * sc(h, 3), type: 'phys', cat: '指挥', skill: sk }); } },
+  },
+  骁勇无前: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { if (!h.alive) return; bt.hit(h, v, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive) bt.hit(v, h, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive && h.stat[1] > v.stat[1]) bt.hit(h, v, { coef: 1.0, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } } },
+  乱世奸雄: {
+    onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) { const rel = t === h ? 'self' : 'ally'; bt.addProp(t, P.DMG_TAKEN, -V(bt, sk, 13, -1, rel, h, 0.14 * sc(h, 2))); const ls = V(bt, sk, 56, 1, rel, h, 0.06 * sc(h, 2)); bt.addProp(t, P.LIFESTEAL_PHYS, ls); bt.addProp(t, P.LIFESTEAL_MAG, ls); } if (al.length) sk.counters.holder = maxBy(al, (x) => x.stat[3]).key; },
+    onAnyDamaged(bt, h, sk, vic) { if (vic.key === sk.counters.holder && vic.alive && bt.chance(0.3)) healBy(bt, h, vic, sk, 0.4, 'zlts'); },
+  },
+  固若金汤: { onSetup(bt, h) { bt.addProp(h, 3, 0.15 * h.stat[3]); }, onRoundStart(bt, h, sk) { if (bt.round >= 2 && bt.chance(Math.min(1, 0.6 * sc(h, 3)))) for (const v of bt.targets(h, 'enemy_2')) if (bt.control(v, '嘲讽', 2)) v.taunter = h; } },
+  划湘分荆: { onLaunch(bt, h, sk) { const r = 0.2 * sc(h, 2); for (const t of bt.sample(bt.heroes.filter((x) => x.alive), 4)) { bt.control(t, '缴械', 1); timed(bt, t, sk.name, [[P.DMG_TAKEN, t.side === h.side ? -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, r) : V(bt, sk, 13, 1, 'enemy', h, r)]], 1); } } },
+  弓腰姬: { onLaunch(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const bk = en.filter((x) => !x.front); const v = bk.length && bt.chance(0.75) ? bt.pick(bk) : bt.pick(en); bt.hit(h, v, { coef: 3.2 * (1 + 0.3 * opposite(bt, h)), type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
+  睹事知机: {
+    onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) v.dushi = sk; },
+    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if (vic.dushi !== sk || info.cat === 'normal' || info.skill === sk || !h.alive) return; vic.dushi = null; if (att.alive && att.side === h.side) healBy(bt, h, att, sk, 0.6); if (vic.alive) bt.hit(h, vic, { coef: 1.2 * mag(bt), type: 'mag', cat: '主动', skill: sk }); },
+  },
 });
 
 const NOOP = { effects: [], noop: true };

@@ -11,7 +11,7 @@ export const FITTED_PATH = path.join(HERE, 'fitted.json');
 
 export function loadModel({ skillsOverride = null, constants = C } = {}) {
   const { battles } = loadAll();
-  const train = battles.filter((b) => !b.heldOut);
+  const train = battles.filter((b) => b.split === 'train');
   let skills = new Map();
   const heals = new Map();
   const props = new Map();
@@ -23,5 +23,5 @@ export function loadModel({ skillsOverride = null, constants = C } = {}) {
     for (const [k, v] of Object.entries(fitted.heals ?? {})) heals.set(k, v);
     for (const [k, v] of Object.entries(fitted.props ?? {})) props.set(k, v);
   }
-  return { C: constants, skills, heals, props, statLookup: buildStatLookup(train), fitted };
+  return { C: constants, skills, heals, props, statLookup: buildStatLookup(train), fitted, engine: fitted?.engine ?? null };
 }

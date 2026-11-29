@@ -51,7 +51,7 @@ export function collectSamples(model) {
   const calib = calibrationSkills(model);
   const rows = [];
   for (const b of battles) {
-    if (b.heldOut) continue;
+    if (b.split !== 'train') continue;
     walk(b, (t, e, i) => {
       if (!LOSS_EVENTS.has(e.name)) return;
       const inp = damageInputs(t, e, i);
