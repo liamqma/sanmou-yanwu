@@ -7,7 +7,7 @@ Corpus: 155 battle reports. 128 are the owner's own battles (101 train / 27 held
 27 are other players' battles from the 2026-11-28 跨州淘汰赛 1/8 finals: measured once as an untouched hold-out,
 then merged (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not listed in `MERGED_SAMPLES`
 (`load.mjs`) is fresh: all of it is held out and reported as "new". Every constant is fitted on train only.
-Last update: 2026-11-29 (round 5).
+Last update: 2026-11-30 (round 6).
 
 ## Commands (run in `sim/`, Node 24, no dependencies)
 
@@ -74,9 +74,9 @@ After the merge (`cli.mjs --summary`, 200 seeds; * = target met):
 
 | check | target | train (116) | held-out (27) | others (12) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 76.8% | 75.8% | 76.5% |
+| 1. damage events ±5% | >= 95% | 77.6% | 75.8% | 76.4% |
 | 2. heal events ±5% | >= 95% | 82.1% | 77.0% | 70.4% |
-| 3. end troops within 500 | >= 95% | 83.8% | 81.8% | 88.7% |
+| 3. end troops within 500 | >= 95% | 83.9% | 81.8% | 88.7% |
 | 4. side damage in band | >= 85% | 74.4% | 66.7% | 66.7% |
 | 5. rounds in band | >= 90% | 91.4% * | 88.9% | 83.3% |
 | 6. log-loss gain over base rates | >= 0.15 | 0.304 * | 0.419 * | 0.308 * |
@@ -86,6 +86,11 @@ After the merge (`cli.mjs --summary`, 200 seeds; * = target met):
 Held-out reports pooled (39): outcome right 74.4%, winner right in decisive battles 84.8% (n=33), side damage in
 band 66.7%, median side-damage error 12%, rounds in band 87.2%. Seed noise of the forward figures on 27 battles is
 about ±0.03 log-loss and ±4 points of coverage.
+
+Round 6 (合聚群雄, one replay rule) moved rows 1 and 3 only: damage events 76.8 / 75.8 / 76.5% -> 77.6 / 75.8 / 76.4%,
+end troops on train 83.8 -> 83.9%. The forward rows do not read the replay coefficients and are unchanged. The
+held-out columns cannot confirm the rule: the 27 held-out reports carry no 合聚群雄 hit, "others" carries 12 in one
+battle (8 -> 6 within ±5%).
 
 Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
 (see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
@@ -184,6 +189,20 @@ New in round 3 (scale = fitted coefficient / law value, dispersion, hits on trai
   side per round. Targets: back row gets 40% of single-target picks with one front-row enemy, 22% with two
   (n=2,600 normal attacks; single-target skills agree, n=506); a 受击率 mark takes 85%.
 
+New in round 6:
+- 合聚群雄 ("75%兵刃和谋略伤害"): each of the three strikes (武力 / 智力 / 先攻) is two hits, a 兵刃 hit then a 谋略 hit,
+  each at the text 75% (谋略 x1.191 as everywhere). The type follows the order of the loss events inside the trigger,
+  not the order per victim: 援护 can move one of the two hits to another hero (259 against 257 hits within ±5%).
+  - First hits read as 兵刃: 0.750, dispersion 1.3% (n=128 clean hits); read as 谋略: 0.646, dispersion 15.9%.
+    Second hits read as 谋略: 0.748, dispersion 1.4% (n=131); read as 兵刃: 0.826, dispersion 19.7%.
+  - Crit events: 8 on a first hit, all 会心; 6 on a second hit, all 奇谋.
+  - Fitted scale against the text per strike: 1.003 / 1.001 / 0.996 (兵刃), 1.004 / 0.992 / 1.000 (谋略).
+  - Sample: 10 train battles, 160 triggers, 316 hits, 10 different executors. Before, each strike had one 兵刃
+    coefficient chosen by dispersion: 145 of 316 hits within ±5% (45.9%); now 259 (82.0%), excess 52 -> 7.
+  - The 57 misses left: 36 are hits by an executor holding 迟滞 (4 of the 40 such hits are within ±5%, against 250
+    of the 271 other hits that are not kill shots, 92.3%); 9 are 谋略 hits by a 胜敌益强 carrier below 8 智力 stacks;
+    1 follows a hit that 不屈 negated (see the open hypotheses for the three).
+
 ## Open hypotheses
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
@@ -196,6 +215,28 @@ New in round 3 (scale = fitted coefficient / law value, dispersion, hits on trai
   with the highest 武力 (n=34).
 - Side-level order factor U(0.85, 1.15): about 20% of rounds still have probability 0 under it.
 - Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 凤仪淑慎, 子午奇谋 (no 流血), 定军扬威.
+- 迟滞 (焰燎江天's stack, buff 3018013; database: "指挥、被动战法造成的伤害降低4%，最多叠加9层") is in neither the replay
+  nor the engine. Measured in round 6, nothing implemented. Train, real / predicted by stacks on the executor (kill
+  shots, 援护 and shared hits left out), against 1 - 0.04 per stack:
+  指挥 0.958 / 0.943 / 0.890 / 0.852 / 0.814 / 0.763 / 0.727 / 0.713 / 0.668 at 1-9 stacks (n=284),
+  被动 0.938 / 0.914 / 0.822 / 0.788 / 0.752 at 1 / 2 / 4 / 5 / 6 stacks (n=44);
+  主动 1.007 (n=114), 追击 0.997 (n=38), normal attacks 0.993 (n=151) with any number of stacks.
+  328 指挥 / 被动 hits in 14 train battles: 15.9% within ±5% now, 71.3% with x(1 - 0.04 * stacks), excess 67 -> 21.
+  From 8 stacks the real value is above the product (0.713 / 0.668 against 0.68 / 0.64): added to p10 or multiplied
+  is open.
+- "X%兵刃和谋略伤害" in the other skills is still one type per source, chosen by dispersion. Measured in round 6 on
+  train, nothing implemented: 文治武功 (48 hits, 4 battles), 威震塞外 (36, 2) and 权倾朝野 (30, 2) alternate 兵刃 then 谋略,
+  烈火张天 ("谋略和兵刃", 63 hits, 5 battles) 谋略 then 兵刃. Even hits as 兵刃 0.997 ±0.8% / 0.976 ±0.7% / 0.924 ±1.7% of
+  the text or the current law, odd hits as 谋略 0.997 ±1.4% / 0.991 ±1.2% / 1.025 ±3.8%; 烈火张天 1.022 ±2.5% then
+  1.018 ±3.2%.
+- A hit that 不屈 (不屈意志) negates leaves no loss event, so the hit after it counts as the first of its trigger: 1 of
+  316 合聚群雄 hits is read as 兵刃 instead of 谋略 (one more trigger lost both hits).
+- 合聚群雄 谋略 hits by an executor carrying 胜敌益强 below 8 智力 stacks read 1.053 of the model (n=17, 3 battles; 8
+  within ±5%, 16 if the 16-point gain came before the hit). Against it: 1.039 at 8 stacks (n=6, one battle) and
+  1.008 for 兵刃 hits below 8 武力 stacks (n=8).
+- The 12 合聚群雄 hits of "others" (one battle), from the per-skill rows of `compare.mjs --residuals others` only: two
+  hits per strike fit within 4% and two are predicted 13% or more below the report, which points at the six hits now
+  read as 谋略. The events were not inspected (held out), so the cause is unknown.
 
 ## Tried, no gain
 
@@ -213,11 +254,13 @@ New in round 3 (scale = fitted coefficient / law value, dispersion, hits on trai
 ## Ranked residuals
 
 Replay (train, excess error above ±2%, events):
-1. By state: plain 345 (10,722 events, 80.7% within ±5%), proxy hits 142 (58.1%), DamageChange 64, crit 57 (67.5%),
-   援护 49 (41.4%), shared damage 49 (庇佑, not modelled: 54 hits, 1.9%), 伏兵 36, 抵御 21.
+1. By state: plain 339 (10,722 events, 81.0% within ±5%), proxy hits 104 (64.0%), DamageChange 64, crit 55 (68.1%),
+   援护 49 (41.6%), shared damage 49 (庇佑, not modelled: 54 hits, 1.9%), 伏兵 36, 抵御 21.
+   Proxy hits by skill: 僭号天子 21, 苦肉计 12, 雄护南疆 12, 誓死无退 10, 星罗棋布 9, 天下骁锐 6, 怀锋献策 6, 指点乾坤 5 + 3.
 2. By skill: 普攻 52 (88.3%), 七进七出 38 (74.2%; part of it where p10 + p11 is near -1), 南疆烈刃 36, 九伐中原 35
-   (57.3%, other players' enlighten levels), 谋而后动 31, 诛凶殄逆 23, 僭号天子 21, 合聚群雄 20 + 18, 誓死无退 19 (15.4%),
-   焰燎江天 19, 烈火张天 19, 火烧连营 18 (28.3%), 草船借箭 18.
+   (57.3%, other players' enlighten levels), 谋而后动 31, 诛凶殄逆 23, 僭号天子 21, 誓死无退 19 (15.4%), 焰燎江天 19,
+   烈火张天 19, 火烧连营 18 (28.3%), 草船借箭 18. 合聚群雄 went from 20 + 18 + 14 to 3 + 2 + 2 in round 6.
+   Across both lists: 指挥 / 被动 hits by an executor holding 迟滞 67 (328 events, 15.9%; open hypotheses).
 3. Heals: 同舟共济 24 (63.6%; the 智力 + 统率 law is 9-12% low for casters outside the old stat range), 南疆烈刃 23,
    攻心 23, 倒戈 21, 披坚执锐 19 (25.6%), 忘私相助 15, 横征暴敛 10, 御敌临前 8.
 
@@ -241,7 +284,9 @@ Still over-confident: predictions of about 82% came true 62% of the time on trai
 
 1. The engine scales far from 1 (list above): each is a definition to correct with the per-skill profile.
 2. Heroes act less often in the simulation (launches 3.75 vs 4.18): control states and death timing per round.
-3. Replay: shared damage (庇佑), proxy hits, the dealt floor, 援护; then the heal law for 智力 + 统率.
+3. Replay: 迟滞 on 指挥 / 被动 hits (67 of excess, measured, in the open hypotheses), the 兵刃和谋略 order in 文治武功,
+   烈火张天, 威震塞外 and 权倾朝野 (177 hits), shared damage (庇佑), the proxy hits left (僭号天子, 苦肉计, 雄护南疆,
+   誓死无退, 星罗棋布), the dealt floor, 援护; then the heal law for 智力 + 统率.
 4. Over-confidence in the 60-90% band: noise the engine lacks (allocation split, order).
 5. Definitions for the 26 database skills that have none (no report carries them, so they can only follow the text).
 6. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add

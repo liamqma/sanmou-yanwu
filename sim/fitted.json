@@ -887,20 +887,20 @@
    "skillType": "指挥",
    "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": 0.75,
-   "ratio": 1.0032,
+   "expect": 1,
+   "ratio": 1.0028,
    "useText": true,
-   "coef": 0.7524,
-   "n": 84,
+   "coef": 1.0028,
+   "n": 40,
    "nEvents": 108,
-   "disp": 0.0432,
+   "disp": 0.0107,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 0.8907,
-    "disp": 0.0434
+    "coef": 1.0037,
+    "disp": 0.0138
    }
   },
   "400401|4004012": {
@@ -908,20 +908,20 @@
    "skillType": "指挥",
    "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": 0.75,
-   "ratio": 1.0576,
-   "useText": false,
-   "coef": 0.7932,
-   "n": 99,
+   "expect": 1,
+   "ratio": 1.0008,
+   "useText": true,
+   "coef": 1.0008,
+   "n": 50,
    "nEvents": 105,
-   "disp": 0.0769,
+   "disp": 0.0134,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 0.8157,
-    "disp": 0.1006
+    "coef": 0.9917,
+    "disp": 0.0145
    }
   },
   "400401|4004014": {
@@ -929,20 +929,20 @@
    "skillType": "指挥",
    "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": 0.75,
-   "ratio": 0.9998,
+   "expect": 1,
+   "ratio": 0.9963,
    "useText": true,
-   "coef": 0.7498,
-   "n": 76,
+   "coef": 0.9963,
+   "n": 38,
    "nEvents": 103,
-   "disp": 0.0379,
+   "disp": 0.0087,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 0.8864,
-    "disp": 0.0537
+    "coef": 0.9998,
+    "disp": 0.0123
    }
   },
   "70010|": {
