@@ -152,8 +152,10 @@ test.describe('Game Rounds - Skill Selection', () => {
     expect(event.model_version).toMatch(/^[1-9]\d*:[0-9a-f]{16}$/);
     expect(event.paired_scores).toHaveLength(3);
     expect(Math.max(...event.paired_scores)).toBe(event.paired_scores[event.recommended_index]);
-    expect(event.preference_model_version).toBeNull();
-    expect(event.preference_probabilities).toBeNull();
+    // And the player-choice probabilities that were shown beside them.
+    expect(event.preference_model_version).toMatch(/^preference-v2:[0-9a-f]{16}$/);
+    expect(event.preference_probabilities).toHaveLength(3);
+    expect(event.preference_probabilities.reduce((sum, probability) => sum + probability, 0)).toBeCloseTo(1, 6);
 
     // ── Round 2 (skill round) - verify only orange skills appear ──
     await expect(

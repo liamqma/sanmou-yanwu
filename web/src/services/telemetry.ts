@@ -21,6 +21,23 @@ const MODEL_VERSION_RE = /^[1-9]\d*:[0-9a-f]{16}$/;
 let flushInFlight: Promise<void> | null = null;
 let initialized = false;
 
+const PREFERENCE_MODEL_VERSION_RE = /^preference-v[1-9]\d*:[0-9a-f]{16}$/;
+
+const isValidPreference = (input: RoundTelemetryInput): boolean => {
+  const { preferenceModelVersion: version, preferenceProbabilities: probabilities } = input;
+  if (version == null && probabilities == null) return true;
+  return (
+    typeof version === 'string' &&
+    PREFERENCE_MODEL_VERSION_RE.test(version) &&
+    Array.isArray(probabilities) &&
+    probabilities.length === 3 &&
+    probabilities.every(
+      (probability) => Number.isFinite(probability) && probability >= 0 && probability <= 1
+    ) &&
+    Math.abs(probabilities.reduce((sum, probability) => sum + probability, 0) - 1) <= 1e-6
+  );
+};
+
 const isValidInput = (input: RoundTelemetryInput): boolean => {
   if (
     !Number.isInteger(input.roundNumber) ||
@@ -60,7 +77,8 @@ const isValidInput = (input: RoundTelemetryInput): boolean => {
     !input.scores.some((score) => score > input.scores[input.recommendedIndex] + 1e-9) &&
     Number.isInteger(input.chosenIndex) &&
     input.chosenIndex >= 0 &&
-    input.chosenIndex <= 2
+    input.chosenIndex <= 2 &&
+    isValidPreference(input)
   );
 };
 
@@ -92,8 +110,10 @@ export const createRoundTelemetryEvent = (
     paired_scores: [...input.scores],
     recommended_index: input.recommendedIndex,
     chosen_index: input.chosenIndex,
-    preference_model_version: null,
-    preference_probabilities: null,
+    preference_model_version: input.preferenceModelVersion ?? null,
+    preference_probabilities: input.preferenceProbabilities
+      ? [...input.preferenceProbabilities]
+      : null,
   };
 };
 

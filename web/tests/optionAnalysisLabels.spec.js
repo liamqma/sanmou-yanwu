@@ -47,6 +47,9 @@ test.describe('选项分析', () => {
       await expect(page.getByTestId(`option-strengths-${i}`)).toHaveText(
         /^选后三队胜率 (\d+%|—) \/ (\d+%|—) \/ (\d+%|—)$/
       );
+      await expect(page.getByTestId(`option-preference-${i}`)).toHaveText(
+        /^玩家选择概率 \d+\.\d%（仅供参考）$/
+      );
       // The lineup after the pick fields the offered heroes, in bold.
       const lineup = cards.nth(i).getByTestId('option-lineup');
       await expect(lineup).toContainText('队伍一');
@@ -58,7 +61,7 @@ test.describe('选项分析', () => {
 
     // What the old model showed is gone.
     await expect(page.getByTestId('current-roster-score')).toHaveCount(0);
-    await expect(page.getByText(/单项|玩家选择概率/)).toHaveCount(0);
+    await expect(page.getByText(/单项|玩家选择最高/)).toHaveCount(0);
     await expect(page.getByRole('button', { name: '复制 AI 分析提示词' })).toHaveCount(0);
     // Neither are the guide's tiers.
     await expect(page.getByText(/[SABCD]档/)).toHaveCount(0);

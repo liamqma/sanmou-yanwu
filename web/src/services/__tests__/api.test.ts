@@ -3,8 +3,14 @@ import { resolve } from 'node:path';
 import { database } from '../../data';
 import { api } from '../api';
 import { runLineup } from '../lineupClient';
+import { getCachedTelemetryData, preloadTelemetryData } from '../telemetryData';
+import type { TelemetryData } from '../../types/telemetryData';
 
 vi.mock('../lineupClient', () => ({ runLineup: vi.fn() }));
+vi.mock('../telemetryData', () => ({
+  getCachedTelemetryData: vi.fn(() => null),
+  preloadTelemetryData: vi.fn(),
+}));
 
 const compareChineseNames = (a: string, b: string): number =>
   a.localeCompare(b, 'zh-Hans-CN');
@@ -102,12 +108,49 @@ describe('recommendation', () => {
       recommended_set: ['乙'],
       model_version: '9:0123456789abcdef',
       unknown: { heroes: ['丙'], skills: [] },
+      preference: null,
       round_info: { round_number: 4, round_type: 'hero' },
     });
+    // The telemetry file starts loading with the first analysis.
+    expect(preloadTelemetryData).toHaveBeenCalled();
     expect(recommendation.analysis.map(({ set_index, gap }) => [set_index, gap])).toEqual([
       [0, -1.5],
       [1, 0],
       [2, -0.5],
     ]);
+  });
+
+  test('adds how likely players are to pick each set once the telemetry file has loaded', async () => {
+    vi.mocked(runLineup).mockResolvedValue({
+      version: '9:0123456789abcdef',
+      recommended: 0,
+      options: [-30, -32, -34].map((score) => ({ score, teams: [] })),
+      unknown: { heroes: [], skills: [] },
+    });
+    vi.mocked(getCachedTelemetryData).mockReturnValue({
+      preference_model: {
+        status: 'ready',
+        version: 'preference-v2:0123456789abcdef',
+        feature_schema_version: 2,
+        // Players like the third set's card and whatever goes with the support hero.
+        weights: { '["item","skill","丙"]': 3, '["pool_item","hero","支援将","skill","乙"]': 1 },
+      },
+    } as unknown as TelemetryData);
+
+    const recommendation = await api.getRecommendation('skill', [['甲'], ['乙'], ['丙']], {
+      current_heroes: ['主将'],
+      current_skills: ['主战法'],
+      support_hero: '支援将',
+      support_skills: [],
+      round_number: 2,
+      round_history: [],
+    });
+
+    // The players' favourite is not the recommended set, and the recommendation stands.
+    expect(recommendation.recommended_set_index).toBe(0);
+    expect(recommendation.preference).toEqual({
+      version: 'preference-v2:0123456789abcdef',
+      probabilities: [0.042, 0.114, 0.844],
+    });
   });
 });

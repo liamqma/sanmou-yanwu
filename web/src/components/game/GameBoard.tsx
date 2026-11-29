@@ -21,6 +21,7 @@ const SET_NAMES: SetName[] = ["set1", "set2", "set3"];
 import { useTeamBuilder } from "../../hooks/useTeamBuilder";
 import { defaultSkill } from "../../data";
 import { recordRoundTelemetry } from "../../services/telemetry";
+import { preloadTelemetryData } from "../../services/telemetryData";
 
 interface QualificationInterstitialProps {
   roundNumber: 7 | 9;
@@ -270,6 +271,9 @@ const GameBoard = () => {
   useEffect(() => () => {
     pendingRecommendationRequestRef.current = null;
   }, []);
+
+  // The player-choice probabilities need this file by the time the first analysis ends.
+  useEffect(preloadTelemetryData, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -630,6 +634,8 @@ const GameBoard = () => {
         ),
         recommendedIndex: currentRecommendation.recommended_set_index,
         chosenIndex: selectedOptionIndex,
+        preferenceModelVersion: currentRecommendation.preference?.version ?? null,
+        preferenceProbabilities: currentRecommendation.preference?.probabilities ?? null,
       });
     }
 
@@ -756,6 +762,7 @@ const GameBoard = () => {
               sets={currentRoundInputs}
               analysis={currentRecommendation?.analysis}
               unknown={currentRecommendation?.unknown}
+              preference={currentRecommendation?.preference}
               selectedIndex={selectedOptionIndex}
               recommendedIndex={currentRecommendation?.recommended_set_index}
               onSelectSet={handleSelectOption}

@@ -75,6 +75,12 @@ export interface PreferenceModelArtifactV4
   evaluation: PreferenceEvaluation;
 }
 
+/** How likely players are to pick each offered set; shown for reference only. */
+export interface PreferencePrediction {
+  version: string;
+  probabilities: [number, number, number];
+}
+
 export type PreferenceModelArtifact =
   | PreferenceModelArtifactV3
   | PreferenceModelArtifactV4;

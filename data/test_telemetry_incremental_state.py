@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_telemetry_data import (  # noqa: E402
     InvalidTelemetryError,
+    _preference_feature_parts,
     build,
     load_catalog,
     load_event_batch,
@@ -21,6 +22,7 @@ from telemetry_incremental_state import (  # noqa: E402
     INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
     MODEL_VERSION_OTHER_BUCKET,
     SESSION_HLL_REGISTER_COUNT,
+    _online_preference_features,
     build_public_artifact,
     estimated_session_count,
     fold_events,
@@ -32,10 +34,13 @@ from telemetry_incremental_state import (  # noqa: E402
 )
 from test_build_telemetry_data import (  # noqa: E402
     MIGRATION,
+    MODEL_VERSION,
     _event,
     _write_catalog,
     _write_export,
 )
+
+LINEUP_MODEL_VERSION = "9:0000000000000001"
 
 
 class IncrementalTelemetryStateTests(unittest.TestCase):
@@ -603,6 +608,84 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(InvalidTelemetryError, "schema-v4"):
             validate_artifact(frozen_round_nine)
+
+    def test_lineup_scores_are_rescaled_with_weights_of_their_own(self) -> None:
+        event = {
+            "round_number": 2,
+            "round_type": "skill",
+            "model_version": LINEUP_MODEL_VERSION,
+            "paired_scores": [-30.0, -32.0, -34.0],
+            "offered_sets": [["a"], ["b"], ["c"]],
+            "pool_before": {"heroes": ["J"], "skills": []},
+        }
+        lineup = _online_preference_features(event, 0)
+        legacy = _online_preference_features(
+            {**event, "model_version": MODEL_VERSION},
+            0,
+        )
+
+        # web/src/services/__tests__/preferenceModel.test.ts expects the same.
+        self.assertEqual(
+            {key: round(value, 9) for key, value in lineup.items()},
+            {
+                '["score"]': 0.6,
+                '["round_score",2]': 0.6,
+                '["score","lineup"]': 0.6,
+                '["round_score","lineup",2]': 0.6,
+                '["position",0]': 1.0,
+                '["item","skill","a"]': 1.0,
+                '["pool_item","hero","J","skill","a"]': 1.0,
+            },
+        )
+        self.assertEqual(
+            {key: round(value, 9) for key, value in legacy.items()},
+            {
+                '["score"]': 0.2,
+                '["round_score",2]': 0.2,
+                '["position",0]': 1.0,
+                '["item","skill","a"]': 1.0,
+                '["pool_item","hero","J","skill","a"]': 1.0,
+            },
+        )
+        for malformed in (
+            '["score","lineup",2]',
+            '["round_score","lineup"]',
+            '["round_score","lineup",11]',
+            '["position","lineup",0]',
+            '["score","other"]',
+        ):
+            self.assertIsNone(_preference_feature_parts(malformed))
+
+    def test_lineup_events_train_and_publish_their_own_score_weights(self) -> None:
+        rows = [
+            _event(
+                self.catalog_version,
+                suffix=index,
+                round_number=(index % 6) + 1,
+                chosen_index=1 if index % 4 == 0 else 0,
+                model_version=LINEUP_MODEL_VERSION if index % 2 else MODEL_VERSION,
+            )
+            for index in range(1, 241)
+        ]
+        _write_export(self.export_path, rows)
+
+        artifact = self._build()
+        state = self._load_state()
+
+        support = state["preference_model"]["support"]
+        self.assertEqual(support['["score"]'], 3 * 240)
+        self.assertEqual(support['["score","lineup"]'], 3 * 120)
+        self.assertEqual(support['["round_score","lineup",2]'], 3 * 40)
+        self.assertNotIn('["round_score","lineup",1]', support)
+        model = artifact["preference_model"]
+        self.assertEqual(model["status"], "ready")
+        self.assertIn('["score","lineup"]', model["weights"])
+        self.assertIn('["round_score","lineup",2]', model["weights"])
+        validate_public_artifact(artifact)
+        # The same one-point gap is three points of the older score.
+        margins = state["analytics"]["score_margins"]
+        self.assertEqual(margins["0_to_1"]["event_count"], 120)
+        self.assertEqual(margins["1_to_3"]["event_count"], 120)
 
     def test_checkpoint_survives_purge_gaps_and_delete_all(self) -> None:
         initial_rows = [

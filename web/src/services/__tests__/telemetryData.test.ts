@@ -1,6 +1,7 @@
 import telemetryRaw from '../../../public/game-data/telemetry_data.json';
 import {
   clearTelemetryDataCacheForTests,
+  getCachedTelemetryData,
   loadTelemetryData,
   parseTelemetryData,
 } from '../telemetryData';
@@ -618,6 +619,25 @@ describe('static telemetry artifact boundary', () => {
     expect(parseTelemetryData(current).preference_model?.status).toBe('ready');
   });
 
+  test('accepts the score weights lineup scores have of their own', () => {
+    const current = readyV5Artifact();
+    current.preference_model.weights = {
+      '["score","lineup"]': 0.5,
+      '["round_score","lineup",10]': 0.2,
+    };
+    current.preference_model.support = {
+      '["score","lineup"]': 30,
+      '["round_score","lineup",10]': 30,
+    };
+    expect(parseTelemetryData(current).preference_model?.status).toBe('ready');
+
+    for (const malformed of ['["score","lineup",1]', '["round_score","lineup"]', '["score","other"]']) {
+      current.preference_model.weights = { [malformed]: 0.5 };
+      current.preference_model.support = { [malformed]: 30 };
+      expect(() => parseTelemetryData(current)).toThrow('ready model');
+    }
+  });
+
   test('cross-checks item opportunities, item suppression, and margin totals', () => {
     const withItem = readyArtifact();
     withItem.analytics.items.heroes = [
@@ -714,8 +734,10 @@ describe('static telemetry cache recovery', () => {
     await rejection;
 
     expect(firstSignal?.aborted).toBe(true);
+    expect(getCachedTelemetryData()).toBeNull();
     const recovered = await loadTelemetryData();
     expect(recovered.schema.version).toBe(2);
+    expect(getCachedTelemetryData()).toBe(recovered);
     expect(await loadTelemetryData()).toBe(recovered);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

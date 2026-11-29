@@ -49,6 +49,7 @@ vi.mock('../../../services/api', () => ({
 vi.mock('../../../services/telemetry', () => ({
   recordRoundTelemetry: mocks.recordRoundTelemetry,
 }));
+vi.mock('../../../services/telemetryData', () => ({ preloadTelemetryData: vi.fn() }));
 vi.mock('../../../utils/clipboard', () => ({
   copyImageToClipboard: mocks.copyImageToClipboard,
 }));
@@ -88,7 +89,10 @@ vi.mock('../../common/ResponsiveDisclosure', () => ({
 const MODEL_VERSION = '9:0123456789abcdef';
 
 /** A recommendation whose best set scores -20 and the others one point less each. */
-const recommendationResponse = (recommendedSetIndex: number) => ({
+const recommendationResponse = (
+  recommendedSetIndex: number,
+  preference: { version: string; probabilities: [number, number, number] } | null = null
+) => ({
   recommended_set_index: recommendedSetIndex,
   recommended_set: [],
   analysis: [0, 1, 2].map((index) => ({
@@ -99,6 +103,7 @@ const recommendationResponse = (recommendedSetIndex: number) => ({
   })),
   model_version: MODEL_VERSION,
   unknown: { heroes: [], skills: [] },
+  preference,
   round_info: { round_number: 1, round_type: 'hero' },
 });
 
@@ -336,9 +341,29 @@ describe('GameBoard roster rescoring', () => {
       scores: [-21, -20, -21],
       recommendedIndex: 1,
       chosenIndex: 1,
+      preferenceModelVersion: null,
+      preferenceProbabilities: null,
     });
     expect(mocks.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'RECORD_CHOICE', setIndex: 1 })
+    );
+  });
+
+  test('records the player-choice prediction that was shown with the offer', () => {
+    const preference = {
+      version: 'preference-v2:0123456789abcdef',
+      probabilities: [0.2, 0.7, 0.1] as [number, number, number],
+    };
+    mocks.state.currentRecommendation = recommendationResponse(1, preference);
+
+    render(<GameBoard />);
+    fireEvent.click(screen.getByRole('button', { name: '确认选择并进入下一轮' }));
+
+    expect(mocks.recordRoundTelemetry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preferenceModelVersion: preference.version,
+        preferenceProbabilities: preference.probabilities,
+      })
     );
   });
 
