@@ -34,14 +34,17 @@ export function buildStatLookup(battles) {
         byTeamHero.get(k1).set(v, (byTeamHero.get(k1).get(v) ?? 0) + 1);
         if (!byHero.has(k2)) byHero.set(k2, new Map());
         byHero.get(k2).set(v, (byHero.get(k2).get(v) ?? 0) + 1);
+        const k3 = `${k2}|${h.red ?? 0}`;
+        if (!byHero.has(k3)) byHero.set(k3, new Map());
+        byHero.get(k3).set(v, (byHero.get(k3).get(v) ?? 0) + 1);
       }
     }
   }
   const mode = (m) => [...m.entries()].sort((a, b) => b[1] - a[1])[0][0];
   return {
-    get(teamId, heroId, p) {
+    get(teamId, heroId, p, red) {
       const a = byTeamHero.get(`${teamId}_${heroId}|${p}`); if (a) return { v: mode(a), src: 'same-player' };
-      const c = byHero.get(`${heroId}|${p}`); if (c) return { v: mode(c), src: 'same-hero' };
+      const c = byHero.get(red == null ? `${heroId}|${p}` : `${heroId}|${p}|${red}`); if (c) return { v: mode(c), src: 'same-hero' };
       return null;
     },
   };
@@ -92,7 +95,7 @@ export class Tracker {
 
   stat(h, id) {
     if (this.propObserved(h, id)) { h.statSrc[id] = 'battle'; return this.prop(h, id) / 10000; }
-    const l = this.statLookup?.get(h.teamId, h.heroId, id);
+    const l = this.statLookup?.get(h.teamId, h.heroId, id, h.meta.red ?? 0);
     if (l) { h.statSrc[id] = l.src; return l.v / 10000; }
     const db = h.meta.dbStats;
     if (db?.[DB_STAT[id]] != null) {
