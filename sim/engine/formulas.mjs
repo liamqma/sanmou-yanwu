@@ -13,6 +13,7 @@ export const C = {
   FLAT_COEF: 1,
   FLAT_COUNTER: 0,
   DEALT_MODE: 'catmul',
+  DEALT_FLOOR: 0.05,
   TAKEN_MODE: 'typeadd',
   HEAL_A: 1.41, HEAL_B: -71,
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
@@ -40,8 +41,17 @@ export const PROP = {
   EVADE: 42, ARMOR_PEN: 48, MAG_PEN: 49,
   ACTIVE_RATE: 52, LIFESTEAL_PHYS: 56, LIFESTEAL_MAG: 57,
   ACTIVE_DMG: 63, PURSUIT_DMG: 64, PURSUIT_RATE: 65,
-  NORMAL_DMG: 70, RESIST_LAYERS: 71, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, HIT_RATE: 191,
+  NORMAL_DMG: 70, RESIST_LAYERS: 71, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, COMMAND_DMG: 184, PASSIVE_DMG: 190, HIT_RATE: 191,
 };
+
+export function dealtCategory(cat, executor, owner) {
+  if (cat === 'normal') return executor(PROP.NORMAL_DMG);
+  if (cat === '主动') return executor(PROP.ACTIVE_DMG);
+  if (cat === '追击') return executor(PROP.PURSUIT_DMG);
+  if (cat === '指挥') return owner(PROP.COMMAND_DMG);
+  if (cat === '被动') return owner(PROP.PASSIVE_DMG);
+  return 0;
+}
 
 export function statRatio(A, D, c = C) {
   return c.K0 * (A + c.C) / (D + c.C);
@@ -71,7 +81,8 @@ export function damage(o, c = C) {
 }
 
 export function propMultiplier(m, c = C) {
-  const dealt = c.DEALT_MODE === 'mul' ? (1 + m.dealt) * (1 + m.dealtType) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? (1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : 1 + m.dealt + m.dealtType + m.dealtCat;
+  const floor = (x) => Math.max(c.DEALT_FLOOR, x);
+  const dealt = c.DEALT_MODE === 'mul' ? floor((1 + m.dealt) * (1 + m.dealtType)) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? floor(1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : floor(1 + m.dealt + m.dealtType + m.dealtCat);
   const taken = c.TAKEN_MODE === 'mul' ? (1 + m.taken) * (1 + m.takenType) * (1 + m.takenCat) : c.TAKEN_MODE === 'add' ? 1 + m.taken + m.takenType + m.takenCat
     : c.TAKEN_MODE === 'semi' ? (1 + m.taken) * (1 + m.takenType + m.takenCat) : (1 + m.taken + m.takenType) * (1 + m.takenCat);
   return Math.max(0, dealt) * Math.max(0, taken);

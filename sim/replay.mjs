@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, isFemale } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, isFemale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -167,10 +167,39 @@ export function walk(b, cb, opts) {
 
 const MOD_EVENTS = new Set(['FatalEffect', 'ResistEffect', 'DamageChange', 'ForbidDamage', 'UnderDamage', 'DoShareDamage', 'CauseFuncProp', 'EvadeDamageSuccess']);
 
+const lossSource = (e) => [e.name, e.f.skillId, e.f.buffId, e.f.srcTeamId ?? e.f.team2Id, e.name === 'SoldierNumLossNormal' ? e.f.srcHeroId : e.f.heroId, e.f.damageSourceHeroId].join('|');
+const lossTarget = (e) => (e.name === 'SoldierNumLossNormal' ? e.f.heroId : e.f.targetHeroId);
+
+export function shareSplit(ev, i) {
+  const e = ev[i], tab = e.tab, src = lossSource(e);
+  const prev = (k) => { let s = k - 1; while (s >= 0 && ev[s].tab > tab) s--; return s >= 0 && ev[s].tab === tab ? s : -1; };
+  const marker = (k) => { let s = prev(k); while (s >= 0 && ev[s].name === 'BuffAttrChange') s = prev(s); return s >= 0 && ev[s].name === 'DoShareDamage' ? s : -1; };
+  const own = marker(i);
+  const sharers = own >= 0 ? [lossTarget(e)] : [];
+  let start = own, before = 0;
+  for (let k = own >= 0 ? own : i; ;) {
+    let s = prev(k);
+    while (s >= 0 && !LOSS_EVENTS.has(ev[s].name)) s = prev(s);
+    const m = s >= 0 && lossSource(ev[s]) === src ? marker(s) : -1;
+    if (m < 0) break;
+    before++; start = m; k = m; sharers.push(lossTarget(ev[s]));
+  }
+  if (start < 0) return null;
+  let rest = own >= 0 ? -1 : i;
+  for (let k = i + 1; rest < 0 && k < ev.length && ev[k].tab >= tab; k++) {
+    if (ev[k].tab > tab || !LOSS_EVENTS.has(ev[k].name)) continue;
+    if (lossSource(ev[k]) !== src) break;
+    if (marker(k) < 0) rest = k; else sharers.push(lossTarget(ev[k]));
+  }
+  if (rest < 0 || ev[rest].f.teamId !== e.f.teamId || sharers.includes(lossTarget(ev[rest]))) return null;
+  return { start, before, rest: own < 0, owner: ev[rest] };
+}
+
 export function damageContext(b, i) {
   const ev = b.events; const e = ev[i];
-  const ctx = { crit: null, resist: null, damageChange: [], forbidDamage: null, underDamage: null, share: false };
+  const ctx = { crit: null, resist: null, damageChange: [], forbidDamage: null, underDamage: null, share: false, split: shareSplit(ev, i) };
   let j = i - 1;
+  if (ctx.split) { ctx.share = !ctx.split.rest; j = ctx.split.start - 1; }
   while (j >= 0) {
     let s = j;
     while (s >= 0 && ev[s].tab > e.tab) s--;
@@ -185,6 +214,7 @@ export function damageContext(b, i) {
     else if (p.name === 'DoShareDamage') ctx.share = true;
     else if ((p.name === 'HeroPorpertyDecrease' || p.name === 'HeroPropertyUnChanged') && p.f.propertyId === 71) { }
     else if (p.name === 'BuffAttrChange') { }
+    else if (ctx.split && p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'BuffAdd' && SHARE_BUFF_RULES.some((r) => r.buff === x.f.buffId))) { }
     else if (p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'DamageChange')) {
       for (const x of sub) if (x.name === 'DamageChange') ctx.damageChange.unshift({ ...x.f, skillId: p.f.skillId, buffId: p.f.buffId });
     } else break;
@@ -217,36 +247,39 @@ export function damageInputs(t, e, i) {
   if (ctx.resist) flags.push('resist');
   if (ctx.forbidDamage) flags.push('weak');
   if (ctx.underDamage) flags.push('under');
-  if (ctx.share) flags.push('share');
+  if (ctx.share || ctx.split) flags.push('share');
   if (ctx.damageChange.length) flags.push('dmgchange');
   if (attacker.side === victim.side) flags.push('friendly');
   if (attacker !== credited) flags.push('proxy');
   if ((victim.ambush ?? 0) > 0 && attacker.side !== victim.side) flags.push('ambush');
   const actual = e.f.changeSoldierNum;
   if (actual >= victim.troops) flags.push('capped');
-  const defender = (ctx.underDamage && t.hero(ctx.underDamage.applyTeamId, ctx.underDamage.applyHeroId)) || victim;
+  const owner = ctx.split && !ctx.damageChange.length ? damageParties(t, ctx.split.owner).victim : null;
+  const shareRule = owner && SHARE_BUFF_RULES.find((r) => owner.buffs.has(r.buff));
+  const share = shareRule ? { owner, rate: shareRule.rate, before: ctx.split.before, rest: ctx.split.rest, troops: owner.troops } : null;
+  const defender = (ctx.underDamage && t.hero(ctx.underDamage.applyTeamId, ctx.underDamage.applyHeroId)) || share?.owner || victim;
   const preChange = ctx.damageChange.length ? (ctx.damageChange[0].resultNum - ctx.damageChange[0].changeNum) / 1000 : null;
   const key0 = kind === 'normal' ? 'normal' : skillKey(skillId, buffId);
+  const desertKey = kind === 'buff' && e.f.damageSourceHeroId === -1 ? `${key0}|逃兵` : null;
   const parIdx = t.parent()?.i ?? 0;
   const bk = `${attacker.key}|${key0}`;
   if (!t.roundBlocks.has(bk)) t.roundBlocks.set(bk, []);
   const blocks = t.roundBlocks.get(bk);
   if (!blocks.includes(parIdx)) blocks.push(parIdx);
-  const hk = `${parIdx}|${victim.key}|${key0}`;
+  const hk = `${parIdx}|${(share?.owner ?? victim).key}|${key0}`;
   const hitIndex = t.blockHits.get(hk) ?? 0;
-  t.blockHits.set(hk, hitIndex + 1);
   const sk = `${parIdx}||${key0}`;
   const seq = t.blockHits.get(sk) ?? 0;
-  t.blockHits.set(sk, seq + 1);
+  if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); }
   return {
     t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, red: skillRed(credited, skillId),
-    kind, skillId, buffId, key: kind === 'normal' ? 'normal' : skillKey(skillId, buffId), skillName: info.name, skillType: info.type,
-    attacker, credited, victim, ctx, flags, actual, preChange,
+    kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
+    attacker, credited, victim, ctx, flags, actual, preChange, share,
     troops: attacker.troops, victimTroops: victim.troops,
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
-    ap: (id) => P(attacker, id), vp: (id) => P(defender, id),
+    ap: (id) => P(attacker, id), vp: (id) => P(defender, id), op: (id) => P(credited ?? attacker, id),
     counter: F.counter(attacker.troopType, defender.troopType),
     round: t.round,
   };
@@ -259,7 +292,7 @@ export function propInputs(inp, type, cat) {
   for (const r of DEALT_BUFF_RULES) if (inp.attacker.buffs.has(r.buff) && r.when(inp)) dealt += r.add;
   return {
     dealt, dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
-    dealtCat: cat === 'normal' ? ap(PR.NORMAL_DMG) : cat === '主动' ? ap(PR.ACTIVE_DMG) : cat === '追击' ? ap(PR.PURSUIT_DMG) : 0,
+    dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
     takenCat: cat === 'normal' ? vp(PR.NORMAL_TAKEN) : cat === '主动' ? vp(PR.ACTIVE_TAKEN) : cat === '追击' ? vp(PR.PURSUIT_TAKEN) : 0,
   };
@@ -321,6 +354,17 @@ export function textDef(inp, model) {
 }
 
 export function predictDamage(inp, model) {
+  const sh = inp.share;
+  if (!sh) return predictHit(inp, model);
+  const p = predictHit({ ...inp, share: null, victim: sh.owner, victimTroops: sh.troops, flags: inp.flags.filter((f) => f !== 'ambush') }, model);
+  if (!p) return null;
+  const total = Math.ceil(p.pred), part = Math.ceil(sh.rate * total);
+  let pred = sh.rest ? Math.max(0, total - sh.before * part) : part;
+  if (inp.flags.includes('ambush')) pred -= Math.min(inp.victim.ambush, model.C.AMBUSH_SHARE * pred);
+  return { ...p, pred };
+}
+
+function predictHit(inp, model) {
   let type, coef, cat, rule = null;
   if (inp.kind === 'normal') { type = 'phys'; coef = 1; cat = 'normal'; }
   else {
@@ -471,6 +515,7 @@ export function chainedReplay(b, model) {
       events++;
       const vs = S(inp.victim);
       inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops;
+      if (inp.share) inp.share.troops = S(inp.share.owner).troops;
       const p = predictDamage(inp, model);
       let d;
       if (!p) { unpredicted++; d = inp.actual; }
