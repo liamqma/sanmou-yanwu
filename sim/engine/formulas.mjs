@@ -40,8 +40,17 @@ export const PROP = {
   EVADE: 42, ARMOR_PEN: 48, MAG_PEN: 49,
   ACTIVE_RATE: 52, LIFESTEAL_PHYS: 56, LIFESTEAL_MAG: 57,
   ACTIVE_DMG: 63, PURSUIT_DMG: 64, PURSUIT_RATE: 65,
-  NORMAL_DMG: 70, RESIST_LAYERS: 71, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, HIT_RATE: 191,
+  NORMAL_DMG: 70, RESIST_LAYERS: 71, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, COMMAND_DMG: 184, PASSIVE_DMG: 190, HIT_RATE: 191,
 };
+
+export function dealtCategory(cat, executor, owner) {
+  if (cat === 'normal') return executor(PROP.NORMAL_DMG);
+  if (cat === '主动') return executor(PROP.ACTIVE_DMG);
+  if (cat === '追击') return executor(PROP.PURSUIT_DMG);
+  if (cat === '指挥') return owner(PROP.COMMAND_DMG);
+  if (cat === '被动') return owner(PROP.PASSIVE_DMG);
+  return 0;
+}
 
 export function statRatio(A, D, c = C) {
   return c.K0 * (A + c.C) / (D + c.C);

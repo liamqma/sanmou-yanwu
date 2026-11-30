@@ -278,7 +278,7 @@ export function damageInputs(t, e, i) {
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
-    ap: (id) => P(attacker, id), vp: (id) => P(defender, id),
+    ap: (id) => P(attacker, id), vp: (id) => P(defender, id), op: (id) => P(credited ?? attacker, id),
     counter: F.counter(attacker.troopType, defender.troopType),
     round: t.round,
   };
@@ -291,7 +291,7 @@ export function propInputs(inp, type, cat) {
   for (const r of DEALT_BUFF_RULES) if (inp.attacker.buffs.has(r.buff) && r.when(inp)) dealt += r.add;
   return {
     dealt, dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
-    dealtCat: cat === 'normal' ? ap(PR.NORMAL_DMG) : cat === '主动' ? ap(PR.ACTIVE_DMG) : cat === '追击' ? ap(PR.PURSUIT_DMG) : 0,
+    dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
     takenCat: cat === 'normal' ? vp(PR.NORMAL_TAKEN) : cat === '主动' ? vp(PR.ACTIVE_TAKEN) : cat === '追击' ? vp(PR.PURSUIT_TAKEN) : 0,
   };

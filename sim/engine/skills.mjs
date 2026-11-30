@@ -141,6 +141,15 @@ const resist = (t) => t.prop.set(P.RESIST_LAYERS, Math.min(2, t.p(P.RESIST_LAYER
 const V = (bt, sk, prop, sign, rel, src, text) => bt.pval(sk, prop, sign, rel, src, text);
 const others = (bt, h) => bt.allies(h).filter((x) => x !== h);
 const healBy = (bt, src, tgt, sk, rate, mode = 'zl') => { const s = bt.healSpec(sk, rate, mode); return bt.heal(src, tgt, s.rate, s.mode, sk); };
+const SLOW = '迟滞';
+const slowed = (h) => h.buffs.filter((b) => b.tag === SLOW);
+const slow = (bt, src, sk, v) => {
+  const held = slowed(v);
+  for (const b of held) b.rounds = 2;
+  if (held.length >= 9) return;
+  const undo = [P.COMMAND_DMG, P.PASSIVE_DMG].map((id) => bt.addProp(v, id, -V(bt, sk, id, -1, 'enemy', src, 0.04)));
+  bt.addBuff(v, { name: SLOW, rounds: 2, tag: SLOW, undo: () => undo.forEach((u) => u()) });
+};
 
 export const HAND = {
   知人善任: { onLaunch(bt, h, sk) { const al = bt.allies(h); if (!al.length) return; const t = maxBy(al, (x) => x.stat[2]); timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.25)]], 2); resist(t); } },
@@ -260,7 +269,7 @@ export const HAND = {
   焰燎江天: {
     onSetup(bt, h, sk) { const al = others(bt, h); if (al.length) sk.counters.partner = maxBy(al, (x) => x.stat[2]).key; },
     redirect(bt, h, sk, att) { const p = bt.heroes.find((x) => x.key === sk.counters.partner); return p?.alive && bt.chance(0.5) ? { to: p, factor: 0.6 } : null; },
-    onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.key !== sk.counters.partner || info.type !== 'mag' || !info.skill || info.skill === sk || !h.alive || bt.depth > 3) return; if ((sk.counters[`n@${bt.round}`] ?? 0) >= 2 || !bt.chance(0.33)) return; sk.counters[`n@${bt.round}`] = (sk.counters[`n@${bt.round}`] ?? 0) + 1; for (const v of bt.sample(bt.enemies(h), 2 + (bt.chance(0.5) ? 1 : 0))) v.chizhi = { n: Math.min(9, (v.chizhi?.n ?? 0) + 1), until: bt.round + 1 }; for (const v of bt.enemies(h)) if (v.chizhi && bt.round <= v.chizhi.until) bt.hit(h, v, { coef: (0.505 + 0.09 * v.chizhi.n) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); },
+    onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.key !== sk.counters.partner || info.type !== 'mag' || !info.skill || info.skill === sk || !h.alive || bt.depth > 3) return; if ((sk.counters[`n@${bt.round}`] ?? 0) >= 2 || !bt.chance(0.33)) return; sk.counters[`n@${bt.round}`] = (sk.counters[`n@${bt.round}`] ?? 0) + 1; for (const v of bt.sample(bt.enemies(h), 2 + (bt.chance(0.5) ? 1 : 0))) slow(bt, h, sk, v); for (const v of bt.enemies(h)) { const n = slowed(v).length; if (n) bt.hit(h, v, { coef: (0.505 + 0.09 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
   },
   兵动若神: {
     onSetup(bt, h, sk) { bt.addProp(h, P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.24)); sk.counters.orders = 0; sk.counters.gained = 0; },
