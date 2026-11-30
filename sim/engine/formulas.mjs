@@ -13,6 +13,7 @@ export const C = {
   FLAT_COEF: 1,
   FLAT_COUNTER: 0,
   DEALT_MODE: 'catmul',
+  DEALT_FLOOR: 0.05,
   TAKEN_MODE: 'typeadd',
   HEAL_A: 1.41, HEAL_B: -71,
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
@@ -80,7 +81,8 @@ export function damage(o, c = C) {
 }
 
 export function propMultiplier(m, c = C) {
-  const dealt = c.DEALT_MODE === 'mul' ? (1 + m.dealt) * (1 + m.dealtType) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? (1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : 1 + m.dealt + m.dealtType + m.dealtCat;
+  const floor = (x) => Math.max(c.DEALT_FLOOR, x);
+  const dealt = c.DEALT_MODE === 'mul' ? floor((1 + m.dealt) * (1 + m.dealtType)) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? floor(1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : floor(1 + m.dealt + m.dealtType + m.dealtCat);
   const taken = c.TAKEN_MODE === 'mul' ? (1 + m.taken) * (1 + m.takenType) * (1 + m.takenCat) : c.TAKEN_MODE === 'add' ? 1 + m.taken + m.takenType + m.takenCat
     : c.TAKEN_MODE === 'semi' ? (1 + m.taken) * (1 + m.takenType + m.takenCat) : (1 + m.taken + m.takenType) * (1 + m.takenCat);
   return Math.max(0, dealt) * Math.max(0, taken);

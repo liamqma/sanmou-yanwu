@@ -7,7 +7,7 @@ Corpus: 155 battle reports. 128 are the owner's own battles (101 train / 27 held
 27 are other players' battles from the 2026-11-28 跨州淘汰赛 1/8 finals: measured once as an untouched hold-out,
 then merged (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not listed in `MERGED_SAMPLES`
 (`load.mjs`) is fresh: all of it is held out and reported as "new". Every constant is fitted on train only.
-Last update: 2026-11-30 (round 8).
+Last update: 2026-11-30 (round 9).
 
 ## Commands (run in `sim/`, Node 24, no dependencies)
 
@@ -74,13 +74,13 @@ After the merge (`cli.mjs --summary`, 200 seeds; * = target met):
 
 | check | target | train (116) | held-out (27) | others (12) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 79.6% | 79.8% | 76.7% |
+| 1. damage events ±5% | >= 95% | 80.2% | 79.8% | 76.7% |
 | 2. heal events ±5% | >= 95% | 82.1% | 77.0% | 70.4% |
-| 3. end troops within 500 | >= 95% | 87.6% | 81.1% | 88.7% |
-| 4. side damage in band | >= 85% | 74.0% | 68.5% | 66.7% |
+| 3. end troops within 500 | >= 95% | 87.7% | 81.1% | 88.7% |
+| 4. side damage in band | >= 85% | 73.6% | 68.5% | 66.7% |
 | 5. rounds in band | >= 90% | 94.0% * | 88.9% | 83.3% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.330 * | 0.398 * | 0.321 * |
-| 6. ECE | <= 0.08 | 0.086 | 0.076 * | 0.072 * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.329 * | 0.391 * | 0.325 * |
+| 6. ECE | <= 0.08 | 0.086 | 0.071 * | 0.072 * |
 | winner right in decisive battles | | 82.1% | 90.9% | 72.7% |
 
 Held-out reports pooled (39): outcome right 76.9%, winner right in decisive battles 84.8% (n=33), side damage in
@@ -127,6 +127,26 @@ carried in 6 train reports and 1 held-out report, in none of "others".
   as before, and what moves the other reports is `calibrate.mjs` re-fitting the scales (15 of 56 damage scales by
   more than 2%, see "New in round 8"). With the replay rule alone (engine definition and `hit` untouched) the
   scales and the four forward rows are exactly those of round 6.
+
+Round 9 (a floor of 5% on the dealt multiplier: one formula, read by the replay and by the engine). A sum
+`1 + p10 + p11|p12` below 0.05 occurs in 3 train reports (101 hits) and in no report of the two held-out sets.
+- Replay rows: damage events 79.6 / 79.8 / 76.7% -> 80.2 / 79.8 / 76.7% (train 11,818 -> 11,900 of 14,847), end troops
+  87.6 / 81.1 / 88.7% -> 87.7 / 81.1 / 88.7% (one more train hero). The held-out columns are unchanged to the event
+  (3,245 of 4,068 and 1,029 of 1,341) and cannot confirm the rule: none of their hits is under the floor (counted
+  per split, events not inspected).
+- Forward rows with the summary's seeds, before -> after: side damage 74.0 / 68.5 / 66.7% -> 73.6 / 68.5 / 66.7% (one
+  train side of 227), rounds unchanged, log-loss gain 0.330 / 0.398 / 0.321 -> 0.329 / 0.391 / 0.325, ECE 0.086 /
+  0.076 / 0.072 -> 0.086 / 0.071 / 0.072.
+- The same rows as means over eight other seed sets (200 seeds each): side damage 74.8 / 70.4 / 66.7% -> 74.7 / 70.6 /
+  66.7%, rounds 91.8 / 92.1 / 83.3% -> 91.8 / 92.6 / 83.3%, log-loss gain 0.334 / 0.397 / 0.302 -> 0.335 / 0.397 /
+  0.308, ECE 0.086 / 0.074 / 0.072 -> 0.086 / 0.073 / 0.073. From one seed set to the next the held-out log-loss
+  gain varies by 0.010 (standard deviation) and the held-out ECE by 0.010, so the held-out moves at the summary's
+  seeds (-0.007 and -0.005) are inside that spread.
+- With the engine scales left as they were, the forward rows of train and held-out at the summary's seeds are
+  those of round 8 to the digits shown, and the held-out rows are identical in each of the eight other seed sets
+  (no held-out simulation reaches the floor); "others" gains 0.004 of log-loss on average. What moves the summary is
+  `calibrate.mjs` re-fitting the scales: 6 of 95 by more than 1% (see "New in round 9"). Refitting and
+  recalibrating the code of round 8 gives back its `fitted.json` byte for byte, so every change comes from the rule.
 
 Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
 (see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
@@ -183,10 +203,10 @@ Damage and healing (rounds 1-2, unchanged):
   `R = 2.66 * (A + 167.4) / (D + 167.4)`, `FLAT = 9.06 + 1.415 * troops / 1000`. Normal attacks: median 1.4% / 1.2%,
   ±5% 89.1% / 92.8% (n=2844 / 811). Troop cap and the troop-independent excess term remove the residual by troop
   band (within ±0.7%); FLAT is real (median 3.5% without it) and is not scaled by M.
-- Composition: dealt `1 + p10 + p11|p12` additive (loss 0.54 vs 1.07-1.11 for the alternatives, n=992); taken
-  `(1 + p13 + p14|p15) * (1 + p27|p28|p29)` (n=295); whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100),
-  虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106). p13 is stored as a sum: a reduction r is
-  logged as r * (1 + current p13).
+- Composition: dealt `1 + p10 + p11|p12` additive (loss 0.54 vs 1.07-1.11 for the alternatives, n=992) and never
+  below 0.05 (round 9); taken `(1 + p13 + p14|p15) * (1 + p27|p28|p29)` (n=295); whole-hit multipliers: crit x
+  fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106). p13 is
+  stored as a sum: a reduction r is logged as r * (1 + current p13).
 - Counter x1.152 / x0.853 (cycle 盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191.
   兵刃: D = 统率 * (1 - 破甲).
 - Skill coefficients equal the text or a text law for 67 of 104 sources within 2% (48 within 1%).
@@ -302,10 +322,63 @@ New in round 8:
   - Forward, probability of the real outcome in the six train reports (400 seeds, before -> with the engine rule
     and the re-fitted scales): 0.60 -> 0.66, 0.52 -> 0.59, 0.92 -> 0.94, 0.77 -> 0.78, 0.85 -> 0.83, 0.99 -> 0.98.
 
+New in round 9:
+- Floor of the dealt multiplier: `max(0.05, 1 + p10 + p11|p12) * (1 + category)`. Reductions of the damage a hero
+  deals add up, but the hero never deals less than 5% of the unmodified hit. FLAT stays unscaled; the taken
+  multiplier, the counter, crit, 抵御 and 虚弱 apply on top as before. `DEALT_FLOOR` in `propMultiplier`
+  (`engine/formulas.mjs`), the one function both the replay and the engine call.
+  - Sample: 101 train hits in 3 reports (one chain between the same two lineups: two draws, then a decision),
+    rounds 1-3, with 屯田令 -35% and 刚烈 -30% on p10 and 挫锐折锋 -34.5% on p11 / p12. The sum is 0.019 (70 hits, a
+    +1.4% camp bonus included) or 0.005 (31 hits). 97 兵刃 hits of one hero and 4 谋略 hits of another, 3 victims,
+    attacker troops 9,892 down to 976, losses of 4 to 223 (median 29): 七进七出 47, 掠阵破军 24, 南疆烈刃 17, 普攻 9,
+    妖风大作 4; 67 plain, 25 with a crit, 9 under 抵御 or 虚弱 (2 of them with a crit).
+  - Before: 0 of 101 within ±5%, real / predicted 1.51 (p10-p90 1.38-1.69), excess 32.3. Now 81 of 101, real /
+    predicted 1.028 (1.000-1.065), excess 1.8. All train damage events: 11,818 -> 11,900 of 14,847, excess 503 -> 473.
+  - The value: least squares on loss / hit = f * S + s * FLAT (S: the scaled part at a dealt multiplier of 1, half
+    a soldier taken off the loss for the rounding) gives f = 0.0514 and s = 0.991, which confirms FLAT as unscaled;
+    with s = 1, f = 0.0509. Medians by report 0.0527 / 0.0510 / 0.0490, the last where the attacker has under 2,500
+    troops. No trend with the taken multiplier (0.66 to 1.09) or with the share of FLAT in the hit. 0.05 is kept as
+    the round value. The replay's own count is best at 0.053 (90 of 101): it compares an un-rounded prediction with
+    a loss that is rounded up, which is worth 1.7% at the median size of these hits.
+  - The plain sum holds above the floor: the 57 clean hits with a sum of 0.30 to 0.58 (6 reports) are all within
+    ±5%, real / predicted 0.994 to 1.025 by value of the sum. No train hit has a sum between 0.05 and 0.30, or at
+    or below 0.
+  - The 20 misses left: 7 are hits of 4 to 11 soldiers under 抵御 or 虚弱, where one soldier is 9% or more; 13 read
+    5.4% to 7.6% above the model, 9 of them crits.
+  - Refit: 七进七出 1.0061 -> 1.0056 (dispersion 2.5% -> 2.2%), 南疆烈刃 1.0023 -> 1.0017 (2.7% -> 2.6%), 掠阵破军 1.0071 ->
+    1.0050 (3.0% -> 2.6%); no other entry of the tables moves.
+  - Engine: in the forward runs of the three reports the side under the floor deals, before -> after (real): 23,870
+    -> 24,611 (24,484), 14,376 -> 15,303 (17,716), 1,561 -> 1,795 (3,581); probability of the real outcome 1.000 ->
+    0.985, 0.740 -> 0.780, 0.995 -> 1.000 (200 seeds). With the scales left as they were, 2 of the 116 train
+    probabilities move, both in these reports.
+  - Scales after recalibration: 17 rates, 53 damage, 25 heal. Moved by more than 1%: 纵马横枪 rate x1.000 -> x1.020,
+    damage 诱敌深入 x1.206 -> x1.235 and 战八方 x0.845 -> x0.854, heal 屯田令 x0.979 -> x0.954, 流风回雪 x1.179 -> x1.157 and
+    南疆烈刃 x1.637 -> x1.617. Far from 1 now: rates 机变无穷 x1.95, 巧策引锋 x1.93, 谋而后动 x1.71, 誓死无退 x1.62, 雄护南疆
+    x1.53; damage 誓死无退 x1.60, 鹰视狼顾 x1.34, 明其虚实 x1.32, 未雨绸缪 x1.27, 纵马横枪 x0.67, 暗渡阴平 x0.70, 风袭逍遥 x0.74.
+
 ## Open hypotheses
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
-- A floor on the dealt multiplier (1 + p10 + p11 near 0): too few samples.
+- The dealt floor (round 9) rests on one matchup, three train reports of one chain, and on no held-out hit. Open:
+  the exact value (0.05 kept, the fit gives 0.051, the three reports 0.049 to 0.053); whether the category factor
+  sits inside the floor (every hit under it has a category bonus of 0; the code leaves it outside).
+- The taken side, measured in round 9 on train, nothing implemented: no hit has a sum `1 + p13 + p14|p15` under
+  0.10, so a floor cannot show. Low sums read above the model: 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77, 5
+  within ±5%), 1.04 at 0.3-0.4 (n=118, 67 within), 1.01 at 0.4-0.6 and 1.00 above 0.8 (clean hits, 81 below 0.3 in
+  9 reports, 普攻 and skills alike). With a type reduction the gap is larger (p13 -0.54 and p14|p15 -0.22: 1.14,
+  n=26; p13 -0.42 and p14|p15 -0.35: 1.17, n=4) than without (p13 -0.70 alone: 1.05, n=6).
+- DamageChange is logged before crit and 抵御, measured in round 9 on train, nothing implemented. The loss is the
+  changed amount times the crit factor (516 before the change, 349.56 after it, loss 525 at fatal 1500), while the
+  replay compares the amount before the change with a prediction that includes crit and 抵御. 40 hits in 11
+  reports: 0 within ±5% now (real / predicted 0.657 with a crit, n=34; 4.7 under 抵御, n=6), 32 with the two
+  factors left out of the prediction (0.987 and 0.927), excess 21.8 -> 0.6. The chained replay multiplies its
+  prediction by loss / amount before the change, so it counts the crit twice on these hits.
+- Engine, 刚烈: every trigger adds another -30% for 2 rounds. In the reports it is one state that a new trigger
+  renews (one train report: 28 刚烈 hits on three heroes, 19 of them on one hero with a single decrement of p10
+  that is never taken back; 5 decrements in all, lowest p10 -0.636). The simulated heroes are therefore under the
+  dealt floor more often than the real ones: in the forward runs of the three reports of round 9 p10 goes down to
+  -3.6, and 54 / 49 / 30 hits per battle are under the floor against 45 / 25 / 31 real ones, 3 to 5 per round of
+  them in rounds 4-8 of the two 8-round reports, where the reports have none (the real sum is 0.71 there).
 - Innate skills' 红度 steps (enlighten): fitted per skill and level, no law. 九伐中原 at the 9-counter cap reads 1.11
   at levels 2 and 3 against 0.95 expected.
 - 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
@@ -383,29 +456,38 @@ New in round 8:
   7-round train report falls from 0.99 to 0.5 for its real outcome (a draw in half of the runs: the side without
   庇佑 deals the real damage but over 8 rounds instead of 7) and another from 0.85 to 0.74. Only the shared
   damage was kept.
+- Round 9, other readings of the 101 train hits under the dealt floor, each at its best constant (kept: a floor
+  of 0.05 on `1 + p10 + p11|p12`, 81 within ±5%, excess 1.8): a floor on dealt x taken, 0.0435: 45, excess 4.5; a
+  floor on the whole hit with FLAT inside, or FLAT scaled by the floored factor, 0.105: 26, excess 11; p10 held
+  at -0.6 and no floor on the sum: 84 on these hits, but the 12 hits with p10 = -0.636 and no type reduction read
+  1.010 as the plain sum (12 of 12) and 0.941 with p10 held (5 of 12); `(1 + p10) * (1 + p11|p12)`: 0, real /
+  predicted 0.38.
 
 ## Ranked residuals
 
 Replay (train, excess error above ±2%, events):
-1. By state: plain 284 (10,702 events, 82.3% within ±5%), proxy hits 76 (69.3%), crit 52 (70.8%), DamageChange 51,
-   援护 37 (53.3%), 伏兵 30 (64.8%), 抵御 19. Shared damage (庇佑) went from 49, and 27 more counted as plain or
-   proxy, to 3 in round 8 (81 events, 72.8%). The total over all train damage events: 637 after round 6, 503 now.
+1. By state: plain 263 (10,702 events, 82.9% within ±5%), proxy hits 76 (69.3%), DamageChange 51 (22 of it with a
+   crit or 抵御, open hypotheses), crit 44 (72.5%), 援护 37 (53.3%), 伏兵 30 (64.8%), 抵御 19. Shared damage (庇佑)
+   went from 49, and 27 more counted as plain or proxy, to 3 in round 8 (81 events, 72.8%). The total over all
+   train damage events: 637 after round 6, 503 after round 8, 473 now.
    Proxy hits by skill: 苦肉计 12, 誓死无退 11, 星罗棋布 9, 指点乾坤 5 + 3, 怀锋献策 6, 僭号天子 5, 雄护南疆 5, 太平授道 4.
-2. By skill: 普攻 49 (88.4%), 七进七出 38 (74.2%; part of it where p10 + p11 is near -1), 谋而后动 31, 九伐中原 25
-   (60.6%, other players' enlighten levels, type order under 援护), 诛凶殄逆 23, 南疆烈刃 20, 誓死无退 19 (7.7%),
-   烈火张天 19, 火烧连营 18 (28.3%), 掠阵破军 15, 焰燎江天 14, 苦肉计 12, 草船借箭 11 + 6, 星罗棋布 9.
+2. By skill: 普攻 46 (88.6%), 谋而后动 31, 九伐中原 25 (60.6%, other players' enlighten levels, type order under
+   援护), 七进七出 24 (78.8%), 诛凶殄逆 23, 誓死无退 19 (7.7%), 烈火张天 19, 火烧连营 18 (28.3%), 南疆烈刃 14, 焰燎江天 14,
+   苦肉计 12, 草船借箭 11 + 6, 星罗棋布 9, 掠阵破军 9.
    Rounds 6-8: 合聚群雄 20 + 18 + 14 -> 2 + 1 + 0, 九伐中原 35 -> 25, 僭号天子 21 -> 5, 焰燎江天 19 -> 14, 草船借箭
    18 + 12 -> 11 + 6; 指挥 / 被动 hits under 迟滞 67 -> 18 in round 7 (328 events, 75.3%).
+   Round 9 (dealt floor): 七进七出 38 -> 24, 南疆烈刃 20 -> 14, 掠阵破军 15 -> 9, 普攻 49 -> 46; by state plain 284 ->
+   263, crit 52 -> 44.
    By victim: 周泰 57, 皇甫嵩 39, 诸葛亮 35, 祝融夫人 32 (open hypotheses), 袁术 31.
 3. Heals: 同舟共济 24 (63.6%; the 智力 + 统率 law is 9-12% low for casters outside the old stat range), 南疆烈刃 23,
    攻心 23, 倒戈 21, 披坚执锐 19 (25.6%), 忘私相助 15, 横征暴敛 10, 御敌临前 8.
 
-Forward (train, simulated minus real damage over all battles; total -2.4%, healing -2.3%):
-诛凶殄逆 -31k of 129k, 红妆缭乱 +21k of 112k, 火烧连营 -19k of 67k, 暗渡阴平 -18k of 39k, 兵动若神 +16k of 78k, 鹰视狼顾
--15k of 166k, 七进七出 +15k of 191k, 普攻 +14k of 616k, 黄天惑心 +13k, 上智为间 -12k, 未雨绸缪 -12k, 惩前毖后 -12k,
-围师必阙 -11k, 谋而后动 -10k of 255k.
+Forward (train, simulated minus real damage over all battles; total -2.3%, healing -2.2%):
+诛凶殄逆 -31k of 129k, 红妆缭乱 +22k of 112k, 火烧连营 -19k of 67k, 暗渡阴平 -18k of 39k, 兵动若神 +16k of 78k, 七进七出
++15k of 191k, 鹰视狼顾 -15k of 166k, 普攻 +14k of 616k, 黄天惑心 +13k, 未雨绸缪 -12k, 上智为间 -12k, 惩前毖后 -12k,
+围师必阙 -11k, 谋而后动 -9k of 255k.
 主动 / 追击 launches per hero: real 4.18, simulated 3.71 (heroes act less often in the simulation).
-Still over-confident: predictions of about 80% came true 62% of the time on train (n=53); 99% came true 91%.
+Still over-confident: predictions of about 80% came true 64% of the time on train (n=52); 99% came true 91%.
 
 ## Missing from the logs, and captures that would settle it
 
@@ -419,13 +501,15 @@ Still over-confident: predictions of about 80% came true 62% of the time on trai
 
 ## Next iterations
 
-1. The engine scales far from 1 (list above): each is a definition to correct with the per-skill profile.
+1. The engine scales far from 1 (list in "New in round 9"): each is a definition to correct with the per-skill
+   profile. 刚烈's -30% as one state instead of one per trigger (open hypotheses).
 2. Heroes act less often in the simulation (launches 3.71 vs 4.18): control states and death timing per round.
-3. Replay: the 兵刃和谋略 order in 文治武功, 烈火张天, 威震塞外 and 权倾朝野 (177 hits) and in 九伐中原 under 援护 (25
-   hits, measured); 草船借箭's level by owner (49 held-out hits lost in round 7, open hypotheses); the 伏兵 pool
-   before the absorption (48 -> 20 of excess, measured, in the open hypotheses), the 9% on 祝融夫人 (open
-   hypotheses), the proxy hits left (苦肉计, 誓死无退, 星罗棋布, 指点乾坤, 怀锋献策), the dealt floor, 援护; then the
-   heal law for 智力 + 统率.
+3. Replay: DamageChange before crit and 抵御 (40 hits, 22 -> 1 of excess, measured, in the open hypotheses); the
+   兵刃和谋略 order in 文治武功, 烈火张天, 威震塞外 and 权倾朝野 (177 hits) and in 九伐中原 under 援护 (25 hits, measured);
+   草船借箭's level by owner (49 held-out hits lost in round 7, open hypotheses); the 伏兵 pool before the absorption
+   (48 -> 20 of excess, measured, in the open hypotheses), the 9% on 祝融夫人 (open hypotheses), the proxy hits left
+   (苦肉计, 誓死无退, 星罗棋布, 指点乾坤, 怀锋献策), 援护, taken sums under 0.4 (199 hits, measured, in the open
+   hypotheses); then the heal law for 智力 + 统率.
 4. Over-confidence in the 60-90% band: noise the engine lacks (allocation split, order).
 5. Definitions for the 26 database skills that have none (no report carries them, so they can only follow the text).
 6. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add
