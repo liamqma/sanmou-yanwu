@@ -15,6 +15,7 @@ const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
+export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 export const DAMAGE_RULES = {
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
   '800118|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
@@ -79,6 +80,10 @@ export const UNDER_RULES = {
 export const SHARE_BUFF_RULES = [
   { buff: 3019011, rate: 0.33 },
 ];
+
+export const HEAL_RULES = {
+  '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
+};
 
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3 };
 const CONTROL = ['震慑', '缴械', '技穷', '混乱', '虚弱', '断粮', '嘲讽', '畏惧', '妖术', '洪水', '风暴', '火攻'];
@@ -221,7 +226,7 @@ export const HAND = {
   南疆烈刃: {
     onAct(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) { const amt = V(bt, sk, 1, -1, 'enemy', h, 20); for (const k of [1, 3]) { bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -amt) }); bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, amt) }); } v.statDown = bt.round; bt.fire('statDown', v, h, sk); } for (const v of bt.enemies(h)) bt.hit(h, v, { coef: 0.9 * Math.pow(Math.max(0.05, v.troops / Math.max(1, h.troops)), 0.4), type: 'phys', cat: '被动', skill: sk }); },
     critBonus(bt, h, sk, vic, type) { return type === 'phys' && vic.statDown === bt.round ? 0.4 : 0; },
-    onCrit(bt, h, sk, vic, dmg, info) { if (info.type !== 'phys') return; const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), 0.4 * dmg, h, sk); },
+    onCrit(bt, h, sk, vic, dmg, info) { if (info.type !== 'phys') return; const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), nanjiangHealShare(h.stat[1]) * redScale(sk.red) * dmg, h, sk); },
   },
   锐不可当: { onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.16)); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.35)); } },
   如有神助: { onSetup(bt, h, sk) { bt.addProp(h, P.ACTIVE_RATE, V(bt, sk, 52, 1, 'self', h, 0.08)); bt.addProp(h, P.ACTIVE_DMG, V(bt, sk, 63, 1, 'self', h, 0.15)); } },

@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, isFemale } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -408,6 +408,7 @@ export function healInputs(t, e, i) {
 
 export function predictHeal(inp, model) {
   let v;
+  const rule = inp.lifesteal ? null : HEAL_RULES[inp.key];
   if (inp.lifesteal) {
     const last = inp.t.lastLossBy.get(inp.src.key);
     const pid = inp.func?.propId ?? F.PROP.LIFESTEAL_PHYS;
@@ -415,7 +416,8 @@ export function predictHeal(inp, model) {
     v = Math.ceil(last * inp.t.prop(inp.src, pid) / 10000);
   } else {
     let def = model.heals?.get(inp.key);
-    if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
+    if (rule) { const s = rule.share(inp); def = s == null ? null : { rate: s, mode: 'share' }; }
+    else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * F.redScale(inp.red, model.C);
     if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
@@ -425,7 +427,7 @@ export function predictHeal(inp, model) {
     }
   }
   if (inp.forbid) v *= inp.forbid.badlyHurtRatio / 100;
-  return v;
+  return rule ? Math.ceil(v) : v;
 }
 
 const MULT_DISPLAY = new Set([13, 14, 15]);
