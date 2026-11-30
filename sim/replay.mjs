@@ -260,6 +260,7 @@ export function damageInputs(t, e, i) {
   const defender = (ctx.underDamage && t.hero(ctx.underDamage.applyTeamId, ctx.underDamage.applyHeroId)) || share?.owner || victim;
   const preChange = ctx.damageChange.length ? (ctx.damageChange[0].resultNum - ctx.damageChange[0].changeNum) / 1000 : null;
   const key0 = kind === 'normal' ? 'normal' : skillKey(skillId, buffId);
+  const desertKey = kind === 'buff' && e.f.damageSourceHeroId === -1 ? `${key0}|逃兵` : null;
   const parIdx = t.parent()?.i ?? 0;
   const bk = `${attacker.key}|${key0}`;
   if (!t.roundBlocks.has(bk)) t.roundBlocks.set(bk, []);
@@ -272,7 +273,7 @@ export function damageInputs(t, e, i) {
   if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); }
   return {
     t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, red: skillRed(credited, skillId),
-    kind, skillId, buffId, key: kind === 'normal' ? 'normal' : skillKey(skillId, buffId), skillName: info.name, skillType: info.type,
+    kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange, share,
     troops: attacker.troops, victimTroops: victim.troops,
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },

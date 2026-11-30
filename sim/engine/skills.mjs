@@ -14,6 +14,7 @@ const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side 
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
+export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 export const DAMAGE_RULES = {
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
   '800118|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
@@ -55,6 +56,7 @@ export const DAMAGE_RULES = {
   千机重城: { attack: (x) => x.a.ts },
   合聚群雄: { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
   '400101|4001011': { direct: (x) => { const v = x.t.lastLossBy.get(x.attacker.key); return v == null ? null : Math.ceil(0.5 * v); } },
+  '403201|4032013|逃兵': { direct: (x) => (x.a.wl == null ? null : xiongniDeserters(x.a.wl, x.victim.startTroops - x.victimTroops)) },
 };
 
 const FRONT = new Set([2, 5, 8]);
@@ -160,7 +162,7 @@ export const HAND = {
   无难之志: { onLaunch(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.targets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
   淑懿之德: { onLaunch(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) { timed(bt, t, sk.name, [[P.MAG_DEALT, V(bt, sk, 12, 1, 'ally', h, 0.111)]], 2); t.comfort = { by: h, sk, until: bt.round + 1 }; } }, onAnyAct(bt, h, sk, actor) { const c = actor.comfort; if (c && c.sk === sk && bt.round <= c.until && h.alive) healBy(bt, h, actor, sk, 1.666); } },
-  诛凶殄逆: { onLaunch(bt, h, sk) { const go = () => { const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2); for (const v of en) { v.xiongni = Math.min(5, (v.xiongni ?? 0) + 1); bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.03)); bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (v.xiongni >= 5 && v.alive) bt.lose(v, Math.min(1000, Math.round(0.1 * (v.maxStart - v.troops))), h, sk, '主动', 3); } }; go(); if (h.alive && bt.chance(0.5)) go(); } },
+  诛凶殄逆: { onLaunch(bt, h, sk) { const go = () => { const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2); for (const v of en) { v.xiongni = Math.min(5, (v.xiongni ?? 0) + 1); bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.03)); bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (v.xiongni >= 5 && v.alive) bt.lose(v, xiongniDeserters(h.stat[1], v.maxStart - v.troops), h, sk, '主动', 3); } }; go(); if (h.alive && bt.chance(0.5)) go(); } },
   鸩饮毒弑: {
     onLaunch(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) v.poison = { n: Math.min(5, (v.poison?.n ?? 0) + 1), by: h, sk, until: bt.round + 1 }; for (const t of bt.allies(h)) t.poisoner = { sk, until: bt.round + 1 }; },
     onAnyDealt(bt, h, sk, att, vic) { const p = att.poisoner; if (p && p.sk === sk && bt.round <= p.until && vic.poison && vic.alive && bt.chance(0.5)) { vic.poison.n = Math.min(5, vic.poison.n + 1); vic.poison.until = bt.round + 1; } },
