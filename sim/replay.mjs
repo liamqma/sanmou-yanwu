@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, isFemale } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -34,14 +34,17 @@ export function buildStatLookup(battles) {
         byTeamHero.get(k1).set(v, (byTeamHero.get(k1).get(v) ?? 0) + 1);
         if (!byHero.has(k2)) byHero.set(k2, new Map());
         byHero.get(k2).set(v, (byHero.get(k2).get(v) ?? 0) + 1);
+        const k3 = `${k2}|${h.red ?? 0}`;
+        if (!byHero.has(k3)) byHero.set(k3, new Map());
+        byHero.get(k3).set(v, (byHero.get(k3).get(v) ?? 0) + 1);
       }
     }
   }
   const mode = (m) => [...m.entries()].sort((a, b) => b[1] - a[1])[0][0];
   return {
-    get(teamId, heroId, p) {
+    get(teamId, heroId, p, red) {
       const a = byTeamHero.get(`${teamId}_${heroId}|${p}`); if (a) return { v: mode(a), src: 'same-player' };
-      const c = byHero.get(`${heroId}|${p}`); if (c) return { v: mode(c), src: 'same-hero' };
+      const c = byHero.get(red == null ? `${heroId}|${p}` : `${heroId}|${p}|${red}`); if (c) return { v: mode(c), src: 'same-hero' };
       return null;
     },
   };
@@ -92,7 +95,7 @@ export class Tracker {
 
   stat(h, id) {
     if (this.propObserved(h, id)) { h.statSrc[id] = 'battle'; return this.prop(h, id) / 10000; }
-    const l = this.statLookup?.get(h.teamId, h.heroId, id);
+    const l = this.statLookup?.get(h.teamId, h.heroId, id, h.meta.red ?? 0);
     if (l) { h.statSrc[id] = l.src; return l.v / 10000; }
     const db = h.meta.dbStats;
     if (db?.[DB_STAT[id]] != null) {
@@ -143,6 +146,7 @@ export class Tracker {
       case 'BuffRefresh': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId); if (x) x.round = this.round; else h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: null, stacks: 1, round: this.round }); } break; }
       case 'BuffMerge': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId) ?? { src: null, skillId: null, round: this.round }; x.stacks = f.curNum; x.max = f.totalNum; h.buffs.set(f.buffId, x); } break; }
       case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
+      case 'EvadeDamageSuccess': { const h = this.hero(f.teamId, f.heroId); if (h && f.skillId > 0) { const k = `${this.parent()?.i ?? 0}|${h.key}|${skillKey(f.skillId, f.buffId > 0 ? f.buffId : null)}|target`; this.blockHits.set(k, (this.blockHits.get(k) ?? 0) + 1); } break; }
       case 'BuffAttrChange': { const h = this.hero(f.teamId, f.heroId); if (h && f.fightPropId === 6) { h.ambush = f.resultValue / 10000; h.ambushBuff = f.buffId; if (f.changeValue < 0) h.lastAbsorb = -f.changeValue / 10000; } break; }
       default: break;
     }
@@ -270,9 +274,11 @@ export function damageInputs(t, e, i) {
   const hitIndex = t.blockHits.get(hk) ?? 0;
   const sk = `${parIdx}||${key0}`;
   const seq = t.blockHits.get(sk) ?? 0;
-  if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); }
+  const tk = `${parIdx}|${defender.key}|${key0}|target`;
+  const targetHit = t.blockHits.get(tk) ?? 0;
+  if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); t.blockHits.set(tk, targetHit + 1); }
   return {
-    t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, red: skillRed(credited, skillId),
+    t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, targetHit, red: skillRed(credited, skillId),
     kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange, share,
     troops: attacker.troops, victimTroops: victim.troops,
@@ -408,6 +414,7 @@ export function healInputs(t, e, i) {
 
 export function predictHeal(inp, model) {
   let v;
+  const rule = inp.lifesteal ? null : HEAL_RULES[inp.key];
   if (inp.lifesteal) {
     const last = inp.t.lastLossBy.get(inp.src.key);
     const pid = inp.func?.propId ?? F.PROP.LIFESTEAL_PHYS;
@@ -415,7 +422,9 @@ export function predictHeal(inp, model) {
     v = Math.ceil(last * inp.t.prop(inp.src, pid) / 10000);
   } else {
     let def = model.heals?.get(inp.key);
-    if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
+    if (rule?.share) { const s = rule.share(inp); def = s == null ? null : { rate: s, mode: 'share' }; }
+    else if (rule) def = rule;
+    else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * F.redScale(inp.red, model.C);
     if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
@@ -425,7 +434,7 @@ export function predictHeal(inp, model) {
     }
   }
   if (inp.forbid) v *= inp.forbid.badlyHurtRatio / 100;
-  return v;
+  return rule ? Math.ceil(v) : v;
 }
 
 const MULT_DISPLAY = new Set([13, 14, 15]);
