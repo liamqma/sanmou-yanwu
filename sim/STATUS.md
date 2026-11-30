@@ -7,7 +7,7 @@ Corpus: 155 battle reports. 128 are the owner's own battles (101 train / 27 held
 27 are other players' battles from the 2026-11-28 跨州淘汰赛 1/8 finals: measured once as an untouched hold-out,
 then merged (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not listed in `MERGED_SAMPLES`
 (`load.mjs`) is fresh: all of it is held out and reported as "new". Every constant is fitted on train only.
-Last update: 2026-11-30 (round 6).
+Last update: 2026-11-30 (round 8).
 
 ## Commands (run in `sim/`, Node 24, no dependencies)
 
@@ -74,23 +74,44 @@ After the merge (`cli.mjs --summary`, 200 seeds; * = target met):
 
 | check | target | train (116) | held-out (27) | others (12) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 77.6% | 75.8% | 76.4% |
+| 1. damage events ±5% | >= 95% | 78.0% | 76.2% | 76.4% |
 | 2. heal events ±5% | >= 95% | 82.1% | 77.0% | 70.4% |
-| 3. end troops within 500 | >= 95% | 83.9% | 81.8% | 88.7% |
-| 4. side damage in band | >= 85% | 74.4% | 66.7% | 66.7% |
-| 5. rounds in band | >= 90% | 91.4% * | 88.9% | 83.3% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.304 * | 0.419 * | 0.308 * |
-| 6. ECE | <= 0.08 | 0.090 | 0.075 * | 0.069 * |
+| 3. end troops within 500 | >= 95% | 86.4% | 82.4% | 88.7% |
+| 4. side damage in band | >= 85% | 75.3% | 64.8% | 66.7% |
+| 5. rounds in band | >= 90% | 93.1% * | 88.9% | 83.3% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.308 * | 0.394 * | 0.324 * |
+| 6. ECE | <= 0.08 | 0.091 | 0.056 * | 0.073 * |
 | winner right in decisive battles | | 82.1% | 90.9% | 72.7% |
 
-Held-out reports pooled (39): outcome right 74.4%, winner right in decisive battles 84.8% (n=33), side damage in
-band 66.7%, median side-damage error 12%, rounds in band 87.2%. Seed noise of the forward figures on 27 battles is
+Held-out reports pooled (39): outcome right 76.9%, winner right in decisive battles 84.8% (n=33), side damage in
+band 65.4%, median side-damage error 13%, rounds in band 87.2%. Seed noise of the forward figures on 27 battles is
 about ±0.03 log-loss and ±4 points of coverage.
 
 Round 6 (合聚群雄, one replay rule) moved rows 1 and 3 only: damage events 76.8 / 75.8 / 76.5% -> 77.6 / 75.8 / 76.4%,
 end troops on train 83.8 -> 83.9%. The forward rows do not read the replay coefficients and are unchanged. The
 held-out columns cannot confirm the rule: the 27 held-out reports carry no 合聚群雄 hit, "others" carries 12 in one
 battle (8 -> 6 within ±5%).
+
+Round 8 (庇佑 shared damage of 凤仪淑慎: one replay rule and the same rule in the engine definition). The skill is
+carried in 6 train reports and 1 held-out report, in none of "others".
+- Replay rows: damage events 77.6 / 75.8 / 76.4% -> 78.0 / 76.2 / 76.4%, end troops 83.9 / 81.8 / 88.7% -> 86.4 / 82.4 /
+  88.7%. The held-out report confirms the rule: its shared losses went from 0 of 12 within ±5% (median error 280%)
+  to 18 of 18 (12 shares and 6 remainders, median error 0.6%, p90 1.7%).
+- Forward rows with the summary's seeds, before -> after: side damage 74.4 / 66.7 / 66.7% -> 75.3 / 64.8 / 66.7%, rounds
+  91.4 / 88.9 / 83.3% -> 93.1 / 88.9 / 83.3%, log-loss gain 0.304 / 0.419 / 0.308 -> 0.308 / 0.394 / 0.324, ECE 0.090 /
+  0.075 / 0.069 -> 0.091 / 0.056 / 0.073.
+- The same rows as means over eight other seed sets (200 seeds each): side damage 73.6 / 69.2 / 67.2% -> 73.8 / 69.2 /
+  67.2%, rounds 90.8 / 91.7 / 83.3% -> 91.7 / 91.7 / 83.3%, log-loss gain 0.301 / 0.418 / 0.294 -> 0.313 / 0.420 / 0.305,
+  ECE 0.090 / 0.062 / 0.076 -> 0.092 / 0.071 / 0.068. Seed set by seed set the log-loss gain rises in 7 of 8 on
+  train, 3 of 8 on held-out, 7 of 8 on "others" and 7 of 8 over the 155 reports together (+0.010). From one seed
+  set to the next the held-out log-loss gain varies by 0.013-0.015 (standard deviation) and the held-out ECE by
+  0.008-0.013, so the held-out moves at the summary's seeds (one side, -0.025 log-loss, -0.019 ECE) are inside
+  that spread.
+- With the engine scales left as they were the held-out forward rows do not move (summary's seeds 66.7% / 88.9% /
+  0.418 / 0.074; eight seed sets 0.418 -> 0.417): the held-out report that carries the skill is predicted almost
+  as before, and what moves the other reports is `calibrate.mjs` re-fitting the scales (15 of 56 damage scales by
+  more than 2%, see "New in round 8"). With the replay rule alone (engine definition and `hit` untouched) the
+  scales and the four forward rows are exactly those of round 6.
 
 Not met: 1-4. The replay figures moved 4-5 points in two rounds; the remaining error is spread over many skills
 (see the residuals) and over the core formula's weak regimes, not one cause. Skill definitions: every skill carried
@@ -203,6 +224,40 @@ New in round 6:
     of the 271 other hits that are not kill shots, 92.3%); 9 are 谋略 hits by a 胜敌益强 carrier below 8 智力 stacks;
     1 follows a hit that 不屈 negated (see the open hypotheses for the three).
 
+New in round 8:
+- 庇佑 (凤仪淑慎, "由友军队友各自为其分摊 33% 的伤害"): a shared hit is computed once against the 庇佑 holder (her
+  stats, properties and troops, the hit's crit). Each living teammate loses `ceil(0.33 * hit)` and the holder loses
+  the rest, `hit - n * ceil(0.33 * hit)` (34% with two teammates). The teammates' own reductions do not enter; a
+  teammate's 伏兵 absorbs half of its own part.
+  - Amounts: exact against the logged total on 27 of 27 shared hits (6 train battles, every train report that
+    carries the skill; 24 triggers, 3 of the hits follow inside an open trigger; 81 loss events, 24 on a crit,
+    18 by a proxy executor, 7 with 伏兵). Held-out: 18 of 18 losses within ±5% in the one report that has them.
+  - Replay before: the teammates' losses were predicted as direct hits on them (1 of 54 within ±5%) and the
+    holder's loss as the whole hit (0 of 27; real / predicted 0.30-0.35 for 16 of the 19 without a crit and
+    0.50-0.51 on the 8 crits, which the hit context did not reach). Now 59 of 81 (72.8%, median error of the
+    59: 1.1%), excess 49 + 27 -> 3.
+  - The 22 misses are not the split: 19 are hits on one holder in two battles where the prediction of the whole
+    hit is 6-14% high, 3 are 僭号天子 parts absorbed by 伏兵 (open hypotheses).
+  - Log order: FatalEffect, DoTargetSkillTargetBuff 3019012 (it adds buff 3019011 once per teammate), then for
+    each teammate DoShareDamage and its loss, then the holder's loss, then BuffGone 3019011. Every hit on the
+    holder before BuffGone is shared, whatever its size (横江破阵 after a shared 追击 hit: 3 hits of 2.0-2.4% of
+    her troops). Triggers of the attacker (南疆烈刃's heal on a crit, 潜师袭远) can sit between the losses.
+  - The three losses count as one hit for the order inside a trigger (九伐中原 and 合聚群雄 alternation).
+  - Trigger, used by the engine: every holder is armed at the start of rounds 1, 2 and 3 and stays armed until
+    an enemy hit above 8% of her current troops uses it; nothing arms her after round 3. Against the 266 enemy
+    hits on holders this gives the 24 triggers and no other. Smallest triggering hit 8.03% of troops, largest
+    armed hit without a trigger 7.93% (108 armed hits at or below 8%). 35 hits above 8% in the round of a
+    trigger are unshared (once per round). 5 triggers fall in rounds 4 and 6, all by heroes whose round-3 arming
+    was unused, and no hero triggers again after using it (29 unshared hits above 8% on 8 heroes in rounds 4-7).
+  - Refit: the three holder remainders of 僭号天子 had passed as clean hits. Its 红度-3 step was fitted on 9 hits
+    of one battle (0.976); with 6 left it is under the minimum of 8 and the default 1.09 applies. 僭号天子 as a
+    whole: 62.1% -> 67.2% within ±5% (n=177, 9 of them shared losses).
+  - Engine scales: a shared hit was three small hits in the reports and one large hit in the engine, which held
+    down the per-hit damage scale of the skills that hit these teams. After `calibrate.mjs`: 出其不意 x1.09, 闭月
+    x1.07, 兵动若神 x1.06, 鹰视狼顾 x1.06, 雄护南疆 x1.05, 红妆缭乱 x1.04 (15 of 56 damage scales move by more than 2%).
+  - Forward, probability of the real outcome in the six train reports (400 seeds, before -> with the engine rule
+    and the re-fitted scales): 0.60 -> 0.66, 0.52 -> 0.59, 0.92 -> 0.94, 0.77 -> 0.78, 0.85 -> 0.83, 0.99 -> 0.98.
+
 ## Open hypotheses
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
@@ -214,7 +269,26 @@ New in round 6:
 - 千机重城 grants 抵御 at an ally's action with chance 0.8 (3 battles). 闭月's round-end strike is executed by the ally
   with the highest 武力 (n=34).
 - Side-level order factor U(0.85, 1.15): about 20% of rounds still have probability 0 under it.
-- Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 凤仪淑慎, 子午奇谋 (no 流血), 定军扬威.
+- Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 子午奇谋 (no 流血), 定军扬威; 凤仪淑慎 only
+  for the length of its -20% (next item).
+- 庇佑's -20% (buff 3019010) is never removed in the reports, although the text gives 庇佑 the first 3 rounds: 17
+  holders in 6 train battles of 4 to 7 rounds, no BuffGone, property chains consistent, and hits on holders in
+  rounds 4 and later read 0.998 of the model that keeps the reduction (n=69; 1.32 if it had ended). The engine
+  still ends it after round 3 (see "Tried, no gain", round 8).
+- 庇佑, outside the train sample: the skill's 红度 (0 in all six reports, so whether 33% and 8% scale is unknown);
+  援护 or a DamageChange on a shared hit (no case; with a DamageChange the replay does not split and compares the
+  whole hit before the change); a single living teammate (the formula leaves 67% to the holder); whether the
+  trigger needs the skill's owner alive (the engine requires it).
+- 伏兵: the replay reads the pool after the hit's own absorption (the BuffAttrChange event precedes the loss), so a
+  hit that drains the pool is predicted with too little absorption or none. Measured in round 8 on train, nothing
+  implemented: with the pool before the absorption (pool + absorbed amount) the 395 enemy hits on a 伏兵 holder
+  (19 battles) go from 232 to 255 within ±5% (58.7% -> 64.6%), excess 48 -> 20; the 46 hits that empty the pool
+  from 7 to 17.
+- Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source alike, shared
+  or not) and 0.97-1.03 in 27 of the other 28. In all 10 the hero is at 红度 5, in 8 of them with 南疆烈刃 at 红度
+  1 or 2; but one lineup at 红度 5 with 南疆烈刃 at 0 reads 1.000 in two battles and 0.915 in a third. It looks
+  like an unlogged reduction of about 9%; the cause is open ("vs 祝融夫人" is 32 of excess in the by-victim list,
+  and 19 of the 22 庇佑 misses are hers).
 - 迟滞 (焰燎江天's stack, buff 3018013; database: "指挥、被动战法造成的伤害降低4%，最多叠加9层") is in neither the replay
   nor the engine. Measured in round 6, nothing implemented. Train, real / predicted by stacks on the executor (kill
   shots, 援护 and shared hits left out), against 1 - 0.04 per stack:
@@ -255,25 +329,35 @@ New in round 6:
   end troops 81.8 -> 80.5% (2 heroes), over the 0.3-point limit set for this loop. The refit moved 草船借箭 past the
   3% switch (ratio 0.996 / 1.007 -> 1.038 / 1.033, so the fitted value replaced the text); with its two entries left
   at the text value the same change gives damage 79.3 / 80.5 / 76.4% and end troops 85.3 / 81.8 / 88.7%.
+- Round 8: 庇佑's -20% kept for the whole battle in the engine, as the reports show it (open hypotheses), on its
+  own or together with the shared damage. Forward means over eight seed sets, log-loss gain train / held-out:
+  0.301 / 0.418 before, 0.302 / 0.418 with the permanent reduction alone, 0.313 / 0.420 with the shared damage
+  alone, 0.313 / 0.418 with both; held-out ECE 0.062 / 0.068 / 0.071 / 0.080. With the permanent reduction one
+  7-round train report falls from 0.99 to 0.5 for its real outcome (a draw in half of the runs: the side without
+  庇佑 deals the real damage but over 8 rounds instead of 7) and another from 0.85 to 0.74. Only the shared
+  damage was kept.
 
 ## Ranked residuals
 
 Replay (train, excess error above ±2%, events):
-1. By state: plain 339 (10,722 events, 81.0% within ±5%), proxy hits 104 (64.0%), DamageChange 64, crit 55 (68.1%),
-   援护 49 (41.6%), shared damage 49 (庇佑, not modelled: 54 hits, 1.9%), 伏兵 36, 抵御 21.
-   Proxy hits by skill: 僭号天子 21, 苦肉计 12, 雄护南疆 12, 誓死无退 10, 星罗棋布 9, 天下骁锐 6, 怀锋献策 6, 指点乾坤 5 + 3.
-2. By skill: 普攻 52 (88.3%), 七进七出 38 (74.2%; part of it where p10 + p11 is near -1), 南疆烈刃 36, 九伐中原 35
-   (57.3%, other players' enlighten levels), 谋而后动 31, 诛凶殄逆 23, 僭号天子 21, 誓死无退 19 (15.4%), 焰燎江天 19,
-   烈火张天 19, 火烧连营 18 (28.3%), 草船借箭 18. 合聚群雄 went from 20 + 18 + 14 to 3 + 2 + 2 in round 6.
+1. By state: plain 319 (10,702 events, 81.1% within ±5%), proxy hits 89 (65.2%), DamageChange 64, crit 55 (68.8%),
+   援护 49 (41.6%), 伏兵 30 (64.5%), 抵御 21. Shared damage (庇佑) went from 49, and 27 more counted as plain or
+   proxy, to 3 in round 8 (81 events, 72.8%); the total over all train damage events from 637 to 565.
+   Proxy hits by skill: 僭号天子 14, 苦肉计 12, 誓死无退 10, 星罗棋布 9, 雄护南疆 7, 怀锋献策 6, 指点乾坤 5 + 3, 太平授道 4.
+2. By skill: 普攻 49 (88.4%), 七进七出 38 (74.2%; part of it where p10 + p11 is near -1), 九伐中原 35 (57.3%, other
+   players' enlighten levels), 谋而后动 31, 诛凶殄逆 23, 南疆烈刃 21, 誓死无退 19 (15.4%), 焰燎江天 19, 烈火张天 19,
+   火烧连营 18 (28.3%), 草船借箭 18, 掠阵破军 15, 僭号天子 14. 合聚群雄 went from 20 + 18 + 14 to 3 + 2 + 2 in round 6.
    Across both lists: 指挥 / 被动 hits by an executor holding 迟滞 67 (328 events, 15.9%; open hypotheses).
+   By victim: 诸葛亮 64, 周泰 57, 皇甫嵩 40, 祝融夫人 32 (open hypotheses), 袁术 31.
 3. Heals: 同舟共济 24 (63.6%; the 智力 + 统率 law is 9-12% low for casters outside the old stat range), 南疆烈刃 23,
    攻心 23, 倒戈 21, 披坚执锐 19 (25.6%), 忘私相助 15, 横征暴敛 10, 御敌临前 8.
 
-Forward (train, simulated minus real damage over all battles; total -2.3%, healing -1.8%):
-诛凶殄逆 -31k of 129k, 鹰视狼顾 -20k of 166k, 普攻 +20k of 616k, 火烧连营 -19k of 67k, 红妆缭乱 +18k of 112k, 暗渡阴平 -17k
-of 39k, 七进七出 +17k of 191k, 惩前毖后 -13k, 黄天惑心 +13k, 上智为间 -12k, 未雨绸缪 -11k, 草船借箭 -11k, 围师必阙 -11k.
-主动 / 追击 launches per hero: real 4.18, simulated 3.75 (heroes act less often in the simulation).
-Still over-confident: predictions of about 82% came true 62% of the time on train (n=53); 99% came true 93%.
+Forward (train, simulated minus real damage over all battles; total -2.4%, healing -2.6%):
+诛凶殄逆 -31k of 129k, 红妆缭乱 +21k of 112k, 火烧连营 -19k of 67k, 暗渡阴平 -17k of 39k, 兵动若神 +16k of 78k, 七进七出
++16k of 191k, 鹰视狼顾 -15k of 166k, 惩前毖后 -14k, 普攻 +14k of 616k, 黄天惑心 +13k, 上智为间 -12k, 未雨绸缪 -12k,
+围师必阙 -11k, 草船借箭 -10k.
+主动 / 追击 launches per hero: real 4.18, simulated 3.71 (heroes act less often in the simulation).
+Still over-confident: predictions of about 81% came true 67% of the time on train (n=51); 99% came true 90%.
 
 ## Missing from the logs, and captures that would settle it
 
@@ -288,10 +372,11 @@ Still over-confident: predictions of about 82% came true 62% of the time on trai
 ## Next iterations
 
 1. The engine scales far from 1 (list above): each is a definition to correct with the per-skill profile.
-2. Heroes act less often in the simulation (launches 3.75 vs 4.18): control states and death timing per round.
+2. Heroes act less often in the simulation (launches 3.71 vs 4.18): control states and death timing per round.
 3. Replay: 迟滞 on 指挥 / 被动 hits (67 of excess, measured, in the open hypotheses), the 兵刃和谋略 order in 文治武功,
-   烈火张天, 威震塞外 and 权倾朝野 (177 hits), shared damage (庇佑), the proxy hits left (僭号天子, 苦肉计, 雄护南疆,
-   誓死无退, 星罗棋布), the dealt floor, 援护; then the heal law for 智力 + 统率.
+   烈火张天, 威震塞外 and 权倾朝野 (177 hits), the 伏兵 pool before the absorption (48 -> 20 of excess, measured, in the
+   open hypotheses), the 9% on 祝融夫人 (open hypotheses), the proxy hits left (僭号天子, 苦肉计, 誓死无退, 星罗棋布,
+   雄护南疆), the dealt floor, 援护; then the heal law for 智力 + 统率.
 4. Over-confidence in the 60-90% band: noise the engine lacks (allocation split, order).
 5. Definitions for the 26 database skills that have none (no report carries them, so they can only follow the text).
 6. Each weekly sample: `cli.mjs --summary` before touching anything (it reports the sample as "new"), then add

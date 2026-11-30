@@ -194,12 +194,23 @@ export class Battle {
     if (!prot) for (const o of this.allies(vic)) { if (o === vic || prot) continue; for (const sk of o.skills) if (!prot) prot = this.call(o, sk, 'redirectAlly', vic, att, dmg) ?? null; }
     if (prot && prot.to.alive) { vic = prot.to; dmg = Math.max(1, Math.ceil(dmg * prot.factor)); this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab); }
     dmg = Math.min(vic.troops, dmg);
-    if (vic.ambush > 0 && att.side !== vic.side) {
-      const absorbed = Math.min(vic.ambush, Math.floor(dmg * this.C.AMBUSH_SHARE));
-      vic.ambush -= absorbed; dmg -= absorbed;
-      if (absorbed > 0) this.lose(att, absorbed, vic, vic.ambushSkill ?? null, '被动', tab + 1);
+    const land = (to, n) => {
+      n = Math.min(to.troops, n);
+      if (to.ambush > 0 && att.side !== to.side) {
+        const absorbed = Math.min(to.ambush, Math.floor(n * this.C.AMBUSH_SHARE));
+        to.ambush -= absorbed; n -= absorbed;
+        if (absorbed > 0) this.lose(att, absorbed, to, to.ambushSkill ?? null, '被动', tab + 1);
+      }
+      this.lose(to, n, credit ?? att, skill, cat, tab, crit);
+      return n;
+    };
+    let opened = null;
+    if (!vic.sharing && att.side !== vic.side) for (const o of this.allies(vic)) for (const sk of o.skills) if (!opened) { const rate = this.call(o, sk, 'shareRate', vic, dmg); if (rate) opened = vic.sharing = { rate }; }
+    if (vic.sharing && att.side !== vic.side) {
+      const part = Math.ceil(vic.sharing.rate * dmg);
+      for (const o of this.allies(vic)) if (o !== vic && dmg > part) { dmg -= part; this.emit('DoShareDamage', { applyTeamId: o.teamId, applyHeroId: o.heroId }, tab); land(o, part); }
     }
-    this.lose(vic, dmg, credit ?? att, skill, cat, tab, crit);
+    dmg = land(vic, dmg);
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat });
     const ls = att.p(type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG);
     if (ls > 0 && att.alive) this.recover(att, Math.round(dmg * ls), att, null, tab, 11);
@@ -211,6 +222,7 @@ export class Battle {
       for (const o of this.heroes) if (o.alive) for (const sk of o.skills) { this.call(o, sk, 'onAnyDealt', att, vic, dmg, info); this.call(o, sk, 'onAnyDamaged', vic, att, dmg, info); }
     }
     this.depth--;
+    if (opened) vic.sharing = null;
     return dmg;
   }
 
