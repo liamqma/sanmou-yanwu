@@ -83,6 +83,7 @@ export const SHARE_BUFF_RULES = [
 
 export const HEAL_RULES = {
   '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
+  '20290|202900': { rate: 0.5, mode: 'zlts2' },
 };
 
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3 };
@@ -232,7 +233,7 @@ export const HAND = {
   如有神助: { onSetup(bt, h, sk) { bt.addProp(h, P.ACTIVE_RATE, V(bt, sk, 52, 1, 'self', h, 0.08)); bt.addProp(h, P.ACTIVE_DMG, V(bt, sk, 63, 1, 'self', h, 0.15)); } },
   金城汤池: { onRoundStart(bt, h) { const p = Math.max(0, 0.8 - 0.12 * (bt.round - 1)); for (const t of bt.allies(h)) if (bt.chance(p)) resist(t); } },
   铸甲销戈: { onRoundStart(bt, h) { if (bt.round <= 3) for (const t of bt.allies(h)) if (bt.chance(0.65)) resist(t); } },
-  忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) healBy(bt, h, t, sk, 0.5, 'zlts'); } },
+  忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) bt.heal(h, t, 0.5, 'zlts2', sk); } },
   运智铺谋: {
     afterNormal(bt, h, sk) { if (stack(sk, 'm', 5)) bt.addProp(h, P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.07)); },
     onDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && bt.depth <= 2 && perRound(bt, sk, 'n', 1) && bt.chance(0.5)) bt.normalAttack(h, true); },

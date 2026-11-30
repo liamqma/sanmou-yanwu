@@ -416,7 +416,8 @@ export function predictHeal(inp, model) {
     v = Math.ceil(last * inp.t.prop(inp.src, pid) / 10000);
   } else {
     let def = model.heals?.get(inp.key);
-    if (rule) { const s = rule.share(inp); def = s == null ? null : { rate: s, mode: 'share' }; }
+    if (rule?.share) { const s = rule.share(inp); def = s == null ? null : { rate: s, mode: 'share' }; }
+    else if (rule) def = rule;
     else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * F.redScale(inp.red, model.C);

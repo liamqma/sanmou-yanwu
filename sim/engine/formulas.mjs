@@ -17,6 +17,7 @@ export const C = {
   TAKEN_MODE: 'typeadd',
   HEAL_A: 1.41, HEAL_B: -71,
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
+  HEAL3_ZL: 0.001846, HEAL3_TS: 0.001049, HEAL3_B: 124.2,
   HEAL_TROOPS: 1.28,
   FORBID_HEAL: 0.3,
   RESIST_ROUND: 0.75,
@@ -113,6 +114,7 @@ export function parseDamageSpecs(desc) {
 
 export function healBase(stats, mode, c = C) {
   if (mode === 'zlts') return c.HEAL2_ZL * stats.zl + c.HEAL2_TS * stats.ts + c.HEAL2_B;
+  if (mode === 'zlts2') return c.HEAL3_ZL * stats.zl ** 2 + c.HEAL3_TS * stats.ts ** 2 + c.HEAL3_B;
   const x = mode === 'max' ? Math.max(stats.wl, stats.zl, stats.ts, stats.xg) : stats.zl;
   return c.HEAL_A * x + c.HEAL_B;
 }
