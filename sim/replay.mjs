@@ -146,6 +146,7 @@ export class Tracker {
       case 'BuffRefresh': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId); if (x) x.round = this.round; else h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: null, stacks: 1, round: this.round }); } break; }
       case 'BuffMerge': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId) ?? { src: null, skillId: null, round: this.round }; x.stacks = f.curNum; x.max = f.totalNum; h.buffs.set(f.buffId, x); } break; }
       case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
+      case 'EvadeDamageSuccess': { const h = this.hero(f.teamId, f.heroId); if (h && f.skillId > 0) { const k = `${this.parent()?.i ?? 0}|${h.key}|${skillKey(f.skillId, f.buffId > 0 ? f.buffId : null)}|target`; this.blockHits.set(k, (this.blockHits.get(k) ?? 0) + 1); } break; }
       case 'BuffAttrChange': { const h = this.hero(f.teamId, f.heroId); if (h && f.fightPropId === 6) { h.ambush = f.resultValue / 10000; h.ambushBuff = f.buffId; if (f.changeValue < 0) h.lastAbsorb = -f.changeValue / 10000; } break; }
       default: break;
     }
@@ -273,9 +274,11 @@ export function damageInputs(t, e, i) {
   const hitIndex = t.blockHits.get(hk) ?? 0;
   const sk = `${parIdx}||${key0}`;
   const seq = t.blockHits.get(sk) ?? 0;
-  if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); }
+  const tk = `${parIdx}|${defender.key}|${key0}|target`;
+  const targetHit = t.blockHits.get(tk) ?? 0;
+  if (!share || share.rest) { t.blockHits.set(hk, hitIndex + 1); t.blockHits.set(sk, seq + 1); t.blockHits.set(tk, targetHit + 1); }
   return {
-    t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, red: skillRed(credited, skillId),
+    t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, targetHit, red: skillRed(credited, skillId),
     kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange, share,
     troops: attacker.troops, victimTroops: victim.troops,

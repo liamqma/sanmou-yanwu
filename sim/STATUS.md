@@ -5,7 +5,7 @@ A command-line prototype, not used by `web/`, fitted to captured battle reports 
 Corpus: 155 reports. 128 own battles (101 train / 27 held-out, sha1(battleID) % 5 == 0) and 27 of other players
 from the 2026-11-28 跨州淘汰赛 1/8 finals (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not in
 `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-11-30 (round 13).
+Last update: 2026-11-30 (round 14).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -56,9 +56,9 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (116) | held-out (27) | others (12) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 80.9% | 81.4% | 77.0% |
+| 1. damage events ±5% | >= 95% | 81.2% | 82.3% | 77.3% |
 | 2. heal events ±5% | >= 95% | 89.2% | 85.3% | 79.6% |
-| 3. end troops within 500 | >= 95% | 90.0% | 81.8% | 88.7% |
+| 3. end troops within 500 | >= 95% | 90.7% | 84.3% | 90.1% |
 | 4. side damage in band | >= 85% | 74.9% | 68.5% | 66.7% |
 | 5. rounds in band | >= 90% | 94.0% * | 88.9% | 83.3% |
 | 6. log-loss gain over base rates | >= 0.15 | 0.332 * | 0.428 * | 0.327 * |
@@ -69,7 +69,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Not met: 1-4 and the ECE of train and held-out. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: every skill carried in the corpus has one (141 hand-written, 42 parsed from the description). Of the 239 database skills 72 are parsed only and 26 have none (`cli.mjs` names them when they are in a lineup).
-- Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 453 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
+- Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 421 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
 
 ## Confirmed (formula, error, sample)
 
@@ -90,8 +90,8 @@ Core formula:
 - Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
 
 Skill laws:
-- "额外受X影响": coef = text * (1 + k * X). 兵力差 (victim - own) k = 5.7e-5: 南疆烈刃 1.007 ±3.1% (n=275), 雄护南疆 1.017 ±4.3% (n=62). 先攻 k = 0.0017: 兵贵神速 (own) 0.999 ±2.4% (n=15), 威震塞外 (difference) 0.989 ±2.0% (n=26).
-- 统率差: 围师必阙 k = 0.0029, 1.008 ±1.2% (n=107); 兵动若神 k = 0.0020, 1.016 ±3.2% (n=40). Own 统率: 权倾朝野 k = 0.0021, 1.009 ±6.0% (n=30). 武力 + 智力 difference: 怀锋献策 k = 0.0012, 1.006 ±3.6% (n=39).
+- "额外受X影响": coef = text * (1 + k * X). 兵力差 (victim - own) k = 5.7e-5: 南疆烈刃 1.007 ±3.1% (n=275), 雄护南疆 1.017 ±4.3% (n=62). 先攻 k = 0.0017: 兵贵神速 (own) 0.999 ±2.4% (n=15), 威震塞外 (difference) 0.976 兵刃 / 0.991 谋略 (n=14 / 12).
+- 统率差: 围师必阙 k = 0.0029, 1.008 ±1.2% (n=107); 兵动若神 k = 0.0020, 1.016 ±3.2% (n=40). Own 统率: 权倾朝野 k = 0.0021, 0.924 兵刃 / 1.025 谋略 (n=15 / 15). 武力 + 智力 difference: 怀锋献策 k = 0.0012, 1.006 ±3.6% (n=39).
 - 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.035 ±3.0% (n=262).
 - 迟滞 (buff 3018013): each layer is p184 -400 and p190 -400 on the holder, and the 指挥 / 被动 skills the holder owns (owner, not executor) deal x(1 + p184|p190), FLAT unscaled: 433 hits, 23 skills, 13 train battles, 82 -> 327 within ±5%. 主动, 追击, normal attacks (1.007 / 0.997 / 0.993, n=114 / 38 / 152) and fixed amounts are not affected.
 - 迟滞 layers: a new layer renews all (350 applications); removed at the holder's action two rounds after the last layer (33 of 47), at the caster's death (10), by 青囊急救 (4). Engine: timed states, 2 rounds, 9 at most (layers per living hero after round 4: real 4.47, simulated 4.53).
@@ -99,6 +99,8 @@ Skill laws:
 - 谋而后动: 0.40 * (1 + 0.03 * 红度) + step * (round - 1), step 0.11 / 0.13 / 0.14 at 红度 0 / 2 / 5 (n=1129): 62% -> 82% within ±5%; repeat chance 49.8% (text 50%, n=285).
 - 怀锋献策: each of the target's two strikes is a 兵刃 hit then a 谋略 hit, 0.5 * (1 + k * own stat difference), k = 0.0017 武力 / 0.0022 智力. 施策: a 兵刃 hit gives 文韬 (max 3), a 谋略 hit spends one for a 武略 layer (max 5) of +16.3% 破甲 and 看破 (p48 / p49), cleared after the strikes.
 - 合聚群雄: each of the three strikes (武力 / 智力 / 先攻) is a 兵刃 hit then a 谋略 hit at the text 75% each, typed by the order of the loss events inside the trigger (援护 can move a hit): 0.750 ±1.3% (n=128), 0.748 ±1.4% (n=131); 316 hits, 10 train battles, 145 -> 295 within ±5%; crits 会心 on first hits (8 of 8), 奇谋 on second (6 of 6).
+- "X%兵刃和谋略伤害" (文治武功, 威震塞外, 权倾朝野): each target takes a 兵刃 hit, then a 谋略 hit, both at the text or the skill's law; "谋略和兵刃" (烈火张天): 谋略 first. A hit taken over by 援护 counts for the protected hero, an evaded hit counts (`targetHit`).
+- Train: 177 hits, 12 battles, 89 -> 146 within ±5%; 兵刃 / 谋略 hits 0.997 ±0.8% / 0.997 ±1.4%, 0.976 ±0.7% / 0.991 ±1.2%, 0.924 ±1.7% / 1.025 ±3.8%, 烈火张天 1.010 ±1.3% / 1.006 ±1.6%. Held-out 38 -> 76 of 84 hits, others 5 -> 10 of 11.
 - 庇佑 (凤仪淑慎): a shared hit is computed once against the holder; each living teammate loses `ceil(0.33 * hit)`, the holder the rest; teammates' reductions do not enter, a teammate's 伏兵 absorbs half of its part. Exact on 27 of 27 shared hits (6 train battles); 1 -> 59 of 81 losses within ±5%, held-out 18 of 18.
 - 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
 - 庇佑 trigger (engine): armed at the start of rounds 1-3, used by the first enemy hit above 8% of the holder's current troops, once per round (24 triggers among 266 hits and no other; 8.03% triggers, 7.93% does not).
@@ -148,7 +150,8 @@ Code facts:
 - 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine keeps a dead caster's layers and 青囊急救 does not remove them.
 - 草船借箭 against the text by side, 红度 0: 1.007 (n=20), 1.015 (n=5), 1.034 (n=14), 1.043 (n=15) at 4,000+ troops, 1.005-1.152 under 1,500 (n=25); 红度 1: 1.058-1.094 (13 sides). The text gives 195 held-out hits within ±5% for 193, 329 train for 359.
 - Stat lookup: the forward lineup (`lineup.mjs`) still reads the mode over every 红度 (3 heroes of the corpus); a same-player value ignores a 红度 gained since.
-- "X%兵刃和谋略伤害" in other skills is one type per source, chosen by dispersion (measured): 文治武功 (48 hits, 4 battles), 威震塞外 (36, 2) and 权倾朝野 (30, 2) alternate 兵刃 then 谋略, 烈火张天 ("谋略和兵刃", 63 hits, 5 battles) 谋略 then 兵刃; first hits 0.997 ±0.8% / 0.976 ±0.7% / 0.924 ±1.7% of the text or current law, second hits 0.997 ±1.4% / 0.991 ±1.2% / 1.025 ±3.8%; 烈火张天 1.022 ±2.5% then 1.018 ±3.2%.
+- Mixed-type hits: 权倾朝野's 兵刃 hits read 0.92 of the law and 1.00 with k = 0.0017 (12 of 12 within ±5%, one battle); the fit takes 0.924 for both types, so its 谋略 hits (0.99 -> 1.07 over rounds 1-4) miss: 12 of 30 within ±5%, 13 before.
+- Mixed-type hits: 7 威震塞外 hits through a 不屈意志 guard read 0.82-0.88 of the model; 折节学问 (3 train hits, unpredicted; 2 read 1.00-1.02 as 谋略 first) and 趁火打劫 have no rule; no train case of a first hit that kills or of a guard that evades.
 - 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
 - A hit that 不屈意志 negates leaves no loss event, so the next hit counts as the first of its trigger (1 of 316 合聚群雄 hits misread).
 - 合聚群雄 谋略 hits by an executor with 胜敌益强 below 8 智力 stacks read 1.053 of the model (n=17); against it, 1.039 at 8 stacks (n=6) and 1.008 for 兵刃 hits below 8 武力 stacks (n=8).
@@ -174,6 +177,7 @@ Code facts:
 - Round 8: 庇佑's -20% kept for the whole battle in the engine, as the reports show it: no log-loss gain over eight seed sets (train / held-out 0.302 / 0.418 against 0.301 / 0.418 before), held-out ECE 0.062 -> 0.068, and one 7-round train report falls from 0.99 to 0.5.
 - Round 9, other readings of the 101 hits under the dealt floor (kept: 81 within ±5%): a floor on dealt x taken: 45; a floor on the whole hit with FLAT inside: 26; p10 held at -0.6: 84, but 5 of 12 where the plain sum gets 12 of 12 (p10 = -0.636); `(1 + p10) * (1 + p11|p12)`: 0.
 - Round 10, other readings of the 31 逃兵 below the cap (kept: rms 0.27): linear in 武力 rms 3.7; 武力^2 alone 2.8; a constant plus 武力^1.5 0.51; an exponential 0.40; a cubic term added 0.26; the engine's earlier 10% of the lost troops: 3 of 48 within ±5%.
+- Round 14, other readings of the 177 mixed-type hits (kept: 146 within ±5%): per victim 148, but the 7 援护 hits then read 0.85-1.00 (0.82-0.88 by target) and held-out 烈火张天 gets 38 of 44 for 42; the order inside the trigger: equal on every split.
 
 ## Missing from the logs, and captures that would settle it
 

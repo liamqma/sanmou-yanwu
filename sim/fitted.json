@@ -421,17 +421,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9891,
+   "ratio": 0.9756,
    "useText": true,
-   "coef": 0.9891,
-   "n": 26,
+   "coef": 0.9756,
+   "n": 14,
    "nEvents": 36,
-   "disp": 0.0204,
+   "disp": 0.0067,
    "descCoef": 1.4,
    "skillId": 402101,
    "altType": {
-    "coef": 0.9419,
-    "disp": 0.0626
+    "coef": 0.9913,
+    "disp": 0.0119
    }
   },
   "302001|3020011": {
@@ -500,25 +500,22 @@
   "20650|206500": {
    "name": "烈火张天",
    "skillType": "主动",
-   "type": "mag",
+   "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": null,
-   "ratio": null,
-   "useText": false,
-   "coef": 1.0458,
-   "n": 57,
+   "expect": 1,
+   "ratio": 1.0105,
+   "useText": true,
+   "coef": 1.0105,
+   "n": 28,
    "nEvents": 63,
-   "disp": 0.138,
+   "disp": 0.0126,
    "descCoef": null,
    "skillId": 20650,
    "altType": {
-    "coef": 1.0721,
-    "disp": 0.1829
-   },
-   "red": {
-    "4": 1.1017
+    "coef": 1.0057,
+    "disp": 0.0164
    }
   },
   "402701|4027015": {
@@ -1900,20 +1897,20 @@
    "skillType": "指挥",
    "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0193,
+   "ratio": 0.9973,
    "useText": true,
-   "coef": 1.0193,
-   "n": 46,
+   "coef": 0.9973,
+   "n": 24,
    "nEvents": 48,
-   "disp": 0.0298,
+   "disp": 0.0079,
    "descCoef": 1,
    "skillId": 70200,
    "altType": {
-    "coef": 1.1412,
-    "disp": 0.0561
+    "coef": 0.9966,
+    "disp": 0.0136
    }
   },
   "800127|1015011": {
@@ -2213,22 +2210,22 @@
   "402801|4028010": {
    "name": "权倾朝野",
    "skillType": "指挥",
-   "type": "mag",
+   "type": "phys",
    "typeSrc": "dispersion",
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0088,
-   "useText": true,
-   "coef": 1.0088,
-   "n": 30,
+   "ratio": 0.9237,
+   "useText": false,
+   "coef": 0.9237,
+   "n": 15,
    "nEvents": 30,
-   "disp": 0.0599,
+   "disp": 0.0174,
    "descCoef": 0.6,
    "skillId": 402801,
    "altType": {
-    "coef": 0.928,
-    "disp": 0.0891
+    "coef": 1.0251,
+    "disp": 0.038
    }
   },
   "101301|1013010": {

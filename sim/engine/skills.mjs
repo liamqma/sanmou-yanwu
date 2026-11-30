@@ -13,6 +13,7 @@ const K_XG = 0.0017;
 const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side === x.victim.side && h.troops > 0 && h.troops < x.victim.troops) return false; return true; };
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
+const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second);
 export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
@@ -28,11 +29,11 @@ export const DAMAGE_RULES = {
   '400601|4006010': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
   '400501|4005012': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
   '20440|204401': { coef: lin(1.8, K_XG, (x) => x.a.xg) },
-  '402101|4021011': { coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
+  '402101|4021011': { type: mixed('phys', 'mag'), coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
   '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
   '403001|4030014': { coef: lin(2.6, 0.0020, (x) => diff(x.a.ts, x.v.ts)) },
   '102501|1025014': { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: (x) => (x.seq % 2 === 0 ? lin(0.5, 0.0017, (y) => diff(y.a.wl, y.v.wl)) : lin(0.5, 0.0022, (y) => diff(y.a.zl, y.v.zl)))(x) },
-  '402801|4028010': { coef: lin(0.6, 0.0021, (x) => x.a.ts) },
+  '402801|4028010': { type: mixed('phys', 'mag'), coef: lin(0.6, 0.0021, (x) => x.a.ts) },
   '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
   '402301|4023014': { defence: () => 0, coef: () => 0.45 },
   '101301|1013010': { coef: (x) => 3.5 * (x.victim.buffs.has(1003) || isLowestTroops(x) ? 1.3 : 1) },
@@ -56,6 +57,8 @@ export const DAMAGE_RULES = {
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
   千机重城: { attack: (x) => x.a.ts },
   合聚群雄: { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
+  文治武功: { type: mixed('phys', 'mag'), coef: () => 1.0 },
+  烈火张天: { type: mixed('mag', 'phys'), coef: () => 0.9 },
   '400101|4001011': { direct: (x) => { const v = x.t.lastLossBy.get(x.attacker.key); return v == null ? null : Math.ceil(0.5 * v); } },
   '403201|4032013|逃兵': { direct: (x) => (x.a.wl == null ? null : xiongniDeserters(x.a.wl, x.victim.startTroops - x.victimTroops)) },
 };
