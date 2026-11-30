@@ -250,6 +250,11 @@ New in round 6:
   (16-28%); no constant fixes them.
 - Round 5: an absolute tolerance for small hits would not change criterion 1 (accuracy is 77-84% in every size band).
 - 怀锋献策 as one damage type, or with attack / defence built from 武力 + 智力 (14 combinations): 11-20% mean error.
+- Round 7: 迟滞 as a category multiplier, (1 + p10 + p11|p12) x (1 + p184|p190) with -4% per stack on the skill
+  owner's 指挥 / 被动 hits (replay and engine): damage events 77.6 / 75.8 / 76.4% -> 79.2 / 79.3 / 76.7%, but held-out
+  end troops 81.8 -> 80.5% (2 heroes), over the 0.3-point limit set for this loop. The refit moved 草船借箭 past the
+  3% switch (ratio 0.996 / 1.007 -> 1.038 / 1.033, so the fitted value replaced the text); with its two entries left
+  at the text value the same change gives damage 79.3 / 80.5 / 76.4% and end troops 85.3 / 81.8 / 88.7%.
 
 ## Ranked residuals
 
