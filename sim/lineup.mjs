@@ -30,7 +30,7 @@ export function lineupFromBattle(b, model) {
         stats: [1, 2, 3, 4].map((p) => {
           const v = init.get(`${hkey(s.teamId, h.heroId)}|${p}`);
           if (v != null) return v / 10000;
-          const l = model.statLookup?.get(s.teamId, h.heroId, p);
+          const l = model.statLookup?.get(s.teamId, h.heroId, p, h.red ?? 0);
           if (l) return l.v / 10000;
           const db = h.dbStats; if (!db) return 100;
           const top = [0, 1, 2, 3].reduce((a, k) => (db[DBK[k]] > db[DBK[a]] ? k : a), 0);

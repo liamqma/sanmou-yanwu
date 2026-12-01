@@ -199,7 +199,7 @@ export class Battle {
       if (to.ambush > 0 && att.side !== to.side) {
         const absorbed = Math.min(to.ambush, Math.floor(n * this.C.AMBUSH_SHARE));
         to.ambush -= absorbed; n -= absorbed;
-        if (absorbed > 0) this.lose(att, absorbed, to, to.ambushSkill ?? null, '被动', tab + 1);
+        if (absorbed > 0) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
       }
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
       return n;
@@ -328,11 +328,13 @@ export class Battle {
     }
   }
 
-  launch(h, sk, cat) {
+  launch(h, sk, cat, repeat = false) {
     h.totals.launches[sk.name] = (h.totals.launches[sk.name] ?? 0) + 1;
     this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
     else { const prev = this.cur; this.cur = sk; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; }
+    if (cat === '追击') for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk);
+    if (!repeat && h.alive && !this.over() && this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);
   }
 
   normalAttack(h, allowPursuit = true) {
@@ -348,7 +350,7 @@ export class Battle {
     for (const sk of h.skills) {
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
-      if (this.chance(p)) { this.launch(h, sk, '追击'); for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk); }
+      if (this.chance(p)) this.launch(h, sk, '追击');
       else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 3);
     }
   }
