@@ -109,3 +109,36 @@ test('on a wide screen the matches also float over the sets', async ({ page }) =
   await expect(panel).toHaveCount(0);
   expect((await sets.boundingBox()).y).toBe(before);
 });
+
+test('the left and right arrow keys move the highlighted match and Enter adds it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedGame(
+    page,
+    makeGameState({ roundNumber: 1, heroes: fixtureHeroes.slice(0, 4), skills: anySkills(8) }),
+    { set1: [], set2: [], set3: [] }
+  );
+
+  const search = page.getByLabel('输入武将名或拼音搜索武将');
+  const options = page.getByRole('option');
+  const highlighted = () =>
+    search.evaluate((input) =>
+      document.getElementById(input.getAttribute('aria-activedescendant'))?.getAttribute('aria-label')
+    );
+
+  await search.fill('z');
+  await expect(options.nth(2)).toBeVisible();
+  const names = await options.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
+  await expect.poll(highlighted).toBe(names[0]);
+
+  await search.press('ArrowRight');
+  await search.press('ArrowRight');
+  await expect.poll(highlighted).toBe(names[2]);
+  await search.press('ArrowLeft');
+  await expect.poll(highlighted).toBe(names[1]);
+
+  await search.press('Enter');
+  await expect(
+    page.getByTestId('analysis-set-card').first().getByTestId(`game-card-hero-${names[1]}`)
+  ).toBeVisible();
+  await expect(search).toHaveValue('');
+});

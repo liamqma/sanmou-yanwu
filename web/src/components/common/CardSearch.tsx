@@ -1,4 +1,4 @@
-import { useId, useState, type FocusEvent, type ReactNode, type Ref } from 'react';
+import { useId, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Box, InputBase, Popper, Typography, useMediaQuery } from '@mui/material';
 import type { PopperProps } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -9,6 +9,10 @@ import type { GameAssetKind } from '../../gameAssets';
 import { filterByPinyin } from '../../utils/pinyin';
 
 const RESULT_LIMIT = { phone: 5, wide: 10 };
+const SIDEWAYS_KEYS: Record<string, string> = { ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp' };
+
+const withKey = <E extends object>(event: E, key: string): E =>
+  new Proxy(event, { get: (target, prop) => (prop === 'key' ? key : Reflect.get(target, prop)) });
 
 type PopperModifier = NonNullable<PopperProps['modifiers']>[number];
 
@@ -76,9 +80,15 @@ const CardSearch = ({
     });
   const options = groupedOptions as string[];
   const inputProps = getInputProps();
+  const rootProps = getRootProps();
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const modified = event.shiftKey || event.altKey || event.metaKey || event.ctrlKey;
+    const key = open && options.length > 0 && !modified ? SIDEWAYS_KEYS[event.key] : undefined;
+    rootProps.onKeyDown?.(key ? withKey(event, key) : event);
+  };
 
   return (
-    <Box {...getRootProps()} sx={{ minWidth: 0 }}>
+    <Box {...rootProps} onKeyDown={handleKeyDown} sx={{ minWidth: 0 }}>
       <Box
         ref={setAnchor}
         sx={{
@@ -137,6 +147,7 @@ const CardSearch = ({
           {...getListboxProps()}
           aria-labelledby={undefined}
           aria-label="匹配的卡"
+          aria-orientation="horizontal"
           sx={{
             m: 0,
             p: 0.75,
