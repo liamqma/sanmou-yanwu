@@ -1,14 +1,14 @@
-import { useId, useState, type FocusEvent, type ReactNode, type Ref } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Box, InputBase, Popper, Typography, useMediaQuery } from '@mui/material';
 import type { PopperProps } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import useAutocomplete from '@mui/material/useAutocomplete';
 import SearchIcon from '@mui/icons-material/Search';
 import GameCardArt from './GameCardArt';
 import type { GameAssetKind } from '../../gameAssets';
 import { filterByPinyin } from '../../utils/pinyin';
 
 const RESULT_LIMIT = { phone: 5, wide: 10 };
+const STEP_KEYS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 type PopperModifier = NonNullable<PopperProps['modifiers']>[number];
 
@@ -44,43 +44,64 @@ const CardSearch = ({
   target,
   inputRef,
 }: CardSearchProps) => {
+  const id = useId();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [highlighted, setHighlighted] = useState(0);
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'));
   const limit = isPhone ? RESULT_LIMIT.phone : RESULT_LIMIT.wide;
-  const open = focused && query.trim().length > 0;
-  const { getRootProps, getInputProps, getListboxProps, getOptionProps, groupedOptions } =
-    useAutocomplete<string, false, false, false>({
-      id: useId(),
-      options: items,
-      value: null,
-      inputValue: query,
-      open,
-      disabled,
-      autoHighlight: true,
-      clearOnBlur: false,
-      onClose: (_event, reason) => {
-        if (reason === 'escape') setQuery('');
-      },
-      filterOptions: (options, state) =>
-        filterByPinyin(options, state.inputValue).slice(0, limit),
-      onInputChange: (_event, value, reason) => {
-        if (reason === 'input' || reason === 'clear') setQuery(value);
-      },
-      onChange: (_event, value) => {
-        if (!value) return;
-        onPick(value);
-        setQuery('');
-      },
-    });
-  const options = groupedOptions as string[];
-  const inputProps = getInputProps();
+  const open = focused && !disabled && query.trim().length > 0;
+  const options = open ? filterByPinyin(items, query).slice(0, limit) : [];
+  const active = Math.min(highlighted, options.length - 1);
+  const listId = `${id}-listbox`;
+  const optionId = (index: number) => `${id}-option-${index}`;
+
+  const search = (value: string) => {
+    setQuery(value);
+    setHighlighted(0);
+  };
+  const pick = (name: string) => {
+    onPick(name);
+    search('');
+  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!open || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      search('');
+      return;
+    }
+    if (options.length === 0) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      pick(options[active]);
+      return;
+    }
+    if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return;
+    const step = STEP_KEYS[event.key];
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? options.length - 1
+          : step
+            ? (active + step + options.length) % options.length
+            : null;
+    if (next === null) return;
+    event.preventDefault();
+    setHighlighted(next);
+  };
 
   return (
-    <Box {...getRootProps()} sx={{ minWidth: 0 }}>
+    <Box sx={{ minWidth: 0 }}>
       <Box
         ref={setAnchor}
+        onMouseDown={(event) => {
+          if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+        }}
+        onClick={() => anchor?.querySelector('input')?.focus()}
         sx={{
           scrollMarginTop: 8,
           display: 'flex',
@@ -101,26 +122,33 @@ const CardSearch = ({
           fullWidth
           placeholder={placeholder}
           inputRef={inputRef}
+          value={query}
+          disabled={disabled}
+          onChange={(event) => search(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onFocus={() => {
+            setFocused(true);
+            if (
+              anchor &&
+              window.matchMedia?.('(pointer: coarse)').matches &&
+              anchor.getBoundingClientRect().top > 120
+            ) {
+              anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            }
+          }}
+          onBlur={() => setFocused(false)}
           inputProps={{
-            ...inputProps,
+            role: 'combobox',
             'aria-label': label,
+            'aria-autocomplete': 'list',
+            'aria-expanded': options.length > 0,
+            'aria-controls': options.length > 0 ? listId : undefined,
+            'aria-activedescendant': options.length > 0 ? optionId(active) : undefined,
             enterKeyHint: 'done',
+            autoComplete: 'off',
+            autoCapitalize: 'none',
             autoCorrect: 'off',
-            onFocus: (event) => {
-              setFocused(true);
-              inputProps.onFocus?.(event as FocusEvent<HTMLInputElement>);
-              if (
-                anchor &&
-                window.matchMedia?.('(pointer: coarse)').matches &&
-                anchor.getBoundingClientRect().top > 120
-              ) {
-                anchor.scrollIntoView({ block: 'start', behavior: 'smooth' });
-              }
-            },
-            onBlur: (event) => {
-              setFocused(false);
-              inputProps.onBlur?.(event as FocusEvent<HTMLInputElement>);
-            },
+            spellCheck: false,
           }}
           sx={{ fontSize: 16, '& input': { py: 1 } }}
         />
@@ -134,9 +162,11 @@ const CardSearch = ({
       >
         <Box
           component="ul"
-          {...getListboxProps()}
-          aria-labelledby={undefined}
+          id={listId}
+          role="listbox"
           aria-label="匹配的卡"
+          aria-orientation="horizontal"
+          onMouseDown={(event) => event.preventDefault()}
           sx={{
             m: 0,
             p: 0.75,
@@ -150,41 +180,42 @@ const CardSearch = ({
             boxShadow: 8,
           }}
         >
-          {options.map((option, index) => {
-            const { key, ...optionProps } = getOptionProps({ option, index });
-            return (
-              <Box
-                component="li"
-                key={key}
-                {...optionProps}
-                aria-label={option}
+          {options.map((option, index) => (
+            <Box
+              component="li"
+              key={option}
+              id={optionId(index)}
+              role="option"
+              aria-label={option}
+              aria-selected={index === active}
+              onMouseMove={() => setHighlighted(index)}
+              onClick={() => pick(option)}
+              sx={{
+                listStyle: 'none',
+                minWidth: 0,
+                p: 0.375,
+                borderRadius: '8px',
+                cursor: 'pointer',
+                '&[aria-selected="true"]': { bgcolor: 'action.selected', boxShadow: 'inset 0 0 0 2px #456c5f' },
+              }}
+            >
+              <GameCardArt name={option} kind={kind} artOnly testIdPrefix="card-search-option" />
+              <Typography
+                component="span"
                 sx={{
-                  listStyle: 'none',
-                  minWidth: 0,
-                  p: 0.375,
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  '&.Mui-focused': { bgcolor: 'action.selected', boxShadow: 'inset 0 0 0 2px #456c5f' },
+                  display: 'block',
+                  mt: 0.25,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                  textAlign: 'center',
+                  overflowWrap: 'anywhere',
                 }}
               >
-                <GameCardArt name={option} kind={kind} artOnly testIdPrefix="card-search-option" />
-                <Typography
-                  component="span"
-                  sx={{
-                    display: 'block',
-                    mt: 0.25,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    lineHeight: 1.25,
-                    textAlign: 'center',
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  {option}
-                </Typography>
-              </Box>
-            );
-          })}
+                {option}
+              </Typography>
+            </Box>
+          ))}
           {options.length === 0 && (
             <Typography
               component="li"
