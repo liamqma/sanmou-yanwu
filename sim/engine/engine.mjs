@@ -199,7 +199,7 @@ export class Battle {
       if (to.ambush > 0 && att.side !== to.side) {
         const absorbed = Math.min(to.ambush, Math.floor(n * this.C.AMBUSH_SHARE));
         to.ambush -= absorbed; n -= absorbed;
-        if (absorbed > 0) this.lose(att, absorbed, to, to.ambushSkill ?? null, '被动', tab + 1);
+        if (absorbed > 0) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
       }
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
       return n;
