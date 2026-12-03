@@ -21,6 +21,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from data.lineup_teacher import Labels, Teacher
+
 
 @dataclass(frozen=True)
 class Roster:
@@ -492,6 +494,12 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
         roster_dev = np.array([any(index[t] in dev_set for t in r) for r in rosters])
         if not roster_dev.all():
             ranker = LineupRanker(rosters, vocab, roster_dev, args, seed)
+    teacher = None
+    if getattr(args, "teach_weight", 0) > 0:
+        teacher = Teacher(Labels(args.teach_labels, args.database), vocab, teams_count, th, ts, fit,
+                          args.teach_pairs, log)
+        if not teacher.active:
+            teacher = None
 
     model = TeamNet(len(vocab.heroes), len(vocab.skills), args.width, args.layers, args.dropout)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate,
@@ -527,6 +535,7 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
     for epoch in range(1, args.epochs + 1):
         model.train()
         group_total, ranking = 0.0, ranker and epoch > args.group_start * args.epochs
+        teach_total, teaching = 0.0, teacher and epoch > args.teach_start * args.epochs
         for _ in range(batches):
             pick = rng.choice(fit, size=args.batch_size, p=fit_p)
             h, s = shuffle_slots(th[pick], ts[pick], rng)
@@ -555,6 +564,12 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
                 group = ranker.loss(model)
                 loss = loss + args.group_weight * group
                 group_total += group.item()
+            pairs = teacher.sample(rng) if teaching else None
+            if pairs:
+                teach = F.relu(team_log_likelihood(model, *pairs[1]) - team_log_likelihood(model, *pairs[0])
+                               + args.teach_margin).mean()
+                loss = loss + args.teach_weight * teach
+                teach_total += teach.item()
             optimizer.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -567,6 +582,8 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
             if args.group_mine and (epoch % args.group_mine == 0 or epoch == args.epochs):
                 history.append([epoch, *ranker.mine(model)])
                 line += " group_all=%.4f dev_group=%.4f" % tuple(history[-1][1:])
+        if teaching:
+            line += f" teach={teach_total / batches:.4f}"
         log(line)
         for key, value in (("fill", fill), ("win", win)):
             if value < best[key][0]:
@@ -581,6 +598,8 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
     if ranker:
         info["group"] = {"rosters": len(ranker.fit), "dev_rosters": len(ranker.dev),
                          "history": history}
+    if teacher:
+        info["teacher"] = teacher.report
     return model, judge, vocab, info
 
 
@@ -1417,6 +1436,14 @@ def main():
                         help="前多少比例的轮次不加排序损失（先让搭配模型成形）")
     parser.add_argument("--group-mine", type=int, default=5,
                         help="每隔几轮给全部单步邻居打分、更新难例抽样；0 = 不挖，均匀抽")
+    parser.add_argument("--teach-weight", type=float, default=0.0,
+                        help="描述条件损失的权重（试验值 0.05）；0 = 关闭")
+    parser.add_argument("--teach-margin", type=float, default=12.0,
+                        help="违反描述条件的改法至少要比原队伍低多少分")
+    parser.add_argument("--teach-pairs", type=int, default=48, help="每个 batch 造几对原队伍和违反条件的改法")
+    parser.add_argument("--teach-start", type=float, default=0.15,
+                        help="前多少比例的轮次不加描述条件损失")
+    parser.add_argument("--teach-labels", type=Path, default=Path("data/lineup_teacher.json"))
     parser.add_argument("--load-models", type=Path,
                         help="只评估：从该目录读 model-seed*-fraction*.pt，不训练")
     parser.add_argument("--save-models", action="store_true")
