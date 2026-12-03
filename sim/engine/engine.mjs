@@ -60,7 +60,7 @@ class Hero {
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
     this.prop = new Map();
-    this.buffs = []; this.states = new Map(); this.stateUndo = new Map();
+    this.buffs = []; this.states = new Map(); this.stateUndo = new Map(); this.statDowns = 0;
     this.ambush = 0;
     this.skills = m.skills.map((s) => ({ ...s, prob: PROB_FIX[s.name] ?? s.prob, def: skillDef(s), prepared: false, counters: {} }));
     this.totals = { damage: 0, healing: 0, healRecv: 0, launches: {}, normalAttacks: 0, bySkill: {}, hitsBySkill: {}, healBySkill: {} };
@@ -88,7 +88,7 @@ export class Battle {
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur; this.cur = sk; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; } }
 
   addProp(h, id, delta) {
-    if (id >= 1 && id <= 4) { h.stat[id] += delta; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return () => { h.stat[id] -= delta; }; }
+    if (id >= 1 && id <= 4) { h.stat[id] += delta; if (delta < 0) h.statDowns++; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return () => { h.stat[id] -= delta; if (delta < 0) h.statDowns--; }; }
     const cur = h.p(id);
     const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + cur) : delta;
     h.prop.set(id, cur + d);
@@ -180,10 +180,10 @@ export class Battle {
     let hitMul = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
     for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill) ?? 1;
-    let crit = false;
-    let critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
-    for (const sk of att.skills) critRate += this.call(att, sk, 'critBonus', vic, type, cat) ?? 0;
-    if (!noCrit && critRate > 0 && this.chance(critRate)) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
+    let crit = false, forced = null;
+    const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
+    if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
+    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate)))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
     if (vic.p(P.RESIST_LAYERS) >= 1) { const r = E.RESIST_MIN + this.rand() * (E.RESIST_MAX - E.RESIST_MIN); hitMul *= 1 - r; vic.prop.set(P.RESIST_LAYERS, vic.p(P.RESIST_LAYERS) - 1); this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.round(r * 100) }, tab); this.fire('resistUsed', vic); }
     if (att.states.has('虚弱')) hitMul *= 1 - E.WEAK;
     const raw = F.damage({ troops: att.troops, A, D, coef, mult, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) }, this.C);
@@ -211,12 +211,13 @@ export class Battle {
       for (const o of this.allies(vic)) if (o !== vic && dmg > part) { dmg -= part; this.emit('DoShareDamage', { applyTeamId: o.teamId, applyHeroId: o.heroId }, tab); land(o, part); }
     }
     dmg = land(vic, dmg);
-    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat });
+    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
     const ls = att.p(type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG);
     if (ls > 0 && att.alive) this.recover(att, Math.round(dmg * ls), att, null, tab, 11);
+    const info = { type, cat, skill };
+    for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
     this.depth++;
     if (this.depth <= 3) {
-      const info = { type, cat, skill };
       for (const sk of vic.skills) if (vic.alive) this.call(vic, sk, 'onDamaged', att, dmg, info);
       for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onDealt', vic, dmg, info);
       for (const o of this.heroes) if (o.alive) for (const sk of o.skills) { this.call(o, sk, 'onAnyDealt', att, vic, dmg, info); this.call(o, sk, 'onAnyDamaged', vic, att, dmg, info); }
