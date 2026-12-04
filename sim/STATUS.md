@@ -106,6 +106,8 @@ Skill laws:
 - 庇佑 trigger (engine): armed at the start of rounds 1-3, used by the first enemy hit above 8% of the holder's current troops, once per round (24 triggers among 266 hits and no other; 8.03% triggers, 7.93% does not).
 - 诛凶殄逆's 逃兵: `min(1000, ceil(125.2 + 0.405 * 武力 + 0.001193 * 武力^2 + 0.11 * lost))`, the caster's current 武力, lost = the target's troops at the start of the battle minus those after the 150% hit (`xiongniDeserters`, `engine/skills.mjs`): train 48 of 48 to the soldier, held-out 14 of 14, others 3 of 3.
 - That 逃兵 falls on every trigger once the target holds 5 凶逆 layers, the trigger's own included, and survives the hit (48 of 48 blocks, 0 of 147 with fewer layers).
+- 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
+- 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
 - A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
@@ -153,7 +155,7 @@ Code facts:
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
 - 千机重城 grants 抵御 at an ally's action with chance 0.8 (3 battles). 闭月's round-end strike is made by the ally with the highest 武力 (n=34).
 - Side-level order factor U(0.85, 1.15): about 20% of rounds still have probability 0 under it.
-- Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 子午奇谋 (no 流血), 定军扬威; 凤仪淑慎 only for the length of its -20%.
+- Engine definitions marked "simplified" in `skills.mjs`: 横征暴敛, 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3 (see "Tried, no gain").
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
