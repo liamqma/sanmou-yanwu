@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "王平",
+      "skills": [
+        "无当飞军",
+        "避其锐气",
+        "谈笑诛心"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "荀攸",
+      "skills": [
+        "十二奇策",
+        "风助火势",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "未雨绸缪",
+        "惩前毖后"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "横征暴敛",
+        "蹈锋饮血"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "魏延",
+      "skills": [
+        "子午奇谋",
+        "胜敌益强",
+        "瞋目横矛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        4
+      ],
+      "support": false,
+      "supportSkills": [
+        "瞋目横矛"
+      ]
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "疾行侧击",
+        "谈笑诛心"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "豫章赛区",
+    "round": "1/8决赛",
+    "series": "丁组",
+    "seriesId": "州内淘汰赛|豫章赛区|1/8决赛|丁组|1796386201",
+    "game": 3,
+    "gameId": "1796386210",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10125063278",
+        "name": "凌云丨浪子闻",
+        "union": "破阵子"
+      },
+      "2": {
+        "id": "10212057939",
+        "name": "神一样的逍遥",
+        "union": "破阵子"
+      }
+    },
+    "battleIds": [
+      "10436257160016",
+      "10436262760016",
+      "10436266560016"
+    ],
+    "mergedDrawCount": 2
+  }
+}

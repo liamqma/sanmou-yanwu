@@ -1,0 +1,145 @@
+{
+  "1": [
+    {
+      "name": "凌统",
+      "skills": [
+        "旋略勇进",
+        "乘虚而入",
+        "兵贵神速"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马云禄",
+      "skills": [
+        "红妆缭乱",
+        "铁骑横冲",
+        "锐不可当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        4
+      ],
+      "support": false,
+      "supportSkills": [
+        "铁骑横冲",
+        "锐不可当"
+      ]
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "刚烈",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "卞夫人",
+      "skills": [
+        "素衣约俭",
+        "避其锐气",
+        "调和阴阳"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张春华",
+      "skills": [
+        "荼蘼心计",
+        "折冲御侮",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        1,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "折冲御侮"
+      ]
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "谋而后动",
+        "运智铺谋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        3
+      ],
+      "support": false,
+      "supportSkills": [
+        "运智铺谋"
+      ]
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "钩行阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/8决赛",
+    "series": "丁组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/8决赛|丁组|1796386201",
+    "game": 1,
+    "gameId": "1796386201",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10526067888",
+        "name": "茶丨果粒陈",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10538056860",
+        "name": "纵横丨橘子",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10436225360016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

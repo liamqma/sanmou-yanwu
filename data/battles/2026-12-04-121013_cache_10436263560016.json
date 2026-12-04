@@ -1,0 +1,144 @@
+{
+  "1": [
+    {
+      "name": "左慈",
+      "skills": [
+        "云行雨施",
+        "避其锐气",
+        "神略制变"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "法正",
+      "skills": [
+        "睹事知机",
+        "清风驱疾",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张宁",
+      "skills": [
+        "太平余响",
+        "拔刀相向",
+        "黄天惑心"
+      ],
+      "red": 5,
+      "skillRed": [
+        4,
+        0,
+        5
+      ],
+      "support": true,
+      "supportSkills": [
+        "黄天惑心"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "明其虚实",
+        "潜龙在渊"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "郝昭",
+      "skills": [
+        "千机重城",
+        "折冲御侮",
+        "岿然不动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        3,
+        3
+      ],
+      "support": false,
+      "supportSkills": [
+        "折冲御侮",
+        "岿然不动"
+      ]
+    },
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "洗筋伐髓",
+        "忘私相助"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "会稽赛区",
+    "round": "1/8决赛",
+    "series": "甲组",
+    "seriesId": "州内淘汰赛|会稽赛区|1/8决赛|甲组|1796386201",
+    "game": 3,
+    "gameId": "1796386210",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10038059011",
+        "name": "流浪的小怪",
+        "union": "仗剑御长风"
+      },
+      "2": {
+        "id": "10039057575",
+        "name": "天命丨蕉鹿客",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10436263560016",
+      "10436267760016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

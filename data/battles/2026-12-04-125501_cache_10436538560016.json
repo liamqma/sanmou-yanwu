@@ -1,0 +1,140 @@
+{
+  "1": [
+    {
+      "name": "陆抗",
+      "skills": [
+        "决堰倾涛",
+        "御敌临前",
+        "刚烈"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "周瑜",
+      "skills": [
+        "临机制胜",
+        "风助火势",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "明其虚实",
+        "韬光养晦"
+      ],
+      "red": 5,
+      "skillRed": [
+        4,
+        0,
+        5
+      ],
+      "support": true,
+      "supportSkills": [
+        "韬光养晦"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "张宁",
+      "skills": [
+        "太平余响",
+        "烈火焚营",
+        "出其不意"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "朱儁",
+      "skills": [
+        "围师必阙",
+        "清风驱疾",
+        "奇门遁甲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张昭",
+      "skills": [
+        "直谏固政",
+        "黄天惑心",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "决赛",
+    "series": "总决赛",
+    "seriesId": "州内淘汰赛|蕲春赛区|决赛|总决赛|1796388901",
+    "game": 1,
+    "gameId": "1796388901",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10064065075",
+        "name": "長林丨惊鸿劍",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10491071090",
+        "name": "長林丨斩尘剑",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10436538560016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

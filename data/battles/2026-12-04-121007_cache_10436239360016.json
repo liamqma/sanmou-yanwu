@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "刚烈",
+        "洗筋伐髓"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "袁术",
+      "skills": [
+        "僭号天子",
+        "清风驱疾",
+        "岿然不动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "夏侯惇",
+      "skills": [
+        "刚烈",
+        "践墨随敌",
+        "如沐春风"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "如沐春风"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "魏延",
+      "skills": [
+        "子午奇谋",
+        "蹈锋饮血",
+        "锐不可当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "疾行侧击",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甘夫人",
+      "skills": [
+        "皇思淑仁",
+        "恩威并行",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "偃月阵"
+    },
+    "2": {
+      "name": "鱼鳞阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "豫章赛区",
+    "round": "1/8决赛",
+    "series": "丙组",
+    "seriesId": "州内淘汰赛|豫章赛区|1/8决赛|丙组|1796386201",
+    "game": 2,
+    "gameId": "1796386205",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10008058337",
+        "name": "洛丨小熊软糖",
+        "union": "璀璨星河"
+      },
+      "2": {
+        "id": "10358059505",
+        "name": "莘丨阿杰",
+        "union": "破阵子"
+      }
+    },
+    "battleIds": [
+      "10436239360016",
+      "10436244460016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

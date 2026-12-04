@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "未雨绸缪",
+        "拔刀相向"
+      ],
+      "red": 2,
+      "skillRed": [
+        1,
+        0,
+        2
+      ],
+      "support": true,
+      "supportSkills": [
+        "拔刀相向"
+      ]
+    },
+    {
+      "name": "曹仁",
+      "skills": [
+        "固镇襄樊",
+        "空城计",
+        "挫锐折锋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甘夫人",
+      "skills": [
+        "皇思淑仁",
+        "折冲御侮",
+        "百战不殆"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "姜维",
+      "skills": [
+        "九伐中原",
+        "胜敌益强",
+        "文武双全"
+      ],
+      "red": 3,
+      "skillRed": [
+        0,
+        3,
+        0
+      ],
+      "support": true,
+      "supportSkills": [
+        "胜敌益强"
+      ]
+    },
+    {
+      "name": "袁绍",
+      "skills": [
+        "合聚群雄",
+        "指点乾坤",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "钟会",
+      "skills": [
+        "怀锋献策",
+        "刚烈",
+        "青囊急救"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "1/8决赛",
+    "series": "丁组",
+    "seriesId": "州内淘汰赛|蕲春赛区|1/8决赛|丁组|1796386201",
+    "game": 1,
+    "gameId": "1796386201",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10036062130",
+        "name": "五星红屮",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10018058937",
+        "name": "武乄灼灼其华",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10436215960016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

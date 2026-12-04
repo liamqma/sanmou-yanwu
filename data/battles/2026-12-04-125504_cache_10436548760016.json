@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "朱儁",
+      "skills": [
+        "围师必阙",
+        "神略制变",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "刚烈",
+        "固若金汤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "袁术",
+      "skills": [
+        "僭号天子",
+        "十面埋伏",
+        "步步为营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "步步为营"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "马云禄",
+      "skills": [
+        "红妆缭乱",
+        "虎步连环",
+        "攻其不备"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马超",
+      "skills": [
+        "纵马横枪",
+        "摧坚克难",
+        "文治武功"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        5,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "摧坚克难"
+      ]
+    },
+    {
+      "name": "曹纯",
+      "skills": [
+        "天下骁锐",
+        "刚烈",
+        "空城计"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "锥形阵"
+    },
+    "2": {
+      "name": "钩行阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "决赛",
+    "series": "总决赛",
+    "seriesId": "州内淘汰赛|丹阳赛区|决赛|总决赛|1796388901",
+    "game": 3,
+    "gameId": "1796388904",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10378059733",
+        "name": "甲辰丨天枫",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10017057257",
+        "name": "茶丨贝壳",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10436548760016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

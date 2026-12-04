@@ -1,0 +1,144 @@
+{
+  "1": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "潜龙在渊",
+        "未雨绸缪"
+      ],
+      "red": 4,
+      "skillRed": [
+        1,
+        0,
+        4
+      ],
+      "support": true,
+      "supportSkills": [
+        "未雨绸缪"
+      ]
+    },
+    {
+      "name": "荀攸",
+      "skills": [
+        "十二奇策",
+        "烈火焚营",
+        "奇门遁甲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "蓄势待发",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "蔡文姬",
+      "skills": [
+        "悲愤诗",
+        "瞋目横矛",
+        "御敌临前"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        1,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "瞋目横矛"
+      ]
+    },
+    {
+      "name": "魏延",
+      "skills": [
+        "子午奇谋",
+        "刚烈",
+        "蹈锋饮血"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        2
+      ],
+      "support": false,
+      "supportSkills": [
+        "蹈锋饮血"
+      ]
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "战八方",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "锥形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/8决赛",
+    "series": "乙组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/8决赛|乙组|1796386201",
+    "game": 2,
+    "gameId": "1796386205",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10505060960",
+        "name": "茶丨钿茶",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10080066915",
+        "name": "孤舟丨白狐",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10436250660016"
+    ],
+    "mergedDrawCount": 0
+  }
+}
