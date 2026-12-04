@@ -2,10 +2,11 @@
 
 A command-line prototype, not used by `web/`, fitted to captured battle reports and measured against them.
 
-Corpus: 179 reports. 152 own battles (118 train / 34 held-out, sha1(battleID) % 5 == 0) and 27 of other players
-from the 2026-11-28 跨州淘汰赛 1/8 finals (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not in
+Corpus: 1,042 reports. 199 own battles (157 train / 42 held-out, sha1(battleID) % 5 == 0) and 843 of other players:
+27 from the 2026-11-28 跨州淘汰赛 1/8 finals and all 816 of the 2026-12-04 州内淘汰赛 (419 train / 424 held-out
+"others", sha1 % 2 == 0). A sample folder not in
 `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-12-03 (round 19).
+Last update: 2026-12-05 (round 21).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -54,20 +55,21 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 ## Scoreboard (`cli.mjs --summary`, 200 seeds; * = target met)
 
-| check | target | train (133) | held-out (34) | others (12) |
+| check | target | train (576) | held-out (42) | others (424) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 80.0% | 80.3% | 77.1% |
-| 2. heal events ±5% | >= 95% | 89.3% | 87.5% | 77.3% |
-| 3. end troops within 500 | >= 95% | 89.3% | 87.0% | 87.3% |
-| 4. side damage in band | >= 85% | 77.1% | 62.7% | 70.8% |
-| 5. rounds in band | >= 90% | 92.5% * | 88.2% | 83.3% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.331 * | 0.031 | 0.297 * |
-| 6. ECE | <= 0.08 | 0.086 | 0.166 | 0.081 |
-| winner right in decisive battles | | 82.6% | 84.6% | 81.8% |
+| 1. damage events ±5% | >= 95% | 74.7% | 79.0% | 73.6% |
+| 2. heal events ±5% | >= 95% | 89.5% | 89.2% | 88.6% |
+| 3. end troops within 500 | >= 95% | 86.1% | 83.7% | 84.3% |
+| 4. side damage in band | >= 85% | 72.0% | 72.3% | 66.2% |
+| 5. rounds in band | >= 90% | 90.3% * | 85.7% | 87.3% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.317 * | 0.143 | 0.313 * |
+| 6. ECE | <= 0.08 | 0.083 | 0.135 | 0.077 * |
+| winner right in decisive battles | | 78.6% | 80.6% | 77.9% |
 
-- Scoring units, train / held-out / others: damage events 16,809 / 5,021 / 1,341, heal events 6,944 / 2,160 / 466, heroes 746 / 200 / 71, sides 258 / 67 / 24.
+- Scoring units, train / held-out / others: damage events 70,261 / 6,196 / 51,675, heal events 36,177 / 3,009 / 26,210, heroes 3,222 / 245 / 2,397, sides 1,116 / 83 / 829.
+- The 816 reports of 2026-12-04 before any refit ("new"): damage 66.4%, heal 87.8%, end troops 76.0%, side damage 55.4%, rounds 84.7%, log-loss gain 0.123, ECE 0.126, winner 74.8%. Eight seed sets after round 21: log-loss gain 0.324 / 0.122 / 0.309, ECE 0.084 / 0.143 / 0.081.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
-- Not met: 1-4, and on held-out 5 and 6. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. Over four seed sets after round 19: log-loss gain 0.329 / 0.052 / 0.296, ECE 0.086 / 0.152 / 0.087. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
+- Not met: 1-4; 5 on held-out and others; 6 on held-out, and the ECE on train. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. Over four seed sets after round 19: log-loss gain 0.329 / 0.052 / 0.296, ECE 0.086 / 0.152 / 0.087. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: every skill carried in the corpus has one except 智令从计, the innate skill of one hero in one 2026-12-03 report (141 hand-written, 43 parsed from the description). Of the 239 database skills 72 are parsed only and 26 have none (`cli.mjs` names them when they are in a lineup).
 - Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 421 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
 
