@@ -62,6 +62,9 @@ offers 3 sets and the player takes one.
   given as a `low → high` level range, record the high one, and keep
   probabilities, durations, stack counts and scaling clauses as written;
   `web/public/game-data/S17_SOURCES.md` shows one season worked through.
+  Then read each new description into `data/lineup_teacher.json` (its tags,
+  and a condition where the text states a dependency or a conflict) and run
+  `make check-lineup-teacher`.
 
 ## Catalog
 
@@ -96,6 +99,15 @@ offers 3 sets and the player takes one.
   hero's three skills in a battle file is its innate skill and is left out.
   Team order and hero order mean nothing to the model, and there are no
   hand-made features.
+- The model sees card ids only, so a pairing that a card's own text rules out
+  is taught by example, not written as a rule. `data/lineup_teacher.json`
+  holds, for every skill, tags read from its description, the conditions they
+  imply and the text each judgment rests on. Training with `--teach-weight`
+  asks that a real team score above a copy changed to break a condition; the
+  search and the browser code know nothing about the conditions.
+- A condition is taught only while its skill's description is unchanged and
+  strong players break it in at most 10% of its uses, and a hero and skill
+  seen together three times or more are never taught as wrong.
 - In both vocabularies id 0 is the unknown card and id 1 the mask; an empty
   slot is the mask and is never scored. Names are ordered by code point, and
   the browser must compare them the same way, not in JavaScript's default

@@ -3,7 +3,7 @@ TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
 YANWU_CACHE_DIR ?= .cache/yanwu
 
-.PHONY: help test-data test-telemetry web install sync clean sync-yanwu-corpus train-lineup export-lineup build-telemetry
+.PHONY: help test-data test-telemetry web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup build-telemetry
 
 help:
 	@echo "Available targets:"
@@ -12,6 +12,7 @@ help:
 	@echo "  make web                      - Start the dev server (port 3000)"
 	@echo "  make sync-yanwu-corpus        - Download/verify the pinned external corpus when uncached"
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
+	@echo "  make check-lineup-teacher     - Check the description labels the lineup model is taught against the battles"
 	@echo "  make export-lineup            - Export the trained model and its parity fixtures to web/"
 	@echo "  make build-telemetry EXPORT=  - Build the telemetry aggregate from a D1 export"
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
@@ -39,7 +40,10 @@ sync-yanwu-corpus:
 	$(PY) data/sync_yanwu_corpus.py --manifest "$(YANWU_MANIFEST)" --cache-dir "$(YANWU_CACHE_DIR)"
 
 train-lineup: sync-yanwu-corpus
-	uv run --group neural python -m data.lineup_net --final --seeds 43 --group-weight 0.03
+	uv run --group neural python -m data.lineup_net --final --seeds 43 --group-weight 0.03 --teach-weight 0.05
+
+check-lineup-teacher: sync-yanwu-corpus
+	uv run --group neural python -m data.lineup_teacher
 
 export-lineup:
 	uv run --group neural python -m data.export_lineup_model
