@@ -18,6 +18,7 @@ jobs:
     outputs:
       web: ${{ steps.changes.outputs.web }}
       data: ${{ steps.changes.outputs.data }}
+      sim: ${{ steps.changes.outputs.sim }}
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v6
@@ -33,6 +34,7 @@ jobs:
         run: |
           web=false
           data=false
+          sim=false
           all=false
           changed_paths="$(mktemp "$RUNNER_TEMP/pull-request-changed-paths.XXXXXX")"
           trap 'rm -f "$changed_paths"' EXIT
@@ -47,7 +49,7 @@ jobs:
               *.md|README|*/README|README.*|*/README.*)
                 continue
                 ;;
-              .github/workflows/*)
+              .github/workflows/*|Makefile)
                 all=true
                 ;;
               web/*)
@@ -56,10 +58,14 @@ jobs:
               data/*)
                 data=true
                 ;;
+              sim/*)
+                sim=true
+                ;;
               .node-version)
                 web=true
+                sim=true
                 ;;
-              .python-version|pyproject.toml|uv.lock|uv.toml|Makefile)
+              .python-version|pyproject.toml|uv.lock|uv.toml)
                 data=true
                 ;;
             esac
@@ -67,8 +73,9 @@ jobs:
             case "$path" in
               web/public/game-data/database.json)
                 data=true
+                sim=true
                 ;;
-              web/migrations/*.sql)
+              web/public/game-data/*|web/public/game-assets/manifest.json|web/src/services/__tests__/fixtures/*|web/migrations/*.sql)
                 data=true
                 ;;
             esac
@@ -77,11 +84,13 @@ jobs:
           if [[ "$all" == true ]]; then
             web=true
             data=true
+            sim=true
           fi
 
           {
             echo "web=$web"
             echo "data=$data"
+            echo "sim=$sim"
           } >> "$GITHUB_OUTPUT"
 
           {
@@ -91,17 +100,13 @@ jobs:
             echo "| --- | --- |"
             echo "| web | $web |"
             echo "| data | $data |"
+            echo "| sim | $sim |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  web:
-    name: Web checks
-    if: needs.scope.outputs.web == 'true'
-    needs: scope
+  lint:
+    name: Repository rules
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 10
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v6
@@ -120,22 +125,55 @@ jobs:
           run_install: false
 
       - name: Install dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v9.0.0
+        with:
+          enable-cache: true
+
+      - name: Check the repository rules
+        run: make lint
+
+  web:
+    name: Web checks
+    if: needs.scope.outputs.web == 'true'
+    needs: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.16.0
+          run_install: false
+
+      - name: Install dependencies
+        working-directory: web
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Chromium
+        working-directory: web
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Type-check
-        run: pnpm typecheck
-
-      - name: Run integration tests
-        run: pnpm test
-
-      - name: Run end-to-end and prerender tests
-        run: pnpm test:e2e
-
-      - name: Build production site
-        run: pnpm build
+      - name: Type-check, test and build the site
+        run: make check-web
 
   data:
     name: Data checks
@@ -162,31 +200,56 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Run offline data-builder tests
-        run: make test-data
+      - name: Run the data and telemetry tests
+        run: make check-data
 
+  sim:
+    name: Simulator checks
+    if: needs.scope.outputs.sim == 'true'
+    needs: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - name: Run the simulator tests
+        run: make check-sim
 
   required:
     name: Required PR checks
     if: always()
     needs:
       - scope
+      - lint
       - web
       - data
+      - sim
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       SCOPE_RESULT: ${{ needs.scope.result }}
+      LINT_RESULT: ${{ needs.lint.result }}
       WEB_RESULT: ${{ needs.web.result }}
       DATA_RESULT: ${{ needs.data.result }}
+      SIM_RESULT: ${{ needs.sim.result }}
     steps:
       - name: Require every applicable workspace check
         run: |
           failed=false
           for result in \
             "$SCOPE_RESULT" \
+            "$LINT_RESULT" \
             "$WEB_RESULT" \
-            "$DATA_RESULT"; do
+            "$DATA_RESULT" \
+            "$SIM_RESULT"; do
             case "$result" in
               success|skipped) ;;
               *) failed=true ;;

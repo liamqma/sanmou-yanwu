@@ -181,6 +181,65 @@ test.describe('local game-card presentation', () => {
     ).toBeLessThanOrEqual(1);
   });
 
+  test('starts the clipboard write inside the tap and offers share or download when it is refused', async ({ page }) => {
+    await page.addInitScript(() => {
+      let tapping = false;
+      window.addEventListener(
+        'click',
+        () => {
+          tapping = true;
+          setTimeout(() => {
+            tapping = false;
+          });
+        },
+        true
+      );
+      window.__roundShare = { canShareFiles: true, shared: [] };
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          write: (items) => {
+            window.__roundShare.writeStartedInsideTap = tapping;
+            items[0].getType('image/png').then(() => {
+              window.__roundShare.pngReadyInsideTap = tapping;
+            });
+            return Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError'));
+          },
+        },
+      });
+      navigator.canShare = ({ files }) =>
+        window.__roundShare.canShareFiles && files.every((file) => file.type === 'image/png');
+      navigator.share = async ({ files, title }) => {
+        window.__roundShare.shared.push({ title, name: files[0].name, type: files[0].type });
+      };
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedGame(page, portraitRoundState(), portraitRoundInputs());
+
+    const copy = page.getByRole('button', { name: '复制给微信好友' });
+    await copy.click();
+    const dialog = page.getByRole('dialog', { name: '发送到微信' });
+    await expect(dialog).toBeVisible({ timeout: 60000 });
+    await expect.poll(() => page.evaluate(() => window.__roundShare.pngReadyInsideTap)).toBe(false);
+    expect(await page.evaluate(() => window.__roundShare.writeStartedInsideTap)).toBe(true);
+
+    await expect(dialog.getByRole('button', { name: '下载图片' })).toBeEnabled();
+    await expect(dialog.getByRole('button', { name: '分享图片' })).toBeVisible();
+    await dialog.getByRole('button', { name: '分享图片' }).click();
+    await expect.poll(() => page.evaluate(() => window.__roundShare.shared)).toEqual([
+      { title: '三谋演武第 1 轮', name: 'sanmou-round-1.png', type: 'image/png' },
+    ]);
+
+    await dialog.getByRole('button', { name: '关闭' }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.evaluate(() => {
+      window.__roundShare.canShareFiles = false;
+    });
+    await copy.click();
+    await expect(dialog.getByRole('button', { name: '下载图片' })).toBeEnabled({ timeout: 60000 });
+    await expect(dialog.getByRole('button', { name: '分享图片' })).toHaveCount(0);
+  });
+
   test('preserves the selected group and offers while a support change finishes rescoring', async ({ page }) => {
     await seedGame(page, roundState(), roundInputs());
     await expect(page.getByTestId('option-score-0')).toBeVisible({ timeout: 60000 });

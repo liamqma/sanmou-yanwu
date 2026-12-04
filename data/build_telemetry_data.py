@@ -295,7 +295,7 @@ def _load_sql_connection(sql: str, description: str) -> sqlite3.Connection:
     except sqlite3.Error as exc:
         connection.close()
         raise InvalidTelemetryError(
-            f"{description} is not valid SQLite SQL: {exc}"
+            f"{description} is not valid SQLite SQL"
         ) from exc
     return connection
 

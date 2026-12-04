@@ -1,4 +1,9 @@
 import {
+  getItemsPerSet,
+  getRoundType,
+  ROUND_NUMBERS,
+} from '../../../src/services/gameLogic';
+import {
   MAX_EVENT_AGE_MS,
   MAX_FUTURE_SKEW_MS,
   onRequestPost,
@@ -69,6 +74,11 @@ const requestFor = (body) =>
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 
+const offerOf = (itemsPerSet) =>
+  [0, 1, 2].map((set) =>
+    Array.from({ length: itemsPerSet }, (_, item) => `候选${set * itemsPerSet + item + 1}`)
+  );
+
 describe('POST /api/telemetry/rounds', () => {
   test('stores valid events and treats retries as duplicates', async () => {
     const database = new FakeD1();
@@ -134,6 +144,53 @@ describe('POST /api/telemetry/rounds', () => {
     expect(response.status).toBe(400);
     expect(database.eventIds.size).toBe(0);
   });
+
+  test('rejects an event that carries an unknown field without writing it', async () => {
+    const database = new FakeD1();
+    const response = await onRequestPost({
+      request: requestFor({ events: [cloneEvent({ user_agent: 'Mozilla/5.0' })] }),
+      env: { TELEMETRY_DB: database },
+    });
+
+    expect(response.status).toBe(400);
+    expect(database.eventIds.size).toBe(0);
+  });
+
+  test.each(ROUND_NUMBERS.map((round) => [round, getRoundType(round), getItemsPerSet(round)]))(
+    'stores round %i only as the %s round of three %i-card sets the site sends',
+    async (roundNumber, roundType, itemsPerSet) => {
+      const database = new FakeD1();
+      const post = (overrides) =>
+        onRequestPost({
+          request: requestFor({
+            events: [
+              cloneEvent({
+                round_number: roundNumber,
+                round_type: roundType,
+                offered_sets: offerOf(itemsPerSet),
+                ...overrides,
+              }),
+            ],
+          }),
+          env: { TELEMETRY_DB: database },
+        });
+
+      for (const wrongShape of [
+        { round_type: roundType === 'hero' ? 'skill' : 'hero' },
+        { offered_sets: offerOf(itemsPerSet - 1) },
+        { offered_sets: offerOf(itemsPerSet + 1) },
+      ]) {
+        const rejected = await post(wrongShape);
+        expect(rejected.status).toBe(400);
+        expect(database.eventIds.size).toBe(0);
+      }
+
+      const accepted = await post({});
+      expect(accepted.status).toBe(200);
+      await expect(accepted.json()).resolves.toEqual({ ok: true, accepted: 1, duplicates: 0 });
+      expect(database.eventIds.size).toBe(1);
+    }
+  );
 
   test.each([
     ['expired', -MAX_EVENT_AGE_MS - 1],

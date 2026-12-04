@@ -22,6 +22,7 @@
     "start": "vite",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
+    "lint": "node scripts/lint.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test && pnpm test:prerender",
     "test:prerender": "pnpm build && playwright test --config playwright.prerender.config.js",

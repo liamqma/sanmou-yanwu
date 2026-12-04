@@ -1,6 +1,22 @@
 const { test, expect } = require('@playwright/test');
 const { seedGame, makeGameState, fixtureHeroes, anySkills } = require('./helpers');
 
+async function seedFirstRound(page, offeredCount) {
+  const offered = fixtureHeroes.slice(4, 4 + offeredCount);
+  await seedGame(
+    page,
+    makeGameState({ roundNumber: 1, heroes: fixtureHeroes.slice(0, 4), skills: anySkills(8) }),
+    { set1: offered.slice(0, 3), set2: offered.slice(3, 6), set3: offered.slice(6) }
+  );
+}
+
+async function chooseFirstSetAndContinue(page) {
+  await expect(page.getByTestId('option-score-0')).toBeVisible({ timeout: 60000 });
+  await page.getByRole('button', { name: '选择本组' }).first().click();
+  await page.getByRole('button', { name: '确认选择并进入下一轮' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '第 2 轮：选择战法' })).toHaveCount(1);
+}
+
 test('a phone enters the three sets through one search box and gets the analysis by itself', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const others = fixtureHeroes.filter((hero) => hero !== '关羽');
@@ -141,4 +157,40 @@ test('the left and right arrow keys move the highlighted match and Enter adds it
     page.getByTestId('analysis-set-card').first().getByTestId(`game-card-hero-${names[1]}`)
   ).toBeVisible();
   await expect(search).toHaveValue('');
+});
+
+test('with a mouse the next round opens with the search focused', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedFirstRound(page, 9);
+  await chooseFirstSetAndContinue(page);
+  await expect(page.getByLabel('输入战法名或拼音搜索战法')).toBeFocused();
+});
+
+test.describe('on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('the search moves to the top when tapped and the next round leaves it unfocused', async ({ page }) => {
+    await seedFirstRound(page, 8);
+    const search = page.getByLabel('输入武将名或拼音搜索武将');
+    await expect(search).toBeVisible();
+    expect((await search.boundingBox()).y).toBeGreaterThan(120);
+
+    await search.tap();
+    await expect.poll(async () => (await search.boundingBox()).y).toBeLessThan(40);
+    await search.fill('z');
+    const options = page.getByRole('option');
+    await expect(options).toHaveCount(5);
+    const rows = await options.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(1);
+    const panel = await page.getByRole('listbox').boundingBox();
+    expect(panel.y + panel.height).toBeLessThan(844 / 2);
+
+    await search.fill(fixtureHeroes[12]);
+    await page.getByRole('option', { name: fixtureHeroes[12], exact: true }).tap();
+    await chooseFirstSetAndContinue(page);
+    const next = page.getByLabel('输入战法名或拼音搜索战法');
+    await expect(next).toBeVisible();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(next).not.toBeFocused();
+  });
 });

@@ -256,4 +256,46 @@ test.describe('Season selection', () => {
       await capture(page, testInfo, `S${season}-confirmed-S${latestHeroSeason}-support-after-reload`);
     });
   }
+
+  test('the roster editor adds skills up to the chosen season only, and the season outlives a game reset and a reload', async ({
+    page,
+  }) => {
+    const season = 5;
+    const skillIntroducedIn = (introduction) =>
+      regularSkillEntries.find(
+        ([name, skill]) => skill.season === introduction && !setupSkills.includes(name)
+      )?.[0];
+    const boundarySkill = skillIntroducedIn(season);
+    const laterSkill = skillIntroducedIn(season + 1);
+    expect(boundarySkill).toBeTruthy();
+    expect(laterSkill).toBeTruthy();
+
+    await page.goto('/');
+    await chooseSeason(page, season);
+    await selectSetupItems(page);
+    await page.getByRole('button', { name: '开始对局' }).click();
+
+    const roster = page.getByRole('region', { name: '当前阵容' });
+    await expect(roster.getByTestId('current-season-chip')).toContainText(`赛季 ${season}`);
+    await roster.getByRole('button', { name: '编辑队伍' }).click();
+    const search = roster.getByLabel('添加战法...');
+    await search.fill(laterSkill);
+    await expect(page.getByText('无匹配结果')).toBeVisible();
+    await search.fill(boundarySkill);
+    const boundaryOption = page.getByRole('option', { name: boundarySkill, exact: true });
+    await expect(boundaryOption).toBeVisible();
+    await boundaryOption.click();
+    await roster.getByRole('button', { name: '保存修改' }).click();
+    await expect(roster.getByTestId(`game-card-tactic-${boundarySkill}`)).toBeVisible();
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: '重置', exact: true }).click();
+    const selector = page.getByRole('combobox', { name: '当前赛季' });
+    await expect(selector).toHaveText(`赛季 ${season}`);
+    await expect(page.getByText('初始武将 (0/4)')).toBeVisible();
+
+    await page.reload();
+    await expect(selector).toHaveText(`赛季 ${season}`);
+    await expect(page.getByText('初始武将 (0/4)')).toBeVisible();
+  });
 });

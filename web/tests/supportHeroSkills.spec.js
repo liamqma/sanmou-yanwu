@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const database = require('../public/game-data/database.json');
+const { seedGame, makeGameState, fixtureHeroes, fixtureSkills } = require('./helpers');
 
 const orangeHeroes = Object.keys(database.heroes || {}).sort();
 
@@ -43,6 +44,8 @@ const allUsedSkills = new Set(skillsToSelect);
 const supportSkillCandidates = orangeRegularSkills
   .filter((s) => !allUsedSkills.has(s))
   .slice(0, 2);
+
+const shadowSkills = allSkillNames.filter((name) => database.skills[name].shadow === true);
 
 async function setupGameAndCompleteRound1(page) {
   await page.context().clearCookies();
@@ -244,5 +247,46 @@ test.describe('Support Hero & Skills', () => {
     await expect(page.getByRole('button', { name: '推荐支援武将' })).toBeVisible({ timeout: 3000 });
 
     await expect(page.getByTestId(`game-card-hero-${supportHeroCandidate}`)).toHaveCount(0);
+  });
+
+  test('the manual support skill search offers no hero skill and no skill the player owns', async ({
+    page,
+  }) => {
+    const heroes = fixtureHeroes.slice(0, 7);
+    const ownedPurple = purpleSkills[0];
+    const ownedOrange = fixtureSkills[0];
+    const skills = [ownedPurple, purpleSkills[1], ownedOrange, ...fixtureSkills.slice(1, 6)];
+    const supportSkill = fixtureSkills[6];
+    const heroSkillsToTry = [
+      database.heroes[heroes[0]].skill,
+      database.heroes[fixtureHeroes[7]].skill,
+      ...shadowSkills,
+    ];
+    expect(shadowSkills.length).toBeGreaterThan(0);
+
+    await seedGame(page, {
+      ...makeGameState({ roundNumber: 2, heroes, skills }),
+      support_skills: [supportSkill],
+    });
+    await page.getByRole('button', { name: '推荐支援战法' }).click();
+    const dialog = page.getByRole('dialog', { name: '推荐支援战法' });
+    const search = dialog.getByLabel('搜索战法...');
+
+    for (const skill of [...heroSkillsToTry, ownedPurple, ownedOrange, supportSkill]) {
+      await search.fill(skill);
+      await expect(page.getByText('无匹配结果')).toBeVisible();
+    }
+
+    await search.fill('z');
+    const options = page.getByRole('option');
+    await expect(options.first()).toBeVisible();
+    const offered = await options.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('aria-label'))
+    );
+    expect(
+      offered.filter(
+        (name) => HERO_SKILL_SET.has(name) || skills.includes(name) || name === supportSkill
+      )
+    ).toEqual([]);
   });
 });
