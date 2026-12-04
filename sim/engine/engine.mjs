@@ -114,7 +114,7 @@ export class Battle {
       const eff = STATUS_EFFECT[name];
       if (eff) { const undo = this.addProp(v, eff[0], eff[1]); v.stateUndo.set(name, undo); }
     }
-    if (!this.inState) { this.inState = true; this.fire('stateApplied', v, name); this.inState = false; }
+    this.fire('stateApplied', v, name);
     return true;
   }
   hasNegative(h) { for (const k of h.states.keys()) if (k !== '清醒') return true; return false; }

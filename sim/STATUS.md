@@ -2,10 +2,11 @@
 
 A command-line prototype, not used by `web/`, fitted to captured battle reports and measured against them.
 
-Corpus: 179 reports. 152 own battles (118 train / 34 held-out, sha1(battleID) % 5 == 0) and 27 of other players
-from the 2026-11-28 跨州淘汰赛 1/8 finals (15 train / 12 held-out "others", sha1 % 2 == 0). A sample folder not in
+Corpus: 1,042 reports. 199 own battles (157 train / 42 held-out, sha1(battleID) % 5 == 0) and 843 of other players:
+27 from the 2026-11-28 跨州淘汰赛 1/8 finals and all 816 of the 2026-12-04 州内淘汰赛 (419 train / 424 held-out
+"others", sha1 % 2 == 0). A sample folder not in
 `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-12-03 (round 19).
+Last update: 2026-12-05 (round 21).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -50,20 +51,21 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 ## Scoreboard (`cli.mjs --summary`, 200 seeds; * = target met)
 
-| check | target | train (133) | held-out (34) | others (12) |
+| check | target | train (576) | held-out (42) | others (424) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 80.0% | 80.3% | 77.1% |
-| 2. heal events ±5% | >= 95% | 89.3% | 87.5% | 77.3% |
-| 3. end troops within 500 | >= 95% | 89.3% | 87.0% | 87.3% |
-| 4. side damage in band | >= 85% | 77.1% | 62.7% | 70.8% |
-| 5. rounds in band | >= 90% | 92.5% * | 88.2% | 83.3% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.331 * | 0.031 | 0.297 * |
-| 6. ECE | <= 0.08 | 0.086 | 0.166 | 0.081 |
-| winner right in decisive battles | | 82.6% | 84.6% | 81.8% |
+| 1. damage events ±5% | >= 95% | 74.7% | 79.0% | 73.6% |
+| 2. heal events ±5% | >= 95% | 89.5% | 89.2% | 88.6% |
+| 3. end troops within 500 | >= 95% | 86.1% | 83.7% | 84.3% |
+| 4. side damage in band | >= 85% | 72.0% | 72.3% | 66.2% |
+| 5. rounds in band | >= 90% | 90.3% * | 85.7% | 87.3% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.317 * | 0.143 | 0.313 * |
+| 6. ECE | <= 0.08 | 0.083 | 0.135 | 0.077 * |
+| winner right in decisive battles | | 78.6% | 80.6% | 77.9% |
 
-- Scoring units, train / held-out / others: damage events 16,809 / 5,021 / 1,341, heal events 6,944 / 2,160 / 466, heroes 746 / 200 / 71, sides 258 / 67 / 24.
+- Scoring units, train / held-out / others: damage events 70,261 / 6,196 / 51,675, heal events 36,177 / 3,009 / 26,210, heroes 3,222 / 245 / 2,397, sides 1,116 / 83 / 829.
+- The 816 reports of 2026-12-04 before any refit ("new"): damage 66.4%, heal 87.8%, end troops 76.0%, side damage 55.4%, rounds 84.7%, log-loss gain 0.123, ECE 0.126, winner 74.8%. Eight seed sets after round 21: log-loss gain 0.324 / 0.122 / 0.309, ECE 0.084 / 0.143 / 0.081.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
-- Not met: 1-4, and on held-out 5 and 6. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. Over four seed sets after round 19: log-loss gain 0.329 / 0.052 / 0.296, ECE 0.086 / 0.152 / 0.087. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
+- Not met: 1-4; 5 on held-out and others; 6 on held-out, and the ECE on train. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. Over four seed sets after round 19: log-loss gain 0.329 / 0.052 / 0.296, ECE 0.086 / 0.152 / 0.087. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: every skill carried in the corpus has one except 智令从计, the innate skill of one hero in one 2026-12-03 report (141 hand-written, 43 parsed from the description). Of the 239 database skills 72 are parsed only and 26 have none (`cli.mjs` names them when they are in a lineup).
 - Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 421 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
 
@@ -75,20 +77,20 @@ Core formula:
 - Dealt floor 0.05 (`DEALT_FLOOR`, `propMultiplier` in `engine/formulas.mjs`): 101 train hits in 3 reports of one chain, 0 -> 81 within ±5%, real / predicted 1.51 -> 1.028; least squares 0.0514 with FLAT unscaled. Sums of 0.30-0.58 need no floor (57 clean hits, all within ±5%).
 - Taken: `(1 + p13 + p14|p15) * (1 + p27|p28|p29)` (n=295); p13 is stored as a sum (a reduction r is logged as r * (1 + current p13)).
 - Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
-- Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±2.1%, n=49; 纵马横枪 ±1.5%, n=30; levels still off, x1.24 and x0.91).
-- Skill coefficients equal the text or a text law within 2% for 75 of 114 sources (55 within 1%); `fit.mjs` keeps the text value when the fit agrees within 3% and treats a larger gap as a gap in the formula.
+- Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±0.8%, n=24; 纵马横枪 ±1.8%, n=23; levels still off, x1.27 and x0.92).
+- Skill coefficients equal the text or a text law within 2% for 67 of 104 sources (48 within 1%); `fit.mjs` keeps the text value when the fit agrees within 3% and treats a larger gap as a gap in the formula.
 - Proxy hits use the executor's stats, properties and troops (dispersion 1.2% vs 41%, 天下骁锐 n=123).
 - Wounded += floor(0.85 * loss): exact on 16,955 events. Healing `rate * (1.41 * 智力 - 71 + 1.28 * troops / 1000) * (1 + p31)`; 倒戈 / 攻心 = ceil(hit * p56|p57).
 - "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
 - 红度 is in the report summary (`evolutionNum` hero, `orderLevel` skill, `enlighten` innate skill; drafted cards 0). Hero allocation points = 50 + 10 per level (810 heroes). Skill values x(1 + 0.03 per level): property amounts exactly (胜敌益强, 运智铺谋), damage for carried skills.
 - A stat with no event in the report: the same player's hero in train, else other players' same hero at the same hero 红度 (mode), else database + points on the top stat (`buildStatLookup`); the mode over every 红度 read 诸葛亮 at 红度 0 as 智力 330 for 310. The forward lineup (`lineup.mjs`) reads it the same way since round 16: 2 of 127 train opening stats without an event change.
 - Left-out players, 991 train stats: 895 within 1 point (was 872); no such sample: database 40 of 43 (mode 31). 3 stats change (2 train, 1 held-out): 草船借箭 ±5% 316 -> 359 of 448 train, 153 -> 193 of 259 held-out; 忘私相助 held-out heals 131 -> 165 of 165.
-- Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.07 / 1.13 / 1.18 at 1 / 2 / 3, 草船借箭 x1.05 at 1, 南疆烈刃 x1.10 / 1.10).
+- Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
 
 Skill laws:
-- "额外受X影响": coef = text * (1 + k * X). 兵力差 (victim - own) k = 5.7e-5: 南疆烈刃 1.000 ±2.4% (n=345), 雄护南疆 1.022 ±2.4% (n=80). 先攻 k = 0.0017: 兵贵神速 (own) 0.994 ±2.4% (n=19), 威震塞外 (difference) 0.976 兵刃 / 0.991 谋略 (n=14 / 12).
-- 统率差: 围师必阙 k = 0.0029, 1.005 ±1.3% (n=134); 兵动若神 k = 0.0020, 0.980 ±2.8% (n=46). Own 统率: 权倾朝野 k = 0.0021, 0.924 兵刃 / 1.025 谋略 (n=15 / 15).
-- 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.037 ±2.7% (n=404).
+- "额外受X影响": coef = text * (1 + k * X). 兵力差 (victim - own) k = 5.7e-5: 南疆烈刃 1.007 ±3.1% (n=275), 雄护南疆 1.017 ±4.3% (n=62). 先攻 k = 0.0017: 兵贵神速 (own) 0.999 ±2.4% (n=15), 威震塞外 (difference) 0.976 兵刃 / 0.991 谋略 (n=14 / 12).
+- 统率差: 围师必阙 k = 0.0029, 1.008 ±1.2% (n=107); 兵动若神 k = 0.0020, 1.016 ±3.2% (n=40). Own 统率: 权倾朝野 k = 0.0021, 0.924 兵刃 / 1.025 谋略 (n=15 / 15).
+- 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.035 ±3.0% (n=262).
 - 迟滞 (buff 3018013): each layer is p184 -400 and p190 -400 on the holder, and the 指挥 / 被动 skills the holder owns (owner, not executor) deal x(1 + p184|p190), FLAT unscaled: 433 hits, 23 skills, 13 train battles, 82 -> 327 within ±5%. 主动, 追击, normal attacks (1.007 / 0.997 / 0.993, n=114 / 38 / 152) and fixed amounts are not affected.
 - 迟滞 layers: a new layer renews all (350 applications); removed at the holder's action two rounds after the last layer (33 of 47), at the caster's death (10), by 青囊急救 (4). Engine: timed states, 2 rounds, 9 at most (layers per living hero after round 4: real 4.47, simulated 4.53).
 - 九伐中原: 0.4 + 0.05 per counter (text), 兵刃 and 谋略 alternating per target: 1.009 / 1.025 / 1.035 (n=113 / 160 / 41).
@@ -102,6 +104,8 @@ Skill laws:
 - 庇佑 trigger (engine): armed at the start of rounds 1-3, used by the first enemy hit above 8% of the holder's current troops, once per round (24 triggers among 266 hits and no other; 8.03% triggers, 7.93% does not).
 - 诛凶殄逆's 逃兵: `min(1000, ceil(125.2 + 0.405 * 武力 + 0.001193 * 武力^2 + 0.11 * lost))`, the caster's current 武力, lost = the target's troops at the start of the battle minus those after the 150% hit (`xiongniDeserters`, `engine/skills.mjs`): train 48 of 48 to the soldier, held-out 14 of 14, others 3 of 3.
 - That 逃兵 falls on every trigger once the target holds 5 凶逆 layers, the trigger's own included, and survives the hit (48 of 48 blocks, 0 of 147 with fewer layers).
+- 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
+- 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
 - A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
@@ -109,8 +113,9 @@ Skill laws:
 - 忘私相助's heal: `ceil(0.5 * (1 + 0.03 * 红度) * (124.2 + 0.001846 * 智力^2 + 0.001049 * 统率^2 + 1.28 * troops / 1000) * (1 + p31))`, the caster's current stats, x0.3 inside the ceil under 断粮 (heal mode `zlts2`, `HEAL_RULES`).
 - Train: 284 -> 495 of 496 uncapped heals within ±5%, 314 exact (22 battles, 5 casters, 智力 90-310, 统率 163-798, 红度 0 / 3 / 5); held-out 85 -> 131 of 165, others 0 -> 23 of 23. A line in both stats leaves rms 13.3, the squares 0.5; no cross term.
 - 保境安民 (engine): rounds 3-4 heal the carrier and the teammate lowest in 统率 at round 1, each on its own losses, 4 a round (124 train heals, 11 sides: 61 / 63, third hero 0). Train 24,906 -> 31,786 for 32,025, held-out 6,292 -> 10,173 for 10,898.
+- 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
 - 连环计: the two teammates of a hit hero lose 0.25 * (1 + 0.0011 * 智力) of the hit (0.328 at 286, 0.333 at 300). 太平授道: attack stat = the stat just raised on the executor. 千机重城: attack stat 统率.
-- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62 (re-rolls not modelled).
+- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62 (re-rolls not modelled).
 - Hypotheses in `engine/skills.mjs`: 上兵伐谋 1.296 + 0.105 per round (n=39); 玉玺 attacks with the holder's 统率; 惩前毖后 +8.5% per 1000 healed by the team, cap +66.7%; 不屈意志 x0.405 at 统率 about 275; normal attacks on the 施策 holder x0.90 (n=12). Third- and fourth-batch skills use the text and the default law; "受X影响" trigger chances keep the text value.
 
 Battle flow:
@@ -122,7 +127,7 @@ Battle flow:
 - Action order: inside a side strictly by 先攻 (2,896 of 2,905 pairs); the engine draws one factor per side per round. Targets: the back row gets 40% of single-target picks with one front-row enemy, 22% with two (n=2,600; skills agree, n=506); a 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
 - Engine calibration (`calibrate.mjs`, train only): per skill a trigger-rate, a damage and a heal scale so that hits per round, damage per hit and healing per round match the reports; scales within 2% of 1 are dropped.
-- A scale far from 1 marks a definition still wrong: rates 机变无穷 x2.12, 谋而后动 x1.71, 誓死无退 x1.71, 巧策引锋 x1.40 (x1.90 before round 15); damage 誓死无退 x1.62, 鹰视狼顾 x1.32, 纵马横枪 x0.71; six heal scales at the 1.7 limit (保境安民 x1.70 -> x1.09).
+- A scale far from 1 marks a definition still wrong: rates 机变无穷 x1.72, 谋而后动 x1.74, 誓死无退 x1.55, 巧策引锋 x1.44 (x1.90 before round 15); damage 誓死无退 x1.64, 鹰视狼顾 x1.34, 纵马横枪 x0.66; five heal scales at the 1.7 limit (保境安民 x1.70 -> x1.07).
 
 Code facts:
 - Nothing leaks from outcomes: a replay prediction never reads the value it predicts, and lineups, base stats and id tables come from setup data alone.
@@ -142,12 +147,13 @@ Code facts:
 - Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
 - DamageChange is logged before crit and 抵御 (measured): 40 hits in 11 train reports, 0 within ±5% now, 32 with the two factors left out of the prediction; the chained replay counts the crit twice on them.
 - Engine, 刚烈: every trigger adds another -30% for 2 rounds; the reports show one state that a new trigger renews (28 hits, one train report), so simulated heroes fall under the dealt floor more often.
+- Engine, 刚烈: the hit stays a flat 1.54 x 武力. With the replay law (0.8 + the 统率 part) the log-loss gain falls 0.222 -> 0.206 on train and 0.245 -> 0.210 on others (4 calibrations each), in battles with the skill (249 of 424 others), mostly real draws.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
 - 千机重城 grants 抵御 at an ally's action with chance 0.8 (3 battles). 闭月's round-end strike is made by the ally with the highest 武力 (n=34).
 - Side-level order factor U(0.85, 1.15): about 20% of rounds still have probability 0 under it.
-- Engine definitions still simplified: 横征暴敛, 释权御下, 子午奇谋 (no 流血), 定军扬威; 凤仪淑慎 only for the length of its -20%.
+- Engine definitions still simplified: 横征暴敛, 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3 (see "Tried, no gain").
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
@@ -165,7 +171,7 @@ Code facts:
 - 诛凶殄逆's 逃兵: every carrier is at 红度 0 (the code does not scale it), every victim started at 10,000 troops with no troop transfer, and the 武力 term is a fitted quadratic over 121-351 with no game formula behind it.
 - 九伐中原's third strike is the same kind of loss (measured): `200.2 + 0.2923 * S + 0.0014986 * S^2`, S = 武力 + 智力 (457-1,043), fits 53 amounts with rms 0.24; the linear law in the code reads 0.93-1.05 (52 of 53 within ±5%).
 - 诛凶殄逆's repeat is kept at the text's 50%; the reports read 64% (41 of 63 train, 12 of 19 held-out). With `0.5 * (1 + 0.0011 * 武力)` in a copy its events go from 181.5 to 205.5 (233 real) and its forward gap from -29k to -16k.
-- Engine, 凶逆: a trigger on a full stack still adds a layer's +taken, which the reports never log (0 of 26 / 6 / 1); stopped at 5 layers in a copy, the log-loss of its 17 train reports goes from 0.905 to 0.885. The table holds 430 per layer where the log falls from 474 to 393.
+- Engine, 凶逆: a trigger on a full stack still adds a layer's +taken, which the reports never log (0 of 26 / 6 / 1); stopped at 5 layers in a copy, the log-loss of its 17 train reports goes from 0.905 to 0.885. The table holds 432 per layer where the log falls from 474 to 393.
 - Other 智力 + 统率 heals (measured): 如沐春风's 10 train heals follow `zlts2` at rate 2.40 (红度 5, median deviation 0.04%); 同舟共济 does not: against that base it reads 1.18 for casters with 智力 above 统率, 1.10 at 156 / 283, 1.01 at 统率 500+ (text 0.9).
 - 忘私相助's heal, troop term (measured): concave; with `c * troops^0.3` all 496 train heals are within 1 soldier, the linear term reads 7 high at 45 troops, 3 high at 600-1,150. Probably every heal; no exact form among powers, logs and ratios.
 - 南疆烈刃's heal after a kill shot follows the uncapped damage (measured): the 12 train events off the law are the 12 kills (249 healed on a loss of 21); the replay reads the logged loss. Its three constants are a fit, not a game formula.

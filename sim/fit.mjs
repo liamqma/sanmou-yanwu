@@ -35,8 +35,11 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
         const base = rule?.coef ? rule.coef(inp) * (type === 'mag' ? constants.MAG_SCALE : 1) : 1;
         if (!(base > 0)) continue;
         const m = damageMultiplier(inp, type, inp.skillType, constants, rule);
-        const S1 = F.scaledBase(ad.A, ad.D, inp.troops, constants) * m.props * inp.counter;
-        const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1);
+        const A2 = rule?.also ? rule.also.attack(inp) : null;
+        if (rule?.also && A2 == null) continue;
+        const sh = rule?.also ? rule.also.share : 0;
+        const S1 = (F.scaledBase(ad.A, ad.D, inp.troops, constants) + (sh ? sh * F.scaledBase(A2, ad.D, inp.troops, constants) : 0)) * m.props * inp.counter;
+        const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1) * (1 + sh);
         const y = actual / m.hit;
         const raw = (constants.FLAT_COEF ? y / (S1 + fl) : (y - fl) / S1) / base;
         const c = raw / (rule?.ownRed ? 1 : F.redScale(inp.red, constants));
