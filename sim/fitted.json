@@ -803,20 +803,20 @@
    "skillType": "被动",
    "type": "phys",
    "typeSrc": "description",
-   "rule": false,
+   "rule": true,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.9553,
-   "useText": false,
-   "coef": 1.5643,
+   "ratio": 0.9976,
+   "useText": true,
+   "coef": 0.7981,
    "n": 449,
    "nEvents": 511,
-   "disp": 0.0662,
+   "disp": 0.0174,
    "descCoef": 0.8,
    "skillId": 102301,
    "altType": {
-    "coef": 2.1763,
-    "disp": 0.2188
+    "coef": 0.8509,
+    "disp": 0.1932
    }
   },
   "20050|": {
@@ -2883,20 +2883,20 @@
    "skillType": "被动",
    "type": "phys",
    "typeSrc": "crit-event",
-   "rule": false,
+   "rule": true,
    "direct": false,
    "expect": 0.8,
-   "ratio": 2.2221,
-   "useText": false,
-   "coef": 1.7777,
+   "ratio": 1,
+   "useText": true,
+   "coef": 0.8,
    "n": 2746,
    "nEvents": 3172,
-   "disp": 0.2368,
+   "disp": 0.0196,
    "descCoef": 0.8,
    "skillId": 800126,
    "altType": {
-    "coef": 2.0986,
-    "disp": 0.2892
+    "coef": 0.8063,
+    "disp": 0.2511
    }
   },
   "200401|2004012": {

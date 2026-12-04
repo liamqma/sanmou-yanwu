@@ -388,6 +388,7 @@ function predictHit(inp, model) {
   if (!ad) return null;
   const m = damageMultiplier(inp, type, cat, model.C, rule);
   let pred = F.damage({ troops: inp.troops, A: ad.A, D: ad.D, coef, mult: m.props, hit: m.hit, counter: inp.counter }, model.C);
+  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ troops: inp.troops, A: A2, D: ad.D, coef: coef * rule.also.share, mult: m.props, hit: m.hit, counter: inp.counter }, model.C); }
   if (inp.flags.includes('ambush')) pred -= Math.min(inp.victim.ambush, model.C.AMBUSH_SHARE * pred);
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
 }

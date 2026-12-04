@@ -10,6 +10,7 @@ const lin = (text, k, X) => (x) => { const v = X(x); return v == null ? null : t
 const diff = (a, b) => (a == null || b == null ? null : a - b);
 const K_TROOPS = 5.7e-5;
 const K_XG = 0.0017;
+const GANGLIE_TS_SHARE = 0.655 / 0.8;
 const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side === x.victim.side && h.troops > 0 && h.troops < x.victim.troops) return false; return true; };
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
@@ -56,6 +57,7 @@ export const DAMAGE_RULES = {
   及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
   千机重城: { attack: (x) => x.a.ts },
+  刚烈: { also: { attack: (x) => x.a.ts, share: GANGLIE_TS_SHARE } },
   合聚群雄: { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
   文治武功: { type: mixed('phys', 'mag'), coef: () => 1.0 },
   烈火张天: { type: mixed('mag', 'phys'), coef: () => 0.9 },

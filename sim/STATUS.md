@@ -113,8 +113,9 @@ Skill laws:
 - 忘私相助's heal: `ceil(0.5 * (1 + 0.03 * 红度) * (124.2 + 0.001846 * 智力^2 + 0.001049 * 统率^2 + 1.28 * troops / 1000) * (1 + p31))`, the caster's current stats, x0.3 inside the ceil under 断粮 (heal mode `zlts2`, `HEAL_RULES`).
 - Train: 284 -> 495 of 496 uncapped heals within ±5%, 314 exact (22 battles, 5 casters, 智力 90-310, 统率 163-798, 红度 0 / 3 / 5); held-out 85 -> 131 of 165, others 0 -> 23 of 23. A line in both stats leaves rms 13.3, the squares 0.5; no cross term.
 - 保境安民 (engine): rounds 3-4 heal the carrier and the teammate lowest in 统率 at round 1, each on its own losses, 4 a round (124 train heals, 11 sides: 61 / 63, third hero 0). Train 24,906 -> 31,786 for 32,025, held-out 6,292 -> 10,173 for 10,898.
+- 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
 - 连环计: the two teammates of a hit hero lose 0.25 * (1 + 0.0011 * 智力) of the hit (0.328 at 286, 0.333 at 300). 太平授道: attack stat = the stat just raised on the executor. 千机重城: attack stat 统率.
-- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62 (re-rolls not modelled).
+- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62 (re-rolls not modelled).
 - Hypotheses in `engine/skills.mjs`: 上兵伐谋 1.296 + 0.105 per round (n=39); 玉玺 attacks with the holder's 统率; 惩前毖后 +8.5% per 1000 healed by the team, cap +66.7%; 不屈意志 x0.405 at 统率 about 275; normal attacks on the 施策 holder x0.90 (n=12). Third- and fourth-batch skills use the text and the default law; "受X影响" trigger chances keep the text value.
 
 Battle flow:
@@ -146,6 +147,7 @@ Code facts:
 - Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
 - DamageChange is logged before crit and 抵御 (measured): 40 hits in 11 train reports, 0 within ±5% now, 32 with the two factors left out of the prediction; the chained replay counts the crit twice on them.
 - Engine, 刚烈: every trigger adds another -30% for 2 rounds; the reports show one state that a new trigger renews (28 hits, one train report), so simulated heroes fall under the dealt floor more often.
+- Engine, 刚烈: the hit stays a flat 1.54 x 武力. With the replay law (0.8 + the 统率 part) the log-loss gain falls 0.222 -> 0.206 on train and 0.245 -> 0.210 on others (4 calibrations each), in battles with the skill (249 of 424 others), mostly real draws.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
