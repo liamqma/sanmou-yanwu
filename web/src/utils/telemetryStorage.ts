@@ -8,8 +8,15 @@ export const TELEMETRY_QUEUE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 let memorySessionId: string | null = null;
 
-const canUseLocalStorage = (): boolean => typeof localStorage !== 'undefined';
-const canUseSessionStorage = (): boolean => typeof sessionStorage !== 'undefined';
+const canUse = (open: () => Storage): boolean => {
+  try {
+    return typeof open() !== 'undefined';
+  } catch {
+    return false;
+  }
+};
+const canUseLocalStorage = (): boolean => canUse(() => localStorage);
+const canUseSessionStorage = (): boolean => canUse(() => sessionStorage);
 
 const isStoredEvent = (value: unknown): value is RoundTelemetryEvent => {
   if (!value || typeof value !== 'object') return false;

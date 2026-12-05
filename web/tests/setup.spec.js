@@ -32,6 +32,9 @@ const oneHeroSkill = heroSkills
 
 const skillsToSelect = [...purpleSkills, ...orangeRegularSkills, ...oneHeroSkill];
 
+const signatureSkills = Object.values(database.heroes || {}).map((hero) => hero.skill);
+const shadowSkills = allSkillNames.filter((name) => database.skills[name].shadow === true);
+
 test.describe('Initial Setup', () => {
   test('users can select 4 heroes and 8 skills, then enter the first round', async ({
     page,
@@ -145,5 +148,41 @@ test.describe('Initial Setup', () => {
     await expect(menu.getByRole('menuitem', { name: '对局推荐' }))
       .toHaveAttribute('aria-current', 'page');
     await expect(menu.getByRole('menuitem', { name: '重置进度' })).toBeVisible();
+  });
+
+  test('the starting skills take one hero skill at most, signature or shadow', async ({
+    page,
+  }) => {
+    const [signature, otherSignature] = signatureSkills;
+    const [shadow, ...otherShadows] = shadowSkills;
+    expect(shadow).toBeTruthy();
+
+    await page.goto('/');
+    const search = page.getByLabel('输入战法名或拼音...');
+    const add = async (skill) => {
+      await search.fill(skill);
+      await page.getByRole('option', { name: skill, exact: true }).click();
+      await expect(page.getByTestId(`game-card-tactic-${skill}`)).toBeVisible();
+    };
+    const expectRefused = async (skill) => {
+      await search.fill(skill);
+      await expect(page.getByText('无匹配结果')).toBeVisible();
+    };
+
+    await expect(page.getByText('初始战法 (0/8)')).toBeVisible({ timeout: 30000 });
+    await add(signature);
+    for (const heroSkill of [otherSignature, ...shadowSkills]) {
+      await expectRefused(heroSkill);
+    }
+    await add(regularSkills[0]);
+    await expect(page.getByText('初始战法 (2/8)')).toBeVisible();
+
+    await page.getByRole('button', { name: `移除${signature}`, exact: true }).click();
+    await expect(page.getByText('初始战法 (1/8)')).toBeVisible();
+    await add(shadow);
+    for (const heroSkill of [signature, otherSignature, ...otherShadows]) {
+      await expectRefused(heroSkill);
+    }
+    await expect(page.getByText('初始战法 (2/8)')).toBeVisible();
   });
 });

@@ -3,12 +3,14 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
 from data.yanwu_corpus import (
     InvalidYanwuCorpus,
+    load_manifest,
     load_normalized_corpus,
     normalized_cache_path,
     raw_cache_path,
@@ -16,6 +18,7 @@ from data.yanwu_corpus import (
 )
 
 
+PINNED_RELEASE = Path(__file__).resolve().parent / "external/yanwu-release.json"
 DEFAULT_SKILLS = {
     "孙坚2": "诛凶殄逆",
     "周瑜2": "焰燎江天",
@@ -219,3 +222,129 @@ def test_sync_rejects_a_download_that_does_not_match_the_manifest(
             catalog_skills=EQUIPPED_SKILLS | set(DEFAULT_SKILLS.values()),
         )
     assert not normalized_cache_path(manifest, cache_dir).exists()
+
+
+@pytest.mark.parametrize(
+    ("damage", "refusal"),
+    [
+        pytest.param(
+            lambda manifest: manifest["assets"][1].update(season=7),
+            "unique ascending seasons",
+            id="two assets for one season",
+        ),
+        pytest.param(
+            lambda manifest: manifest["assets"].reverse(),
+            "unique ascending seasons",
+            id="assets out of season order",
+        ),
+        pytest.param(
+            lambda manifest: manifest["assets"][0].update(
+                url="https://example.com/S7-test.ywrlib.json"
+            ),
+            "must use HTTPS on github.com",
+            id="download outside github.com",
+        ),
+    ],
+)
+def test_sync_rejects_a_malformed_manifest_before_downloading(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    damage: Callable[[dict], object],
+    refusal: str,
+):
+    manifest = _manifest(
+        [
+            _asset(7, _release_bytes(_release(7, [_report("first", 7)]))),
+            _asset(
+                8,
+                _release_bytes(
+                    _release(8, [_report("first", 8), _report("new", 8)])
+                ),
+            ),
+        ]
+    )
+    damage(manifest)
+    manifest_path = tmp_path / "manifest.json"
+    cache_dir = tmp_path / "cache"
+    _write_manifest(manifest_path, manifest)
+    downloads: list[str] = []
+
+    def open_source(request, *, timeout):
+        downloads.append(request.full_url)
+        return io.BytesIO()
+
+    monkeypatch.setattr("data.yanwu_corpus.urllib.request.urlopen", open_source)
+
+    with pytest.raises(InvalidYanwuCorpus, match=refusal):
+        sync_corpus(
+            manifest_path,
+            cache_dir,
+            catalog_version="catalog-v1",
+            default_skill=DEFAULT_SKILLS,
+            catalog_skills=EQUIPPED_SKILLS | set(DEFAULT_SKILLS.values()),
+        )
+    assert downloads == []
+    assert not cache_dir.exists()
+
+
+@pytest.mark.parametrize(
+    ("later_release", "refusal"),
+    [
+        pytest.param(
+            _release(8, [_report("new", 8)]),
+            "S8 asset is not cumulative; missing report 'first'",
+            id="an earlier report is gone",
+        ),
+        pytest.param(
+            _release(8, [_report("first", 8, winner="right"), _report("new", 8)]),
+            "report 'first' conflicts across season assets",
+            id="an earlier report changed",
+        ),
+        pytest.param(
+            _release(8, [_report("first", 7), _report("new", 8)]),
+            "report 'first' season does not match its asset",
+            id="an earlier report keeps its old season",
+        ),
+    ],
+)
+def test_sync_rejects_assets_that_break_the_release_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    later_release: dict,
+    refusal: str,
+):
+    source_bytes = {
+        7: _release_bytes(_release(7, [_report("first", 7)])),
+        8: _release_bytes(later_release),
+    }
+    manifest = _manifest(
+        [_asset(season, source_bytes[season]) for season in (7, 8)]
+    )
+    manifest_path = tmp_path / "manifest.json"
+    cache_dir = tmp_path / "cache"
+    _write_manifest(manifest_path, manifest)
+    monkeypatch.setattr(
+        "data.yanwu_corpus.urllib.request.urlopen",
+        lambda request, *, timeout: io.BytesIO(
+            source_bytes[7 if "S7-" in request.full_url else 8]
+        ),
+    )
+
+    with pytest.raises(InvalidYanwuCorpus, match=refusal):
+        sync_corpus(
+            manifest_path,
+            cache_dir,
+            catalog_version="catalog-v1",
+            default_skill=DEFAULT_SKILLS,
+            catalog_skills=EQUIPPED_SKILLS | set(DEFAULT_SKILLS.values()),
+        )
+    assert not normalized_cache_path(manifest, cache_dir).exists()
+
+
+def test_the_pinned_release_passes_the_sync_validation():
+    manifest = load_manifest(PINNED_RELEASE)
+    seasons = [asset["season"] for asset in manifest["assets"]]
+    report_counts = [asset["report_count"] for asset in manifest["assets"]]
+    assert seasons == list(range(seasons[0], seasons[0] + len(seasons)))
+    assert report_counts == sorted(report_counts)
+    assert manifest["license"]["name"] == "CC BY 4.0"

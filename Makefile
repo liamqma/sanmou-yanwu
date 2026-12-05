@@ -3,12 +3,15 @@ TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
 YANWU_CACHE_DIR ?= .cache/yanwu
 
-.PHONY: help test-data test-telemetry web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup build-telemetry
+.PHONY: help check lint check-web check-data check-sim web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup build-telemetry
 
 help:
 	@echo "Available targets:"
-	@echo "  make test-data                - Run the offline data-builder tests"
-	@echo "  make test-telemetry           - Run the telemetry-builder tests"
+	@echo "  make check                    - Run every check a pull request runs"
+	@echo "  make lint                     - Check the repository rules"
+	@echo "  make check-web                - Type-check, test and build the site"
+	@echo "  make check-data               - Run the data and telemetry tests"
+	@echo "  make check-sim                - Run the simulator tests"
 	@echo "  make web                      - Start the dev server (port 3000)"
 	@echo "  make sync-yanwu-corpus        - Download/verify the pinned external corpus when uncached"
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
@@ -18,11 +21,20 @@ help:
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
 	@echo "  make clean                    - Remove caches"
 
-test-data:
-	uv run pytest data/test_yanwu_corpus.py data/test_catalog.py data/test_build_telemetry_data.py data/test_telemetry_incremental_state.py data/test_telemetry_observation_report.py data/test_telemetry_retention.py -v
+check: lint check-data check-sim check-web
 
-test-telemetry:
-	uv run pytest data/test_build_telemetry_data.py data/test_telemetry_incremental_state.py data/test_telemetry_observation_report.py data/test_telemetry_retention.py -v
+lint:
+	$(PY) lint.py
+	cd web && pnpm lint
+
+check-web:
+	cd web && pnpm typecheck && pnpm test && pnpm test:e2e
+
+check-data:
+	uv run pytest
+
+check-sim:
+	cd sim && node --test
 
 web:
 	cd web && pnpm start

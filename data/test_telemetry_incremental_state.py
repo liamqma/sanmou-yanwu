@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -13,9 +15,11 @@ from build_telemetry_data import (  # noqa: E402
     InvalidTelemetryError,
     build,
     load_catalog,
+    main,
     validate_artifact,
 )
 from telemetry_incremental_state import (  # noqa: E402
+    ADDITIVE_CATALOG_VERSION_MIGRATIONS,
     INCREMENTAL_ARTIFACT_SCHEMA_VERSION,
     SESSION_HLL_REGISTER_COUNT,
     build_public_artifact,
@@ -27,12 +31,35 @@ from telemetry_incremental_state import (  # noqa: E402
 from test_build_telemetry_data import (  # noqa: E402
     MIGRATION,
     MODEL_VERSION,
+    ROOT,
     _event,
     _write_catalog,
     _write_export,
 )
 
 LINEUP_MODEL_VERSION = "9:0000000000000001"
+ROUND_OFFERS = {
+    1: ("hero", 3),
+    2: ("skill", 3),
+    3: ("skill", 3),
+    4: ("hero", 3),
+    5: ("skill", 3),
+    6: ("skill", 3),
+    7: ("hero", 2),
+    8: ("skill", 3),
+    9: ("hero", 2),
+    10: ("skill", 3),
+}
+
+
+def _run(arguments: list[object]) -> tuple[int, str]:
+    printed = io.StringIO()
+    with (
+        contextlib.redirect_stdout(printed),
+        contextlib.redirect_stderr(printed),
+    ):
+        exit_code = main([str(argument) for argument in arguments])
+    return exit_code, printed.getvalue()
 
 
 class IncrementalTelemetryStateTests(unittest.TestCase):
@@ -139,6 +166,50 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         validate_state(state, self.catalog_version)
         validate_public_artifact(artifact)
 
+    def test_every_round_is_accepted_only_in_its_own_shape(self) -> None:
+        cards = {"hero": "ABCDEFGHI", "skill": "abcdefghi"}
+        for round_number, (kind, size) in ROUND_OFFERS.items():
+            other_kind = "skill" if kind == "hero" else "hero"
+            for offered_kind, offered_size, round_type, accepted in (
+                (kind, size, kind, True),
+                (kind, 5 - size, kind, False),
+                (other_kind, size, kind, False),
+                (other_kind, size, other_kind, False),
+            ):
+                with self.subTest(
+                    round_number=round_number,
+                    offered_kind=offered_kind,
+                    offered_size=offered_size,
+                    round_type=round_type,
+                ):
+                    row = list(
+                        _event(self.catalog_version, round_number=round_number)
+                    )
+                    row[5] = round_type
+                    row[10] = json.dumps(
+                        [
+                            list(cards[offered_kind][start : start + offered_size])
+                            for start in range(0, 3 * offered_size, offered_size)
+                        ]
+                    )
+                    _write_export(self.export_path, [tuple(row)])
+                    self.state_path.unlink(missing_ok=True)
+
+                    artifact = self._build()
+
+                    self.assertEqual(
+                        (
+                            artifact["summary"]["event_count"],
+                            artifact["summary"]["invalid_event_count"],
+                        ),
+                        (1, 0) if accepted else (0, 1),
+                    )
+                    published = artifact["rounds"][round_number - 1]
+                    self.assertEqual(
+                        (published["round_type"], published["event_count"]),
+                        (kind, int(accepted)),
+                    )
+
     def test_missing_state_fails_closed_without_explicit_action(self) -> None:
         _write_export(
             self.export_path,
@@ -208,6 +279,73 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         self.assertEqual(
             state["rounds"]["4"]["preference_top_disagreement_count"],
             0,
+        )
+
+    def test_command_prints_no_row_and_no_identifier(self) -> None:
+        quarantined = list(
+            _event(self.catalog_version, suffix=734051900002, round_number=2)
+        )
+        quarantined[7] = "model-7340527"
+        original = list(
+            _event(self.catalog_version, suffix=734051900003, round_number=3)
+        )
+        original[0] = "abcdefab-7340-4533-8def-abcdefabcdef"
+        duplicate = list(
+            _event(self.catalog_version, suffix=734051900004, round_number=4)
+        )
+        duplicate[0] = original[0].upper()
+        rows = [
+            _event(self.catalog_version, suffix=734051900001, round_number=1),
+            tuple(quarantined),
+            tuple(original),
+            tuple(duplicate),
+        ]
+        row_ids = [7_340_519, 7_340_527, 7_340_533, 7_340_541]
+        arguments = [
+            self.export_path,
+            "--database",
+            self.database_path,
+            "--output",
+            self.output_path,
+            "--state",
+            self.state_path,
+        ]
+
+        _write_export(self.export_path, rows[:2], row_ids=row_ids[:2])
+        built, printed = _run([*arguments, "--initialize-state"])
+        summary = json.loads(self.output_path.read_text(encoding="utf-8"))[
+            "summary"
+        ]
+        _write_export(self.export_path, rows, row_ids=row_ids)
+        refused, complaint = _run(arguments)
+
+        self.assertEqual((built, refused), (0, 1))
+        self.assertEqual(
+            (summary["event_count"], summary["invalid_event_count"]),
+            (1, 1),
+        )
+        self.assertIn("duplicate event_id", complaint)
+        public = printed + complaint
+        for private in (
+            *(str(row_id) for row_id in row_ids),
+            *(f"{row_id:,}" for row_id in row_ids),
+            *(
+                value
+                for row in rows
+                for value in (row[0], row[1], row[2], row[9], row[10])
+            ),
+            quarantined[7],
+        ):
+            self.assertNotIn(private, public)
+
+        export = self.export_path.read_text(encoding="utf-8")
+        self.export_path.write_text(
+            export[: export.rindex(rows[-1][1]) + 30],
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            _run(arguments),
+            (1, "Telemetry build failed: D1 export is not valid SQLite SQL\n"),
         )
 
     def test_optimizer_state_waits_for_ten_event_support(self) -> None:
@@ -289,6 +427,154 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
                 expected,
             )
 
+        twenty_one_rows = [
+            *eleven_rows,
+            *(
+                _event(
+                    self.catalog_version,
+                    suffix=index,
+                    round_number=1,
+                    chosen_index=index % 3,
+                )
+                for index in range(12, 22)
+            ),
+        ]
+        _write_export(self.export_path, twenty_one_rows)
+        self._build()
+        after_ten_event_delta = self._load_state()["preference_model"]
+
+        self.assertEqual(
+            after_ten_event_delta["support"],
+            {feature_id: 20 for feature_id in persisted_optimizer["support"]},
+        )
+        self.assertNotEqual(
+            after_ten_event_delta["z"],
+            persisted_optimizer["z"],
+        )
+
+    def test_fewer_than_ten_observations_are_flagged_and_still_counted(
+        self,
+    ) -> None:
+        rows = []
+        for index in range(1, 10):
+            row = list(
+                _event(self.catalog_version, suffix=index, round_number=1)
+            )
+            row[11] = json.dumps([9.0, 2.0, 1.0])
+            rows.append(tuple(row))
+        rows.extend(
+            _event(
+                self.catalog_version,
+                suffix=index,
+                round_number=2,
+                chosen_index=1,
+            )
+            for index in range(10, 20)
+        )
+        _write_export(self.export_path, rows)
+
+        artifact = self._build()
+
+        self.assertEqual(artifact["analytics"]["minimum_rate_support"], 10)
+        self.assertEqual(
+            [
+                (
+                    row["event_count"],
+                    row["recommendation_accepted_count"],
+                    row["rate_suppressed"],
+                )
+                for row in artifact["rounds"][:2]
+            ],
+            [(9, 9, True), (10, 0, False)],
+        )
+        self.assertEqual(
+            artifact["analytics"]["items"]["heroes"],
+            [
+                {
+                    "name": name,
+                    "offer_count": 9,
+                    "opportunity_count": 9,
+                    "picked_count": 9 if name in "ABC" else 0,
+                    "rate_suppressed": True,
+                }
+                for name in "ABCDEFGHI"
+            ],
+        )
+        self.assertEqual(
+            artifact["analytics"]["items"]["skills"],
+            [
+                {
+                    "name": name,
+                    "offer_count": 10,
+                    "opportunity_count": 10,
+                    "picked_count": 10 if name in "def" else 0,
+                    "rate_suppressed": False,
+                }
+                for name in "abcdefghi"
+            ],
+        )
+        self.assertEqual(
+            [
+                (row["key"], row["event_count"], row["rate_suppressed"])
+                for row in artifact["analytics"]["score_margins"]
+            ],
+            [
+                ("tie", 0, True),
+                ("0_to_1", 10, False),
+                ("1_to_3", 0, True),
+                ("over_3", 9, True),
+            ],
+        )
+
+    def test_average_disagreement_margin_needs_ten_meaningful_disagreements(
+        self,
+    ) -> None:
+        rows = [
+            _event(
+                self.catalog_version,
+                suffix=index,
+                round_number=(index % 6) + 1,
+                chosen_index=0 if index % 4 == 0 else 1,
+            )
+            for index in range(1, 241)
+        ]
+        for index in range(241, 253):
+            row = list(
+                _event(
+                    self.catalog_version,
+                    suffix=index,
+                    round_number=8,
+                    chosen_index=1,
+                )
+            )
+            if index > 245:
+                row[11] = json.dumps([2.0, 3.0, 1.0])
+                row[12] = 1
+            rows.append(tuple(row))
+        _write_export(self.export_path, rows)
+
+        artifact = self._build()
+
+        self.assertEqual(artifact["preference_model"]["status"], "ready")
+        for published in artifact["rounds"][:6]:
+            self.assertGreaterEqual(
+                published["meaningful_preference_disagreement_count"],
+                10,
+            )
+            self.assertGreaterEqual(
+                published["average_meaningful_preference_disagreement_margin"],
+                0.1,
+            )
+        round_eight = artifact["rounds"][7]
+        self.assertEqual(round_eight["event_count"], 12)
+        self.assertEqual(
+            round_eight["meaningful_preference_disagreement_count"],
+            5,
+        )
+        self.assertIsNone(
+            round_eight["average_meaningful_preference_disagreement_margin"]
+        )
+
     def test_unrecognized_preference_version_is_compacted_to_other(self) -> None:
         row = list(_event(self.catalog_version, suffix=1))
         untrusted_version = "preference-v9:deadbeefdeadbeef"
@@ -304,6 +590,41 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         self.assertEqual(
             state["summary"]["preference_model_version_counts"],
             {"other": 1},
+        )
+
+    def test_version_labels_are_capped_at_thirty_two_with_an_other_bucket(
+        self,
+    ) -> None:
+        labels = [f"2:{number:016x}" for number in range(1, 41)]
+        rows = []
+        for number, label in enumerate(labels, start=1):
+            for _ in range(5 if number == 1 else 2 if number < 32 else 1):
+                row = list(
+                    _event(
+                        self.catalog_version,
+                        suffix=len(rows) + 1,
+                        model_version=label,
+                    )
+                )
+                row[14] = f"preference-v1:{number:016x}"
+                row[15] = json.dumps([0.2, 0.3, 0.5])
+                rows.append(tuple(row))
+        _write_export(self.export_path, rows)
+
+        artifact = self._build()
+
+        versions = {
+            row["version"]: row["event_count"]
+            for row in artifact["summary"]["model_versions"]
+        }
+        self.assertEqual(len(versions), 32)
+        self.assertIn("other", versions)
+        self.assertLessEqual(set(versions) - {"other"}, set(labels))
+        self.assertEqual(versions[labels[0]], 5)
+        self.assertEqual(sum(versions.values()), len(rows))
+        self.assertEqual(
+            artifact["summary"]["preference_model_versions"],
+            [{"version": "other", "event_count": len(rows)}],
         )
 
     def test_item_totals_detect_a_truncated_checkpoint_or_artifact(
@@ -377,6 +698,57 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
 
         self.assertEqual(first_state.read_bytes(), second_state.read_bytes())
         self.assertEqual(first_output.read_bytes(), second_output.read_bytes())
+
+    def test_checkpoint_is_written_before_the_public_file(self) -> None:
+        _write_export(
+            self.export_path,
+            [
+                _event(self.catalog_version, suffix=1, round_number=1),
+                _event(
+                    self.catalog_version,
+                    suffix=2,
+                    round_number=2,
+                    chosen_index=1,
+                ),
+            ],
+        )
+        unwritable_output = self.directory / "unwritable-output"
+        unwritable_output.mkdir()
+        uninterrupted_state = self.directory / "uninterrupted-state.json"
+        uninterrupted_output = self.directory / "uninterrupted-output.json"
+        build(
+            self.export_path,
+            self.database_path,
+            uninterrupted_output,
+            state_path=uninterrupted_state,
+            initialize_state=True,
+        )
+
+        with self.assertRaises((OSError, InvalidTelemetryError)):
+            build(
+                self.export_path,
+                self.database_path,
+                unwritable_output,
+                state_path=self.state_path,
+                initialize_state=True,
+            )
+
+        self.assertTrue(self.state_path.exists())
+        self.assertEqual(
+            self.state_path.read_bytes(),
+            uninterrupted_state.read_bytes(),
+        )
+
+        self._build()
+
+        self.assertEqual(
+            self.output_path.read_bytes(),
+            uninterrupted_output.read_bytes(),
+        )
+        self.assertEqual(
+            self.state_path.read_bytes(),
+            uninterrupted_state.read_bytes(),
+        )
 
     def test_online_model_preview_is_finite_and_versioned(self) -> None:
         rows = [
@@ -676,25 +1048,124 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         with self.assertRaisesRegex(InvalidTelemetryError, "version labels"):
             validate_state(labelled_version, self.catalog_version)
 
+    def test_checkpoint_of_another_schema_or_format_version_is_refused(
+        self,
+    ) -> None:
+        _write_export(
+            self.export_path,
+            [_event(self.catalog_version, suffix=1)],
+        )
+        self._build()
+        state = self._load_state()
+        published = self.output_path.read_bytes()
+
+        for field, supported in sorted(state["schema"].items()):
+            for unsupported in (supported - 1, supported + 1):
+                with self.subTest(field=field, version=unsupported):
+                    checkpoint = json.loads(json.dumps(state))
+                    checkpoint["schema"][field] = unsupported
+                    self.state_path.write_text(
+                        json.dumps(checkpoint),
+                        encoding="utf-8",
+                    )
+                    refused = self.state_path.read_bytes()
+
+                    with self.assertRaisesRegex(
+                        InvalidTelemetryError,
+                        "schema is incompatible",
+                    ):
+                        build(
+                            self.export_path,
+                            self.database_path,
+                            self.output_path,
+                            state_path=self.state_path,
+                        )
+
+                    self.assertEqual(self.state_path.read_bytes(), refused)
+                    self.assertEqual(self.output_path.read_bytes(), published)
+
+    def test_checkpoint_of_an_unlisted_catalog_is_refused_until_a_reset(
+        self,
+    ) -> None:
+        _write_export(
+            self.export_path,
+            [
+                _event(self.catalog_version, suffix=1, round_number=1),
+                _event(self.catalog_version, suffix=2, round_number=2),
+            ],
+        )
+        self._build()
+        state = self._load_state()
+        state["catalog_version"] = "unlisted-catalog"
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        refused = self.state_path.read_bytes()
+        published = self.output_path.read_bytes()
+
+        with self.assertRaisesRegex(
+            InvalidTelemetryError,
+            "catalog is incompatible",
+        ):
+            build(
+                self.export_path,
+                self.database_path,
+                self.output_path,
+                state_path=self.state_path,
+            )
+
+        self.assertEqual(self.state_path.read_bytes(), refused)
+        self.assertEqual(self.output_path.read_bytes(), published)
+
+        for reset, event_count in (
+            ("reset_state", 0),
+            ("reset_and_fold_export", 2),
+        ):
+            with self.subTest(reset=reset):
+                self.state_path.write_bytes(refused)
+
+                artifact = build(
+                    self.export_path,
+                    self.database_path,
+                    self.output_path,
+                    state_path=self.state_path,
+                    **{reset: True},
+                )
+
+                self.assertEqual(artifact["catalog_version"], self.catalog_version)
+                self.assertEqual(artifact["summary"]["event_count"], event_count)
+                self.assertEqual(
+                    self._load_state()["catalog_version"],
+                    self.catalog_version,
+                )
+                self.assertEqual(
+                    self._load_state()["cursor"]["last_processed_id"],
+                    2,
+                )
+
     def test_stateful_build_applies_the_production_catalog_migration(self) -> None:
-        predecessor = "cb0948fb0edf"
-        successor = "6803e1bfb4ca"
         production_database = (
             Path(__file__).resolve().parent.parent
             / "web/public/game-data/database.json"
         )
-        self.assertEqual(
-            load_catalog(production_database).catalog_version,
-            successor,
-        )
+        successor = load_catalog(production_database).catalog_version
         prior_database = json.loads(production_database.read_text(encoding="utf-8"))
-        for hero in ("南华老仙", "蒋钦2"):
-            del prior_database["heroes"][hero]
-        for skill in ("太平授道", "横江破阵", "筹策夺锋", "久砺成锋"):
-            del prior_database["skills"][skill]
-        prior_path = self.directory / "pre-s18-database.json"
+        newest_season = max(
+            card["season"]
+            for family in ("heroes", "skills")
+            for card in prior_database[family].values()
+        )
+        for family in ("heroes", "skills"):
+            prior_database[family] = {
+                name: card
+                for name, card in prior_database[family].items()
+                if card["season"] != newest_season
+            }
+        prior_path = self.directory / "previous-season-database.json"
         prior_path.write_text(json.dumps(prior_database), encoding="utf-8")
-        self.assertEqual(load_catalog(prior_path).catalog_version, predecessor)
+        predecessor = load_catalog(prior_path).catalog_version
+        self.assertIn(
+            (predecessor, successor),
+            ADDITIVE_CATALOG_VERSION_MIGRATIONS,
+        )
         rows = [
             _event(self.catalog_version, suffix=1, round_number=1),
             _event(
@@ -742,6 +1213,33 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
                         self.output_path,
                         state_path=conflicting_path,
                     )
+
+    def test_committed_checkpoint_and_public_file_are_what_the_builder_writes(
+        self,
+    ) -> None:
+        committed_state = ROOT / "data/telemetry_state.json"
+        committed_output = ROOT / "web/public/game-data/telemetry_data.json"
+        self.state_path.write_bytes(committed_state.read_bytes())
+
+        exit_code, _ = _run(
+            [
+                MIGRATION,
+                "--state",
+                self.state_path,
+                "--output",
+                self.output_path,
+            ]
+        )
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(
+            self.state_path.read_bytes(),
+            committed_state.read_bytes(),
+        )
+        self.assertEqual(
+            self.output_path.read_bytes(),
+            committed_output.read_bytes(),
+        )
 
 
 if __name__ == "__main__":

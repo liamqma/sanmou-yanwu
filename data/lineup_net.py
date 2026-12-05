@@ -23,6 +23,10 @@ from torch.nn import functional as F
 
 from data.lineup_teacher import Labels, Teacher
 
+STRENGTH_WEIGHT = 3.0
+PRIOR_WEIGHT = 0.5
+REFERENCES = 128
+
 
 @dataclass(frozen=True)
 class Roster:
@@ -1421,8 +1425,8 @@ def main():
     parser.add_argument("--weight-decay", type=float, default=0.05)
     parser.add_argument("--unknown-rate", type=float, default=0.03)
     parser.add_argument("--win-weight", type=float, default=0.5)
-    parser.add_argument("--strength-weight", type=float, default=3.0)
-    parser.add_argument("--prior-weight", type=float, default=0.5)
+    parser.add_argument("--strength-weight", type=float, default=STRENGTH_WEIGHT)
+    parser.add_argument("--prior-weight", type=float, default=PRIOR_WEIGHT)
     parser.add_argument("--train-sources", choices=["all", "grouped", "single"], default="all")
     parser.add_argument("--season-decay", type=float, default=1.0)
     parser.add_argument("--group-weight", type=float, default=0.0,
@@ -1453,7 +1457,7 @@ def main():
                         help="快速搜索：起点由模型直接给出，每步只精确打分估计最好的几个动作")
     parser.add_argument("--pick-restarts", type=int, default=2,
                         help="三选一时每个候选组额外从随机摆法搜几次；0 为不加深")
-    parser.add_argument("--references", type=int, default=128)
+    parser.add_argument("--references", type=int, default=REFERENCES)
     parser.add_argument("--restarts", type=int, default=6)
     parser.add_argument("--threads", type=int, help="默认：快速搜索 1，其余 4")
     args = parser.parse_args()

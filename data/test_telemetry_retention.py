@@ -108,6 +108,16 @@ def _write_state(path: Path, cursor: int) -> None:
     )
 
 
+def _run(arguments: list[object]) -> tuple[int, str]:
+    printed = io.StringIO()
+    with (
+        contextlib.redirect_stdout(printed),
+        contextlib.redirect_stderr(printed),
+    ):
+        exit_code = main([str(argument) for argument in arguments])
+    return exit_code, printed.getvalue()
+
+
 class TelemetryMigrationTests(unittest.TestCase):
     def test_upgrade_preserves_every_column_id_and_constraint(self) -> None:
         canonical_sql = CANONICAL_MIGRATION.read_text(encoding="utf-8")
@@ -233,8 +243,16 @@ class TelemetryMigrationTests(unittest.TestCase):
             "WHERE type = 'table' AND name = 'round_telemetry'"
         ).fetchone()[0]
         self.assertIn("BETWEEN 1 AND 10", table_sql)
+        self.assertTrue(schema_has_autoincrement(table_sql))
         connection.execute(INSERT_SQL, _row(9, round_number=9))
         connection.execute(INSERT_SQL, _row(10, round_number=10))
+        self.assertEqual(
+            connection.execute(
+                "SELECT seq FROM sqlite_sequence "
+                "WHERE name = 'round_telemetry'"
+            ).fetchone()[0],
+            10,
+        )
         invalid_round = list(_row(11))
         invalid_round[5] = 11
         with self.assertRaises(sqlite3.IntegrityError):
@@ -460,6 +478,172 @@ class TelemetryRetentionMetadataTests(unittest.TestCase):
             )
             self.assertEqual(main(["verify-reset", str(result_path)]), 0)
 
+    def test_sequence_below_the_highest_id_or_the_cursor_is_refused(
+        self,
+    ) -> None:
+        rows = {"row_count": 2, "min_id": 4, "max_id": 9}
+        purged = {"row_count": 0, "min_id": None, "max_id": None}
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            before_path = directory / "before.json"
+            after_path = directory / "after.json"
+            state_path = directory / "state.json"
+
+            for table, cursor, sequence, expected in (
+                (rows, 9, 9, 0),
+                (rows, 4, 8, 1),
+                (purged, 9, 9, 0),
+                (purged, 9, 8, 1),
+            ):
+                with self.subTest(
+                    command="verify",
+                    highest_id=table["max_id"],
+                    cursor=cursor,
+                    sequence=sequence,
+                ):
+                    before_path.write_text(
+                        json.dumps(_metadata(self.canonical, **table)),
+                        encoding="utf-8",
+                    )
+                    after_path.write_text(
+                        json.dumps(
+                            _metadata(
+                                self.canonical,
+                                **table,
+                                sequence_value=sequence,
+                                include_sequence=True,
+                            )
+                        ),
+                        encoding="utf-8",
+                    )
+                    _write_state(state_path, cursor)
+                    exit_code, _ = _run(
+                        ["verify", before_path, after_path, state_path]
+                    )
+                    self.assertEqual(exit_code, expected)
+
+            for sequence, expected in ((9, 0), (8, 1)):
+                with self.subTest(command="verify-reset", sequence=sequence):
+                    after_path.write_text(
+                        json.dumps(
+                            _metadata(
+                                self.canonical,
+                                **rows,
+                                sequence_value=sequence,
+                                include_sequence=True,
+                            )
+                        ),
+                        encoding="utf-8",
+                    )
+                    exit_code, _ = _run(["verify-reset", after_path])
+                    self.assertEqual(exit_code, expected)
+
+            before_path.write_text(
+                json.dumps(_metadata(self.old_schema, **rows)),
+                encoding="utf-8",
+            )
+            for cursor, expected in ((9, 0), (10, 1)):
+                with self.subTest(command="preflight", cursor=cursor):
+                    _write_state(state_path, cursor)
+                    exit_code, _ = _run(["preflight", before_path, state_path])
+                    self.assertEqual(exit_code, expected)
+
+    def test_commands_report_no_row_id_and_no_cursor(self) -> None:
+        table = {"row_count": 3, "min_id": 7_340_033, "max_id": 7_340_519}
+        documents = {
+            "before": _metadata(self.old_schema, **table),
+            "after": _metadata(
+                self.canonical,
+                **table,
+                sequence_value=7_340_519,
+                include_sequence=True,
+            ),
+            "behind": _metadata(
+                self.canonical,
+                **table,
+                sequence_value=7_340_518,
+                include_sequence=True,
+            ),
+            "deleted": [
+                {
+                    "results": [],
+                    "success": True,
+                    "meta": {"changes": 3, "last_row_id": 7_340_519},
+                }
+            ],
+            "drained": [
+                {
+                    "results": [{"remaining_old_row_count": 0}],
+                    "success": True,
+                }
+            ],
+            "backlog": [
+                {
+                    "results": [{"remaining_old_row_count": 2}],
+                    "success": True,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            paths = {}
+            for name, document in documents.items():
+                paths[name] = directory / f"{name}.json"
+                paths[name].write_text(json.dumps(document), encoding="utf-8")
+            state_path = directory / "state.json"
+            later_state_path = directory / "later-state.json"
+            summary_path = directory / "summary.md"
+            _write_state(state_path, 7_340_519)
+            _write_state(later_state_path, 7_340_520)
+
+            for expected, arguments in (
+                (1, ["preflight", paths["before"], later_state_path]),
+                (0, ["verify", paths["before"], paths["after"], state_path]),
+                (1, ["verify", paths["before"], paths["behind"], state_path]),
+                (0, ["validate-reset-target", paths["after"]]),
+                (0, ["verify-reset", paths["after"]]),
+                (1, ["verify-reset", paths["behind"]]),
+                (0, ["write-purge", state_path, directory / "purge.sql"]),
+                (
+                    0,
+                    [
+                        "report-delete",
+                        paths["deleted"],
+                        summary_path,
+                        "--remaining",
+                        paths["drained"],
+                    ],
+                ),
+                (
+                    1,
+                    [
+                        "report-delete",
+                        paths["deleted"],
+                        summary_path,
+                        "--remaining",
+                        paths["backlog"],
+                    ],
+                ),
+                (
+                    0,
+                    [
+                        "report-publish",
+                        state_path,
+                        later_state_path,
+                        summary_path,
+                    ],
+                ),
+            ):
+                with self.subTest(command=arguments[0], expected=expected):
+                    exit_code, printed = _run(arguments)
+                    self.assertEqual(exit_code, expected)
+                    self.assertNotIn("7340", printed)
+                    self.assertNotIn("7,340", printed)
+
+            summary = summary_path.read_text(encoding="utf-8")
+            self.assertNotIn("7340", summary)
+            self.assertNotIn("7,340", summary)
+
 
 class TelemetryPublicationReportTests(unittest.TestCase):
     def test_report_publish_cli_validates_states_and_appends_summary(
@@ -511,15 +695,23 @@ class TelemetryPurgeTests(unittest.TestCase):
             "CREATE TABLE round_telemetry (id INTEGER PRIMARY KEY, "
             "received_at TEXT NOT NULL)"
         )
+        oldest = 7_300_001
+        cursor = oldest + 25_001
         connection.executemany(
             "INSERT INTO round_telemetry VALUES (?, '2000-01-01 00:00:00')",
-            ((identifier,) for identifier in range(1, 25_001)),
+            ((identifier,) for identifier in (*range(oldest, cursor - 3), cursor)),
+        )
+        connection.executemany(
+            "INSERT INTO round_telemetry VALUES (?, datetime('now', ?))",
+            [
+                (cursor - 3, "-15 days"),
+                (cursor - 2, "-13 days"),
+                (cursor + 1, "-15 days"),
+            ],
         )
         connection.execute(
-            "INSERT INTO round_telemetry VALUES (25001, CURRENT_TIMESTAMP)"
-        )
-        connection.execute(
-            "INSERT INTO round_telemetry VALUES (25002, '2000-01-01 00:00:00')"
+            "INSERT INTO round_telemetry VALUES (?, CURRENT_TIMESTAMP)",
+            (cursor - 1,),
         )
         deleted_batches = []
 
@@ -557,11 +749,11 @@ class TelemetryPurgeTests(unittest.TestCase):
             directory = Path(directory_name)
             state_path = directory / "committed-state.json"
             summary_path = directory / "summary.md"
-            _write_state(state_path, 25_001)
+            _write_state(state_path, cursor)
             original_state = state_path.read_bytes()
             with (
                 patch("telemetry_retention.subprocess.run", side_effect=wrangler),
-                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stdout(io.StringIO()) as printed,
             ):
                 exit_code = main([
                     "purge", str(state_path), str(summary_path),
@@ -575,7 +767,7 @@ class TelemetryPurgeTests(unittest.TestCase):
                     connection.execute(
                         "SELECT id FROM round_telemetry ORDER BY id"
                     ).fetchall(),
-                    [(25_001,), (25_002,)],
+                    [(cursor - 2,), (cursor - 1,), (cursor + 1,)],
                 )
                 self.assertEqual(state_path.read_bytes(), original_state)
 
@@ -588,6 +780,50 @@ class TelemetryPurgeTests(unittest.TestCase):
                 )
                 self.assertEqual(deleted_batches, [10_000, 10_000, 5_000])
                 self.assertIn("- Purge batches: 0\n", summary_path.read_text())
+
+                _write_state(state_path, cursor + 1)
+                self.assertEqual(
+                    main([
+                        "purge", str(state_path), str(summary_path),
+                        "--database", "test-db",
+                    ]),
+                    0,
+                )
+                self.assertEqual(deleted_batches, [10_000, 10_000, 5_000, 1])
+                self.assertEqual(
+                    connection.execute(
+                        "SELECT id FROM round_telemetry ORDER BY id"
+                    ).fetchall(),
+                    [(cursor - 2,), (cursor - 1,)],
+                )
+
+            public = printed.getvalue() + summary_path.read_text()
+            for private in (oldest, *range(cursor - 3, cursor + 2)):
+                self.assertNotIn(str(private), public)
+                self.assertNotIn(f"{private:,}", public)
+
+    def test_failed_wrangler_query_is_reported_without_the_query(self) -> None:
+        def wrangler(
+            command: list[str], **kwargs: object,
+        ) -> subprocess.CompletedProcess:
+            sql = next(arg for arg in command if arg.startswith("--command="))
+            self.assertIn("7340519", sql)
+            raise subprocess.CalledProcessError(1, command, sql, sql)
+
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            state_path = directory / "state.json"
+            summary_path = directory / "summary.md"
+            _write_state(state_path, 7_340_519)
+            summary_path.write_text("", encoding="utf-8")
+            with patch("telemetry_retention.subprocess.run", side_effect=wrangler):
+                exit_code, printed = _run([
+                    "purge", state_path, summary_path,
+                    "--database", "test-db",
+                ])
+
+            self.assertEqual(exit_code, 1)
+            self.assertNotIn("7340519", printed + summary_path.read_text())
 
     def test_purge_rejects_invalid_checkpoint_before_remote_queries(self) -> None:
         with tempfile.TemporaryDirectory() as directory_name:

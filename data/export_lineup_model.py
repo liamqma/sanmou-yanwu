@@ -16,12 +16,11 @@ import torch
 from . import lineup_net as L
 
 FORMAT = 9
-STRENGTH_WEIGHT, PRIOR_WEIGHT, REFERENCES = 3.0, 0.5, 128
 UNKNOWN_HEROES, UNKNOWN_SKILLS = ["未知武将甲", "未知武将乙"], ["未知战法甲", "未知战法乙"]
 
 
 def load_scorer(checkpoint):
-    scorer, references = L.Ensemble([checkpoint], STRENGTH_WEIGHT, PRIOR_WEIGHT, REFERENCES).parts[0]
+    scorer, references = L.Ensemble([checkpoint], L.STRENGTH_WEIGHT, L.PRIOR_WEIGHT, L.REFERENCES).parts[0]
     scorer.guide = L.Guide(scorer)
     return scorer, references
 
@@ -41,7 +40,7 @@ def export(checkpoint, scorer, references):
     meta = {
         "battles": sum(n for _, n in saved["teams"]) // 2,
         "width": saved["settings"]["width"], "layers": saved["settings"]["layers"], "heads": 4,
-        "prior_weight": PRIOR_WEIGHT, "strength_weight": STRENGTH_WEIGHT,
+        "prior_weight": L.PRIOR_WEIGHT, "strength_weight": L.STRENGTH_WEIGHT,
         "heroes": scorer.vocab.heroes, "skills": scorer.vocab.skills,
         "hero_prior": [float(f"{x:.9g}") for x in scorer.hero_prior.tolist()],
         "skill_prior": [float(f"{x:.9g}") for x in scorer.skill_prior.tolist()],

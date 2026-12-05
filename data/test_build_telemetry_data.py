@@ -680,6 +680,34 @@ class TelemetryBuilderTests(unittest.TestCase):
             self.output_path.read_text(encoding="utf-8"),
         )
 
+    def test_named_preference_versions_are_capped_at_thirty_two_with_other(
+        self,
+    ) -> None:
+        rows = []
+        for number in range(1, 41):
+            for _ in range(11 if number < 32 else 10):
+                row = list(_event(self.catalog_version, suffix=len(rows) + 1))
+                row[14] = f"preference-v1:{number:016x}"
+                row[15] = json.dumps([0.0, 0.0, 1.0])
+                rows.append(tuple(row))
+        _write_export(self.export_path, rows)
+
+        artifact = self._build()
+
+        self.assertEqual(
+            artifact["summary"]["preference_model_versions"],
+            [
+                {"version": PREFERENCE_VERSION_OTHER_BUCKET, "event_count": 90},
+                *(
+                    {
+                        "version": f"preference-v1:{number:016x}",
+                        "event_count": 11,
+                    }
+                    for number in range(1, 32)
+                ),
+            ],
+        )
+
     def test_trains_session_held_out_conditional_choice_model_after_evidence_gate(
         self,
     ) -> None:
