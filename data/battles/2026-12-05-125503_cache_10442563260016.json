@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "马云禄",
+      "skills": [
+        "红妆缭乱",
+        "锐不可当",
+        "万军辟易"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "糜夫人",
+      "skills": [
+        "托孤赴义",
+        "御敌临前",
+        "诱敌深入"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "吴国太",
+      "skills": [
+        "凤仪淑慎",
+        "舍生取义",
+        "蹈锋饮血"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "祝融",
+      "skills": [
+        "南疆烈刃",
+        "胜敌益强",
+        "洗筋伐髓"
+      ],
+      "red": 5,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "钟会",
+      "skills": [
+        "怀锋献策",
+        "避其锐气",
+        "文武双全"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "袁绍",
+      "skills": [
+        "合聚群雄",
+        "刚烈",
+        "调和阴阳"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "跨州淘汰赛",
+    "region": "跨州",
+    "round": "决赛",
+    "series": "季军争夺战",
+    "seriesId": "跨州淘汰赛|跨州|决赛|季军争夺战|1796475301",
+    "game": 2,
+    "gameId": "1796475302",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10071061303",
+        "name": "很懒很懒",
+        "union": "糖心传媒"
+      },
+      "2": {
+        "id": "10039057575",
+        "name": "天命丨蕉鹿客",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10442563260016"
+    ],
+    "mergedDrawCount": 0
+  }
+}
