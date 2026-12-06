@@ -26,10 +26,21 @@ export const C = {
   STAT_K: 0.0011,
   RED_STEP: 0.03,
   RED_ALLOC: 10,
+  GRADE_DEALT: 0.01, GRADE_TAKEN: 0.01,
+  RED_DEALT: 0.01, RED_TAKEN: 0.01,
+  LEVEL_MODE: 'mul',
 };
 
 export function redScale(red, c = C) {
   return 1 + c.RED_STEP * (red ?? 0);
+}
+
+export function levelDealt(h, c = C) {
+  return c.GRADE_DEALT * (h?.grade ?? 0) + c.RED_DEALT * (h?.red ?? 0);
+}
+
+export function levelTaken(h, c = C) {
+  return c.GRADE_TAKEN * (h?.grade ?? 0) + c.RED_TAKEN * (h?.red ?? 0);
 }
 
 export const PROP = {
@@ -83,10 +94,13 @@ export function damage(o, c = C) {
 
 export function propMultiplier(m, c = C) {
   const floor = (x) => Math.max(c.DEALT_FLOOR, x);
+  const lvD = m.levelDealt ?? 0, lvT = m.levelTaken ?? 0;
+  if (c.LEVEL_MODE === 'add') m = { ...m, dealt: m.dealt + lvD, taken: m.taken - lvT };
   const dealt = c.DEALT_MODE === 'mul' ? floor((1 + m.dealt) * (1 + m.dealtType)) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? floor(1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : floor(1 + m.dealt + m.dealtType + m.dealtCat);
   const taken = c.TAKEN_MODE === 'mul' ? (1 + m.taken) * (1 + m.takenType) * (1 + m.takenCat) : c.TAKEN_MODE === 'add' ? 1 + m.taken + m.takenType + m.takenCat
     : c.TAKEN_MODE === 'semi' ? (1 + m.taken) * (1 + m.takenType + m.takenCat) : (1 + m.taken + m.takenType) * (1 + m.takenCat);
-  return Math.max(0, dealt) * Math.max(0, taken);
+  const lv = c.LEVEL_MODE === 'add' ? 1 : (1 + lvD) * (1 - lvT);
+  return Math.max(0, dealt) * Math.max(0, taken) * lv;
 }
 
 export function magDefence(zl, ts, c = C) {

@@ -56,7 +56,7 @@ const STATUS_EFFECT = { 畏惧: [P.DMG_TAKEN, 0.1], 洪水: [P.TS, -20], 火攻:
 class Hero {
   constructor(side, m, sideIdx) {
     this.side = sideIdx; this.teamId = side.teamId; this.heroId = m.heroId; this.name = m.name; this.dbName = m.dbName ?? m.name; this.key = `${side.teamId}_${m.heroId}`;
-    this.slot = m.slot; this.position = m.position; this.front = FRONT_POS.has(m.position); this.troopType = m.troopType; this.camp = m.camp;
+    this.slot = m.slot; this.position = m.position; this.front = FRONT_POS.has(m.position); this.troopType = m.troopType; this.camp = m.camp; this.red = m.red ?? 0; this.grade = m.grade ?? 0;
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
     this.prop = new Map();
@@ -176,6 +176,7 @@ export class Battle {
       dealtCat: F.dealtCategory(cat, (id) => att.p(id), (id) => (credit ?? att).p(id)),
       taken: vic.p(P.DMG_TAKEN), takenType: vic.p(type === 'phys' ? P.PHYS_TAKEN : P.MAG_TAKEN),
       takenCat: cat === 'normal' ? vic.p(P.NORMAL_TAKEN) : cat === '主动' ? vic.p(P.ACTIVE_TAKEN) : cat === '追击' ? vic.p(P.PURSUIT_TAKEN) : 0,
+      levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);
     let hitMul = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
