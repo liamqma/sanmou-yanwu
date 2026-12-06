@@ -29,7 +29,7 @@ only `fitted.json` and `web/public/game-data/database.json`.
     node tune.mjs [--variants] # global damage constants (prints; paste into formulas.mjs)
     node load.mjs --dump <id>  # readable event log of a report
 
-Hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2` (the innate skill is automatic; "孙坚2" / "皇甫嵩2" /
+Hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2` (the innate skill is automatic, at 红度 = 品级; "孙坚2" / "皇甫嵩2" /
 "诸葛亮2" / "周瑜2" are the second versions). `versus.mjs` runs configurations against the other players' teams in
 the reports (`--keep-own` adds the owner's).
 
@@ -53,17 +53,17 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (576) | held-out (42) | others (424) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 74.7% | 79.0% | 73.6% |
+| 1. damage events ±5% | >= 95% | 78.6% | 83.1% | 77.4% |
 | 2. heal events ±5% | >= 95% | 89.5% | 89.2% | 88.6% |
-| 3. end troops within 500 | >= 95% | 86.1% | 83.7% | 84.3% |
-| 4. side damage in band | >= 85% | 72.0% | 72.3% | 66.2% |
-| 5. rounds in band | >= 90% | 90.3% * | 85.7% | 87.3% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.317 * | 0.143 | 0.313 * |
-| 6. ECE | <= 0.08 | 0.083 | 0.135 | 0.077 * |
-| winner right in decisive battles | | 78.6% | 80.6% | 77.9% |
+| 3. end troops within 500 | >= 95% | 88.4% | 87.8% | 87.3% |
+| 4. side damage in band | >= 85% | 72.2% | 74.7% | 66.5% |
+| 5. rounds in band | >= 90% | 90.3% * | 85.7% | 86.8% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.326 * | 0.151 * | 0.324 * |
+| 6. ECE | <= 0.08 | 0.087 | 0.120 | 0.080 * |
+| winner right in decisive battles | | 78.0% | 80.6% | 79.1% |
 
 - Scoring units, train / held-out / others: damage events 70,261 / 6,196 / 51,675, heal events 36,177 / 3,009 / 26,210, heroes 3,222 / 245 / 2,397, sides 1,116 / 83 / 829.
-- The 816 reports of 2026-12-04 before any refit ("new"): damage 66.4%, heal 87.8%, end troops 76.0%, side damage 55.4%, rounds 84.7%, log-loss gain 0.123, ECE 0.126, winner 74.8%. Eight seed sets after round 21: log-loss gain 0.324 / 0.122 / 0.309, ECE 0.084 / 0.143 / 0.081.
+- The 816 reports of 2026-12-04 before any refit ("new"): damage 66.4%, heal 87.8%, end troops 76.0%, side damage 55.4%, rounds 84.7%, log-loss gain 0.123, ECE 0.126, winner 74.8%. Eight seed sets after round 21: log-loss gain 0.324 / 0.122 / 0.309, ECE 0.084 / 0.143 / 0.081; with the 品级 and 红度 factors: 0.331 / 0.130 / 0.323, ECE 0.086 / 0.134 / 0.083, winner 78.9 / 83.1 / 79.3% (the held-out 0.151 in the table is one set; the eight run 0.090 to 0.153).
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Not met: 1-4; 5 on held-out and others; 6 on held-out, and the ECE on train. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. Over four seed sets after round 19: log-loss gain 0.329 / 0.052 / 0.296, ECE 0.086 / 0.152 / 0.087. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: every skill carried in the corpus has one except 智令从计, the innate skill of one hero in one 2026-12-03 report (141 hand-written, 43 parsed from the description). Of the 239 database skills 72 are parsed only and 26 have none (`cli.mjs` names them when they are in a lineup).
@@ -83,6 +83,8 @@ Core formula:
 - Wounded += floor(0.85 * loss): exact on 16,955 events. Healing `rate * (1.41 * 智力 - 71 + 1.28 * troops / 1000) * (1 + p31)`; 倒戈 / 攻心 = ceil(hit * p56|p57).
 - "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
 - 红度 is in the report summary (`evolutionNum` hero, `orderLevel` skill, `enlighten` innate skill; drafted cards 0). Hero allocation points = 50 + 10 per level (810 heroes). Skill values x(1 + 0.03 per level): property amounts exactly (胜敌益强, 运智铺谋), damage for carried skills.
+- 品级 (`enlighten`) and hero 红度 (`evolutionNum`): dealt x(1 + 0.01 * (品级 + 红度)), taken x(1 - 0.01 * (品级 + 红度)), separate factors. Train normal attacks (n=12,469): slope per level 0.65-1.33% -> at most 0.33% for all four.
+- Added to p10 / p13 instead: +1.3 points left at p10 >= 0.25, +1.9 at p13 <= -0.1; separate factors stay flat. Heals: no level dependence (within 0.5%). Replay damage 74.7/79.0/73.6 -> 78.6/83.1/77.4%, end troops 86.1/83.7/84.3 -> 88.4/87.8/87.3%.
 - A stat with no event in the report: the same player's hero in train, else other players' same hero at the same hero 红度 (mode), else database + points on the top stat (`buildStatLookup`); the mode over every 红度 read 诸葛亮 at 红度 0 as 智力 330 for 310. The forward lineup (`lineup.mjs`) reads it the same way since round 16: 2 of 127 train opening stats without an event change.
 - Left-out players, 991 train stats: 895 within 1 point (was 872); no such sample: database 40 of 43 (mode 31). 3 stats change (2 train, 1 held-out): 草船借箭 ±5% 316 -> 359 of 448 train, 153 -> 193 of 259 held-out; 忘私相助 held-out heals 131 -> 165 of 165.
 - Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).

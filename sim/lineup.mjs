@@ -25,7 +25,7 @@ export function lineupFromBattle(b, model) {
     sides: b.sides.map((s) => ({
       teamId: s.teamId, role: s.role, formationId: s.formationId, countryPct: country.get(s.teamId) ?? 0,
       heroes: s.heroes.map((h) => ({
-        heroId: h.heroId, name: h.name, dbName: h.dbName, slot: h.slot, position: h.position, troopType: h.troopType, camp: h.camp, red: h.red ?? 0,
+        heroId: h.heroId, name: h.name, dbName: h.dbName, slot: h.slot, position: h.position, troopType: h.troopType, camp: h.camp, red: h.red ?? 0, grade: h.grade ?? 0,
         troops: stats0[hkey(s.teamId, h.heroId)]?.['0']?.troop_num ?? h.originTroops,
         stats: [1, 2, 3, 4].map((p) => {
           const v = init.get(`${hkey(s.teamId, h.heroId)}|${p}`);

@@ -15,9 +15,9 @@ export function parseSide(text, formation) {
   const stat = Object.fromEntries(Object.entries(STAT_NAME).map(([key, name]) => [name, key]));
   const heroes = text.split(/[;；]/).map((part) => part.trim()).filter(Boolean).map((part) => {
     const [head, skills = ''] = part.split(/[:：]/);
-    const m = head.trim().match(/^([^@+*]+)(?:@([盾弓枪骑]))?(?:\+(武力|智力|统率|先攻))?(?:\*(\d))?$/);
+    const m = head.trim().match(/^([^@+*]+)(?:@([盾弓枪骑]))?(?:\+(武力|智力|统率|先攻))?(?:\*(\d))?(?:\^(\d))?$/);
     if (!m) throw new Error(`cannot read hero spec "${head}"`);
-    return { name: m[1].trim(), troop: m[2], alloc: m[3] ? stat[m[3]] : undefined, red: m[4] ? Number(m[4]) : 0, skills: skills.split(/[,，、]/).map((name) => name.trim()).filter(Boolean) };
+    return { name: m[1].trim(), troop: m[2], alloc: m[3] ? stat[m[3]] : undefined, red: m[4] ? Number(m[4]) : 0, grade: m[5] ? Number(m[5]) : 0, skills: skills.split(/[,，、]/).map((name) => name.trim()).filter(Boolean) };
   });
   return { formation, heroes };
 }
@@ -44,11 +44,11 @@ export function buildLineup(spec, db, ids = {}) {
       const skills = [hero.skill, ...carried].map((n, k) => {
         const info = db.skills[n];
         if (!info) throw new Error(`未知战法“${n}”`);
-        return { id: ids.skillId?.(n) ?? 0, name: n, type: info.type, prob: info.prob, desc: info.desc, red: h.skillRed?.[k] ?? 0 };
+        return { id: ids.skillId?.(n) ?? 0, name: n, type: info.type, prob: info.prob, desc: info.desc, red: h.skillRed?.[k] ?? (k === 0 ? h.grade ?? 0 : 0) };
       });
       return {
         heroId: ids.heroId?.(hero.dbName) ?? 900000 + idx * 10 + j, name: hero.dbName, dbName: hero.dbName, slot: j + 1, position: fm.positions[j],
-        troopType: TROOP_ID[h.troop] ?? TROOP_ID[hero.troop] ?? 1, camp: hero.camp, troops: h.troops ?? FULL_TROOPS, stats, red: h.red ?? 0, skills,
+        troopType: TROOP_ID[h.troop] ?? TROOP_ID[hero.troop] ?? 1, camp: hero.camp, troops: h.troops ?? FULL_TROOPS, stats, red: h.red ?? 0, grade: h.grade ?? 0, skills,
       };
     });
     return { teamId: idx + 1, role: idx === 0 ? 'attacker' : 'defensive', formationId: fm.id, formationName: fm.name, heroes };

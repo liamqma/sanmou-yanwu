@@ -9,7 +9,7 @@ import { hasReports, loadAll, loadDatabase } from './load.mjs';
 import { loadEngineModel, loadModel } from './model.mjs';
 import { engineData, lineupFromBattle, simulate } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
-import { buildLineup, simulateMany, sampleBattle } from './engine/lineup.mjs';
+import { buildLineup, parseSide, simulateMany, sampleBattle } from './engine/lineup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENGINE_DIR = path.join(HERE, 'engine');
@@ -47,6 +47,7 @@ test('a lineup typed by name gives the same result for the same seed', () => {
 test('lineups by name: 红度 adds allocation points, unknown names are rejected', () => {
   const stats = (red) => build({ sides: [side('一字阵', ['姜维']), side('一字阵', ['貂蝉'])].map((s, i) => (i ? s : { ...s, heroes: [{ ...s.heroes[0], red }] })) }).sides[0].heroes[0].stats;
   assert.equal(Math.max(...stats(5)) - Math.max(...stats(0)), 50);
+  assert.deepEqual([parseSide('姜维*2^3:', '一字阵').heroes[0]].map((h) => [h.red, h.grade, build({ sides: [{ formation: '一字阵', heroes: [h] }, SPEC.sides[1]] }).sides[0].heroes[0].skills[0].red]), [[2, 3, 3]]);
   assert.throws(() => build({ sides: [side('一字阵', ['不存在的人']), SPEC.sides[1]] }), /未知武将/);
   assert.throws(() => build({ sides: [side('一字阵', ['姜维', '不存在的战法']), SPEC.sides[1]] }), /未知战法/);
   assert.throws(() => build({ sides: [side('八卦阵', ['姜维']), SPEC.sides[1]] }), /未知阵型/);

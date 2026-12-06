@@ -139,6 +139,7 @@ function normSide(raw, role, st) {
         troopName: TROOP[m.basicArmsId] ?? String(m.basicArmsId),
         level: m.hero_lv,
         red: m.evolutionNum ?? 0,
+        grade: m.enlighten ?? 0,
         originTroops: m.origin_troop_num,
         endTroops: m.troop_num,
         endDead: m.dead_num,

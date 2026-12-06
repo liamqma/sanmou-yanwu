@@ -291,7 +291,7 @@ export function damageInputs(t, e, i) {
   };
 }
 
-export function propInputs(inp, type, cat) {
+export function propInputs(inp, type, cat, c = F.C) {
   const { ap, vp } = inp;
   const PR = F.PROP;
   let dealt = ap(PR.DMG_DEALT);
@@ -301,6 +301,7 @@ export function propInputs(inp, type, cat) {
     dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
     takenCat: cat === 'normal' ? vp(PR.NORMAL_TAKEN) : cat === '主动' ? vp(PR.ACTIVE_TAKEN) : cat === '追击' ? vp(PR.PURSUIT_TAKEN) : 0,
+    levelDealt: F.levelDealt(inp.attacker.meta, c), levelTaken: F.levelTaken(inp.defender.meta, c),
   };
 }
 
@@ -318,7 +319,7 @@ export function hitMultiplier(inp, c = F.C) {
 }
 
 export function damageMultiplier(inp, type, cat, c = F.C, rule = null) {
-  const pi = propInputs(inp, type, cat);
+  const pi = propInputs(inp, type, cat, c);
   if (rule?.takenScale != null) { if (pi.taken < 0) pi.taken *= rule.takenScale; if (pi.takenType < 0) pi.takenType *= rule.takenScale; if (pi.takenCat < 0) pi.takenCat *= rule.takenScale; }
   let props = F.propMultiplier(pi, c);
   if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { props *= r(inp); break; } }

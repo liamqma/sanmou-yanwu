@@ -16,7 +16,7 @@ const fail = (msg) => { console.error(`error: ${msg}`); process.exit(1); };
 function printLineup(lineup) {
   lineup.sides.forEach((s, i) => {
     console.log(`${i === 0 ? 'A (attacker)' : 'B (defender)'}  ${FORMATIONS[s.formationId]?.name ?? s.formationId}`);
-    for (const h of s.heroes) console.log(`   ${pad(h.dbName ?? h.name, 10)} ${TROOP_NAME[h.troopType] ?? h.troopType}  troops ${String(h.troops).padStart(5)}  武${h.stats[0].toFixed(0)} 智${h.stats[1].toFixed(0)} 统${h.stats[2].toFixed(0)} 先${h.stats[3].toFixed(0)}${h.red ? `  红${h.red}` : ''}  ${h.skills.map((k) => `${k.name}${k.red ? `(红${k.red})` : ''}`).join(' / ')}`);
+    for (const h of s.heroes) console.log(`   ${pad(h.dbName ?? h.name, 10)} ${TROOP_NAME[h.troopType] ?? h.troopType}  troops ${String(h.troops).padStart(5)}  武${h.stats[0].toFixed(0)} 智${h.stats[1].toFixed(0)} 统${h.stats[2].toFixed(0)} 先${h.stats[3].toFixed(0)}${h.red ? `  红${h.red}` : ''}${h.grade ? `  品${h.grade}` : ''}  ${h.skills.map((k) => `${k.name}${k.red ? `(红${k.red})` : ''}`).join(' / ')}`);
   });
 }
 
@@ -96,14 +96,14 @@ async function main() {
     const tot = (s, h) => b.heroTotals.find((x) => x.teamHeroKey === `${s.teamId}_${h.heroId}`);
     const real = { result: b.result, rounds: b.endRound, heroes: new Map(), side: b.sides.map((s) => s.heroes.reduce((a, h) => a + (tot(s, h)?.totalDamage ?? 0), 0)) };
     for (const s of b.sides) for (const h of s.heroes) real.heroes.set(`${s.teamId}_${h.heroId}`, { damage: tot(s, h)?.totalDamage ?? 0, healing: tot(s, h)?.totalHealing ?? 0, troops: h.endTroops });
-    console.log(`same lineup as arguments (stats then come from the database, not from the report):\n   ${lineup.sides.map((s, i) => `--${i === 0 ? 'a' : 'b'} "${s.heroes.map((h) => `${h.dbName ?? h.name}@${TROOP_NAME[h.troopType] ?? '盾'}${h.red ? `*${h.red}` : ''}:${h.skills.slice(1).map((k) => k.name).join(',')}`).join('; ')}" --${i === 0 ? 'af' : 'bf'} ${FORMATIONS[s.formationId]?.name}`).join(' ')}`);
+    console.log(`same lineup as arguments (stats then come from the database, not from the report):\n   ${lineup.sides.map((s, i) => `--${i === 0 ? 'a' : 'b'} "${s.heroes.map((h) => `${h.dbName ?? h.name}@${TROOP_NAME[h.troopType] ?? '盾'}${h.red ? `*${h.red}` : ''}${h.grade ? `^${h.grade}` : ''}:${h.skills.slice(1).map((k) => k.name).join(',')}`).join('; ')}" --${i === 0 ? 'af' : 'bf'} ${FORMATIONS[s.formationId]?.name}`).join(' ')}`);
     printResult(simulateMany(lineup, { seeds, seed, model, data: engineData(model), constants: model.C }), real);
     if (has('--log')) printLog(lineup, model, seed);
     return;
   }
   const a = arg('--a'), bb = arg('--b');
   if (!a || !bb) {
-    console.log('usage:\n  node cli.mjs --battle <battleID> [--seeds 200] [--log]\n  node cli.mjs --battle <battleID> --replay [--top 20]\n  node cli.mjs --summary [--seeds 200]\n  node cli.mjs --a "名字:战法,战法; ..." [--af 阵型] --b "..." [--bf 阵型] [--seeds 200] [--seed 1] [--log]\n  hero spec: 名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度]:战法1,战法2   (innate skill is added automatically)');
+    console.log('usage:\n  node cli.mjs --battle <battleID> [--seeds 200] [--log]\n  node cli.mjs --battle <battleID> --replay [--top 20]\n  node cli.mjs --summary [--seeds 200]\n  node cli.mjs --a "名字:战法,战法; ..." [--af 阵型] --b "..." [--bf 阵型] [--seeds 200] [--seed 1] [--log]\n  hero spec: 名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2   (innate skill is added automatically; 品级 also sets its 红度)');
     process.exit(a || bb ? 1 : 0);
   }
   const model = loadEngineModel();
