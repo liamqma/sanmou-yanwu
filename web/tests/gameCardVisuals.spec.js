@@ -301,7 +301,7 @@ test.describe('local game-card presentation', () => {
   });
 
   test('keeps a fallback card name readable beside its removal control', async ({ page }) => {
-    const fallbackSkill = '携民渡江';
+    const fallbackSkill = '曲辞谄媚';
     const skills = [
       fallbackSkill,
       ...anySkills(8).filter((skill) => skill !== fallbackSkill),
