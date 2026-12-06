@@ -1320,6 +1320,636 @@
       "quality": "orange",
       "type": "tactic",
       "tacticType": "指挥"
+    },
+    "百里疑城": {
+      "path": "/game-assets/tactics/bai_li_yi_cheng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "白衣渡江": {
+      "path": "/game-assets/tactics/bai_yi_du_jiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "悲愤诗": {
+      "path": "/game-assets/tactics/bei_fen_shi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "闭月": {
+      "path": "/game-assets/tactics/bi_yue.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "兵动若神": {
+      "path": "/game-assets/tactics/bing_dong_ruo_shen.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "不屈意志": {
+      "path": "/game-assets/tactics/bu_qu_yi_zhi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "草船借箭": {
+      "path": "/game-assets/tactics/cao_chuan_jie_jin.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "长驱直入": {
+      "path": "/game-assets/tactics/chang_qu_zhi_ru.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "持军毅重": {
+      "path": "/game-assets/tactics/chi_jun_yi_zhong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "大破街亭": {
+      "path": "/game-assets/tactics/da_po_jie_ting.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "定军扬威": {
+      "path": "/game-assets/tactics/ding_jun_yang_wei.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "睹事知机": {
+      "path": "/game-assets/tactics/du_shi_zhi_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "风急雨晦": {
+      "path": "/game-assets/tactics/feng_ji_yu_hui.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "风袭逍遥": {
+      "path": "/game-assets/tactics/feng_xi_xiao_yao.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "凤仪淑慎": {
+      "path": "/game-assets/tactics/feng_yi_shu_shen.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "刚烈": {
+      "path": "/game-assets/tactics/gang_lie.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "弓腰姬": {
+      "path": "/game-assets/tactics/gong_yao_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "顾盼生姿": {
+      "path": "/game-assets/tactics/gu_pan_sheng_zi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "固镇襄樊": {
+      "path": "/game-assets/tactics/gu_zhen_xiang_fan.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "古之恶来": {
+      "path": "/game-assets/tactics/gu_zhi_e_lai.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "诡道玄机": {
+      "path": "/game-assets/tactics/gui_dao_xuan_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "国色": {
+      "path": "/game-assets/tactics/guo_se.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "合聚群雄": {
+      "path": "/game-assets/tactics/he_ju_qun_xiong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "横江破阵": {
+      "path": "/game-assets/tactics/heng_jiang_po_zhen.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "红妆缭乱": {
+      "path": "/game-assets/tactics/hong_zhuang_liao_luan.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "虎踞江东": {
+      "path": "/game-assets/tactics/hu_ju_jiang_dong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "虎啸生威": {
+      "path": "/game-assets/tactics/hu_xiao_sheng_wei.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "划湘分荆": {
+      "path": "/game-assets/tactics/hua_xiang_fen_jing.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "怀锋献策": {
+      "path": "/game-assets/tactics/huai_feng_xian_ce.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "皇思淑仁": {
+      "path": "/game-assets/tactics/huang_si_shu_ren.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "黄天当立": {
+      "path": "/game-assets/tactics/huang_tian_dang_li.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "火烧连营": {
+      "path": "/game-assets/tactics/huo_shao_lian_ying.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "僭号天子": {
+      "path": "/game-assets/tactics/jian_hao_tian_zi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "建计举人": {
+      "path": "/game-assets/tactics/jian_ji_ju_ren.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "荐计阻敌": {
+      "path": "/game-assets/tactics/jian_ji_zu_di.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "交锋震威": {
+      "path": "/game-assets/tactics/jiao_feng_zhen_wei.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "锦帆渠魁": {
+      "path": "/game-assets/tactics/jin_fan_qu_kui.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "九伐中原": {
+      "path": "/game-assets/tactics/jiu_fa_zhong_yuan.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "决堰倾涛": {
+      "path": "/game-assets/tactics/jue_yan_qing_tao.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "苦肉计": {
+      "path": "/game-assets/tactics/ku_rou_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "连环计": {
+      "path": "/game-assets/tactics/lian_huan_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "临机制胜": {
+      "path": "/game-assets/tactics/lin_ji_zhi_sheng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "流风回雪": {
+      "path": "/game-assets/tactics/liu_feng_hui_xue.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "龙吟四海": {
+      "path": "/game-assets/tactics/long_yin_si_hai.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "乱世奸雄": {
+      "path": "/game-assets/tactics/luan_shi_jian_xiong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "裸衣血战": {
+      "path": "/game-assets/tactics/luo_yi_xue_zhan.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "膂力过人": {
+      "path": "/game-assets/tactics/lv_li_guo_ren.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "麻沸散": {
+      "path": "/game-assets/tactics/ma_fei_san.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "每战先登": {
+      "path": "/game-assets/tactics/mei_zhan_xian_deng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "木牛流马": {
+      "path": "/game-assets/tactics/mu_niu_liu_ma.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "南疆烈刃": {
+      "path": "/game-assets/tactics/nan_jiang_lie_ren.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "七进七出": {
+      "path": "/game-assets/tactics/qi_jin_qi_chu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "千机重城": {
+      "path": "/game-assets/tactics/qian_ji_zhong_cheng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "巧策引锋": {
+      "path": "/game-assets/tactics/qiao_ce_yin_feng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "驱兽御象": {
+      "path": "/game-assets/tactics/qu_shou_yu_xiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "权倾朝野": {
+      "path": "/game-assets/tactics/quan_qing_chao_ye.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "权御九锡": {
+      "path": "/game-assets/tactics/quan_yu_jiu_xi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "慎思笃行": {
+      "path": "/game-assets/tactics/shen_si_du_xing.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "神速奔袭": {
+      "path": "/game-assets/tactics/shen_su_ben_xi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "十二奇策": {
+      "path": "/game-assets/tactics/shi_er_qi_ce.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "释权御下": {
+      "path": "/game-assets/tactics/shi_quan_yu_xia.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "誓死无退": {
+      "path": "/game-assets/tactics/shi_si_wu_tui.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "恃勇克敌": {
+      "path": "/game-assets/tactics/shi_yong_ke_di.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "淑懿之德": {
+      "path": "/game-assets/tactics/shu_yi_zhi_de.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "素衣约俭": {
+      "path": "/game-assets/tactics/su_yi_yue_jian.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "算无遗策": {
+      "path": "/game-assets/tactics/suan_wu_yi_ce.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "太平授道": {
+      "path": "/game-assets/tactics/tai_ping_shou_dao.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "太平余响": {
+      "path": "/game-assets/tactics/tai_ping_yu_xiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "天下骁锐": {
+      "path": "/game-assets/tactics/tian_xia_xiao_rui.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "天香": {
+      "path": "/game-assets/tactics/tian_xiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "荼蘼心计": {
+      "path": "/game-assets/tactics/tu_mi_xin_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "屯田令": {
+      "path": "/game-assets/tactics/tun_tian_jin.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "托孤赴义": {
+      "path": "/game-assets/tactics/tuo_gu_fu_yi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "万人之敌": {
+      "path": "/game-assets/tactics/wan_ren_zhi_di.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "围师必阙": {
+      "path": "/game-assets/tactics/wei_shi_bi_que.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "威震华夏": {
+      "path": "/game-assets/tactics/wei_zhen_hua_xia.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "威震塞外": {
+      "path": "/game-assets/tactics/wei_zhen_sai_wai.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "无当飞军": {
+      "path": "/game-assets/tactics/wu_dang_fei_jun.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "武烈破虏": {
+      "path": "/game-assets/tactics/wu_lie_po_lu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "弦无虛发": {
+      "path": "/game-assets/tactics/xian_wu_xu_fa.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "陷阵蹈难": {
+      "path": "/game-assets/tactics/xian_zhen_dao_nan.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "骁勇无前": {
+      "path": "/game-assets/tactics/xiao_yong_wu_qian.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "携民渡江": {
+      "path": "/game-assets/tactics/xie_min_du_jiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "星罗棋布": {
+      "path": "/game-assets/tactics/xing_luo_qi_bu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "兴王定霸": {
+      "path": "/game-assets/tactics/xing_wang_ding_ba.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "雄护南疆": {
+      "path": "/game-assets/tactics/xiong_hu_nan_jiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "雄踞西凉": {
+      "path": "/game-assets/tactics/xiong_ju_xi_liang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "旋略勇进": {
+      "path": "/game-assets/tactics/xuan_lue_yong_jin.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "焰燎江天": {
+      "path": "/game-assets/tactics/yan_liao_jiang_tian.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "妖风大作": {
+      "path": "/game-assets/tactics/yao_feng_da_zuo.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "妖武": {
+      "path": "/game-assets/tactics/yao_wu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "耀武扬威": {
+      "path": "/game-assets/tactics/yao_wu_yang_wei.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "鹰视狼顾": {
+      "path": "/game-assets/tactics/ying_shi_lang_gu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "勇冠贲育": {
+      "path": "/game-assets/tactics/yong_guan_ben_yu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "猿臂善射": {
+      "path": "/game-assets/tactics/yuan_bi_shan_she.png",
+      "quality": "purple",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "云行雨施": {
+      "path": "/game-assets/tactics/yun_xing_yu_shi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "折节学问": {
+      "path": "/game-assets/tactics/zhe_jie_xue_wen.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "鸩饮毒弑": {
+      "path": "/game-assets/tactics/zhen_yin_du_shi.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "制霸江东": {
+      "path": "/game-assets/tactics/zhi_ba_jiang_dong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "直谏固政": {
+      "path": "/game-assets/tactics/zhi_jian_gu_zheng.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "智令从计": {
+      "path": "/game-assets/tactics/zhi_ling_cong_ji.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "忠烈勇武": {
+      "path": "/game-assets/tactics/zhong_zhong_lie_yong_wu.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "诛凶殄逆": {
+      "path": "/game-assets/tactics/zhu_xiong_tian_ni.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "主动"
+    },
+    "子午奇谋": {
+      "path": "/game-assets/tactics/zi_wu_qi_mou.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "纵马横枪": {
+      "path": "/game-assets/tactics/zong_ma_heng_qiang.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
     }
   }
 }

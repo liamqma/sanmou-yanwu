@@ -2,14 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-interface HeroRecord {
-  skill: string;
-}
-
-interface SkillRecord {
-  shadow?: boolean;
-}
-
 interface AssetRecord {
   path: string;
   quality: 'orange' | 'purple';
@@ -23,9 +15,11 @@ interface AssetManifest {
 }
 
 interface GameDatabase {
-  heroes: Record<string, HeroRecord>;
-  skills: Record<string, SkillRecord>;
+  heroes: Record<string, unknown>;
+  skills: Record<string, unknown>;
 }
+
+const tacticsWithoutArt = ['曲辞谄媚'];
 
 const publicRoot = fileURLToPath(new URL('../public/', import.meta.url));
 const database = JSON.parse(
@@ -59,18 +53,15 @@ describe('local game asset manifest', () => {
     }
   });
 
-  test('covers every playable hero and regular tactic exactly once', () => {
-    const signatureSkills = new Set(
-      Object.values(database.heroes).map((hero) => hero.skill)
+  test('covers every hero and every tactic exactly once, bar the tactics without card art', () => {
+    const tactics = Object.keys(database.skills).filter(
+      (name) => !tacticsWithoutArt.includes(name)
     );
-    const regularTactics = Object.entries(database.skills)
-      .filter(([name, skill]) => !signatureSkills.has(name) && skill.shadow !== true)
-      .map(([name]) => name);
 
     expect(sorted(Object.keys(manifest.heroes))).toEqual(
       sorted(Object.keys(database.heroes))
     );
-    expect(sorted(Object.keys(manifest.tactics))).toEqual(sorted(regularTactics));
+    expect(sorted(Object.keys(manifest.tactics))).toEqual(sorted(tactics));
   });
 
   test('points every entry at a checked-in PNG of the correct kind', () => {
