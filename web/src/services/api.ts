@@ -1,4 +1,5 @@
 import { database, POPULARITY } from '../data';
+import { stratagemSupportSkills } from './gameLogic';
 import type { DatabaseItems, RoundType, GameState, Recommendation } from '../types/game';
 import { runLineup } from './lineupClient';
 import { predictPlayerPreference } from './preferenceModel';
@@ -63,7 +64,11 @@ export const api = {
           ...(gameState.current_heroes || []),
           ...(gameState.support_hero ? [gameState.support_hero] : []),
         ],
-        skills: [...(gameState.current_skills || []), ...(gameState.support_skills || [])],
+        skills: [
+          ...(gameState.current_skills || []),
+          ...(gameState.support_skills || []),
+          ...stratagemSupportSkills(gameState),
+        ],
         options: availableSets,
         kind: roundType,
       },
@@ -87,7 +92,7 @@ export const api = {
             roundType,
             poolBefore: {
               heroes: [...(gameState.current_heroes || [])],
-              skills: [...(gameState.current_skills || [])],
+              skills: [...(gameState.current_skills || []), ...stratagemSupportSkills(gameState)],
               ...(gameState.support_hero ? { heroSupport: gameState.support_hero } : {}),
               ...(gameState.support_skills?.length
                 ? { skillsSupport: [...gameState.support_skills] }

@@ -15,6 +15,16 @@ export interface RoundHistory {
   set_index: number;
 }
 
+export type StratagemStage = 7 | 9;
+export type StratagemKind = 'hero' | 'skill' | 'support';
+
+export interface StratagemRecord {
+  stage: StratagemStage;
+  kind: StratagemKind;
+  removed: string[];
+  added: string[];
+}
+
 export interface GameState {
   current_heroes: string[];
   current_skills: string[];
@@ -24,6 +34,7 @@ export interface GameState {
   round_history: RoundHistory[];
   round7_interstitial_dismissed?: boolean;
   round9_interstitial_dismissed?: boolean;
+  stratagems?: StratagemRecord[];
 }
 
 export interface HeroMeta {
@@ -111,7 +122,9 @@ export type GameAction =
   | { type: 'SET_SUPPORT_HERO'; hero: string }
   | { type: 'SET_SUPPORT_SKILLS'; skills: string[] }
   | { type: 'REMOVE_SUPPORT_HERO' }
-  | { type: 'REMOVE_SUPPORT_SKILL'; skill: string };
+  | { type: 'REMOVE_SUPPORT_SKILL'; skill: string }
+  | { type: 'RECORD_STRATAGEM'; record: StratagemRecord }
+  | { type: 'UNDO_STRATAGEM'; index: number };
 
 export interface GameContextValue {
   state: ReducerState;

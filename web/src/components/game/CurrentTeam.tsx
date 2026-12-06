@@ -1,38 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Typography, Box, Button, ButtonBase, Alert, Dialog, DialogTitle, DialogContent, DialogActions, Chip, LinearProgress } from '@mui/material';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Typography, Box, Button, Alert, Dialog, DialogTitle, DialogContent, DialogActions, Chip } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
 import CardList from '../common/CardList';
 import CardSearch from '../common/CardSearch';
-import { LineupSuperseded, runLineup } from '../../services/lineupClient';
-import type { SupportRanking } from '../../services/lineupProtocol';
-import type { CardKind } from '../../services/lineupSearch';
+import { SupportCandidateRow, SupportProgress } from './SupportRanking';
+import { SUPPORT_LIST_LENGTH, useSupportRequest, type SupportRequest } from '../../hooks/useSupportRequest';
 import { useGame } from '../../context/GameContext';
 import type { HeroMeta, SkillMeta } from '../../types/game';
 import { teamBuilderInteractionPolicy } from '../../theme/teamBuilderInteractions';
 
 const EMPTY_SUPPORT_SKILLS: string[] = [];
-const SUPPORT_LIST_LENGTH = 10;
-const signed = (value: number): string => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}`;
-
-interface SupportRequest {
-  progress: number;
-  result: SupportRanking | null;
-  error: string | null;
-}
-
-const SupportProgress = ({ request, label }: { request: SupportRequest; label: string }) =>
-  request.error ? (
-    <Alert severity="error">推荐失败：{request.error}</Alert>
-  ) : (
-    <Box role="status" sx={{ py: 1 }}>
-      <Typography variant="body2" color="text.secondary" gutterBottom>
-        正在逐个比较{label}… {Math.round(request.progress * 100)}%
-      </Typography>
-      <LinearProgress variant="determinate" value={request.progress * 100} />
-    </Box>
-  );
-
 interface CurrentTeamProps {
   heroes: string[];
   skills: string[];
@@ -44,12 +22,13 @@ interface CurrentTeamProps {
   editable?: boolean;
   supportHero?: string | null;
   supportSkills?: string[];
+  extraSupportSkills?: string[];
   allocatedHeroes?: ReadonlySet<string>;
   allocatedSkills?: ReadonlySet<string>;
   wrapCard?: (kind: 'hero' | 'skill', item: string, card: ReactNode) => ReactNode;
 }
 
-const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, skillMetadata = null, availableSkills, onUpdateTeam, editable = true, supportHero = null, supportSkills = EMPTY_SUPPORT_SKILLS, allocatedHeroes, allocatedSkills, wrapCard }: CurrentTeamProps) => {
+const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, skillMetadata = null, availableSkills, onUpdateTeam, editable = true, supportHero = null, supportSkills = EMPTY_SUPPORT_SKILLS, extraSupportSkills = EMPTY_SUPPORT_SKILLS, allocatedHeroes, allocatedSkills, wrapCard }: CurrentTeamProps) => {
   const { state, dispatch } = useGame();
   const { selectedSeason } = state;
   const seasonHeroMetadata = heroMetadata ?? state.heroMetadata;
@@ -63,19 +42,15 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
   const [skillRec, setSkillRec] = useState<SupportRequest | null>(null);
   const [selectedRecHero, setSelectedRecHero] = useState<string | null>(null);
   const [selectedRecSkills, setSelectedRecSkills] = useState<string[]>([]);
-  const supportRequestRef = useRef(0);
-  useEffect(
-    () => () => {
-      supportRequestRef.current++;
-    },
-    []
-  );
-
   const normalizedSupportSkills = useMemo(
     () => [...new Set(supportSkills || [])].slice(0, 2),
     [supportSkills],
   );
   const openSupportSkillSlots = 2 - normalizedSupportSkills.length;
+  const allSupportSkills = useMemo(
+    () => [...normalizedSupportSkills, ...extraSupportSkills.filter((skill) => !normalizedSupportSkills.includes(skill))],
+    [normalizedSupportSkills, extraSupportSkills],
+  );
   const activeOfferItems = useMemo(
     () => new Set(Object.values(state.currentRoundInputs ?? {}).flat()),
     [state.currentRoundInputs],
@@ -106,8 +81,8 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     [heroes, supportHero],
   );
   const allSkillsForSupport = useMemo(
-    () => [...skills, ...normalizedSupportSkills],
-    [skills, normalizedSupportSkills],
+    () => [...skills, ...allSupportSkills],
+    [skills, allSupportSkills],
   );
 
   const unchosenSupportHeroes = useMemo(
@@ -154,7 +129,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
   const handleAddSkill = (skill: string) => {
     if (
       !activeOfferItems.has(skill) &&
-      !normalizedSupportSkills.includes(skill) &&
+      !allSupportSkills.includes(skill) &&
       !editedSkills.includes(skill)
     ) {
       setEditedSkills([...editedSkills, skill]);
@@ -165,39 +140,13 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     setEditedSkills(editedSkills.filter(s => s !== skill));
   };
 
-  const requestSupport = (
-    kind: CardKind,
-    count: number,
-    candidates: string[],
-    update: (request: SupportRequest) => void,
-    done: (recommended: string[]) => void
-  ) => {
-    const requestId = ++supportRequestRef.current;
-    const current = () => requestId === supportRequestRef.current;
-    update({ progress: 0, result: null, error: null });
-    runLineup(
-      'support',
-      { heroes: allHeroesForSupport, skills: allSkillsForSupport, kind, count, candidates },
-      (progress) => current() && update({ progress, result: null, error: null })
-    ).then(
-      (result) => {
-        if (!current()) return;
-        update({ progress: 1, result, error: null });
-        done(result.recommended);
-      },
-      (failure: Error) => {
-        if (current() && !(failure instanceof LineupSuperseded)) {
-          update({ progress: 0, result: null, error: failure.message });
-        }
-      }
-    );
-  };
+  const supportRequest = useSupportRequest(allHeroesForSupport, allSkillsForSupport);
 
   const handleRecommendHero = () => {
     if (unchosenSupportHeroes.length === 0) return;
     setSelectedRecHero(null);
     setHeroRecDialog(true);
-    requestSupport('hero', 1, unchosenSupportHeroes, setHeroRec, ([hero]) =>
+    supportRequest.start('hero', 1, unchosenSupportHeroes, setHeroRec, ([hero]) =>
       setSelectedRecHero((current) => current ?? hero ?? null)
     );
   };
@@ -206,13 +155,13 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     if (openSupportSkillSlots === 0 || unchosenSupportSkills.length === 0) return;
     setSelectedRecSkills([]);
     setSkillRecDialog(true);
-    requestSupport('skill', openSupportSkillSlots, unchosenSupportSkills, setSkillRec, (skills) =>
+    supportRequest.start('skill', openSupportSkillSlots, unchosenSupportSkills, setSkillRec, (skills) =>
       setSelectedRecSkills((current) => (current.length ? current : skills))
     );
   };
 
   const closeSupportDialogs = () => {
-    supportRequestRef.current++;
+    supportRequest.cancel();
     setHeroRecDialog(false);
     setSkillRecDialog(false);
   };
@@ -253,33 +202,6 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
   };
 
   const canEdit = Boolean(editable && availableHeroes && availableSkills && onUpdateTeam);
-
-  const candidateRow = (name: string, gain: number, selected: boolean, onClick: () => void) => (
-    <Box component="li" key={name} sx={{ listStyle: 'none', mb: 0.5 }}>
-      <ButtonBase
-        onClick={onClick}
-        aria-pressed={selected}
-        sx={{
-          display: 'flex',
-          width: '100%',
-          px: 1,
-          py: 0.5,
-          justifyContent: 'space-between',
-          gap: 1,
-          border: '1.5px solid',
-          borderColor: selected ? 'primary.main' : 'divider',
-          borderRadius: '8px',
-          bgcolor: selected ? 'action.selected' : 'transparent',
-          '&:hover': { bgcolor: 'action.hover' },
-        }}
-      >
-        <Typography component="span" data-testid="support-candidate" sx={{ fontWeight: 700 }}>{name}</Typography>
-        <Typography component="span" variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-          阵容评分 {signed(gain)}
-        </Typography>
-      </ButtonBase>
-    </Box>
-  );
 
   return (
     <Box
@@ -386,12 +308,12 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
 
         <Box sx={{ minWidth: 0 }}>
           <Typography component="div" variant="subtitle2" sx={{ mb: 0.5 }}>
-            战法 ({(editMode ? editedSkills.length : skills.length) + normalizedSupportSkills.length})
+            战法 ({(editMode ? editedSkills.length : skills.length) + allSupportSkills.length})
           </Typography>
           {editMode && (
             <Box sx={{ mb: 1 }}>
               <CardSearch
-                items={supportAvailableSkills.filter((s) => !normalizedSupportSkills.includes(s) && !editedSkills.includes(s))}
+                items={supportAvailableSkills.filter((s) => !allSupportSkills.includes(s) && !editedSkills.includes(s))}
                 kind="tactic"
                 onPick={handleAddSkill}
                 label="添加战法..."
@@ -401,7 +323,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
           )}
           <CardList
             kind="tactic"
-            supportItems={normalizedSupportSkills}
+            supportItems={allSupportSkills}
             onRemoveSupport={editable ? handleRemoveSupportSkill : undefined}
             items={editMode ? editedSkills : skills}
             onRemove={editMode ? handleRemoveSkill : undefined}
@@ -452,9 +374,13 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 {heroRec.result.single
                   .slice(0, SUPPORT_LIST_LENGTH)
                   .map(({ cards: [hero], lineup }) =>
-                    candidateRow(hero, lineup.score - heroRec.result!.base, selectedRecHero === hero, () =>
-                      setSelectedRecHero(hero)
-                    )
+                    <SupportCandidateRow
+                      key={hero}
+                      name={hero}
+                      gain={lineup.score - heroRec.result!.base}
+                      selected={selectedRecHero === hero}
+                      onClick={() => setSelectedRecHero(hero)}
+                    />
                   )}
               </Box>
             </>
@@ -489,7 +415,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
         <DialogContent>
           <Box sx={{ mb: 1.5 }}>
             <CardSearch
-              items={supportAvailableSkills.filter((s) => !skills.includes(s) && !(supportSkills || []).includes(s) && !selectedRecSkills.includes(s))}
+              items={supportAvailableSkills.filter((s) => !skills.includes(s) && !allSupportSkills.includes(s) && !selectedRecSkills.includes(s))}
               kind="tactic"
               onPick={(skill) => {
                 if (selectedRecSkills.length < openSupportSkillSlots && !selectedRecSkills.includes(skill)) {
@@ -526,9 +452,13 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 {skillRec.result.single
                   .slice(0, SUPPORT_LIST_LENGTH)
                   .map(({ cards: [skill], lineup }) =>
-                    candidateRow(skill, lineup.score - skillRec.result!.base, selectedRecSkills.includes(skill), () =>
-                      handleToggleRecSkill(skill)
-                    )
+                    <SupportCandidateRow
+                      key={skill}
+                      name={skill}
+                      gain={lineup.score - skillRec.result!.base}
+                      selected={selectedRecSkills.includes(skill)}
+                      onClick={() => handleToggleRecSkill(skill)}
+                    />
                   )}
               </Box>
             </>

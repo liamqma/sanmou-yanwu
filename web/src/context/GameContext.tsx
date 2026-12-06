@@ -1,11 +1,13 @@
 import { createContext, useContext, useReducer, useEffect, type ReactNode } from 'react';
 import { storage } from '../utils/storage';
-import { createInitialGameState, updateGameState } from '../services/gameLogic';
+import { createInitialGameState, stratagemSupportSkills, updateGameState } from '../services/gameLogic';
 import type {
   ReducerState,
   GameAction,
   GameContextValue,
   DatabaseItems,
+  GameState,
+  StratagemRecord,
 } from '../types/game';
 import { initializeTelemetry } from '../services/telemetry';
 
@@ -73,7 +75,91 @@ const rosterItems = (gameState: NonNullable<ReducerState['gameState']>): Set<str
     ...gameState.current_skills,
     ...(gameState.support_hero ? [gameState.support_hero] : []),
     ...gameState.support_skills,
+    ...stratagemSupportSkills(gameState),
   ]);
+
+const distinct = (items: string[]): boolean => new Set(items).size === items.length;
+
+const STRATAGEM_COUNTS: Record<StratagemRecord['kind'], [number, number]> = {
+  hero: [1, 1],
+  skill: [2, 2],
+  support: [0, 1],
+};
+
+const applyStratagem = (state: ReducerState, record: StratagemRecord): GameState | null => {
+  const gameState = state.gameState;
+  if (!gameState || (record.stage !== 7 && record.stage !== 9)) return null;
+  const counts = STRATAGEM_COUNTS[record.kind];
+  if (
+    !counts ||
+    !Array.isArray(record.removed) ||
+    !Array.isArray(record.added) ||
+    record.removed.length !== counts[0] ||
+    record.added.length !== counts[1] ||
+    !distinct(record.removed) ||
+    !distinct(record.added)
+  ) {
+    return null;
+  }
+  const roster = rosterItems(gameState);
+  const offers = activeOfferItems(state);
+  if (record.added.some((card) => roster.has(card) || offers.has(card))) return null;
+  const stratagems = [
+    ...(gameState.stratagems ?? []),
+    { stage: record.stage, kind: record.kind, removed: [...record.removed], added: [...record.added] },
+  ];
+  const replaceIn = (cards: string[]) =>
+    cards.map((card) => {
+      const index = record.removed.indexOf(card);
+      return index === -1 ? card : record.added[index];
+    });
+
+  if (record.kind === 'hero') {
+    if (
+      !gameState.current_heroes.includes(record.removed[0]) ||
+      !state.availableHeroes.includes(record.added[0])
+    ) {
+      return null;
+    }
+    return { ...gameState, current_heroes: replaceIn(gameState.current_heroes), stratagems };
+  }
+  if (record.kind === 'skill') {
+    if (
+      !record.removed.every((card) => gameState.current_skills.includes(card)) ||
+      !record.added.every((card) => state.regularSkills.includes(card))
+    ) {
+      return null;
+    }
+    return { ...gameState, current_skills: replaceIn(gameState.current_skills), stratagems };
+  }
+  const [skill] = record.added;
+  if (!state.regularSkills.includes(skill) || state.orangeRegularSkills.includes(skill)) {
+    return null;
+  }
+  return { ...gameState, stratagems };
+};
+
+const undoStratagem = (state: ReducerState, index: number): GameState | null => {
+  const gameState = state.gameState;
+  const record = gameState?.stratagems?.[index];
+  if (!gameState || !record) return null;
+  const restored: GameState = {
+    ...gameState,
+    current_heroes: [...gameState.current_heroes],
+    current_skills: [...gameState.current_skills],
+    stratagems: gameState.stratagems!.filter((_, position) => position !== index),
+  };
+  if (record.kind === 'support') return restored;
+  const cards = record.kind === 'hero' ? restored.current_heroes : restored.current_skills;
+  const offers = activeOfferItems(state);
+  record.removed.forEach((old, position) => {
+    const place = cards.indexOf(record.added[position]);
+    if (place !== -1 && !rosterItems(restored).has(old) && !offers.has(old)) {
+      cards[place] = old;
+    }
+  });
+  return restored;
+};
 
 const sameItems = (left: string[], right: string[]): boolean =>
   left.length === right.length && left.every((item, index) => item === right[index]);
@@ -256,7 +342,10 @@ export const gameReducer = (state: ReducerState, action: GameAction): ReducerSta
       if (state.gameState.support_hero) {
         heroExclusions.add(state.gameState.support_hero);
       }
-      for (const skill of state.gameState.support_skills) {
+      for (const skill of [
+        ...state.gameState.support_skills,
+        ...stratagemSupportSkills(state.gameState),
+      ]) {
         skillExclusions.add(skill);
       }
       const currentHeroes = uniqueItemsExcluding(action.heroes, heroExclusions);
@@ -301,6 +390,7 @@ export const gameReducer = (state: ReducerState, action: GameAction): ReducerSta
       if (!state.gameState) return state;
       const excluded = activeOfferItems(state);
       for (const skill of state.gameState.current_skills) excluded.add(skill);
+      for (const skill of stratagemSupportSkills(state.gameState)) excluded.add(skill);
       const supportSkills = uniqueItemsExcluding(action.skills, excluded).slice(0, 2);
       if (sameItems(supportSkills, state.gameState.support_skills)) return state;
       return {
@@ -325,8 +415,12 @@ export const gameReducer = (state: ReducerState, action: GameAction): ReducerSta
       };
 
     case 'REMOVE_SUPPORT_SKILL': {
-      if (!state.gameState || !state.gameState.support_skills.includes(action.skill)) {
-        return state;
+      if (!state.gameState) return state;
+      if (!state.gameState.support_skills.includes(action.skill)) {
+        const index = (state.gameState.stratagems ?? []).findIndex(
+          (record) => record.kind === 'support' && record.added.includes(action.skill)
+        );
+        return index === -1 ? state : gameReducer(state, { type: 'UNDO_STRATAGEM', index });
       }
       return {
         ...state,
@@ -338,6 +432,18 @@ export const gameReducer = (state: ReducerState, action: GameAction): ReducerSta
         },
         rosterRevision: state.rosterRevision + 1,
       };
+    }
+
+    case 'RECORD_STRATAGEM': {
+      const gameState = applyStratagem(state, action.record);
+      if (!gameState) return state;
+      return { ...state, gameState, rosterRevision: state.rosterRevision + 1 };
+    }
+
+    case 'UNDO_STRATAGEM': {
+      const gameState = undoStratagem(state, action.index);
+      if (!gameState) return state;
+      return { ...state, gameState, rosterRevision: state.rosterRevision + 1 };
     }
 
     default:

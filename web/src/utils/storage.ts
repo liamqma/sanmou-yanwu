@@ -62,6 +62,14 @@ const isRoundHistoryEntry = (
   );
 };
 
+const isStratagemRecord = (value: unknown): boolean =>
+  isRecord(value) &&
+  Object.keys(value).length === 4 &&
+  (value.stage === 7 || value.stage === 9) &&
+  (value.kind === 'hero' || value.kind === 'skill' || value.kind === 'support') &&
+  isStringArray(value.removed) &&
+  isStringArray(value.added);
+
 const isGameState = (value: unknown): value is GameState => {
   if (!isRecord(value)) return false;
 
@@ -79,7 +87,9 @@ const isGameState = (value: unknown): value is GameState => {
     (value.round7_interstitial_dismissed === undefined ||
       typeof value.round7_interstitial_dismissed === 'boolean') &&
     (value.round9_interstitial_dismissed === undefined ||
-      typeof value.round9_interstitial_dismissed === 'boolean')
+      typeof value.round9_interstitial_dismissed === 'boolean') &&
+    (value.stratagems === undefined ||
+      (Array.isArray(value.stratagems) && value.stratagems.every(isStratagemRecord)))
   );
 };
 
