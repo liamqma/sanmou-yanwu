@@ -6,9 +6,10 @@ import StarIcon from '@mui/icons-material/Star';
 import { useGame } from "../../context/GameContext";
 import { api } from "../../services/api";
 import { LineupSuperseded } from "../../services/lineupClient";
-import { getRoundType, getItemsPerSet, TOTAL_ROUNDS } from "../../services/gameLogic";
+import { getRoundType, getItemsPerSet, stratagemSupportSkills, TOTAL_ROUNDS } from "../../services/gameLogic";
 import RoundInfo from "./RoundInfo";
 import CurrentTeam from "./CurrentTeam";
+import StratagemCard from "./StratagemCard";
 import AnalysisGrid from "./AnalysisGrid";
 import TeamBuilder, { RosterDragSource, RosterDropZone, TeamBuilderDndProvider } from "./TeamBuilder";
 import RoundShareDialog from "./RoundShareDialog";
@@ -131,7 +132,7 @@ const QualificationInterstitial = ({
       <Box>
         <Typography component="h2" variant="h2">整军再战</Typography>
         <Typography variant="body2" color="text.secondary">
-          请先在游戏中打完州内小组赛，获胜后再继续
+          请先在游戏中打完{roundNumber === 9 ? "跨州小组赛" : "州内小组赛"}，获胜后再继续
         </Typography>
       </Box>
       <Button
@@ -145,6 +146,7 @@ const QualificationInterstitial = ({
         我已获胜，进入第 {roundNumber} 轮
       </Button>
     </Box>
+    <StratagemCard stage={roundNumber} />
     {children}
   </Box>
 );
@@ -190,7 +192,12 @@ const GameBoard = () => {
     ...(gameState?.current_heroes ?? []),
     ...(gameState?.support_hero ? [gameState.support_hero] : []),
   ];
-  const poolSkills = [...(gameState?.current_skills ?? []), ...(gameState?.support_skills ?? [])];
+  const extraSupportSkills = stratagemSupportSkills(gameState);
+  const poolSkills = [
+    ...(gameState?.current_skills ?? []),
+    ...(gameState?.support_skills ?? []),
+    ...extraSupportSkills,
+  ];
   const teamBuilder = useTeamBuilder(poolHeroes, poolSkills);
 
   const cancelRecommendationRequest = useCallback((requestId: number) => {
@@ -338,7 +345,11 @@ const GameBoard = () => {
   const roundNumber = gameState.round_number;
   const supportHero = gameState.support_hero || null;
   const supportSkillsList = gameState.support_skills || [];
-  const supportItems = new Set([...(supportHero ? [supportHero] : []), ...supportSkillsList]);
+  const supportItems = new Set([
+    ...(supportHero ? [supportHero] : []),
+    ...supportSkillsList,
+    ...extraSupportSkills,
+  ]);
 
   const rosterDragProps = {
     allocatedHeroes: teamBuilder.placed.heroes,
@@ -492,6 +503,7 @@ const GameBoard = () => {
                 editable={true}
                 supportHero={supportHero}
                 supportSkills={supportSkillsList}
+                extraSupportSkills={extraSupportSkills}
                 {...rosterDragProps}
               />
             </RosterDropZone>
@@ -526,6 +538,7 @@ const GameBoard = () => {
                 editable={false}
                 supportHero={supportHero}
                 supportSkills={supportSkillsList}
+                extraSupportSkills={extraSupportSkills}
                 {...rosterDragProps}
               />
             </RosterDropZone>
@@ -543,7 +556,11 @@ const GameBoard = () => {
   const itemsPerSet = getItemsPerSet(roundNumber);
 
   const selectedHeroes = new Set([...(gameState.current_heroes || []), ...(supportHero ? [supportHero] : [])]);
-  const selectedSkills = new Set([...(gameState.current_skills || []), ...supportSkillsList]);
+  const selectedSkills = new Set([
+    ...(gameState.current_skills || []),
+    ...supportSkillsList,
+    ...extraSupportSkills,
+  ]);
 
   let availableItems: string[];
   if (roundType === "hero") {
@@ -606,7 +623,7 @@ const GameBoard = () => {
         modelVersion: currentRecommendation.model_version,
         poolBefore: {
           heroes: [...(gameState.current_heroes || [])],
-          skills: [...(gameState.current_skills || [])],
+          skills: [...(gameState.current_skills || []), ...extraSupportSkills],
           ...(supportHero ? { heroSupport: supportHero } : {}),
           ...(supportSkillsList.length ? { skillsSupport: supportSkillsList } : {}),
         },
@@ -689,7 +706,7 @@ const GameBoard = () => {
           unallocatedHeroes: poolHeroes.filter((hero) => !teamBuilder.placed.heroes.has(hero)),
           unallocatedSkills: poolSkills.filter((skill) => !teamBuilder.placed.skills.has(skill)),
           supportHero,
-          supportSkills: [...supportSkillsList],
+          supportSkills: [...supportSkillsList, ...extraSupportSkills],
         });
       })();
       const copied = await copyImageToClipboard(pngPromise);
@@ -857,6 +874,7 @@ const GameBoard = () => {
                   onUpdateTeam={handleUpdateTeam}
                   supportHero={supportHero}
                   supportSkills={supportSkillsList}
+                  extraSupportSkills={extraSupportSkills}
                   {...rosterDragProps}
                 />
               </RosterDropZone>

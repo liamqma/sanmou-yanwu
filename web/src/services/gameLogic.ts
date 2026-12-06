@@ -97,3 +97,8 @@ export const validateGameInput = (heroes: string[], skills: string[]): Validatio
 
   return { valid: true };
 };
+
+export const stratagemSupportSkills = (gameState: GameState | null | undefined): string[] =>
+  (gameState?.stratagems ?? [])
+    .filter((record) => record.kind === 'support')
+    .flatMap((record) => record.added);
