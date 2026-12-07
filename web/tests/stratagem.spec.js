@@ -101,6 +101,9 @@ test.describe('锦囊 on the 整军再战 screens', () => {
 
     await card.getByRole('button', { name: '支援上品战法' }).click();
     const dialog = page.getByRole('dialog', { name: '支援上品战法' });
+    await expect(dialog.getByText('分数是带上后阵容评分的变化，排序还参考了高手实际选的支援')).toBeVisible({
+      timeout: 60000,
+    });
     const search = dialog.getByLabel('搜索战法...');
     await search.fill(fixtureSkills[20]);
     await expect(page.getByText('无匹配结果')).toBeVisible();

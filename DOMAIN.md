@@ -6,13 +6,11 @@ Facts the code cannot express. Rules for agents are in [AGENTS.md](AGENTS.md).
 
 - In the game the support pick (1 hero and 2 non-signature skills) opens after
   round 6; the site offers it in every round.
-- Advancing to 州内淘汰赛 (after 州内小组赛) gives the picks of rounds 7
-  and 8; advancing to 跨州淘汰赛 (after 跨州小组赛) gives rounds 9 and 10.
-- 锦囊 is a choice of three that the in-game rules text does not describe:
-  re-roll one non-support hero, re-roll two non-support skills, or one more
-  support slot for a purple skill. Players get one after round 6 and one
-  after round 8; whether a third follows round 10 is unverified, so the site
-  records them without a limit.
+- Rounds 7-8 follow 州内小组赛, rounds 9-10 跨州小组赛.
+- 锦囊, not in the in-game rules: re-roll a non-support hero, re-roll two
+  non-support skills, or add a purple support skill. One follows round 6,
+  one round 8; a third after round 10 is unverified, so the site sets no
+  limit.
 - A skill marked `shadow` is a transferred or split hero skill and follows
   hero-skill rules.
 - A hero cannot carry its own signature skill as an extra skill.
@@ -59,6 +57,10 @@ Facts the code cannot express. Rules for agents are in [AGENTS.md](AGENTS.md).
 - The recommendation maximises the lineup score, which also weighs how much a
   lineup looks like one strong players field, so the recommended set does not
   always carry the highest team scores (评分).
+- Support picks fuse the lineup order with a head fitted on players' support
+  picks after the main training, on frozen card vectors: a few hundred
+  lineups overfit in a few passes. Reports mark a support card by 红度 or
+  品级 above 0.
 
 ## Telemetry
 

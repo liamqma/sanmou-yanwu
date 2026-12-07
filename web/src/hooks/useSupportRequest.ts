@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { LineupSuperseded, runLineup } from '../services/lineupClient';
 import type { SupportRanking } from '../services/lineupProtocol';
-import type { CardKind } from '../services/lineupSearch';
+import type { SupportPick } from '../services/lineupSearch';
 
 export const SUPPORT_LIST_LENGTH = 10;
 
@@ -21,7 +21,7 @@ export const useSupportRequest = (heroes: string[], skills: string[]) => {
   );
 
   const start = (
-    kind: CardKind,
+    pick: SupportPick,
     count: number,
     candidates: string[],
     update: (request: SupportRequest) => void,
@@ -32,7 +32,7 @@ export const useSupportRequest = (heroes: string[], skills: string[]) => {
     update({ progress: 0, result: null, error: null });
     runLineup(
       'support',
-      { heroes, skills, kind, count, candidates },
+      { heroes, skills, pick, count, candidates },
       (progress) => current() && update({ progress, result: null, error: null })
     ).then(
       (result) => {

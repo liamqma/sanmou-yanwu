@@ -14,6 +14,7 @@ import numpy as np
 import torch
 
 from . import lineup_net as L
+from . import support_head as S
 
 FORMAT = 9
 UNKNOWN_HEROES, UNKNOWN_SKILLS = ["未知武将甲", "未知武将乙"], ["未知战法甲", "未知战法乙"]
@@ -35,6 +36,11 @@ def export(checkpoint, scorer, references):
                 tensors[f"{net}.{name}"] = [offset, *array.shape]
                 chunks.append(array.tobytes())
                 offset += array.size
+    for name, value in saved.get("support", {}).get("state", {}).items():
+        array = value.numpy().astype("<f4")
+        tensors[f"support.{name}"] = [offset, *array.shape]
+        chunks.append(array.tobytes())
+        offset += array.size
     binary = b"".join(chunks)
     h, s = scorer.vocab.encode(references)
     meta = {
@@ -47,6 +53,9 @@ def export(checkpoint, scorer, references):
         "references": np.concatenate([h, s.reshape(-1, 6)], 1).tolist(),
         "tensors": tensors,
     }
+    if "support" in saved:
+        meta["support"] = {"kinds": list(S.KINDS), "heads": S.HEADS, "fusion": S.FUSION,
+                           "cards": saved["support"]["settings"]["cards"]}
     digest = hashlib.sha256(
         binary + json.dumps(meta, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     return binary, {"version": f"{FORMAT}:{digest}", **meta}
@@ -125,6 +134,7 @@ def fixtures(scorer, references, version):
                              "scores": [number(v) for v, _ in first],
                              "deepened": [number(v) for v, _ in deep]})
 
+    head, scorer.support = scorer.support, None
     out["supports"] = []
     for n_heroes, n_skills, kind, count in [(10, 20, "hero", 1), (11, 20, "skill", 2), (11, 21, "skill", 1)]:
         h, s = pool(3, n_heroes, n_skills)
@@ -136,7 +146,37 @@ def fixtures(scorer, references, version):
             "restarts": 3, "shortlist": 5, "deep": 2, "base": number(base),
             "single": [[list(cards), number(value)] for cards, value, _ in single],
             "pairs": [[list(cards), number(value)] for cards, value, _ in pairs]})
+    scorer.support = head
+    if head:
+        out["support_heads"] = support_heads(scorer, pool, others, heroes, number)
     return out
+
+
+def support_heads(scorer, pool, others, heroes, number):
+    colour, regular = S.database_cards()
+    regular = [x for x in scorer.vocab.skills[2:] if x in regular]
+    rows = []
+    for size in [(8, 16), (11, 20)]:
+        h, s = pool(3, *size)
+        for pick, count in [("hero", 1), ("orange", 2), ("purple", 1)]:
+            kind = "hero" if pick == "hero" else "skill"
+            names = heroes if pick == "hero" else [x for x in regular if pick == "orange" or colour.get(x) == "purple"]
+            candidates = others(h if pick == "hero" else s, names, 16 if pick != "purple" else 10)
+            task = dict(restarts=3, shortlist=5, deep=2, candidates=candidates, pick=pick)
+            head, scorer.support = scorer.support, None
+            _, plain, _ = L.support(h, s, kind, count, scorer, None, **task)
+            scorer.support = head
+            base, fused, pairs = L.support(h, s, kind, count, scorer, None, **task)
+            scores = head.scores(pick, h, s, candidates)
+            assert [c[0] for c, _, _ in fused] == S.fuse([c[0] for c, _, _ in plain], scores)
+            rows.append({
+                "heroes": h, "skills": s, "pick": pick, "kind": kind, "count": count,
+                "candidates": candidates, "restarts": 3, "shortlist": 5, "deep": 2, "base": number(base),
+                "head": [[c, number(scores[c])] for c in candidates if c in scores],
+                "lineup_order": [c[0] for c, _, _ in plain],
+                "order": [[c[0], number(value)] for c, value, _ in fused],
+                "pairs": [[list(cards), number(value)] for cards, value, _ in pairs]})
+    return rows
 
 
 def main():

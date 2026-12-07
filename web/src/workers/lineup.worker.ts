@@ -66,13 +66,13 @@ const run: Run = {
       ),
     };
   },
-  support: (lineup, { heroes, skills, kind, count, candidates }, progress) => {
-    const known = lineup.unknown(kind === 'hero' ? candidates : [], kind === 'skill' ? candidates : []);
-    const unseen = new Set(kind === 'hero' ? known.heroes : known.skills);
+  support: (lineup, { heroes, skills, pick, count, candidates }, progress) => {
+    const known = lineup.unknown(pick === 'hero' ? candidates : [], pick === 'hero' ? [] : candidates);
+    const unseen = new Set(pick === 'hero' ? known.heroes : known.skills);
     const found = lineup.support(
       heroes,
       skills,
-      kind,
+      pick,
       count,
       candidates.filter((name) => !unseen.has(name)),
       undefined,

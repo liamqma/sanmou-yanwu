@@ -1,6 +1,7 @@
 import { LineupScorer, MASK, type TeamTables, type TeamValue } from './lineupModel';
 
 export type CardKind = 'hero' | 'skill';
+export type SupportPick = 'hero' | 'orange' | 'purple';
 
 const EMPTY = 0;
 const HERO_SLOTS = 9;
@@ -113,6 +114,147 @@ export interface SupportOptions {
   restarts?: number;
   shortlist?: number;
   deep?: number;
+  head?: boolean;
+}
+
+const LAYER_NORM_EPS = 1e-5;
+const GELU_SCALE = Math.sqrt(2 / Math.PI);
+
+const linear = (weight: Float32Array, bias: Float32Array, x: Float64Array, from = 0): Float64Array => {
+  const size = x.length;
+  const out = new Float64Array(size);
+  for (let o = 0; o < size; o++) {
+    let sum = bias[from + o];
+    const row = (from + o) * size;
+    for (let i = 0; i < size; i++) sum += weight[row + i] * x[i];
+    out[o] = sum;
+  }
+  return out;
+};
+
+class SupportHead {
+  private readonly width: number;
+  private readonly heads: number;
+  private readonly cards: number;
+  private readonly fusion: number;
+  private readonly kinds: string[];
+  private readonly heroIndex = new Map<string, number>();
+  private readonly skillIndex = new Map<string, number>();
+  private readonly heroVectors: Float32Array;
+  private readonly skillVectors: Float32Array;
+  private readonly bias: Float32Array;
+  private readonly query: Float32Array;
+  private readonly inW: Float32Array;
+  private readonly inB: Float32Array;
+  private readonly outW: Float32Array;
+  private readonly outB: Float32Array;
+  private readonly normW: Float32Array;
+  private readonly normB: Float32Array;
+  private readonly firstW: Float32Array;
+  private readonly firstB: Float32Array;
+  private readonly secondW: Float32Array;
+  private readonly secondB: Float32Array;
+
+  constructor(scorer: LineupScorer, support: NonNullable<LineupScorer['meta']['support']>) {
+    const { meta, tensor } = scorer;
+    this.width = meta.width;
+    this.heads = support.heads;
+    this.cards = support.cards;
+    this.fusion = support.fusion;
+    this.kinds = support.kinds;
+    meta.heroes.forEach((name, index) => index > MASK && this.heroIndex.set(name, index));
+    meta.skills.forEach((name, index) => index > MASK && this.skillIndex.set(name, index));
+    this.heroVectors = tensor('model.hero.weight');
+    this.skillVectors = tensor('model.skill.weight');
+    this.bias = tensor('support.bias');
+    this.query = tensor('support.query.weight');
+    this.inW = tensor('support.att.in_proj_weight');
+    this.inB = tensor('support.att.in_proj_bias');
+    this.outW = tensor('support.att.out_proj.weight');
+    this.outB = tensor('support.att.out_proj.bias');
+    this.normW = tensor('support.mlp.0.weight');
+    this.normB = tensor('support.mlp.0.bias');
+    this.firstW = tensor('support.mlp.1.weight');
+    this.firstB = tensor('support.mlp.1.bias');
+    this.secondW = tensor('support.mlp.4.weight');
+    this.secondB = tensor('support.mlp.4.bias');
+  }
+
+  private vector(hero: boolean, index: number): Float64Array {
+    const d = this.width;
+    return Float64Array.from((hero ? this.heroVectors : this.skillVectors).subarray(index * d, index * d + d));
+  }
+
+  private card(hero: boolean, index: number): number {
+    return hero ? index - MASK - 1 : this.heroIndex.size + index - MASK - 1;
+  }
+
+  private attend(kind: number, pool: Float64Array[]): Float64Array {
+    const d = this.width;
+    const size = d / this.heads;
+    const query = linear(this.inW, this.inB, Float64Array.from(this.query.subarray(kind * d, kind * d + d)));
+    const keys = pool.map((x) => linear(this.inW, this.inB, x, d));
+    const values = pool.map((x) => linear(this.inW, this.inB, x, 2 * d));
+    const joined = new Float64Array(d);
+    for (let head = 0; head < this.heads; head++) {
+      const from = head * size;
+      const logits = keys.map((key) => {
+        let dot = 0;
+        for (let i = from; i < from + size; i++) dot += query[i] * key[i];
+        return dot / Math.sqrt(size);
+      });
+      const top = Math.max(...logits);
+      const weights = logits.map((logit) => Math.exp(logit - top));
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      values.forEach((value, j) => {
+        for (let i = from; i < from + size; i++) joined[i] += (weights[j] / total) * value[i];
+      });
+    }
+    return linear(this.outW, this.outB, joined);
+  }
+
+  private refine(h: Float64Array): Float64Array {
+    const d = this.width;
+    const mean = h.reduce((sum, x) => sum + x, 0) / d;
+    const variance = h.reduce((sum, x) => sum + (x - mean) ** 2, 0) / d;
+    const scale = 1 / Math.sqrt(variance + LAYER_NORM_EPS);
+    const normed = h.map((x, i) => (x - mean) * scale * this.normW[i] + this.normB[i]);
+    const hidden = linear(this.firstW, this.firstB, normed).map(
+      (x) => 0.5 * x * (1 + Math.tanh(GELU_SCALE * (x + 0.044715 * x ** 3)))
+    );
+    const out = linear(this.secondW, this.secondB, hidden);
+    return h.map((x, i) => x + out[i]);
+  }
+
+  scores(pick: SupportPick, heroes: string[], skills: string[], candidates: string[]): Map<string, number> {
+    const out = new Map<string, number>();
+    const hero = pick === 'hero';
+    const index = hero ? this.heroIndex : this.skillIndex;
+    const pool = [
+      ...heroes.filter((name) => this.heroIndex.has(name)).map((name) => this.vector(true, this.heroIndex.get(name)!)),
+      ...skills.filter((name) => this.skillIndex.has(name)).map((name) => this.vector(false, this.skillIndex.get(name)!)),
+    ];
+    const known = candidates.filter((name) => index.has(name));
+    if (!pool.length || !known.length) return out;
+    const kind = this.kinds.indexOf(pick);
+    const q = this.refine(this.attend(kind, pool));
+    const root = Math.sqrt(this.width);
+    for (const name of known) {
+      const at = index.get(name)!;
+      const vector = this.vector(hero, at);
+      let dot = 0;
+      for (let i = 0; i < this.width; i++) dot += q[i] * vector[i];
+      out.set(name, dot / root + this.bias[kind * this.cards + this.card(hero, at)]);
+    }
+    return out;
+  }
+
+  fuse(lineupOrder: string[], scores: Map<string, number>): string[] {
+    const headOrder = [...scores.keys()].sort((a, b) => scores.get(b)! - scores.get(a)! || compareNames(a, b));
+    const total = new Map(lineupOrder.map((name, rank) => [name, 1 / (this.fusion + rank + 1)]));
+    headOrder.forEach((name, rank) => total.set(name, total.get(name)! + 1 / (this.fusion + rank + 1)));
+    return [...total.keys()].sort((a, b) => total.get(b)! - total.get(a)! || compareNames(a, b));
+  }
 }
 
 function moves(h: number[], s: number[], fixed?: Fixed): Move[] {
@@ -219,10 +361,16 @@ export class LineupEngine {
   private readonly skills: Names;
   private teamCache = new Map<string, TeamValue>();
   private wishCache = new Map<string, Float32Array[]>();
+  private readonly head: SupportHead | null;
 
   constructor(private readonly scorer: LineupScorer) {
     this.heroes = new Names(scorer.meta.heroes);
     this.skills = new Names(scorer.meta.skills);
+    this.head = scorer.meta.support ? new SupportHead(scorer, scorer.meta.support) : null;
+  }
+
+  supportScores(pick: SupportPick, heroes: string[], skills: string[], candidates: string[]): Map<string, number> {
+    return this.head ? this.head.scores(pick, heroes, skills, candidates) : new Map();
   }
 
   get version(): string {
@@ -598,12 +746,13 @@ export class LineupEngine {
   support(
     heroes: string[],
     skills: string[],
-    kind: CardKind,
+    pick: SupportPick,
     count: number,
     candidates: string[],
-    { restarts = 6, shortlist = 10, deep = 5 }: SupportOptions = {},
+    { restarts = 6, shortlist = 10, deep = 5, head = true }: SupportOptions = {},
     onProgress?: (done: number, total: number) => void
   ): SupportResult {
+    const kind: CardKind = pick === 'hero' ? 'hero' : 'skill';
     const names = kind === 'hero' ? this.heroes : this.skills;
     const h = this.heroIds(heroes);
     const s = this.skillIds(skills);
@@ -612,8 +761,14 @@ export class LineupEngine {
       .sort(compareNames)
       .map((name) => names.id(name))
       .filter((id) => id !== EMPTY && !own.has(id));
+    const scores = head
+      ? this.supportScores(pick, heroes, skills, singles.map((id) => names.names[id]))
+      : new Map<string, number>();
+    const fused = scores.size > 0;
     const pairCount = count === 1 ? 0 : (Math.min(shortlist, singles.length) * (Math.min(shortlist, singles.length) - 1)) / 2;
-    const total = singles.length + pairCount + Math.min(deep, count === 1 ? singles.length : pairCount);
+    const total = fused
+      ? singles.length + (count === 1 ? Math.min(deep, singles.length) : 1 + Math.min(deep, 1))
+      : singles.length + pairCount + Math.min(deep, count === 1 ? singles.length : pairCount);
     let done = 0;
     const step = () => onProgress?.(++done, total);
 
@@ -645,6 +800,17 @@ export class LineupEngine {
       rows.map(({ cards, lineup }) => ({ cards: cards.map((id) => names.names[id]), lineup: this.view(lineup) }));
 
     const single = rank(singles.map((id) => [id]));
+    if (fused && this.head) {
+      const rows = count === 1 ? refine(single) : single;
+      const byName = new Map(rows.map((row) => [names.names[row.cards[0]], row]));
+      const order = this.head.fuse([...byName.keys()], scores).map((name) => byName.get(name)!);
+      if (count === 1) return { base: base.score, single: views(order), pairs: [] };
+      return {
+        base: base.score,
+        single: views(order),
+        pairs: views(refine(rank([order.slice(0, 2).map((row) => row.cards[0])]))),
+      };
+    }
     if (count === 1) return { base: base.score, single: views(refine(single)), pairs: [] };
     const leaders = single.slice(0, shortlist).map((row) => row.cards[0]);
     const pairs = rank([...combinations(leaders, 2)]);
