@@ -113,6 +113,7 @@ const StratagemCard = ({ stage }: { stage: StratagemStage }) => {
   const stageRecords = records
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => entry.stage === stage);
+  const used = stageRecords.length > 0;
 
   const addedChips = (
     <Box sx={{ mt: 1, display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
@@ -136,16 +137,16 @@ const StratagemCard = ({ stage }: { stage: StratagemStage }) => {
     >
       <Typography component="h2" variant="h2">锦囊</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        在游戏里用了哪一个，就在这里记一下
+        {used ? '每次锦囊只能三选一，要改选先撤销' : '在游戏里用了哪一个，就在这里记一下'}
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        <Button variant="outlined" onClick={() => begin('hero')} disabled={gameState.current_heroes.length === 0 || heroCandidates.length === 0}>
+        <Button variant="outlined" onClick={() => begin('hero')} disabled={used || gameState.current_heroes.length === 0 || heroCandidates.length === 0}>
           {KIND_LABELS.hero}
         </Button>
-        <Button variant="outlined" onClick={() => begin('skill')} disabled={gameState.current_skills.length < 2 || skillCandidates.length < 2}>
+        <Button variant="outlined" onClick={() => begin('skill')} disabled={used || gameState.current_skills.length < 2 || skillCandidates.length < 2}>
           {KIND_LABELS.skill}
         </Button>
-        <Button variant="outlined" color="secondary" onClick={() => begin('support')} disabled={purpleCandidates.length === 0}>
+        <Button variant="outlined" color="secondary" onClick={() => begin('support')} disabled={used || purpleCandidates.length === 0}>
           {KIND_LABELS.support}
         </Button>
       </Box>
