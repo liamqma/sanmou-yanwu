@@ -24,7 +24,7 @@ from torch.nn import functional as F
 from data.lineup_teacher import Labels, Teacher
 from data import support_head as S
 
-STRENGTH_WEIGHT = 3.0
+STRENGTH_WEIGHT = 4.0
 PRIOR_WEIGHT = 0.5
 REFERENCES = 128
 
