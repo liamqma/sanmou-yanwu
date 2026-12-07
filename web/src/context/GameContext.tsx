@@ -89,6 +89,7 @@ const STRATAGEM_COUNTS: Record<StratagemRecord['kind'], [number, number]> = {
 const applyStratagem = (state: ReducerState, record: StratagemRecord): GameState | null => {
   const gameState = state.gameState;
   if (!gameState || (record.stage !== 7 && record.stage !== 9)) return null;
+  if ((gameState.stratagems ?? []).some((entry) => entry.stage === record.stage)) return null;
   const counts = STRATAGEM_COUNTS[record.kind];
   if (
     !counts ||

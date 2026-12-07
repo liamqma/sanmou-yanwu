@@ -53,6 +53,10 @@ test.describe('锦囊 on the 整军再战 screens', () => {
     const line = `重随武将：${oldHero} → ${newHero}`;
     const recorded = card.getByRole('list', { name: '已记录的锦囊' });
     await expect(recorded.getByRole('listitem')).toHaveText([`${line}撤销`]);
+    for (const name of ['重随武将', '重随战法', '支援上品战法']) {
+      await expect(card.getByRole('button', { name })).toBeDisabled();
+    }
+    await expect(card.getByText('每次锦囊只能三选一，要改选先撤销')).toBeVisible();
     await expect(rosterCard(page, 'hero', newHero)).toBeVisible();
     await expect(rosterCard(page, 'hero', oldHero)).toHaveCount(0);
 
@@ -63,6 +67,7 @@ test.describe('锦囊 on the 整军再战 screens', () => {
 
     await recorded.getByRole('button', { name: '撤销' }).click();
     await expect(recorded).toHaveCount(0);
+    await expect(card.getByRole('button', { name: '重随战法' })).toBeEnabled();
     await expect(rosterCard(page, 'hero', oldHero)).toBeVisible();
     await expect(rosterCard(page, 'hero', newHero)).toHaveCount(0);
   });
@@ -132,8 +137,31 @@ test.describe('锦囊 on the 整军再战 screens', () => {
     await expect(page.getByRole('heading', { name: '整军再战' })).toBeVisible();
     await expect(page.getByText('请先在游戏中打完跨州小组赛，获胜后再继续')).toBeVisible();
     const card = page.getByRole('region', { name: '锦囊' });
-    await expect(card.getByRole('button', { name: '支援上品战法' })).toBeVisible();
+    await expect(card.getByRole('button', { name: '支援上品战法' })).toBeEnabled();
     await expect(card.getByRole('list', { name: '已记录的锦囊' })).toHaveCount(0);
     await expect(rosterCard(page, 'tactic', purple).locator('..')).toContainText('★ 支援');
+  });
+
+  test('a screen that already holds two records takes no more until both are undone', async ({ page }) => {
+    const [first, second] = purpleSkills;
+    await seedRound(page, 7, {
+      stratagems: [
+        { stage: 7, kind: 'support', removed: [], added: [first] },
+        { stage: 7, kind: 'support', removed: [], added: [second] },
+      ],
+    });
+
+    const card = page.getByRole('region', { name: '锦囊' });
+    const recorded = card.getByRole('list', { name: '已记录的锦囊' });
+    await expect(recorded.getByRole('listitem')).toHaveCount(2);
+    await expect(card.getByRole('button', { name: '重随武将' })).toBeDisabled();
+
+    await recorded.getByRole('button', { name: '撤销' }).first().click();
+    await expect(recorded.getByRole('listitem')).toHaveCount(1);
+    await expect(card.getByRole('button', { name: '重随武将' })).toBeDisabled();
+
+    await recorded.getByRole('button', { name: '撤销' }).click();
+    await expect(recorded).toHaveCount(0);
+    await expect(card.getByRole('button', { name: '重随武将' })).toBeEnabled();
   });
 });

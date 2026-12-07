@@ -7,10 +7,10 @@ Facts the code cannot express. Rules for agents are in [AGENTS.md](AGENTS.md).
 - In the game the support pick (1 hero and 2 non-signature skills) opens after
   round 6; the site offers it in every round.
 - Rounds 7-8 follow 州内小组赛, rounds 9-10 跨州小组赛.
-- 锦囊, not in the in-game rules: re-roll a non-support hero, re-roll two
-  non-support skills, or add a purple support skill. One follows round 6,
-  one round 8; a third after round 10 is unverified, so the site sets no
-  limit.
+- 锦囊, not in the in-game rules, is one choice of three: re-roll a
+  non-support hero, re-roll two non-support skills, or add a purple support
+  skill. One follows round 6, one round 8; a third after round 10 is
+  unverified.
 - A skill marked `shadow` is a transferred or split hero skill and follows
   hero-skill rules.
 - A hero cannot carry its own signature skill as an extra skill.
