@@ -101,6 +101,9 @@ test.describe('Support Hero & Skills', () => {
 
     await heroButton.click();
     await expect(page.getByRole('heading', { name: '推荐支援武将' })).toBeVisible({ timeout: 5000 });
+    await expect(
+      page.getByRole('dialog').getByText('分数是带上后阵容评分的变化，排序还参考了高手实际选的支援')
+    ).toBeVisible({ timeout: 60000 });
 
     const searchInput = page.getByLabel('搜索武将...');
     await searchInput.click();
@@ -130,6 +133,7 @@ test.describe('Support Hero & Skills', () => {
     const dialog = page.getByRole('dialog');
 
     await expect(dialog.getByText(/本次已选 2\/2 个战法/)).toBeVisible({ timeout: 60000 });
+    await expect(dialog.getByText('分数是单独带上后阵容评分的变化，排序还参考了高手实际选的支援')).toBeVisible();
 
     const preSelectedChips = dialog.locator('.MuiChip-deleteIcon');
     while (await preSelectedChips.count() > 0) {

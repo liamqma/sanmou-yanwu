@@ -11,6 +11,7 @@ export interface LineupModelMeta {
   skill_prior: number[];
   references: number[][];
   tensors: Record<string, number[]>;
+  support?: { kinds: string[]; heads: number; fusion: number; cards: number };
 }
 
 export const MASK = 1;
@@ -337,6 +338,7 @@ for (let p = 3; p < TEAM_CARDS; p++) {
 
 export class LineupScorer {
   readonly meta: LineupModelMeta;
+  readonly tensor: (name: string) => Float32Array;
   readonly heroPrior: Float64Array;
   readonly skillPrior: Float64Array;
   private readonly model: Net;
@@ -377,6 +379,7 @@ export class LineupScorer {
       const [offset, ...shape] = meta.tensors[`${net}.${name}`];
       return floats.subarray(offset, offset + shape.reduce((size, n) => size * n, 1));
     };
+    this.tensor = (name) => tensor(name.slice(0, name.indexOf('.')))(name.slice(name.indexOf('.') + 1));
     const w = (this.w = meta.width);
     this.model = new Net(tensor('model'), meta);
     this.judge = new Net(tensor('judge'), meta);

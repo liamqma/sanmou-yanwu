@@ -91,7 +91,7 @@ const StratagemCard = ({ stage }: { stage: StratagemStage }) => {
     setAdded([]);
     setOpen(kind);
     if (kind === 'support') {
-      supportRequest.start('skill', 1, purpleCandidates, setSupportRec, ([skill]) =>
+      supportRequest.start('purple', 1, purpleCandidates, setSupportRec, ([skill]) =>
         setAdded((current) => (current.length || !skill ? current : [skill]))
       );
     }
@@ -223,7 +223,7 @@ const StratagemCard = ({ stage }: { stage: StratagemStage }) => {
               ) : supportRec.result.single.length > 0 ? (
                 <>
                   <Typography component="div" variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
-                    分数是带上后阵容评分的变化
+                    分数是带上后阵容评分的变化，排序还参考了高手实际选的支援
                   </Typography>
                   <Box component="ul" aria-label="候选战法" sx={{ m: 0, p: 0 }}>
                     {supportRec.result.single

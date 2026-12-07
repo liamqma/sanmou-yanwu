@@ -1,4 +1,4 @@
-import type { CardKind, LineupView, RankedCards } from './lineupSearch';
+import type { CardKind, LineupView, RankedCards, SupportPick } from './lineupSearch';
 
 export interface UnknownCards {
   heroes: string[];
@@ -40,7 +40,7 @@ export interface LineupTasks {
   evaluate: { input: LayoutCards; output: LayoutEvaluation };
   pick: { input: Pool & { options: string[][]; kind: CardKind }; output: PickResult };
   support: {
-    input: Pool & { kind: CardKind; count: number; candidates: string[] };
+    input: Pool & { pick: SupportPick; count: number; candidates: string[] };
     output: SupportRanking;
   };
 }

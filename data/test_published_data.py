@@ -57,6 +57,16 @@ def test_lineup_model_tensors_fill_the_weights_file_exactly():
     assert end * 4 == WEIGHTS.stat().st_size
 
 
+def test_lineup_model_carries_a_support_head_over_its_whole_vocabulary():
+    model = _load(MODEL)
+    head, tensors = model["support"], model["tensors"]
+    cards = len(model["heroes"]) + len(model["skills"]) - 4
+    assert head["kinds"] == ["hero", "orange", "purple"]
+    assert head["cards"] == cards
+    assert tensors["support.bias"][1:] == [3, cards]
+    assert tensors["support.query.weight"][1:] == [3, model["width"]]
+
+
 def test_telemetry_builder_takes_the_lineup_model_version_as_the_lineup_format():
     version = _load(MODEL)["version"]
     assert _MODEL_VERSION_RE.fullmatch(version)

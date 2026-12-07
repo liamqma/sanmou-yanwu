@@ -22,6 +22,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from data.lineup_teacher import Labels, Teacher
+from data import support_head as S
 
 STRENGTH_WEIGHT = 3.0
 PRIOR_WEIGHT = 0.5
@@ -207,7 +208,7 @@ def split_games(games, seed, fraction=0.2, mode=None):
     if not train or not val:
         raise ValueError("Unable to make a non-empty validation split")
     return train, val, {"split": mode, "train_games": len(train), "validation_games": len(val),
-                        "validation_players": len(players), "cutoff": cutoff}
+                        "validation_players": len(players), "cutoff": cutoff, "players": players}
 
 
 def battle_time(raw):
@@ -609,6 +610,7 @@ def train(teams_count, battles, args, seed, log=print, rosters=()):
 
 class NeuralScorer:
     guide = None
+    support = None
 
     def __init__(self, model, vocab, teams_count, judge=None, references=(), strength_weight=0.0,
                  prior_weight=1.0):
@@ -989,9 +991,17 @@ def known_cards(scorer, kind):
     return sorted(set.intersection(*names))
 
 
+def support_scores(scorer, pick, heroes, skills, candidates):
+    parts = [part for part, _ in scorer.parts] if hasattr(scorer, "parts") else [scorer]
+    found = [part.support.scores(pick, heroes, skills, candidates) for part in parts if part.support]
+    known = set.intersection(*map(set, found)) if found else set()
+    return {c: float(np.mean([f[c] for f in found])) for c in candidates if c in known}
+
+
 def support(heroes, skills, kind, count, scorer, rng, restarts=6, cache=None, shortlist=10, deep=5,
-            candidates=None):
+            candidates=None, pick=None):
     cache = {} if cache is None else cache
+    pick = pick or ("hero" if kind == "hero" else "orange")
     own = set(heroes if kind == "hero" else skills)
     base, _, (base_h, base_s) = search(heroes, skills, scorer, rng, restarts, cache)
 
@@ -1009,6 +1019,15 @@ def support(heroes, skills, kind, count, scorer, rng, restarts=6, cache=None, sh
 
     single = rank([[card] for card in (known_cards(scorer, kind) if candidates is None
                                        else sorted(candidates)) if card not in own])
+    head = support_scores(scorer, pick, heroes, skills, [row[2][0] for row in single])
+    if head:
+        rows = refine(single) if count == 1 else [(tuple(option), value, lineup)
+                                                  for value, lineup, option in single]
+        index = {row[0][0]: row for row in rows}
+        fused = [index[card] for card in S.fuse([row[0][0] for row in rows], head)]
+        if count == 1:
+            return base, fused, []
+        return base, fused, refine(rank([[row[0][0] for row in fused[:2]]]))
     if count == 1:
         return base, refine(single), []
     pairs = rank([list(pair) for pair in combinations([row[2][0] for row in single[:shortlist]], 2)])
@@ -1148,13 +1167,35 @@ def describe(lineup):
     return [" / ".join(f"{h}({'+'.join(pair)})" for h, pair in team) for team in lineup]
 
 
-def save_model(path, model, judge, vocab, counts, args):
+def save_model(path, model, judge, vocab, counts, args, lineups=None, seed=None, log=print):
     path.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"model": model.state_dict(), "judge": judge.state_dict(),
-                "heroes": vocab.heroes, "skills": vocab.skills,
-                "teams": [[list(map(list, t)), n] for t, n in counts.items()],
-                "settings": {"width": args.width, "layers": args.layers,
-                             "dropout": args.dropout}}, path)
+    saved = {"model": model.state_dict(), "judge": judge.state_dict(),
+             "heroes": vocab.heroes, "skills": vocab.skills,
+             "teams": [[list(map(list, t)), n] for t, n in counts.items()],
+             "settings": {"width": args.width, "layers": args.layers,
+                          "dropout": args.dropout}}
+    if lineups:
+        saved["support"] = fit_head(saved, lineups, seed, args, log)
+    torch.save(saved, path)
+
+
+def fit_head(saved, lineups, seed, args, log=print):
+    started = datetime.now()
+    head = S.fit_support_head(saved, lineups, seed, args.database)
+    log(json.dumps({"support_head": {k: head["settings"][k] for k in ("lineups", "examples", "seed")},
+                    "seconds": round((datetime.now() - started).total_seconds(), 1)}))
+    return head
+
+
+def attach_heads(args, log=print):
+    lineups = S.load_support_lineups(args.battles, args.database)
+    for seed in args.seeds:
+        path = args.models / f"model-seed{seed}-fraction1.0.pt"
+        started = datetime.now()
+        settings = S.attach_support_head(path, lineups, seed, args.database)
+        log(json.dumps({"support_head": {k: settings[k] for k in ("lineups", "examples", "seed")},
+                        "seconds": round((datetime.now() - started).total_seconds(), 1)}))
+        log(f"Saved support head in {path}")
 
 
 def train_final(args, battles, games, log=print):
@@ -1165,7 +1206,8 @@ def train_final(args, battles, games, log=print):
         rosters = [r for r in rosters if all(t in counts for t in r)]
     for seed in args.seeds:
         model, judge, vocab, _ = train(counts, battles, args, seed, log, rosters)
-        save_model(args.models / f"model-seed{seed}-fraction1.0.pt", model, judge, vocab, counts, args)
+        save_model(args.models / f"model-seed{seed}-fraction1.0.pt", model, judge, vocab, counts, args,
+                   S.load_support_lineups(args.battles, args.database), seed, log)
         log(f"Saved {args.models}/model-seed{seed}-fraction1.0.pt")
 
 
@@ -1212,8 +1254,15 @@ def experiment(args, seed, battles, games, fraction=1.0, log=print):
         model, judge, vocab, info = train(counts, fit_battles, args, seed, log, rosters)
     references = [t for t, _ in counts.most_common(args.references)]
     if args.save_models and not args.load_models:
+        lineups = S.load_support_lineups(args.battles, args.database)
+        if cutoff:
+            lineups = [r for r in lineups if r["game"] < cutoff]
+        elif "players" in split:
+            lineups = [r for r in lineups if r["player"] not in split["players"]]
+        else:
+            lineups = [r for r in lineups if not any(t in held for t in r["lineup"])]
         save_model(args.output.parent / f"model-seed{seed}-fraction{fraction}.pt",
-                   model, judge, vocab, counts, args)
+                   model, judge, vocab, counts, args, lineups, seed, log)
     neural = NeuralScorer(model, vocab, counts, judge, prior_weight=args.prior_weight)
     result = {"seed": seed, "fraction": fraction, **info,
               "fit_battles": len(fit_battles), "val_rosters": len(val_rosters),
@@ -1297,8 +1346,10 @@ class Ensemble:
                 net.load_state_dict(saved[key])
                 nets.append(net.eval())
             top = [t for t, _ in counts.most_common(references)]
-            self.parts.append((NeuralScorer(nets[0], vocab, counts, nets[1], top, strength_weight,
-                                            prior_weight), top))
+            scorer = NeuralScorer(nets[0], vocab, counts, nets[1], top, strength_weight, prior_weight)
+            if "support" in saved:
+                scorer.support = S.SupportRanker(saved)
+            self.parts.append((scorer, top))
 
     def __call__(self, teams):
         return np.mean([scorer(teams) for scorer, _ in self.parts], 0)
@@ -1349,11 +1400,20 @@ def recommend_support(args):
     base_heroes = [h for h in heroes if h != hero]
     base_skills = [s for s in skills if s not in chosen]
     rng, out = np.random.default_rng(args.seeds[0]), {"models": len(scorer.parts)}
+    colour, regular = S.database_cards(args.database)
+    orange = [s for s in chosen if colour.get(s) != "purple"]
     for kind in [args.support_kind] if args.support_kind else ["hero", "skill"]:
-        pool = base_heroes + ([hero] if hero and kind == "skill" else [])
-        base, single, pairs = support(pool, base_skills, kind, 1 if kind == "hero" else 2, scorer, rng,
-                                      args.restarts)
-        final, picked = pairs or single, [hero] if kind == "hero" else chosen
+        pool = base_heroes + ([hero] if hero and kind != "hero" else [])
+        if kind == "purple":
+            purple = [s for s in known_cards(scorer, "skill") if s in regular and colour.get(s) == "purple"]
+            base, single, pairs = support(pool, base_skills + orange, "skill", 1, scorer, rng, args.restarts,
+                                          candidates=purple, pick="purple")
+            picked = [s for s in chosen if colour.get(s) == "purple"]
+        else:
+            base, single, pairs = support(pool, base_skills, kind, 1 if kind == "hero" else 2, scorer, rng,
+                                          args.restarts)
+            picked = [hero] if kind == "hero" else chosen
+        final = pairs or single
         out[kind] = {
             "recommended": list(final[0][0]),
             "ranking": [{"cards": list(cards), "gain": round(value - base, 2)}
@@ -1400,7 +1460,8 @@ def main():
                         help="三选一：卡池 JSON 再加 offered_sets（三组武将或三组战法）")
     parser.add_argument("--support", type=Path,
                         help="支援推荐：卡池 JSON；从全部武将里选 1 名、全部战法里选 2 个")
-    parser.add_argument("--support-kind", choices=["hero", "skill"], help="只选武将或只选战法；默认都选")
+    parser.add_argument("--support-kind", choices=["hero", "skill", "purple"],
+                        help="只选武将、两个支援战法或锦囊的紫色战法；默认选武将和两个战法")
     parser.add_argument("--models", type=Path, default=Path(".cache/lineup-net/final"))
     parser.add_argument("--final", action="store_true",
                         help="用全部战报训练并把模型存到 --models，不做验证")
@@ -1451,6 +1512,8 @@ def main():
     parser.add_argument("--load-models", type=Path,
                         help="只评估：从该目录读 model-seed*-fraction*.pt，不训练")
     parser.add_argument("--save-models", action="store_true")
+    parser.add_argument("--support-only", action="store_true",
+                        help="与 --final 同用：只给 --models 里已存的模型拟合支援头，不重训主模型")
     parser.add_argument("--pick-rosters", type=int, default=0,
                         help="用前 N 名留出玩家的阵容出三选一题并评估")
     parser.add_argument("--fast", action="store_true",
@@ -1468,6 +1531,8 @@ def main():
         return recommend_support(args)
     if args.pool:
         return recommend(args)
+    if args.final and args.support_only:
+        return attach_heads(args, log=lambda m: print(m, flush=True))
     battles = load_battles([args.battles, args.uploads], load_external(args))
     games, corpus = load_games(args.battles)
     if args.final:

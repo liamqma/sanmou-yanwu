@@ -155,7 +155,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
     if (openSupportSkillSlots === 0 || unchosenSupportSkills.length === 0) return;
     setSelectedRecSkills([]);
     setSkillRecDialog(true);
-    supportRequest.start('skill', openSupportSkillSlots, unchosenSupportSkills, setSkillRec, (skills) =>
+    supportRequest.start('orange', openSupportSkillSlots, unchosenSupportSkills, setSkillRec, (skills) =>
       setSelectedRecSkills((current) => (current.length ? current : skills))
     );
   };
@@ -368,7 +368,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 推荐武将：<strong>{heroRec.result.recommended[0]}</strong>
               </Alert>
               <Typography component="div" variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
-                分数是带上后阵容评分的变化
+                分数是带上后阵容评分的变化，排序还参考了高手实际选的支援
               </Typography>
               <Box component="ul" aria-label="候选武将" sx={{ m: 0, p: 0 }}>
                 {heroRec.result.single
@@ -446,7 +446,7 @@ const CurrentTeam = ({ heroes, skills, availableHeroes, heroMetadata = null, ski
                 ))}
               </Alert>
               <Typography component="div" variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
-                分数是单独带上后阵容评分的变化
+                分数是单独带上后阵容评分的变化，排序还参考了高手实际选的支援
               </Typography>
               <Box component="ul" aria-label="候选战法" sx={{ m: 0, p: 0 }}>
                 {skillRec.result.single
