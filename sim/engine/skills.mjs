@@ -385,8 +385,9 @@ Object.assign(HAND, {
     onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) bt.heal(h, minBy(al, (x) => x.troops), 0.6 * (1 + 0.2 * (sk.counters[`g@${bt.round}`] ?? 0)), 'zlts', sk); },
   },
   调和阴阳: {
-    onSetup(bt, h, sk) { sk.counters.mate = bt.sample(others(bt, h), 1)[0]?.key; },
-    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, 'n', 3, 0.35)) return; const c = `s:${att.key}:${info.type}`; if (stack(sk, c, 10)) bt.addBuff(att, { name: sk.name, rounds: 2, undo: bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03) }); const fem = bt.allies(h).filter((x) => isFemale(x.name)).length; bt.heal(h, vic, 0.25 + 0.1 * fem, 'zl', sk); },
+    onSetup(bt, h, sk) { sk.counters.mate = bt.sample(others(bt, h), 1)[0]?.key; sk.undos = []; },
+    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return; if (stack(sk, `s:${att.key}:${info.type}`, 10)) sk.undos.push(bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03)); const fem = bt.allies(h).filter((x) => isFemale(x.name)).length; bt.heal(h, vic, 0.25 + 0.1 * fem, 'zl', sk); },
+    onDeath(bt, h, sk) { for (const undo of sk.undos.splice(0)) undo(); },
   },
   潜龙在渊: { onSetup(bt, h) { h.states.set('缴械', 3); }, onRoundEnd(bt, h, sk) { const c = { 4: 3.4, 6: 3.8, 8: 4.2 }[bt.round]; if (c) for (const v of bt.enemies(h)) hiHit(bt, h, v, c, sk, '指挥'); } },
   以静制动: {
