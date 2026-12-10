@@ -48,17 +48,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.935,
+   "ratio": 0.9348,
    "useText": false,
-   "coef": 0.935,
-   "n": 293,
-   "nEvents": 360,
-   "disp": 0.0389,
+   "coef": 0.9348,
+   "n": 306,
+   "nEvents": 373,
+   "disp": 0.0383,
    "descCoef": 0.6,
    "skillId": 201501,
    "altType": {
-    "coef": 1.7736,
-    "disp": 0.0971
+    "coef": 1.7535,
+    "disp": 0.0993
    }
   },
   "800118|2012011": {
@@ -93,14 +93,14 @@
    "ratio": 1.0243,
    "useText": true,
    "coef": 0.6146,
-   "n": 3791,
-   "nEvents": 4036,
+   "n": 3803,
+   "nEvents": 4048,
    "disp": 0.0205,
    "descCoef": 0.6,
    "skillId": 201701,
    "altType": {
-    "coef": 1.1726,
-    "disp": 0.2698
+    "coef": 1.1722,
+    "disp": 0.2689
    }
   },
   "20780|": {
@@ -135,14 +135,14 @@
    "ratio": 1.022,
    "useText": true,
    "coef": 1.022,
-   "n": 1018,
-   "nEvents": 1133,
-   "disp": 0.0213,
+   "n": 1021,
+   "nEvents": 1136,
+   "disp": 0.0214,
    "descCoef": 0.6,
    "skillId": 201701,
    "altType": {
-    "coef": 1.6866,
-    "disp": 0.2586
+    "coef": 1.6896,
+    "disp": 0.2556
    }
   },
   "401001|4010010": {
@@ -174,17 +174,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.3101,
-   "ratio": 1.0117,
+   "ratio": 1.0115,
    "useText": true,
-   "coef": 1.3254,
-   "n": 391,
-   "nEvents": 426,
+   "coef": 1.3251,
+   "n": 401,
+   "nEvents": 436,
    "disp": 0.0157,
    "descCoef": 1.1,
    "skillId": 20040,
    "altType": {
-    "coef": 2.4016,
-    "disp": 0.2131
+    "coef": 2.3835,
+    "disp": 0.2247
    }
   },
   "20660|": {
@@ -237,20 +237,20 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0338,
+   "ratio": 1.0337,
    "useText": false,
-   "coef": 0.985,
-   "n": 419,
-   "nEvents": 556,
-   "disp": 0.0192,
+   "coef": 0.9849,
+   "n": 427,
+   "nEvents": 564,
+   "disp": 0.0197,
    "descCoef": 0.8,
    "skillId": 200301,
    "altType": {
-    "coef": 2.4365,
-    "disp": 0.1628
+    "coef": 2.4256,
+    "disp": 0.1586
    },
    "red": {
-    "1": 1.0221,
+    "1": 1.0222,
     "2": 1.0444
    }
   },
@@ -265,17 +265,17 @@
    "ratio": 1.0303,
    "useText": false,
    "coef": 0.9817,
-   "n": 549,
-   "nEvents": 673,
-   "disp": 0.0191,
+   "n": 554,
+   "nEvents": 679,
+   "disp": 0.0187,
    "descCoef": 0.8,
    "skillId": 200301,
    "altType": {
-    "coef": 2.395,
-    "disp": 0.1518
+    "coef": 2.3893,
+    "disp": 0.154
    },
    "red": {
-    "1": 1.0221,
+    "1": 1.0222,
     "2": 1.0444
    }
   },
@@ -287,22 +287,23 @@
    "rule": false,
    "direct": false,
    "expect": 1.6674,
-   "ratio": 1.0109,
+   "ratio": 1.012,
    "useText": true,
-   "coef": 1.6855,
-   "n": 698,
-   "nEvents": 855,
-   "disp": 0.0163,
+   "coef": 1.6874,
+   "n": 760,
+   "nEvents": 924,
+   "disp": 0.0171,
    "descCoef": 1.4,
    "skillId": 20790,
    "altType": {
-    "coef": 3.5067,
-    "disp": 0.2062
+    "coef": 3.5156,
+    "disp": 0.1972
    },
    "red": {
-    "2": 1.0721,
-    "3": 1.0796,
-    "5": 1.1662
+    "2": 1.0709,
+    "3": 1.0784,
+    "4": 1.1153,
+    "5": 1.1649
    }
   },
   "400801|4008014": {
@@ -313,12 +314,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.4292,
-   "ratio": 1.0083,
+   "ratio": 1.0094,
    "useText": true,
-   "coef": 1.4411,
+   "coef": 1.4427,
    "n": 201,
    "nEvents": 286,
-   "disp": 0.0154,
+   "disp": 0.016,
    "descCoef": 1.2,
    "skillId": 400801,
    "altType": {
@@ -377,17 +378,17 @@
    "rule": false,
    "direct": false,
    "expect": 3.573,
-   "ratio": 1.0246,
+   "ratio": 1.0231,
    "useText": true,
-   "coef": 3.6608,
-   "n": 129,
-   "nEvents": 201,
-   "disp": 0.0291,
+   "coef": 3.6554,
+   "n": 146,
+   "nEvents": 223,
+   "disp": 0.0284,
    "descCoef": 3,
    "skillId": 21070,
    "altType": {
-    "coef": 9.3428,
-    "disp": 0.1712
+    "coef": 9.0888,
+    "disp": 0.1827
    }
   },
   "70020|": {
@@ -398,17 +399,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.191,
-   "ratio": 0.998,
+   "ratio": 0.9982,
    "useText": true,
-   "coef": 1.1886,
-   "n": 35,
-   "nEvents": 41,
-   "disp": 0.0104,
+   "coef": 1.1888,
+   "n": 53,
+   "nEvents": 59,
+   "disp": 0.0111,
    "descCoef": 1,
    "skillId": 70020,
    "altType": {
-    "coef": 1.9685,
-    "disp": 0.2342
+    "coef": 2.3338,
+    "disp": 0.2722
    }
   },
   "70020|700200": {
@@ -422,14 +423,14 @@
    "ratio": 1.0063,
    "useText": true,
    "coef": 0.7191,
-   "n": 16,
-   "nEvents": 21,
-   "disp": 0.0109,
+   "n": 19,
+   "nEvents": 24,
+   "disp": 0.0123,
    "descCoef": 0.6,
    "skillId": 70020,
    "altType": {
-    "coef": 1.2673,
-    "disp": 0.1532
+    "coef": 1.3536,
+    "disp": 0.2662
    }
   },
   "402101|4021011": {
@@ -527,14 +528,14 @@
    "ratio": 1.003,
    "useText": true,
    "coef": 1.003,
-   "n": 113,
-   "nEvents": 250,
-   "disp": 0.0106,
+   "n": 118,
+   "nEvents": 259,
+   "disp": 0.0101,
    "descCoef": null,
    "skillId": 20650,
    "altType": {
     "coef": 1.0031,
-    "disp": 0.0154
+    "disp": 0.0157
    }
   },
   "402701|4027015": {
@@ -545,23 +546,23 @@
    "rule": true,
    "direct": false,
    "expect": 1.6,
-   "ratio": 0.8087,
+   "ratio": 0.8079,
    "useText": false,
-   "coef": 1.2939,
-   "n": 821,
-   "nEvents": 997,
-   "disp": 0.0344,
+   "coef": 1.2926,
+   "n": 842,
+   "nEvents": 1020,
+   "disp": 0.0337,
    "descCoef": 1.6,
    "skillId": 402701,
    "altType": {
-    "coef": 1.2241,
-    "disp": 0.209
+    "coef": 1.2294,
+    "disp": 0.2033
    },
    "red": {
-    "1": 1.0275,
-    "2": 1.0749,
-    "3": 1.131,
-    "4": 1.0989
+    "1": 1.0285,
+    "2": 1.076,
+    "3": 1.1321,
+    "4": 1.1
    }
   },
   "403301|4033010": {
@@ -593,22 +594,22 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0049,
+   "ratio": 1.0048,
    "useText": true,
-   "coef": 1.0049,
-   "n": 1238,
-   "nEvents": 2064,
-   "disp": 0.0282,
+   "coef": 1.0048,
+   "n": 1320,
+   "nEvents": 2206,
+   "disp": 0.0281,
    "descCoef": 0.9,
    "skillId": 400601,
    "altType": {
-    "coef": 2.3568,
-    "disp": 0.1967
+    "coef": 2.2998,
+    "disp": 0.1994
    },
    "red": {
-    "1": 1.0313,
-    "2": 1.0412,
-    "3": 1.0416
+    "1": 1.0318,
+    "2": 1.0413,
+    "3": 1.0417
    }
   },
   "301201|3012011": {
@@ -640,17 +641,17 @@
    "rule": true,
    "direct": true,
    "expect": 0.5955,
-   "ratio": 0.8777,
+   "ratio": 0.8768,
    "useText": false,
-   "coef": 0.5227,
-   "n": 167,
-   "nEvents": 186,
-   "disp": 0.5372,
+   "coef": 0.5221,
+   "n": 175,
+   "nEvents": 194,
+   "disp": 0.5585,
    "descCoef": 0.5,
    "skillId": 20960,
    "altType": {
-    "coef": 0.576,
-    "disp": 0.6881
+    "coef": 0.5675,
+    "disp": 0.7005
    }
   },
   "20910|209102": {
@@ -682,17 +683,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0056,
+   "ratio": 1.0054,
    "useText": true,
-   "coef": 1.0056,
-   "n": 245,
-   "nEvents": 316,
-   "disp": 0.0153,
+   "coef": 1.0054,
+   "n": 250,
+   "nEvents": 321,
+   "disp": 0.0154,
    "descCoef": 2.8,
    "skillId": 505501,
    "altType": {
-    "coef": 2.0783,
-    "disp": 0.1578
+    "coef": 2.1075,
+    "disp": 0.1558
    }
   },
   "20180|201801": {
@@ -748,14 +749,14 @@
    "ratio": 1.0157,
    "useText": true,
    "coef": 1.9355,
-   "n": 265,
-   "nEvents": 300,
+   "n": 273,
+   "nEvents": 308,
    "disp": 0.0147,
    "descCoef": 1.6,
    "skillId": 20520,
    "altType": {
-    "coef": 3.5419,
-    "disp": 0.2055
+    "coef": 3.5262,
+    "disp": 0.2078
    }
   },
   "400101|4001011": {
@@ -768,15 +769,15 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.4949,
-   "n": 260,
-   "nEvents": 262,
-   "disp": 0.4038,
+   "coef": 0.5023,
+   "n": 281,
+   "nEvents": 283,
+   "disp": 0.4055,
    "descCoef": null,
    "skillId": 400101,
    "altType": {
-    "coef": 0.9908,
-    "disp": 0.4121
+    "coef": 0.9905,
+    "disp": 0.4087
    }
   },
   "20530|205301": {
@@ -790,14 +791,14 @@
    "ratio": 1.0232,
    "useText": true,
    "coef": 1.1255,
-   "n": 192,
-   "nEvents": 383,
-   "disp": 0.022,
+   "n": 196,
+   "nEvents": 391,
+   "disp": 0.0233,
    "descCoef": 1.1,
    "skillId": 20530,
    "altType": {
-    "coef": 1.9763,
-    "disp": 0.2352
+    "coef": 1.9734,
+    "disp": 0.2383
    },
    "red": {
     "5": 1.1405
@@ -814,14 +815,14 @@
    "ratio": 1.0006,
    "useText": true,
    "coef": 0.8005,
-   "n": 449,
-   "nEvents": 511,
-   "disp": 0.0156,
+   "n": 497,
+   "nEvents": 568,
+   "disp": 0.0148,
    "descCoef": 0.8,
    "skillId": 102301,
    "altType": {
-    "coef": 0.8509,
-    "disp": 0.1933
+    "coef": 0.8477,
+    "disp": 0.1931
    }
   },
   "20050|": {
@@ -874,17 +875,17 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0077,
+   "ratio": 1.0081,
    "useText": true,
-   "coef": 1.0077,
-   "n": 170,
-   "nEvents": 200,
-   "disp": 0.0158,
+   "coef": 1.0081,
+   "n": 175,
+   "nEvents": 205,
+   "disp": 0.0162,
    "descCoef": 1,
    "skillId": 20350,
    "altType": {
-    "coef": 1.4802,
-    "disp": 0.4131
+    "coef": 1.5081,
+    "disp": 0.4045
    }
   },
   "20920|209203": {
@@ -919,12 +920,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0054,
+   "ratio": 1.005,
    "useText": true,
-   "coef": 1.0054,
-   "n": 275,
-   "nEvents": 646,
-   "disp": 0.0132,
+   "coef": 1.005,
+   "n": 283,
+   "nEvents": 666,
+   "disp": 0.0129,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
@@ -940,12 +941,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0007,
+   "ratio": 1.002,
    "useText": true,
-   "coef": 1.0007,
-   "n": 293,
-   "nEvents": 635,
-   "disp": 0.0138,
+   "coef": 1.002,
+   "n": 304,
+   "nEvents": 658,
+   "disp": 0.0152,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
@@ -961,17 +962,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0025,
+   "ratio": 1.0023,
    "useText": true,
-   "coef": 1.0025,
-   "n": 276,
-   "nEvents": 629,
-   "disp": 0.0127,
+   "coef": 1.0023,
+   "n": 286,
+   "nEvents": 652,
+   "disp": 0.0126,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 0.9971,
-    "disp": 0.019
+    "coef": 0.9977,
+    "disp": 0.0194
    }
   },
   "70010|": {
@@ -1024,21 +1025,21 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.021,
+   "ratio": 1.0211,
    "useText": true,
-   "coef": 1.021,
-   "n": 1217,
-   "nEvents": 1923,
-   "disp": 0.0245,
+   "coef": 1.0211,
+   "n": 1250,
+   "nEvents": 1960,
+   "disp": 0.024,
    "descCoef": 0.5,
    "skillId": 100901,
    "altType": {
-    "coef": 3.2769,
-    "disp": 0.2004
+    "coef": 3.2568,
+    "disp": 0.2006
    },
    "red": {
-    "1": 1.0135,
-    "2": 1.0631
+    "1": 1.0134,
+    "2": 1.063
    }
   },
   "20970|209700": {
@@ -1099,14 +1100,14 @@
    "ratio": 1.0129,
    "useText": true,
    "coef": 1.6889,
-   "n": 882,
-   "nEvents": 1039,
-   "disp": 0.0178,
+   "n": 960,
+   "nEvents": 1133,
+   "disp": 0.018,
    "descCoef": 1.4,
    "skillId": 402401,
    "altType": {
-    "coef": 3.3495,
-    "disp": 0.176
+    "coef": 3.3679,
+    "disp": 0.1748
    },
    "red": {
     "4": 1.1249
@@ -1141,21 +1142,21 @@
    "rule": false,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.0093,
+   "ratio": 1.0097,
    "useText": true,
-   "coef": 0.8074,
-   "n": 341,
-   "nEvents": 462,
+   "coef": 0.8077,
+   "n": 347,
+   "nEvents": 475,
    "disp": 0.0258,
    "descCoef": 0.8,
    "skillId": 20130,
    "altType": {
     "coef": 0.869,
-    "disp": 0.5328
+    "disp": 0.5265
    },
    "red": {
-    "3": 1.1088,
-    "4": 1.1132
+    "3": 1.1092,
+    "4": 1.1128
    }
   },
   "20130|201301": {
@@ -1166,21 +1167,21 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0128,
+   "ratio": 1.0125,
    "useText": true,
-   "coef": 0.965,
-   "n": 413,
-   "nEvents": 448,
-   "disp": 0.0208,
+   "coef": 0.9647,
+   "n": 428,
+   "nEvents": 463,
+   "disp": 0.021,
    "descCoef": 0.8,
    "skillId": 20130,
    "altType": {
-    "coef": 1.5024,
-    "disp": 0.2997
+    "coef": 1.5077,
+    "disp": 0.2942
    },
    "red": {
-    "3": 1.1088,
-    "4": 1.1132
+    "3": 1.1092,
+    "4": 1.1128
    }
   },
   "202201|2022032": {
@@ -1194,17 +1195,17 @@
    "ratio": null,
    "useText": false,
    "coef": 1.9894,
-   "n": 134,
-   "nEvents": 219,
-   "disp": 0.0514,
+   "n": 138,
+   "nEvents": 226,
+   "disp": 0.0552,
    "descCoef": null,
    "skillId": 202201,
    "altType": {
-    "coef": 2.7221,
-    "disp": 0.306
+    "coef": 2.5858,
+    "disp": 0.3449
    },
    "red": {
-    "1": 1.0291
+    "1": 1.0405
    }
   },
   "20850|208501": {
@@ -1218,19 +1219,20 @@
    "ratio": 0.8595,
    "useText": false,
    "coef": 4.2993,
-   "n": 198,
-   "nEvents": 389,
-   "disp": 0.0631,
+   "n": 210,
+   "nEvents": 404,
+   "disp": 0.0645,
    "descCoef": 4.2,
    "skillId": 20850,
    "altType": {
-    "coef": 13.2825,
-    "disp": 0.192
+    "coef": 13.1048,
+    "disp": 0.1959
    },
    "red": {
+    "2": 1.1279,
     "3": 1.103,
     "4": 1.1126,
-    "5": 1.1283
+    "5": 1.1159
    }
   },
   "400701|4007011": {
@@ -1244,14 +1246,14 @@
    "ratio": 1.0067,
    "useText": true,
    "coef": 1.0067,
-   "n": 582,
-   "nEvents": 685,
-   "disp": 0.0168,
+   "n": 591,
+   "nEvents": 694,
+   "disp": 0.0169,
    "descCoef": 1.8,
    "skillId": 400701,
    "altType": {
-    "coef": 1.5511,
-    "disp": 0.1732
+    "coef": 1.5547,
+    "disp": 0.1734
    }
   },
   "21040|210400": {
@@ -1266,7 +1268,7 @@
    "useText": false,
    "coef": null,
    "n": 0,
-   "nEvents": 146,
+   "nEvents": 150,
    "disp": null,
    "descCoef": null,
    "skillId": 21040,
@@ -1308,15 +1310,15 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.5036,
-   "n": 846,
-   "nEvents": 949,
-   "disp": 0.7178,
+   "coef": 0.514,
+   "n": 863,
+   "nEvents": 966,
+   "disp": 0.7225,
    "descCoef": null,
    "skillId": 21040,
    "altType": {
-    "coef": 0.6424,
-    "disp": 0.7559
+    "coef": 0.6464,
+    "disp": 0.7554
    }
   },
   "202101|2021012": {
@@ -1403,14 +1405,14 @@
    "ratio": 0.981,
    "useText": true,
    "coef": 0.981,
-   "n": 261,
-   "nEvents": 298,
-   "disp": 0.0159,
+   "n": 264,
+   "nEvents": 301,
+   "disp": 0.0161,
    "descCoef": 2.6,
    "skillId": 403001,
    "altType": {
     "coef": 0.8501,
-    "disp": 0.156
+    "disp": 0.1548
    },
    "red": {
     "1": 1.0185
@@ -1450,17 +1452,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.191,
-   "ratio": 1.0154,
+   "ratio": 1.0157,
    "useText": true,
-   "coef": 1.2094,
-   "n": 83,
-   "nEvents": 88,
-   "disp": 0.0134,
+   "coef": 1.2097,
+   "n": 99,
+   "nEvents": 104,
+   "disp": 0.0147,
    "descCoef": 1,
    "skillId": 20320,
    "altType": {
-    "coef": 2.2263,
-    "disp": 0.1162
+    "coef": 2.283,
+    "disp": 0.1279
    }
   },
   "300801|3008010": {
@@ -1544,17 +1546,17 @@
    "rule": false,
    "direct": false,
    "expect": 3.3348,
-   "ratio": 1.0192,
+   "ratio": 1.0215,
    "useText": true,
-   "coef": 3.3989,
-   "n": 32,
-   "nEvents": 36,
-   "disp": 0.0163,
+   "coef": 3.4065,
+   "n": 36,
+   "nEvents": 40,
+   "disp": 0.0165,
    "descCoef": 2.8,
    "skillId": 20320,
    "altType": {
-    "coef": 6.2144,
-    "disp": 0.0786
+    "coef": 6.3318,
+    "disp": 0.0962
    }
   },
   "20260|202600": {
@@ -1565,20 +1567,20 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0112,
+   "ratio": 1.0099,
    "useText": true,
-   "coef": 0.9635,
-   "n": 361,
-   "nEvents": 397,
-   "disp": 0.0195,
+   "coef": 0.9622,
+   "n": 411,
+   "nEvents": 447,
+   "disp": 0.0187,
    "descCoef": 0.8,
    "skillId": 20260,
    "altType": {
-    "coef": 1.8658,
-    "disp": 0.2285
+    "coef": 1.9092,
+    "disp": 0.2245
    },
    "red": {
-    "4": 1.1005
+    "4": 1.1077
    }
   },
   "20260|202601": {
@@ -1589,41 +1591,41 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0316,
-   "useText": false,
-   "coef": 0.9829,
-   "n": 384,
-   "nEvents": 423,
-   "disp": 0.0416,
+   "ratio": 1.0248,
+   "useText": true,
+   "coef": 0.9764,
+   "n": 438,
+   "nEvents": 477,
+   "disp": 0.037,
    "descCoef": 0.8,
    "skillId": 20260,
    "altType": {
-    "coef": 2.0568,
-    "disp": 0.2093
+    "coef": 2.1088,
+    "disp": 0.2325
    },
    "red": {
-    "4": 1.1005
+    "4": 1.1077
    }
   },
   "102501|1025014": {
    "name": "怀锋献策",
    "skillType": "指挥",
-   "type": "mag",
+   "type": "phys",
    "typeSrc": "dispersion",
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9636,
+   "ratio": 0.9356,
    "useText": false,
-   "coef": 0.9636,
-   "n": 238,
-   "nEvents": 540,
-   "disp": 0.0491,
+   "coef": 0.9356,
+   "n": 269,
+   "nEvents": 605,
+   "disp": 0.046,
    "descCoef": 0.5,
    "skillId": 102501,
    "altType": {
-    "coef": 0.9327,
-    "disp": 0.052
+    "coef": 0.9669,
+    "disp": 0.0567
    }
   },
   "20390|203900": {
@@ -1655,17 +1657,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 0.9929,
+   "ratio": 0.9934,
    "useText": true,
-   "coef": 1.39,
-   "n": 126,
-   "nEvents": 248,
-   "disp": 0.0172,
+   "coef": 1.3908,
+   "n": 133,
+   "nEvents": 261,
+   "disp": 0.0204,
    "descCoef": 1.4,
    "skillId": 20230,
    "altType": {
     "coef": 3.2985,
-    "disp": 0.317
+    "disp": 0.3041
    }
   },
   "20900|209001": {
@@ -1676,20 +1678,20 @@
    "rule": false,
    "direct": false,
    "expect": 0.7146,
-   "ratio": 1.0216,
+   "ratio": 1.016,
    "useText": true,
-   "coef": 0.73,
-   "n": 93,
-   "nEvents": 105,
-   "disp": 0.0208,
+   "coef": 0.726,
+   "n": 160,
+   "nEvents": 175,
+   "disp": 0.018,
    "descCoef": 0.6,
    "skillId": 20900,
    "altType": {
-    "coef": 1.719,
-    "disp": 0.1147
+    "coef": 1.6849,
+    "disp": 0.1292
    },
    "red": {
-    "5": 1.122
+    "5": 1.1282
    }
   },
   "402301|4023014": {
@@ -1724,20 +1726,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.012,
+   "ratio": 1.0116,
    "useText": true,
-   "coef": 1.012,
-   "n": 416,
-   "nEvents": 729,
-   "disp": 0.0322,
+   "coef": 1.0116,
+   "n": 455,
+   "nEvents": 812,
+   "disp": 0.0323,
    "descCoef": 0.9,
    "skillId": 400501,
    "altType": {
-    "coef": 1.8975,
-    "disp": 0.2179
+    "coef": 1.864,
+    "disp": 0.2282
    },
    "red": {
-    "2": 1.0438
+    "2": 1.0442
    }
   },
   "20170|201700": {
@@ -1769,20 +1771,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0166,
+   "ratio": 1.0174,
    "useText": true,
-   "coef": 1.0166,
-   "n": 653,
-   "nEvents": 766,
-   "disp": 0.0281,
+   "coef": 1.0174,
+   "n": 665,
+   "nEvents": 778,
+   "disp": 0.0279,
    "descCoef": 0.9,
    "skillId": 20810,
    "altType": {
-    "coef": 2.2891,
-    "disp": 0.223
+    "coef": 2.2966,
+    "disp": 0.2193
    },
    "red": {
-    "5": 1.1004
+    "5": 1.0995
    }
   },
   "403201|4032013": {
@@ -1793,20 +1795,20 @@
    "rule": false,
    "direct": false,
    "expect": 1.5,
-   "ratio": 1.0085,
+   "ratio": 1.0091,
    "useText": true,
-   "coef": 1.5128,
-   "n": 525,
-   "nEvents": 628,
-   "disp": 0.0188,
+   "coef": 1.5137,
+   "n": 572,
+   "nEvents": 678,
+   "disp": 0.0186,
    "descCoef": 1.5,
    "skillId": 403201,
    "altType": {
     "coef": 2.6077,
-    "disp": 0.1421
+    "disp": 0.1434
    },
    "red": {
-    "1": 1.0394
+    "1": 1.0388
    }
   },
   "403201|4032013|逃兵": {
@@ -1830,7 +1832,7 @@
     "disp": 0.3928
    },
    "red": {
-    "1": 1.0394
+    "1": 1.0388
    }
   },
   "300701|3007010": {
@@ -1841,17 +1843,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.7146,
-   "ratio": 1.0233,
-   "useText": true,
-   "coef": 0.7313,
-   "n": 55,
-   "nEvents": 56,
-   "disp": 0.0258,
+   "ratio": 1.0331,
+   "useText": false,
+   "coef": 0.7383,
+   "n": 73,
+   "nEvents": 74,
+   "disp": 0.0262,
    "descCoef": 0.6,
    "skillId": 300701,
    "altType": {
-    "coef": 1.3638,
-    "disp": 0.1144
+    "coef": 1.3755,
+    "disp": 0.0865
    }
   },
   "300701|3007011": {
@@ -1862,17 +1864,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.7146,
-   "ratio": 1.0941,
+   "ratio": 1.0827,
    "useText": false,
-   "coef": 0.7819,
-   "n": 166,
-   "nEvents": 189,
-   "disp": 0.0436,
+   "coef": 0.7737,
+   "n": 200,
+   "nEvents": 223,
+   "disp": 0.0447,
    "descCoef": 0.6,
    "skillId": 300701,
    "altType": {
-    "coef": 1.3352,
-    "disp": 0.1216
+    "coef": 1.3534,
+    "disp": 0.1043
    }
   },
   "20440|204401": {
@@ -1883,17 +1885,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.994,
+   "ratio": 0.978,
    "useText": true,
-   "coef": 0.994,
-   "n": 33,
-   "nEvents": 47,
-   "disp": 0.0551,
+   "coef": 0.978,
+   "n": 39,
+   "nEvents": 53,
+   "disp": 0.0387,
    "descCoef": 1.8,
    "skillId": 20440,
    "altType": {
-    "coef": 1.2297,
-    "disp": 0.1725
+    "coef": 1.1852,
+    "disp": 0.1464
    }
   },
   "20330|": {
@@ -1904,20 +1906,20 @@
    "rule": false,
    "direct": false,
    "expect": 1.3,
-   "ratio": 1.0035,
+   "ratio": 1.004,
    "useText": true,
-   "coef": 1.3046,
-   "n": 480,
-   "nEvents": 561,
-   "disp": 0.0176,
+   "coef": 1.3052,
+   "n": 491,
+   "nEvents": 572,
+   "disp": 0.0182,
    "descCoef": 1.3,
    "skillId": 20330,
    "altType": {
-    "coef": 1.6712,
-    "disp": 0.4027
+    "coef": 1.7045,
+    "disp": 0.3957
    },
    "red": {
-    "3": 1.0845
+    "3": 1.0839
    }
   },
   "102001|1020010": {
@@ -1979,14 +1981,14 @@
    "ratio": 1.0032,
    "useText": true,
    "coef": 2.2071,
-   "n": 131,
-   "nEvents": 167,
+   "n": 132,
+   "nEvents": 168,
    "disp": 0.0164,
    "descCoef": 2.2,
    "skillId": 201301,
    "altType": {
-    "coef": 3.6746,
-    "disp": 0.1631
+    "coef": 3.6708,
+    "disp": 0.1641
    }
   },
   "70200|702000": {
@@ -2042,14 +2044,14 @@
    "ratio": 1.0057,
    "useText": true,
    "coef": 2.2126,
-   "n": 99,
-   "nEvents": 117,
+   "n": 100,
+   "nEvents": 118,
    "disp": 0.0125,
    "descCoef": 2.2,
    "skillId": 201301,
    "altType": {
-    "coef": 3.7656,
-    "disp": 0.1382
+    "coef": 3.7507,
+    "disp": 0.1376
    }
   },
   "20870|": {
@@ -2081,17 +2083,17 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 1.7371,
+   "ratio": 2.0766,
    "useText": false,
-   "coef": 1.7371,
-   "n": 42,
-   "nEvents": 52,
-   "disp": 0.3115,
+   "coef": 2.0766,
+   "n": 54,
+   "nEvents": 64,
+   "disp": 0.1678,
    "descCoef": 1,
    "skillId": 403101,
    "altType": {
-    "coef": 1.7119,
-    "disp": 0.3636
+    "coef": 1.8831,
+    "disp": 0.3212
    }
   },
   "301501|3015012": {
@@ -2168,17 +2170,17 @@
    "rule": false,
    "direct": false,
    "expect": 3.573,
-   "ratio": 0.9996,
+   "ratio": 0.9997,
    "useText": true,
-   "coef": 3.5714,
-   "n": 72,
-   "nEvents": 81,
-   "disp": 0.0118,
+   "coef": 3.5718,
+   "n": 73,
+   "nEvents": 82,
+   "disp": 0.0117,
    "descCoef": 3,
    "skillId": 20240,
    "altType": {
-    "coef": 7.0406,
-    "disp": 0.2653
+    "coef": 7.0471,
+    "disp": 0.2644
    }
   },
   "201201|2012011": {
@@ -2213,17 +2215,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.5,
-   "ratio": 1.0095,
+   "ratio": 1.0092,
    "useText": true,
-   "coef": 1.5143,
-   "n": 312,
-   "nEvents": 359,
-   "disp": 0.0182,
+   "coef": 1.5139,
+   "n": 352,
+   "nEvents": 408,
+   "disp": 0.019,
    "descCoef": 1.5,
    "skillId": 20740,
    "altType": {
-    "coef": 2.0842,
-    "disp": 0.3809
+    "coef": 2.1825,
+    "disp": 0.3365
    }
   },
   "20240|202400": {
@@ -2297,17 +2299,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.5955,
-   "ratio": 1.6973,
+   "ratio": 1.7085,
    "useText": false,
-   "coef": 1.0107,
-   "n": 238,
-   "nEvents": 269,
-   "disp": 0.1707,
+   "coef": 1.0174,
+   "n": 245,
+   "nEvents": 276,
+   "disp": 0.1752,
    "descCoef": 0.5,
    "skillId": 20980,
    "altType": {
-    "coef": 1.8913,
-    "disp": 0.2369
+    "coef": 1.8811,
+    "disp": 0.2367
    }
   },
   "402801|4028010": {
@@ -2506,21 +2508,21 @@
    "name": "文武双全",
    "skillType": "主动",
    "type": "phys",
-   "typeSrc": "dispersion",
+   "typeSrc": "crit-event",
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0211,
+   "ratio": 1.0185,
    "useText": true,
-   "coef": 2.2465,
-   "n": 65,
-   "nEvents": 79,
-   "disp": 0.0646,
+   "coef": 2.2408,
+   "n": 105,
+   "nEvents": 130,
+   "disp": 0.1122,
    "descCoef": 2.2,
    "skillId": 20010,
    "altType": {
-    "coef": 2.2676,
-    "disp": 0.1928
+    "coef": 2.6002,
+    "disp": 0.1715
    }
   },
   "301901|3019015": {
@@ -2573,16 +2575,16 @@
    "rule": false,
    "direct": false,
    "expect": 3.573,
-   "ratio": 1.0154,
+   "ratio": 1.0162,
    "useText": true,
-   "coef": 3.6279,
-   "n": 46,
-   "nEvents": 54,
-   "disp": 0.0139,
+   "coef": 3.631,
+   "n": 47,
+   "nEvents": 55,
+   "disp": 0.013,
    "descCoef": 3,
    "skillId": 100401,
    "altType": {
-    "coef": 8.0728,
+    "coef": 8.1009,
     "disp": 0.1749
    }
   },
@@ -2596,15 +2598,15 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.3091,
-   "n": 67,
-   "nEvents": 84,
-   "disp": 0.0158,
+   "coef": 0.311,
+   "n": 82,
+   "nEvents": 102,
+   "disp": 0.015,
    "descCoef": null,
    "skillId": 101601,
    "altType": {
-    "coef": 0.6407,
-    "disp": 0.0828
+    "coef": 0.6228,
+    "disp": 0.0983
    }
   },
   "20310|": {
@@ -2639,14 +2641,14 @@
    "ratio": 1.7421,
    "useText": false,
    "coef": 1.7421,
-   "n": 9,
-   "nEvents": 25,
-   "disp": 0.3337,
+   "n": 10,
+   "nEvents": 28,
+   "disp": 0.3305,
    "descCoef": 4,
    "skillId": 20100,
    "altType": {
-    "coef": 2.516,
-    "disp": 0.3475
+    "coef": 2.4339,
+    "disp": 0.1864
    }
   },
   "20820|208201": {
@@ -2723,14 +2725,14 @@
    "ratio": null,
    "useText": false,
    "coef": 2.2185,
-   "n": 20,
-   "nEvents": 27,
-   "disp": 0.0402,
+   "n": 24,
+   "nEvents": 31,
+   "disp": 0.0455,
    "descCoef": null,
    "skillId": 200501,
    "altType": {
     "coef": 2.2545,
-    "disp": 0.162
+    "disp": 0.1638
    }
   },
   "102801|": {
@@ -2870,17 +2872,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0146,
+   "ratio": 1.0159,
    "useText": true,
-   "coef": 2.232,
-   "n": 167,
-   "nEvents": 245,
-   "disp": 0.0276,
+   "coef": 2.235,
+   "n": 179,
+   "nEvents": 261,
+   "disp": 0.0282,
    "descCoef": 2.2,
    "skillId": 20280,
    "altType": {
-    "coef": 3.7952,
-    "disp": 0.3147
+    "coef": 3.7773,
+    "disp": 0.2957
    }
   },
   "800126|1023010": {
@@ -2990,17 +2992,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.6,
-   "ratio": 1.1614,
+   "ratio": 1.1565,
    "useText": false,
-   "coef": 1.8582,
-   "n": 86,
-   "nEvents": 101,
-   "disp": 0.0186,
+   "coef": 1.8504,
+   "n": 109,
+   "nEvents": 124,
+   "disp": 0.0196,
    "descCoef": 1.6,
    "skillId": 200101,
    "altType": {
-    "coef": 2.7715,
-    "disp": 0.2167
+    "coef": 2.9184,
+    "disp": 0.175
    }
   },
   "100301|1003010": {
@@ -3011,17 +3013,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.6202,
-   "ratio": 1.0022,
+   "ratio": 0.9989,
    "useText": true,
-   "coef": 2.626,
-   "n": 53,
-   "nEvents": 90,
-   "disp": 0.0212,
+   "coef": 2.6174,
+   "n": 65,
+   "nEvents": 102,
+   "disp": 0.0196,
    "descCoef": 2.2,
    "skillId": 100301,
    "altType": {
-    "coef": 5.9579,
-    "disp": 0.1056
+    "coef": 5.8267,
+    "disp": 0.122
    }
   },
   "70130|701300": {
@@ -3242,17 +3244,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.6,
-   "ratio": 1.7357,
+   "ratio": 1.309,
    "useText": false,
-   "coef": 2.7771,
-   "n": 19,
-   "nEvents": 22,
-   "disp": 0.3437,
+   "coef": 2.0944,
+   "n": 25,
+   "nEvents": 28,
+   "disp": 0.5126,
    "descCoef": 1.6,
    "skillId": 200101,
    "altType": {
-    "coef": 3.6823,
-    "disp": 0.2577
+    "coef": 3.4005,
+    "disp": 0.3376
    }
   },
   "20560|205600": {
@@ -3392,14 +3394,14 @@
    "ratio": 1.2923,
    "useText": false,
    "coef": 4.6175,
-   "n": 18,
-   "nEvents": 22,
-   "disp": 0.0486,
+   "n": 24,
+   "nEvents": 28,
+   "disp": 0.0458,
    "descCoef": 3,
    "skillId": 401101,
    "altType": {
-    "coef": 10.564,
-    "disp": 0.1777
+    "coef": 10.4697,
+    "disp": 0.1566
    }
   },
   "20380|": {
@@ -3479,15 +3481,78 @@
    "descCoef": null,
    "skillId": 101901,
    "altType": null
+  },
+  "800100|4004011": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0102,
+   "useText": true,
+   "coef": 1.0102,
+   "n": 54,
+   "nEvents": 116,
+   "disp": 0.022,
+   "descCoef": 0.75,
+   "skillId": 800100,
+   "altType": {
+    "coef": 1.0093,
+    "disp": 0.0354
+   }
+  },
+  "800100|4004012": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "mag",
+   "typeSrc": "dispersion",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0032,
+   "useText": true,
+   "coef": 1.0032,
+   "n": 57,
+   "nEvents": 118,
+   "disp": 0.0266,
+   "descCoef": 0.75,
+   "skillId": 800100,
+   "altType": {
+    "coef": 1.0144,
+    "disp": 0.0295
+   }
+  },
+  "800100|4004014": {
+   "name": "合聚群雄",
+   "skillType": "指挥",
+   "type": "phys",
+   "typeSrc": "crit-event",
+   "rule": true,
+   "direct": false,
+   "expect": 1,
+   "ratio": 1.0154,
+   "useText": true,
+   "coef": 1.0154,
+   "n": 51,
+   "nEvents": 112,
+   "disp": 0.0317,
+   "descCoef": 0.75,
+   "skillId": 800100,
+   "altType": {
+    "coef": 1.0089,
+    "disp": 0.034
+   }
   }
  },
  "heals": {
   "201901|2019011": {
    "name": "皇思淑仁",
-   "rate": 1.1955,
+   "rate": 1.1956,
    "mode": "zl",
-   "n": 256,
-   "nEvents": 379,
+   "n": 301,
+   "nEvents": 427,
    "disp": 0.0015,
    "descRate": 1.2
   },
@@ -3502,20 +3567,20 @@
   },
   "20860|208601": {
    "name": "御敌临前",
-   "rate": 1.5306,
+   "rate": 1.5298,
    "mode": "zl",
-   "n": 175,
-   "nEvents": 272,
-   "disp": 0.1826,
+   "n": 181,
+   "nEvents": 278,
+   "disp": 0.184,
    "descRate": 1.2
   },
   "20290|202900": {
    "name": "忘私相助",
-   "rate": 0.4445,
+   "rate": 0.4443,
    "mode": "zlts",
-   "n": 1743,
-   "nEvents": 2469,
-   "disp": 0.0445,
+   "n": 1764,
+   "nEvents": 2491,
+   "disp": 0.0441,
    "descRate": 0.5
   },
   "400801|4008011": {
@@ -3529,11 +3594,11 @@
   },
   "20670|206701": {
    "name": "折冲御侮",
-   "rate": 3.6027,
+   "rate": 3.6045,
    "mode": "zl",
-   "n": 339,
-   "nEvents": 547,
-   "disp": 0.0064,
+   "n": 343,
+   "nEvents": 565,
+   "disp": 0.0067,
    "descRate": 3.6
   },
   "70240|702400": {
@@ -3547,47 +3612,47 @@
   },
   "21050|210501": {
    "name": "保境安民",
-   "rate": 0.8021,
+   "rate": 0.8026,
    "mode": "zl",
-   "n": 660,
-   "nEvents": 829,
-   "disp": 0.0075,
+   "n": 670,
+   "nEvents": 839,
+   "disp": 0.0079,
    "descRate": 0.8
   },
   "400601|4006013": {
    "name": "南疆烈刃",
    "rate": 0.4,
    "mode": "share",
-   "n": 1515,
-   "nEvents": 1904,
-   "disp": 0.0412,
+   "n": 1619,
+   "nEvents": 2031,
+   "disp": 0.0392,
    "descRate": null
   },
   "20520|205200": {
    "name": "神略制变",
-   "rate": 0.9028,
+   "rate": 0.9029,
    "mode": "zl",
-   "n": 709,
-   "nEvents": 1028,
+   "n": 728,
+   "nEvents": 1052,
    "disp": 0.0068,
    "descRate": 0.9
   },
   "101201|1012011": {
    "name": "屯田令",
-   "rate": 0.9957,
+   "rate": 0.9956,
    "mode": "zl",
-   "n": 411,
-   "nEvents": 785,
+   "n": 424,
+   "nEvents": 803,
    "disp": 0.0011,
    "descRate": 1
   },
   "20350|203500": {
    "name": "披坚执锐",
-   "rate": 0.9758,
+   "rate": 0.9686,
    "mode": "zlts",
-   "n": 255,
-   "nEvents": 386,
-   "disp": 0.1087,
+   "n": 261,
+   "nEvents": 393,
+   "disp": 0.106,
    "descRate": 0.8
   },
   "102601|1026010": {
@@ -3601,29 +3666,29 @@
   },
   "20460|204602": {
    "name": "横征暴敛",
-   "rate": 0.4794,
+   "rate": 0.4796,
    "mode": "zlts",
-   "n": 2905,
-   "nEvents": 4081,
-   "disp": 0.0276,
+   "n": 2918,
+   "nEvents": 4096,
+   "disp": 0.028,
    "descRate": 0.4
   },
   "20930|209301": {
    "name": "调和阴阳",
-   "rate": 0.372,
+   "rate": 0.4438,
    "mode": "zl",
-   "n": 177,
-   "nEvents": 232,
-   "disp": 0.1764,
+   "n": 231,
+   "nEvents": 298,
+   "disp": 0.2101,
    "descRate": 0.25
   },
   "20930|209302": {
    "name": "调和阴阳",
-   "rate": 0.352,
+   "rate": 0.3527,
    "mode": "zl",
-   "n": 173,
-   "nEvents": 201,
-   "disp": 0.0191,
+   "n": 200,
+   "nEvents": 231,
+   "disp": 0.0611,
    "descRate": 0.25
   },
   "20990|209902": {
@@ -3637,20 +3702,20 @@
   },
   "402401|4024012": {
    "name": "太平余响",
-   "rate": 0.5333,
+   "rate": 0.5332,
    "mode": "share",
-   "n": 436,
-   "nEvents": 518,
-   "disp": 0.0419,
+   "n": 477,
+   "nEvents": 594,
+   "disp": 0.0303,
    "descRate": null
   },
   "20690|206900": {
    "name": "洗筋伐髓",
-   "rate": 2.0754,
+   "rate": 2.0762,
    "mode": "max",
-   "n": 130,
-   "nEvents": 396,
-   "disp": 0.0374,
+   "n": 131,
+   "nEvents": 400,
+   "disp": 0.0381,
    "descRate": 2
   },
   "20580|205800": {
@@ -3684,63 +3749,63 @@
    "name": "国色",
    "rate": 1.7933,
    "mode": "zl",
-   "n": 227,
-   "nEvents": 402,
-   "disp": 0.0017,
+   "n": 260,
+   "nEvents": 484,
+   "disp": 0.0016,
    "descRate": 1.8
   },
   "502601|5026010": {
    "name": "淑懿之德",
-   "rate": 3.0001,
+   "rate": 2.9988,
    "mode": "zl",
-   "n": 145,
-   "nEvents": 244,
-   "disp": 0.0053,
+   "n": 167,
+   "nEvents": 290,
+   "disp": 0.0045,
    "descRate": 1.666
   },
   "20620|206200": {
    "name": "同舟共济",
-   "rate": 0.9032,
+   "rate": 0.903,
    "mode": "zlts",
-   "n": 650,
-   "nEvents": 1007,
-   "disp": 0.0271,
+   "n": 666,
+   "nEvents": 1025,
+   "disp": 0.0256,
    "descRate": 0.9
   },
   "20810|208101": {
    "name": "惩前毖后",
-   "rate": 0.5206,
+   "rate": 0.5203,
    "mode": "zl",
-   "n": 432,
-   "nEvents": 535,
-   "disp": 0.0418,
+   "n": 437,
+   "nEvents": 540,
+   "disp": 0.0415,
    "descRate": 0.5
   },
   "20000|0": {
    "name": "清风驱疾",
-   "rate": 1.7982,
+   "rate": 1.7974,
    "mode": "zl",
-   "n": 893,
-   "nEvents": 1482,
-   "disp": 0.0045,
+   "n": 916,
+   "nEvents": 1522,
+   "disp": 0.0044,
    "descRate": 1.8
   },
   "300701|3007012": {
    "name": "临机制胜",
-   "rate": 0.404,
+   "rate": 0.4051,
    "mode": "zl",
-   "n": 61,
-   "nEvents": 80,
-   "disp": 0.0104,
+   "n": 77,
+   "nEvents": 97,
+   "disp": 0.0188,
    "descRate": 0.4
   },
   "20300|0": {
    "name": "青囊急救",
    "rate": 2.5919,
    "mode": "zl",
-   "n": 116,
-   "nEvents": 158,
-   "disp": 0.0025,
+   "n": 119,
+   "nEvents": 162,
+   "disp": 0.0026,
    "descRate": 2.6
   },
   "201801|2018010": {
@@ -3750,7 +3815,7 @@
    "n": 317,
    "nEvents": 470,
    "disp": 0.0038,
-   "descRate": 0.6
+   "descRate": 0.8
   },
   "400201|0": {
    "name": "悲愤诗",
@@ -3783,9 +3848,9 @@
    "name": "诡道玄机",
    "rate": 1.1114,
    "mode": "zl",
-   "n": 81,
-   "nEvents": 118,
-   "disp": 0.0074,
+   "n": 83,
+   "nEvents": 120,
+   "disp": 0.0072,
    "descRate": 1.1
   },
   "200001|2000011": {
@@ -3831,7 +3896,7 @@
    "mode": 0,
    "a": 4500,
    "b": 0,
-   "n": 24,
+   "n": 25,
    "med": 0,
    "p90": 0
   },
@@ -3867,7 +3932,7 @@
    "mode": 0,
    "a": 2600,
    "b": 0,
-   "n": 316,
+   "n": 327,
    "med": 0,
    "p90": 0.0003
   },
@@ -3876,34 +3941,34 @@
    "mode": 0,
    "a": 2600,
    "b": 0,
-   "n": 307,
+   "n": 318,
    "med": 0,
    "p90": 0.0002
   },
   "201901|42|+|self": {
    "name": "皇思淑仁",
-   "mode": 2,
-   "a": 1849.368,
-   "b": 2.88036,
-   "n": 44,
-   "med": 0.0001,
-   "p90": 0.0001
+   "mode": 0,
+   "a": 2577,
+   "b": 0,
+   "n": 50,
+   "med": 0,
+   "p90": 0.0146
   },
   "201901|42|+|ally": {
    "name": "皇思淑仁",
    "mode": 0,
    "a": 2577,
    "b": 0,
-   "n": 91,
-   "med": 0.013,
-   "p90": 0.1931
+   "n": 100,
+   "med": 0,
+   "p90": 0.153
   },
   "20630|71|+|self": {
    "name": "金城汤池",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 214,
+   "n": 234,
    "med": 0,
    "p90": 0
   },
@@ -3912,7 +3977,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 419,
+   "n": 456,
    "med": 0,
    "p90": 0
   },
@@ -3928,18 +3993,18 @@
   "20880|1|+|self": {
    "name": "蹈锋饮血",
    "mode": 1,
-   "a": 51633.253,
-   "b": 73.9369,
-   "n": 2013,
-   "med": 0.0044,
-   "p90": 0.0084
+   "a": 51676.832,
+   "b": 73.84704,
+   "n": 2110,
+   "med": 0.0043,
+   "p90": 0.0081
   },
   "20880|13|+|enemy": {
    "name": "蹈锋饮血",
    "mode": 0,
    "a": 720,
    "b": 0,
-   "n": 1465,
+   "n": 1530,
    "med": 0.0876,
    "p90": 0.28
   },
@@ -3948,7 +4013,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 1256,
+   "n": 1260,
    "med": 0,
    "p90": 0
   },
@@ -3975,25 +4040,25 @@
    "mode": 0,
    "a": 2000.369,
    "b": 0,
-   "n": 285,
+   "n": 294,
    "med": 0.0401,
-   "p90": 0.1676
+   "p90": 0.1724
   },
   "20860|13|-|ally": {
    "name": "御敌临前",
    "mode": 4,
-   "a": 1328.878,
-   "b": 3.75573,
-   "n": 187,
-   "med": 0.0449,
-   "p90": 0.1665
+   "a": 1299.713,
+   "b": 3.87423,
+   "n": 192,
+   "med": 0.0503,
+   "p90": 0.166
   },
   "201701|505|+|self": {
    "name": "子午奇谋",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 1194,
+   "n": 1197,
    "med": 0,
    "p90": 0
   },
@@ -4002,7 +4067,7 @@
    "mode": 0,
    "a": 300,
    "b": 0,
-   "n": 1194,
+   "n": 1197,
    "med": 0,
    "p90": 0
   },
@@ -4083,7 +4148,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 181,
+   "n": 191,
    "med": 0,
    "p90": 0
   },
@@ -4101,7 +4166,7 @@
    "mode": 0,
    "a": 2400,
    "b": 0,
-   "n": 57,
+   "n": 58,
    "med": 0,
    "p90": 0
   },
@@ -4119,27 +4184,27 @@
    "mode": 0,
    "a": 100000,
    "b": 0,
-   "n": 72,
+   "n": 73,
    "med": 0,
    "p90": 0.03
   },
   "20670|13|-|self": {
    "name": "折冲御侮",
    "mode": 2,
-   "a": 2479.903,
-   "b": 1.69894,
-   "n": 158,
-   "med": 0.0049,
-   "p90": 0.0055
+   "a": 2480.808,
+   "b": 1.69725,
+   "n": 163,
+   "med": 0.0047,
+   "p90": 0.0054
   },
   "20670|13|-|ally": {
    "name": "折冲御侮",
    "mode": 2,
-   "a": 2443.237,
-   "b": 1.85455,
-   "n": 268,
-   "med": 0.002,
-   "p90": 0.0023
+   "a": 2443.405,
+   "b": 1.8545,
+   "n": 275,
+   "med": 0.0019,
+   "p90": 0.0022
   },
   "401201|173|-|self": {
    "name": "云行雨施",
@@ -4155,25 +4220,25 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 263,
+   "n": 287,
    "med": 0,
-   "p90": 0.09
+   "p90": 0.12
   },
   "20790|38|-|enemy": {
    "name": "黄天惑心",
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 263,
+   "n": 287,
    "med": 0,
-   "p90": 0.09
+   "p90": 0.12
   },
   "20790|71|-|enemy": {
    "name": "黄天惑心",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 23,
+   "n": 25,
    "med": 0,
    "p90": 0.15
   },
@@ -4182,7 +4247,7 @@
    "mode": 0,
    "a": 1600,
    "b": 0,
-   "n": 253,
+   "n": 284,
    "med": 0,
    "p90": 0
   },
@@ -4243,45 +4308,45 @@
   "21070|2|+|self": {
    "name": "筹策夺锋",
    "mode": 2,
-   "a": 24227.057,
-   "b": 723.34267,
-   "n": 107,
-   "med": 0.0173,
-   "p90": 0.0313
+   "a": 22193.182,
+   "b": 728.14125,
+   "n": 119,
+   "med": 0.016,
+   "p90": 0.0287
   },
   "21070|10|-|enemy": {
    "name": "筹策夺锋",
    "mode": 2,
-   "a": 525.164,
-   "b": 1.57906,
-   "n": 191,
-   "med": 0.0042,
-   "p90": 0.0145
+   "a": 527.833,
+   "b": 1.57323,
+   "n": 211,
+   "med": 0.0036,
+   "p90": 0.0144
   },
   "21070|10|+|self": {
    "name": "筹策夺锋",
    "mode": 2,
-   "a": 621.951,
-   "b": 1.3492,
-   "n": 189,
-   "med": 0.0081,
-   "p90": 0.0297
+   "a": 606.925,
+   "b": 1.38182,
+   "n": 211,
+   "med": 0.0067,
+   "p90": 0.0216
   },
   "20540|13|-|ally": {
    "name": "知人善任",
    "mode": 2,
-   "a": 2448.312,
-   "b": 3.20886,
-   "n": 74,
-   "med": 0.0305,
-   "p90": 0.1109
+   "a": 2431.652,
+   "b": 3.26716,
+   "n": 75,
+   "med": 0.0312,
+   "p90": 0.1102
   },
   "20540|71|+|ally": {
    "name": "知人善任",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 241,
+   "n": 243,
    "med": 0,
    "p90": 0
   },
@@ -4317,18 +4382,18 @@
    "mode": 0,
    "a": 975054,
    "b": 0,
-   "n": 135,
+   "n": 137,
    "med": 0,
    "p90": 0.0615
   },
   "402701|3|+|ally": {
    "name": "僭号天子",
    "mode": 3,
-   "a": 2452938.528,
-   "b": -3463.46397,
-   "n": 269,
-   "med": 0.1206,
-   "p90": 0.4207
+   "a": 2441805.31,
+   "b": -3434.6867,
+   "n": 274,
+   "med": 0.1199,
+   "p90": 0.418
   },
   "302001|191|+|enemy": {
    "name": "横江破阵",
@@ -4353,7 +4418,7 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 68,
+   "n": 73,
    "med": 0,
    "p90": 0
   },
@@ -4362,7 +4427,7 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 351,
+   "n": 357,
    "med": 0,
    "p90": 0.09
   },
@@ -4371,18 +4436,18 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 664,
+   "n": 676,
    "med": 0,
    "p90": 0.09
   },
   "402701|10|+|ally": {
    "name": "僭号天子",
    "mode": 3,
-   "a": 1269.728,
-   "b": 1.86965,
-   "n": 126,
-   "med": 0.0131,
-   "p90": 0.1629
+   "a": 1252.217,
+   "b": 1.91583,
+   "n": 130,
+   "med": 0.0162,
+   "p90": 0.1844
   },
   "402701|71|-|enemy": {
    "name": "僭号天子",
@@ -4477,36 +4542,36 @@
   "400601|1|-|enemy": {
    "name": "南疆烈刃",
    "mode": 1,
-   "a": 211251.903,
-   "b": 272.87533,
-   "n": 1491,
-   "med": 0.0265,
-   "p90": 0.0272
+   "a": 211704.162,
+   "b": 273.15904,
+   "n": 1599,
+   "med": 0.0248,
+   "p90": 0.0255
   },
   "400601|3|-|enemy": {
    "name": "南疆烈刃",
    "mode": 1,
-   "a": 220599.86,
-   "b": 267.69293,
-   "n": 1496,
-   "med": 0.0023,
-   "p90": 0.0042
+   "a": 220965.807,
+   "b": 266.29776,
+   "n": 1606,
+   "med": 0.0028,
+   "p90": 0.0047
   },
   "400601|1|+|self": {
    "name": "南疆烈刃",
    "mode": 1,
-   "a": 218932.077,
-   "b": 273.70089,
-   "n": 1486,
+   "a": 218958.894,
+   "b": 273.66812,
+   "n": 1593,
    "med": 0.0016,
-   "p90": 0.0028
+   "p90": 0.0029
   },
   "400601|3|+|self": {
    "name": "南疆烈刃",
    "mode": 1,
-   "a": 213741.106,
-   "b": 264.61766,
-   "n": 1490,
+   "a": 213741.959,
+   "b": 264.63001,
+   "n": 1597,
    "med": 0.0013,
    "p90": 0.0031
   },
@@ -4551,7 +4616,7 @@
    "mode": 0,
    "a": 200000,
    "b": 0,
-   "n": 23,
+   "n": 35,
    "med": 0,
    "p90": 0
   },
@@ -4632,7 +4697,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 167,
+   "n": 169,
    "med": 0,
    "p90": 0
   },
@@ -4641,7 +4706,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 141,
+   "n": 143,
    "med": 0,
    "p90": 0
   },
@@ -4650,7 +4715,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 141,
+   "n": 143,
    "med": 0,
    "p90": 0
   },
@@ -4686,16 +4751,16 @@
    "mode": 0,
    "a": 3318.368,
    "b": 0,
-   "n": 34,
+   "n": 35,
    "med": 0.0417,
-   "p90": 0.0794
+   "p90": 0.0858
   },
   "20540|71|+|self": {
    "name": "知人善任",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 78,
+   "n": 79,
    "med": 0,
    "p90": 0
   },
@@ -4731,7 +4796,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 15,
+   "n": 16,
    "med": 0,
    "p90": 0
   },
@@ -4740,7 +4805,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 45,
+   "n": 46,
    "med": 0,
    "p90": 0.12
   },
@@ -4749,7 +4814,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 21,
+   "n": 36,
    "med": 0,
    "p90": 0
   },
@@ -4758,7 +4823,7 @@
    "mode": 0,
    "a": 250000,
    "b": 0,
-   "n": 21,
+   "n": 36,
    "med": 0,
    "p90": 0
   },
@@ -4830,7 +4895,7 @@
    "mode": 0,
    "a": 3500,
    "b": 0,
-   "n": 123,
+   "n": 126,
    "med": 0,
    "p90": 0
   },
@@ -4839,7 +4904,7 @@
    "mode": 0,
    "a": 3500,
    "b": 0,
-   "n": 84,
+   "n": 86,
    "med": 0,
    "p90": 0
   },
@@ -4848,7 +4913,7 @@
    "mode": 0,
    "a": 3500,
    "b": 0,
-   "n": 43,
+   "n": 44,
    "med": 0,
    "p90": 0
   },
@@ -4857,7 +4922,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 50,
+   "n": 51,
    "med": 0,
    "p90": 0
   },
@@ -4866,7 +4931,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 517,
+   "n": 529,
    "med": 0,
    "p90": 0
   },
@@ -4875,7 +4940,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 268,
+   "n": 274,
    "med": 0,
    "p90": 0
   },
@@ -4902,7 +4967,7 @@
    "mode": 0,
    "a": 3000,
    "b": 0,
-   "n": 164,
+   "n": 186,
    "med": 0,
    "p90": 0
   },
@@ -5001,7 +5066,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 67,
+   "n": 86,
    "med": 0,
    "p90": 0.06
   },
@@ -5017,36 +5082,36 @@
   "20460|13|-|self": {
    "name": "横征暴敛",
    "mode": 0,
-   "a": 999.209,
+   "a": 999.137,
    "b": 0,
-   "n": 620,
-   "med": 0.0006,
-   "p90": 0.1799
+   "n": 627,
+   "med": 0.0007,
+   "p90": 0.1879
   },
   "21020|2|+|self": {
    "name": "拔刀相向",
    "mode": 0,
    "a": 100000,
    "b": 0,
-   "n": 302,
+   "n": 307,
    "med": 0,
    "p90": 0
   },
   "21020|10|+|self": {
    "name": "拔刀相向",
    "mode": 5,
-   "a": 801.86,
-   "b": 0.33902,
-   "n": 423,
-   "med": 0.0115,
-   "p90": 0.0224
+   "a": 790.934,
+   "b": 0.37204,
+   "n": 433,
+   "med": 0.0107,
+   "p90": 0.0205
   },
   "100901|49|+|self": {
    "name": "鹰视狼顾",
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 155,
+   "n": 158,
    "med": 0,
    "p90": 0.06
   },
@@ -5055,7 +5120,7 @@
    "mode": 0,
    "a": 800,
    "b": 0,
-   "n": 160,
+   "n": 163,
    "med": 0,
    "p90": 0.06
   },
@@ -5100,7 +5165,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 159,
+   "n": 162,
    "med": 0,
    "p90": 0.06
   },
@@ -5118,7 +5183,7 @@
    "mode": 0,
    "a": 200000,
    "b": 0,
-   "n": 176,
+   "n": 179,
    "med": 0,
    "p90": 0.06
   },
@@ -5145,7 +5210,7 @@
    "mode": 0,
    "a": 200000,
    "b": 0,
-   "n": 179,
+   "n": 182,
    "med": 0,
    "p90": 0.06
   },
@@ -5154,7 +5219,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 160,
+   "n": 163,
    "med": 0,
    "p90": 0.06
   },
@@ -5163,7 +5228,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 551,
+   "n": 564,
    "med": 0,
    "p90": 0.06
   },
@@ -5190,9 +5255,9 @@
    "mode": 0,
    "a": 130053,
    "b": 0,
-   "n": 35,
-   "med": 0.055,
-   "p90": 0.7883
+   "n": 37,
+   "med": 0.081,
+   "p90": 1.6011
   },
   "100901|4|+|ally": {
    "name": "鹰视狼顾",
@@ -5251,9 +5316,9 @@
   "20590|3|+|self": {
    "name": "固若金汤",
    "mode": 3,
-   "a": 0.831,
+   "a": 0.832,
    "b": 1999.99707,
-   "n": 97,
+   "n": 98,
    "med": 0,
    "p90": 0
   },
@@ -5262,25 +5327,25 @@
    "mode": 0,
    "a": 20000,
    "b": 0,
-   "n": 134,
+   "n": 160,
    "med": 0.3333,
    "p90": 1
   },
   "20930|508|+|ally": {
    "name": "调和阴阳",
    "mode": 1,
-   "a": 23593.79,
-   "b": -22.83208,
-   "n": 143,
-   "med": 0.2755,
-   "p90": 1.1736
+   "a": 24357.827,
+   "b": -27.56218,
+   "n": 167,
+   "med": 0.2351,
+   "p90": 1.2882
   },
   "20930|508|-|ally": {
    "name": "调和阴阳",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 235,
+   "n": 285,
    "med": 0,
    "p90": 0
   },
@@ -5289,7 +5354,7 @@
    "mode": 0,
    "a": 300,
    "b": 0,
-   "n": 227,
+   "n": 284,
    "med": 0,
    "p90": 0
   },
@@ -5298,7 +5363,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 198,
+   "n": 244,
    "med": 0,
    "p90": 0
   },
@@ -5307,7 +5372,7 @@
    "mode": 0,
    "a": 300,
    "b": 0,
-   "n": 178,
+   "n": 208,
    "med": 0,
    "p90": 0
   },
@@ -5487,53 +5552,53 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 67,
+   "n": 70,
    "med": 0,
    "p90": 0
   },
   "202202|3|+|ally": {
    "name": "星罗棋布",
    "mode": 2,
-   "a": 78471.39,
-   "b": 487.04889,
-   "n": 33,
+   "a": 77493.069,
+   "b": 490.2022,
+   "n": 34,
    "med": 0.003,
-   "p90": 0.0118
+   "p90": 0.0123
   },
   "202202|3|+|self": {
    "name": "星罗棋布",
    "mode": 2,
-   "a": 78471.39,
-   "b": 487.04889,
-   "n": 33,
+   "a": 77493.069,
+   "b": 490.2022,
+   "n": 34,
    "med": 0.003,
-   "p90": 0.0118
+   "p90": 0.0123
   },
   "202202|10|+|ally": {
    "name": "星罗棋布",
    "mode": 2,
-   "a": 788.634,
-   "b": 3.07237,
-   "n": 38,
+   "a": 779.511,
+   "b": 3.10178,
+   "n": 39,
    "med": 0.0152,
    "p90": 0.0486
   },
   "202201|15|-|self": {
    "name": "星罗棋布",
    "mode": 2,
-   "a": 1351.369,
-   "b": 1.83545,
-   "n": 42,
-   "med": 0.0126,
+   "a": 1353.673,
+   "b": 1.82809,
+   "n": 43,
+   "med": 0.0125,
    "p90": 0.0225
   },
   "202201|15|-|ally": {
    "name": "星罗棋布",
    "mode": 2,
-   "a": 966.414,
-   "b": 1.5962,
-   "n": 81,
-   "med": 0.0061,
+   "a": 967.374,
+   "b": 1.59312,
+   "n": 83,
+   "med": 0.006,
    "p90": 0.0095
   },
   "403301|1|-|enemy": {
@@ -5550,7 +5615,7 @@
    "mode": 0,
    "a": 160000,
    "b": 0,
-   "n": 1342,
+   "n": 1422,
    "med": 0,
    "p90": 0
   },
@@ -5559,7 +5624,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 12,
+   "n": 27,
    "med": 0,
    "p90": 0
   },
@@ -5568,7 +5633,7 @@
    "mode": 0,
    "a": 250000,
    "b": 0,
-   "n": 12,
+   "n": 27,
    "med": 0,
    "p90": 0
   },
@@ -5577,7 +5642,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 609,
+   "n": 630,
    "med": 0,
    "p90": 0.15
   },
@@ -5586,7 +5651,7 @@
    "mode": 0,
    "a": 40000,
    "b": 0,
-   "n": 615,
+   "n": 638,
    "med": 0,
    "p90": 0
   },
@@ -5646,28 +5711,28 @@
   },
   "400601|13|+|enemy": {
    "name": "南疆烈刃",
-   "mode": 4,
-   "a": 9549.039,
-   "b": -38.27965,
-   "n": 8,
-   "med": 0.0729,
-   "p90": 0.2858
+   "mode": 1,
+   "a": 4633.384,
+   "b": -5.23193,
+   "n": 9,
+   "med": 0.1186,
+   "p90": 0.2177
   },
   "403001|13|-|self": {
    "name": "兵动若神",
    "mode": 0,
    "a": 2390.925,
    "b": 0,
-   "n": 182,
+   "n": 184,
    "med": 0.0116,
-   "p90": 0.0544
+   "p90": 0.0605
   },
   "403001|501|+|self": {
    "name": "兵动若神",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 1524,
+   "n": 1543,
    "med": 0,
    "p90": 0.03
   },
@@ -5676,7 +5741,7 @@
    "mode": 0,
    "a": 250000,
    "b": 0,
-   "n": 2676,
+   "n": 2714,
    "med": 0,
    "p90": 0
   },
@@ -5685,7 +5750,7 @@
    "mode": 0,
    "a": 250000,
    "b": 0,
-   "n": 1560,
+   "n": 1579,
    "med": 0,
    "p90": 0
   },
@@ -5694,7 +5759,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 369,
+   "n": 372,
    "med": 0,
    "p90": 0
   },
@@ -5728,9 +5793,9 @@
   "20690|13|-|self": {
    "name": "洗筋伐髓",
    "mode": 0,
-   "a": 1999.182,
+   "a": 1999.17,
    "b": 0,
-   "n": 430,
+   "n": 436,
    "med": 0.0004,
    "p90": 0.2808
   },
@@ -5764,27 +5829,27 @@
   "400701|3|-|enemy": {
    "name": "围师必阙",
    "mode": 2,
-   "a": 286540.104,
-   "b": 366.79254,
-   "n": 354,
-   "med": 0.0082,
+   "a": 286646.496,
+   "b": 366.46145,
+   "n": 358,
+   "med": 0.0081,
    "p90": 0.0139
   },
   "400701|3|+|self": {
    "name": "围师必阙",
    "mode": 2,
-   "a": 146805.992,
-   "b": 173.28926,
-   "n": 327,
+   "a": 146752.66,
+   "b": 173.46489,
+   "n": 331,
    "med": 0.0042,
-   "p90": 0.0135
+   "p90": 0.0134
   },
   "400701|3|+|ally": {
    "name": "围师必阙",
    "mode": 2,
-   "a": 129725.596,
-   "b": 240.90464,
-   "n": 247,
+   "a": 129721.89,
+   "b": 240.91598,
+   "n": 249,
    "med": 0.003,
    "p90": 0.0071
   },
@@ -5802,7 +5867,7 @@
    "mode": 0,
    "a": 160000,
    "b": 0,
-   "n": 1004,
+   "n": 1079,
    "med": 0,
    "p90": 0
   },
@@ -5910,7 +5975,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 62,
+   "n": 73,
    "med": 0,
    "p90": 0
   },
@@ -5919,7 +5984,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 41,
+   "n": 46,
    "med": 0,
    "p90": 0
   },
@@ -5928,7 +5993,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 20,
+   "n": 23,
    "med": 0,
    "p90": 0
   },
@@ -5964,7 +6029,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 173,
+   "n": 197,
    "med": 0,
    "p90": 0
   },
@@ -5982,7 +6047,7 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 220,
+   "n": 246,
    "med": 0,
    "p90": 0
   },
@@ -6007,38 +6072,38 @@
   "102501|1|+|ally": {
    "name": "怀锋献策",
    "mode": 2,
-   "a": -186549.489,
-   "b": 2891.10162,
-   "n": 42,
-   "med": 0.0069,
-   "p90": 0.025
+   "a": -149188.305,
+   "b": 2732.81878,
+   "n": 48,
+   "med": 0.0036,
+   "p90": 0.0219
   },
   "102501|2|+|ally": {
    "name": "怀锋献策",
    "mode": 0,
-   "a": 479588,
+   "a": 462275,
    "b": 0,
-   "n": 45,
-   "med": 0.0568,
-   "p90": 0.0595
+   "n": 51,
+   "med": 0.0476,
+   "p90": 0.0935
   },
   "102501|42|-|ally": {
    "name": "怀锋献策",
    "mode": 3,
-   "a": 1061.805,
-   "b": 1.64199,
-   "n": 41,
-   "med": 0,
+   "a": 1061.646,
+   "b": 1.64269,
+   "n": 47,
+   "med": 0.0001,
    "p90": 0.0002
   },
   "20760|13|-|ally": {
    "name": "步步为营",
    "mode": 3,
-   "a": 1868.556,
-   "b": 3.36593,
-   "n": 505,
-   "med": 0.0496,
-   "p90": 0.1847
+   "a": 1884.839,
+   "b": 3.31686,
+   "n": 548,
+   "med": 0.0503,
+   "p90": 0.1857
   },
   "202201|71|-|enemy": {
    "name": "星罗棋布",
@@ -6054,7 +6119,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 900,
+   "n": 1016,
    "med": 0,
    "p90": 0
   },
@@ -6063,63 +6128,63 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 845,
+   "n": 946,
    "med": 0,
    "p90": 0
   },
   "102501|48|+|ally": {
    "name": "怀锋献策",
-   "mode": 3,
-   "a": 1114.023,
-   "b": 1.78421,
-   "n": 657,
-   "med": 0.003,
-   "p90": 0.0059
+   "mode": 5,
+   "a": 1114.088,
+   "b": 1.78483,
+   "n": 753,
+   "med": 0.0031,
+   "p90": 0.0055
   },
   "102501|49|+|ally": {
    "name": "怀锋献策",
    "mode": 3,
-   "a": 1097.856,
-   "b": 1.83731,
-   "n": 655,
+   "a": 1098.814,
+   "b": 1.83656,
+   "n": 751,
    "med": 0.0031,
-   "p90": 0.0048
+   "p90": 0.0044
   },
   "20130|71|-|enemy": {
    "name": "指点乾坤",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 39,
+   "n": 40,
    "med": 0,
    "p90": 0
   },
   "102501|49|-|ally": {
    "name": "怀锋献策",
    "mode": 3,
-   "a": 1148.395,
-   "b": 1.66795,
-   "n": 564,
-   "med": 0.0051,
-   "p90": 0.0401
+   "a": 1149.098,
+   "b": 1.66779,
+   "n": 641,
+   "med": 0.0047,
+   "p90": 0.0381
   },
   "102501|48|-|ally": {
    "name": "怀锋献策",
    "mode": 3,
-   "a": 1160.498,
-   "b": 1.63043,
-   "n": 566,
-   "med": 0.0047,
-   "p90": 0.0404
+   "a": 1160.973,
+   "b": 1.63062,
+   "n": 643,
+   "med": 0.0044,
+   "p90": 0.039
   },
   "20760|13|-|self": {
    "name": "步步为营",
    "mode": 3,
-   "a": 1822.071,
-   "b": 3.58828,
-   "n": 556,
-   "med": 0.0435,
-   "p90": 0.1434
+   "a": 1849.42,
+   "b": 3.5005,
+   "n": 597,
+   "med": 0.0432,
+   "p90": 0.1547
   },
   "101401|4|+|self": {
    "name": "每战先登",
@@ -6279,7 +6344,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 63,
+   "n": 69,
    "med": 0,
    "p90": 0
   },
@@ -6297,7 +6362,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 105,
+   "n": 175,
    "med": 0,
    "p90": 0
   },
@@ -6306,7 +6371,7 @@
    "mode": 0,
    "a": 1600,
    "b": 0,
-   "n": 153,
+   "n": 160,
    "med": 0,
    "p90": 0
   },
@@ -6315,7 +6380,7 @@
    "mode": 0,
    "a": 3500,
    "b": 0,
-   "n": 153,
+   "n": 160,
    "med": 0,
    "p90": 0
   },
@@ -6349,10 +6414,10 @@
   "400501|14|-|self": {
    "name": "雄护南疆",
    "mode": 3,
-   "a": 1086.286,
-   "b": 2.44529,
-   "n": 67,
-   "med": 0.0006,
+   "a": 1086.102,
+   "b": 2.44606,
+   "n": 75,
+   "med": 0.0005,
    "p90": 0.0008
   },
   "400501|14|-|ally": {
@@ -6360,7 +6425,7 @@
    "mode": 0,
    "a": 1773,
    "b": 0,
-   "n": 131,
+   "n": 147,
    "med": 0.0478,
    "p90": 0.4726
   },
@@ -6412,11 +6477,11 @@
   "502601|12|+|ally": {
    "name": "淑懿之德",
    "mode": 2,
-   "a": 2046.028,
-   "b": 2.20568,
-   "n": 66,
+   "a": 2046.664,
+   "b": 2.20292,
+   "n": 76,
    "med": 0.0003,
-   "p90": 0.0006
+   "p90": 0.0005
   },
   "20050|71|-|enemy": {
    "name": "料事如神",
@@ -6441,18 +6506,18 @@
    "mode": 0,
    "a": 983.574,
    "b": 0,
-   "n": 14,
-   "med": 0.09,
+   "n": 16,
+   "med": 0.1462,
    "p90": 0.3962
   },
   "402701|13|-|ally": {
    "name": "僭号天子",
-   "mode": 3,
-   "a": 7167.807,
-   "b": -10.84099,
-   "n": 20,
-   "med": 0.2355,
-   "p90": 0.8147
+   "mode": 4,
+   "a": 6307.878,
+   "b": -26.95182,
+   "n": 23,
+   "med": 0.2294,
+   "p90": 0.728
   },
   "402701|2|+|self": {
    "name": "僭号天子",
@@ -6555,19 +6620,19 @@
   },
   "403201|13|+|enemy": {
    "name": "诛凶殄逆",
-   "mode": 2,
-   "a": 344.371,
-   "b": 0.72522,
-   "n": 525,
-   "med": 0.0497,
-   "p90": 0.1443
+   "mode": 4,
+   "a": 342.371,
+   "b": 0.5974,
+   "n": 569,
+   "med": 0.0552,
+   "p90": 0.1486
   },
   "20000|13|-|ally": {
    "name": "清风驱疾",
    "mode": 0,
    "a": 926.784,
    "b": 0,
-   "n": 186,
+   "n": 189,
    "med": 0.2215,
    "p90": 0.6479
   },
@@ -6576,9 +6641,9 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 61,
+   "n": 64,
    "med": 0,
-   "p90": 0.0638
+   "p90": 0.0634
   },
   "20950|11|+|ally": {
    "name": "瞋目横矛",
@@ -6591,12 +6656,12 @@
   },
   "20000|2|+|ally": {
    "name": "清风驱疾",
-   "mode": 3,
-   "a": 337839.024,
-   "b": -295.19299,
-   "n": 74,
-   "med": 0.3247,
-   "p90": 1.0017
+   "mode": 5,
+   "a": 403627.979,
+   "b": -475.91139,
+   "n": 77,
+   "med": 0.3397,
+   "p90": 1.0498
   },
   "400701|1|+|ally": {
    "name": "围师必阙",
@@ -6657,7 +6722,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 30,
+   "n": 31,
    "med": 0,
    "p90": 0
   },
@@ -6702,7 +6767,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 26,
+   "n": 29,
    "med": 0,
    "p90": 0.0638
   },
@@ -6774,7 +6839,7 @@
    "mode": 0,
    "a": 300000,
    "b": 0,
-   "n": 19,
+   "n": 21,
    "med": 0,
    "p90": 0
   },
@@ -6816,12 +6881,12 @@
   },
   "400401|2|+|self": {
    "name": "合聚群雄",
-   "mode": 2,
-   "a": 569530.275,
-   "b": -1954.2242,
-   "n": 5,
-   "med": 0.1458,
-   "p90": 0.1525
+   "mode": 0,
+   "a": 150000,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0.5441
   },
   "20330|13|-|enemy": {
    "name": "战八方",
@@ -6837,7 +6902,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 209,
+   "n": 219,
    "med": 0,
    "p90": 0.087
   },
@@ -6900,9 +6965,9 @@
    "mode": 0,
    "a": 2999.446,
    "b": 0,
-   "n": 46,
+   "n": 48,
    "med": 0.0002,
-   "p90": 0.1134
+   "p90": 0.1385
   },
   "102001|35|-|self": {
    "name": "巧策引锋",
@@ -6990,7 +7055,7 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 46,
+   "n": 48,
    "med": 0.1534,
    "p90": 0.537
   },
@@ -7051,11 +7116,11 @@
   "20000|13|-|self": {
    "name": "清风驱疾",
    "mode": 5,
-   "a": 1284.364,
-   "b": -1.03603,
-   "n": 98,
-   "med": 0.1941,
-   "p90": 0.6939
+   "a": 1273.828,
+   "b": -1.00782,
+   "n": 101,
+   "med": 0.2006,
+   "p90": 0.6893
   },
   "20480|3|+|self": {
    "name": "百战不殆",
@@ -7078,9 +7143,9 @@
   "101101|13|+|enemy": {
    "name": "权御九锡",
    "mode": 2,
-   "a": 1065.403,
-   "b": 2.30559,
-   "n": 79,
+   "a": 1065.394,
+   "b": 2.30567,
+   "n": 81,
    "med": 0.0003,
    "p90": 0.001
   },
@@ -7089,25 +7154,25 @@
    "mode": 0,
    "a": 1699.651,
    "b": 0,
-   "n": 79,
+   "n": 81,
    "med": 0.0002,
    "p90": 0.0416
   },
   "101101|2|-|enemy": {
    "name": "权御九锡",
    "mode": 2,
-   "a": 104752.171,
-   "b": 91.95805,
-   "n": 413,
+   "a": 104751.651,
+   "b": 91.96225,
+   "n": 424,
    "med": 0.0001,
    "p90": 0.0019
   },
   "101101|2|+|ally": {
    "name": "权御九锡",
    "mode": 2,
-   "a": 104751.7,
-   "b": 91.96082,
-   "n": 422,
+   "a": 104751.213,
+   "b": 91.96482,
+   "n": 433,
    "med": 0.0001,
    "p90": 0.0019
   },
@@ -7179,7 +7244,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 17,
+   "n": 18,
    "med": 0,
    "p90": 0
   },
@@ -7276,11 +7341,11 @@
   "800127|10|+|ally": {
    "name": "天下骁锐",
    "mode": 5,
-   "a": 506.168,
-   "b": 0.63201,
+   "a": 503.594,
+   "b": 0.64062,
    "n": 250,
-   "med": 0.0097,
-   "p90": 0.0102
+   "med": 0.0104,
+   "p90": 0.0108
   },
   "201301|13|+|enemy": {
    "name": "红妆缭乱",
@@ -7323,18 +7388,18 @@
    "mode": 0,
    "a": 400,
    "b": 0,
-   "n": 11,
+   "n": 12,
    "med": 0,
    "p90": 0
   },
   "403101|13|-|self": {
    "name": "誓死无退",
    "mode": 0,
-   "a": 399.354,
+   "a": 399.165,
    "b": 0,
-   "n": 11,
+   "n": 12,
    "med": 0.0005,
-   "p90": 0.0016
+   "p90": 0.0021
   },
   "301501|10|+|self": {
    "name": "旋略勇进",
@@ -7377,18 +7442,18 @@
    "mode": 0,
    "a": 400,
    "b": 0,
-   "n": 14,
+   "n": 19,
    "med": 0,
    "p90": 0
   },
   "403101|13|-|ally": {
    "name": "誓死无退",
-   "mode": 0,
-   "a": 399.165,
-   "b": 0,
-   "n": 15,
-   "med": 0.0021,
-   "p90": 0.2051
+   "mode": 1,
+   "a": 235.726,
+   "b": 0.55349,
+   "n": 20,
+   "med": 0.0504,
+   "p90": 0.4152
   },
   "403101|10|-|enemy": {
    "name": "誓死无退",
@@ -7501,10 +7566,10 @@
   "21070|10|-|ally": {
    "name": "筹策夺锋",
    "mode": 2,
-   "a": 587.962,
-   "b": 1.41161,
-   "n": 4,
-   "med": 0.0001,
+   "a": 581.427,
+   "b": 1.42575,
+   "n": 6,
+   "med": 0.0004,
    "p90": 0.0006
   },
   "200301|184|+|self": {
@@ -7572,12 +7637,12 @@
   },
   "20300|13|-|self": {
    "name": "青囊急救",
-   "mode": 1,
-   "a": 846.394,
-   "b": -1.97618,
-   "n": 19,
-   "med": 0.2231,
-   "p90": 0.6332
+   "mode": 3,
+   "a": 48.068,
+   "b": 3.64724,
+   "n": 20,
+   "med": 0.2991,
+   "p90": 0.6867
   },
   "800127|10|+|self": {
    "name": "天下骁锐",
@@ -7599,12 +7664,12 @@
   },
   "20300|13|-|ally": {
    "name": "青囊急救",
-   "mode": 1,
-   "a": 1331.348,
-   "b": -3.066,
-   "n": 31,
-   "med": 0.3919,
-   "p90": 1.0923
+   "mode": 3,
+   "a": 47.893,
+   "b": 5.19103,
+   "n": 32,
+   "med": 0.2989,
+   "p90": 1.6186
   },
   "20300|3|+|ally": {
    "name": "青囊急救",
@@ -7761,12 +7826,12 @@
   },
   "20300|10|+|ally": {
    "name": "青囊急救",
-   "mode": 3,
-   "a": 8342.837,
-   "b": -25.8052,
-   "n": 14,
-   "med": 0.1587,
-   "p90": 0.7911
+   "mode": 1,
+   "a": 3590.714,
+   "b": -12.41272,
+   "n": 17,
+   "med": 0.1627,
+   "p90": 0.7196
   },
   "301801|13|-|ally": {
    "name": "焰燎江天",
@@ -7818,7 +7883,7 @@
    "mode": 0,
    "a": 100000,
    "b": 0,
-   "n": 23,
+   "n": 28,
    "med": 0,
    "p90": 0
   },
@@ -7881,7 +7946,7 @@
    "mode": 0,
    "a": 5000,
    "b": 0,
-   "n": 13,
+   "n": 14,
    "med": 0,
    "p90": 0
   },
@@ -7890,7 +7955,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 15,
+   "n": 17,
    "med": 0,
    "p90": 0
   },
@@ -7899,7 +7964,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 23,
+   "n": 26,
    "med": 0,
    "p90": 0
   },
@@ -7908,7 +7973,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 20,
+   "n": 23,
    "med": 0,
    "p90": 0
   },
@@ -8005,20 +8070,20 @@
   "20980|13|-|ally": {
    "name": "恩威并行",
    "mode": 3,
-   "a": 452.802,
-   "b": 0.51401,
-   "n": 211,
-   "med": 0.0507,
-   "p90": 0.2144
+   "a": 454.369,
+   "b": 0.50217,
+   "n": 217,
+   "med": 0.0509,
+   "p90": 0.2122
   },
   "20980|13|-|self": {
    "name": "恩威并行",
    "mode": 3,
-   "a": 373.186,
-   "b": 0.91188,
-   "n": 71,
-   "med": 0.0331,
-   "p90": 0.0749
+   "a": 377.785,
+   "b": 0.87063,
+   "n": 74,
+   "med": 0.0392,
+   "p90": 0.0762
   },
   "301801|71|-|enemy": {
    "name": "焰燎江天",
@@ -8061,7 +8126,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 136,
+   "n": 141,
    "med": 0,
    "p90": 0.25
   },
@@ -8250,7 +8315,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 40,
+   "n": 43,
    "med": 0,
    "p90": 0
   },
@@ -8463,28 +8528,28 @@
   },
   "21060|2|-|enemy": {
    "name": "随机应变",
-   "mode": 2,
-   "a": 116324.209,
-   "b": 1192.6885,
-   "n": 48,
-   "med": 0.1384,
-   "p90": 0.3372
+   "mode": 1,
+   "a": 81362.074,
+   "b": 1588.65929,
+   "n": 60,
+   "med": 0.1682,
+   "p90": 0.3554
   },
   "21060|10|-|enemy": {
    "name": "随机应变",
    "mode": 3,
-   "a": 1433.148,
-   "b": 1.54193,
-   "n": 113,
-   "med": 0.0779,
-   "p90": 0.1764
+   "a": 1446.412,
+   "b": 1.52235,
+   "n": 134,
+   "med": 0.0734,
+   "p90": 0.1792
   },
   "400501|71|-|enemy": {
    "name": "雄护南疆",
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 35,
+   "n": 53,
    "med": 0,
    "p90": 0
   },
@@ -8568,6 +8633,24 @@
    "n": 5,
    "med": 0.0589,
    "p90": 0.22
+  },
+  "20010|13|-|self": {
+   "name": "文武双全",
+   "mode": 1,
+   "a": -300.352,
+   "b": 2.38913,
+   "n": 12,
+   "med": 0.2438,
+   "p90": 0.5317
+  },
+  "20010|13|-|ally": {
+   "name": "文武双全",
+   "mode": 1,
+   "a": -905.857,
+   "b": 4.28552,
+   "n": 10,
+   "med": 0.134,
+   "p90": 0.3319
   },
   "301901|13|-|self": {
    "name": "凤仪淑慎",
@@ -8671,20 +8754,20 @@
   "21060|1|-|enemy": {
    "name": "随机应变",
    "mode": 2,
-   "a": -16107.334,
-   "b": 1783.69919,
-   "n": 30,
-   "med": 0.088,
-   "p90": 0.2478
+   "a": -28344.977,
+   "b": 1907.17492,
+   "n": 34,
+   "med": 0.1137,
+   "p90": 0.275
   },
   "21060|3|-|enemy": {
    "name": "随机应变",
-   "mode": 0,
-   "a": 343851,
-   "b": 0,
-   "n": 34,
-   "med": 0.1063,
-   "p90": 0.258
+   "mode": 1,
+   "a": -68029.108,
+   "b": 2428.96401,
+   "n": 39,
+   "med": 0.1103,
+   "p90": 0.2445
   },
   "20790|13|-|self": {
    "name": "黄天惑心",
@@ -8715,39 +8798,39 @@
   },
   "20850|3|+|ally": {
    "name": "潜龙在渊",
-   "mode": 3,
-   "a": 448403.011,
-   "b": -789.58522,
-   "n": 13,
-   "med": 0.1315,
-   "p90": 0.2991
+   "mode": 2,
+   "a": 365357.444,
+   "b": -348.76313,
+   "n": 15,
+   "med": 0.2846,
+   "p90": 1.4958
   },
   "101601|1|+|self": {
    "name": "神速奔袭",
    "mode": 4,
    "a": 0,
    "b": 4000,
-   "n": 33,
+   "n": 41,
    "med": 0,
    "p90": 0
   },
   "101601|10|+|self": {
    "name": "神速奔袭",
    "mode": 4,
-   "a": 381.663,
-   "b": 0.90621,
-   "n": 84,
+   "a": 381.511,
+   "b": 0.90671,
+   "n": 102,
    "med": 0.0001,
-   "p90": 0.0005
+   "p90": 0.0006
   },
   "101601|35|+|self": {
    "name": "神速奔袭",
    "mode": 4,
-   "a": 381.663,
-   "b": 0.90621,
-   "n": 84,
+   "a": 381.511,
+   "b": 0.90671,
+   "n": 102,
    "med": 0.0001,
-   "p90": 0.0005
+   "p90": 0.0006
   },
   "20310|10|-|enemy": {
    "name": "巧利天灾",
@@ -8763,7 +8846,7 @@
    "mode": 0,
    "a": 2000,
    "b": 0,
-   "n": 12,
+   "n": 15,
    "med": 0,
    "p90": 0
   },
@@ -8820,6 +8903,15 @@
    "n": 6,
    "med": 0,
    "p90": 0
+  },
+  "202201|13|-|self": {
+   "name": "星罗棋布",
+   "mode": 1,
+   "a": -5256.465,
+   "b": 75.78709,
+   "n": 4,
+   "med": 0.0494,
+   "p90": 0.0899
   },
   "20740|10|-|enemy": {
    "name": "十面埋伏",
@@ -8898,7 +8990,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 35,
+   "n": 43,
    "med": 0,
    "p90": 0
   },
@@ -8986,11 +9078,11 @@
   "20850|3|-|enemy": {
    "name": "潜龙在渊",
    "mode": 2,
-   "a": 1358577.077,
-   "b": -2422.26438,
-   "n": 18,
-   "med": 0.4133,
-   "p90": 1.8933
+   "a": 1196180.908,
+   "b": -2111.12942,
+   "n": 20,
+   "med": 0.5022,
+   "p90": 1.5893
   },
   "20850|1|-|enemy": {
    "name": "潜龙在渊",
@@ -9132,7 +9224,7 @@
    "mode": 0,
    "a": 700,
    "b": 0,
-   "n": 23,
+   "n": 24,
    "med": 0,
    "p90": 0.7826
   },
@@ -9157,9 +9249,9 @@
   "20490|36|+|self": {
    "name": "王佐之才",
    "mode": 2,
-   "a": 2458.682,
-   "b": 1.81689,
-   "n": 31,
+   "a": 2458.695,
+   "b": 1.81684,
+   "n": 32,
    "med": 0,
    "p90": 0.0003
   },
@@ -9195,7 +9287,7 @@
    "mode": 0,
    "a": 100000,
    "b": 0,
-   "n": 111,
+   "n": 115,
    "med": 0,
    "p90": 0
   },
@@ -9226,14 +9318,23 @@
    "med": 0,
    "p90": 0
   },
+  "102501|13|+|enemy": {
+   "name": "怀锋献策",
+   "mode": 3,
+   "a": -52977.899,
+   "b": 176.44898,
+   "n": 6,
+   "med": 0.1096,
+   "p90": 0.1522
+  },
   "102501|3|+|ally": {
    "name": "怀锋献策",
-   "mode": 1,
-   "a": 319225.215,
-   "b": 123.35988,
-   "n": 4,
-   "med": 0.0758,
-   "p90": 0.1129
+   "mode": 4,
+   "a": 1824796.667,
+   "b": -8742.36816,
+   "n": 5,
+   "med": 0.0893,
+   "p90": 0.2357
   },
   "102501|3|+|self": {
    "name": "怀锋献策",
@@ -9348,7 +9449,7 @@
    "mode": 0,
    "a": 3000,
    "b": 0,
-   "n": 88,
+   "n": 91,
    "med": 0,
    "p90": 0
   },
@@ -9705,12 +9806,12 @@
   },
   "100901|3|-|enemy": {
    "name": "鹰视狼顾",
-   "mode": 1,
-   "a": 160859.578,
-   "b": 482.23175,
-   "n": 27,
-   "med": 0.0008,
-   "p90": 0.0457
+   "mode": 2,
+   "a": 87403.379,
+   "b": 326.82595,
+   "n": 28,
+   "med": 0.0051,
+   "p90": 0.0702
   },
   "101701|2|+|ally": {
    "name": "荼蘼心计",
@@ -9847,6 +9948,15 @@
    "med": 0,
    "p90": 0
   },
+  "20230|10|+|ally": {
+   "name": "势如破竹",
+   "mode": 0,
+   "a": 961,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0.0584
+  },
   "101701|71|+|ally": {
    "name": "荼蘼心计",
    "mode": 0,
@@ -9933,7 +10043,7 @@
    "mode": 0,
    "a": 300,
    "b": 0,
-   "n": 76,
+   "n": 85,
    "med": 0,
    "p90": 0.625
   },
@@ -9969,7 +10079,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 14,
+   "n": 18,
    "med": 0,
    "p90": 0
   },
@@ -9978,7 +10088,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 14,
+   "n": 18,
    "med": 0,
    "p90": 0
   },
@@ -9987,7 +10097,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 13,
+   "n": 14,
    "med": 0,
    "p90": 0
   },
@@ -9996,7 +10106,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 13,
+   "n": 14,
    "med": 0,
    "p90": 0
   },
@@ -10041,7 +10151,7 @@
    "mode": 0,
    "a": 150000,
    "b": 0,
-   "n": 14,
+   "n": 16,
    "med": 0,
    "p90": 0.549
   },
@@ -10120,11 +10230,11 @@
   "20880|13|+|ally": {
    "name": "蹈锋饮血",
    "mode": 0,
-   "a": 720,
+   "a": 917.431,
    "b": 0,
-   "n": 14,
-   "med": 0.0876,
-   "p90": 0.28
+   "n": 15,
+   "med": 0.0826,
+   "p90": 0.2755
   },
   "100901|190|+|ally": {
    "name": "鹰视狼顾",
@@ -10554,9 +10664,9 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 16,
+   "n": 19,
    "med": 0,
-   "p90": 0
+   "p90": 0.03
   },
   "100401|71|-|enemy": {
    "name": "诡道玄机",
@@ -10633,11 +10743,11 @@
   "400601|3|+|ally": {
    "name": "南疆烈刃",
    "mode": 1,
-   "a": 565012.917,
-   "b": -503.81717,
-   "n": 4,
-   "med": 0.0275,
-   "p90": 0.0556
+   "a": 585134.79,
+   "b": -540.32802,
+   "n": 6,
+   "med": 0.0086,
+   "p90": 0.0429
   },
   "20330|71|-|enemy": {
    "name": "战八方",
@@ -10849,11 +10959,11 @@
   "100301|3|-|enemy": {
    "name": "十二奇策",
    "mode": 3,
-   "a": 55622.754,
-   "b": 834.90045,
-   "n": 25,
+   "a": 56351.134,
+   "b": 831.7574,
+   "n": 26,
    "med": 0.0026,
-   "p90": 0.0052
+   "p90": 0.0043
   },
   "20850|74|-|enemy": {
    "name": "潜龙在渊",
@@ -11002,11 +11112,11 @@
   "202201|13|-|ally": {
    "name": "星罗棋布",
    "mode": 3,
-   "a": 6449.262,
-   "b": -20.0192,
-   "n": 14,
-   "med": 0.0635,
-   "p90": 0.2127
+   "a": 6724.026,
+   "b": -21.42621,
+   "n": 17,
+   "med": 0.2226,
+   "p90": 0.4149
   },
   "202201|191|+|ally": {
    "name": "星罗棋布",
@@ -11346,7 +11456,7 @@
    "mode": 0,
    "a": 50000,
    "b": 0,
-   "n": 4,
+   "n": 10,
    "med": 0,
    "p90": 0
   },
@@ -11355,7 +11465,7 @@
    "mode": 0,
    "a": 50000,
    "b": 0,
-   "n": 6,
+   "n": 9,
    "med": 0,
    "p90": 0
   },
@@ -11535,7 +11645,7 @@
    "mode": 0,
    "a": 642.202,
    "b": 0,
-   "n": 44,
+   "n": 46,
    "med": 0.0275,
    "p90": 0.6438
   },
@@ -11715,7 +11825,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 6,
+   "n": 8,
    "med": 0,
    "p90": 0
   },
@@ -11724,7 +11834,7 @@
    "mode": 0,
    "a": 1500,
    "b": 0,
-   "n": 6,
+   "n": 8,
    "med": 0,
    "p90": 0
   },
@@ -11796,7 +11906,7 @@
    "mode": 0,
    "a": 1000,
    "b": 0,
-   "n": 9,
+   "n": 10,
    "med": 0,
    "p90": 0
   },
@@ -11998,6 +12108,24 @@
    "med": 0,
    "p90": 0
   },
+  "300501|13|+|enemy": {
+   "name": "划湘分荆",
+   "mode": 2,
+   "a": 2123.009,
+   "b": 2.94833,
+   "n": 9,
+   "med": 0.0003,
+   "p90": 0.0004
+  },
+  "300501|13|-|self": {
+   "name": "划湘分荆",
+   "mode": 2,
+   "a": -456.422,
+   "b": 10.71241,
+   "n": 5,
+   "med": 0.0142,
+   "p90": 0.0795
+  },
   "201701|1|-|enemy": {
    "name": "子午奇谋",
    "mode": 0,
@@ -12048,7 +12176,7 @@
    "mode": 0,
    "a": 10000,
    "b": 0,
-   "n": 16,
+   "n": 18,
    "med": 0,
    "p90": 0
   },
@@ -12118,11 +12246,11 @@
   "402401|13|-|ally": {
    "name": "太平余响",
    "mode": 2,
-   "a": 3205.225,
-   "b": -6.21556,
-   "n": 4,
-   "med": 0.0335,
-   "p90": 0.159
+   "a": 4530.561,
+   "b": -9.4366,
+   "n": 6,
+   "med": 0.1551,
+   "p90": 0.2469
   },
   "402401|3|+|ally": {
    "name": "太平余响",
@@ -12351,12 +12479,12 @@
   },
   "20850|12|-|enemy": {
    "name": "潜龙在渊",
-   "mode": 0,
-   "a": 300,
-   "b": 0,
-   "n": 6,
-   "med": 0,
-   "p90": 0
+   "mode": 1,
+   "a": -846.416,
+   "b": 34.90155,
+   "n": 8,
+   "med": 0.0243,
+   "p90": 0.1024
   },
   "20700|31|-|enemy": {
    "name": "经天纬地",
@@ -12606,7 +12734,7 @@
    "mode": 0,
    "a": 250000,
    "b": 0,
-   "n": 14,
+   "n": 15,
    "med": 0,
    "p90": 0
   },
@@ -12714,7 +12842,7 @@
    "mode": 0,
    "a": 50000,
    "b": 0,
-   "n": 5,
+   "n": 7,
    "med": 0,
    "p90": 0
   },
@@ -12817,6 +12945,15 @@
    "med": 0,
    "p90": 0
   },
+  "402401|13|-|self": {
+   "name": "太平余响",
+   "mode": 0,
+   "a": 525.039,
+   "b": 0,
+   "n": 4,
+   "med": 0.0237,
+   "p90": 0.2582
+  },
   "20780|184|+|ally": {
    "name": "谋而后动",
    "mode": 0,
@@ -12897,6 +13034,60 @@
    "n": 8,
    "med": 0.0093,
    "p90": 0.0184
+  },
+  "800100|3|-|ally": {
+   "name": "合聚群雄",
+   "mode": 0,
+   "a": 50000,
+   "b": 0,
+   "n": 5,
+   "med": 0,
+   "p90": 0
+  },
+  "800100|71|-|enemy": {
+   "name": "合聚群雄",
+   "mode": 0,
+   "a": 10000,
+   "b": 0,
+   "n": 7,
+   "med": 0,
+   "p90": 0
+  },
+  "102501|10|-|enemy": {
+   "name": "怀锋献策",
+   "mode": 0,
+   "a": 400,
+   "b": 0,
+   "n": 6,
+   "med": 0,
+   "p90": 0
+  },
+  "400401|11|+|ally": {
+   "name": "合聚群雄",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 11,
+   "med": 0,
+   "p90": 0
+  },
+  "400401|11|+|self": {
+   "name": "合聚群雄",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
+  },
+  "400401|12|+|self": {
+   "name": "合聚群雄",
+   "mode": 0,
+   "a": 300,
+   "b": 0,
+   "n": 4,
+   "med": 0,
+   "p90": 0
   }
  },
  "skillIds": {
@@ -13142,153 +13333,158 @@
  },
  "engine": {
   "rate": {
-   "七进七出": 0.8,
-   "临机制胜": 1.404,
-   "刚烈": 1.059,
+   "七进七出": 0.793,
+   "临机制胜": 1.443,
+   "刚烈": 1.062,
    "千机重城": 2.5,
-   "太平余响": 0.86,
-   "子午奇谋": 1.543,
-   "巧策引锋": 1.508,
-   "披坚执锐": 0.965,
-   "无当飞军": 1.228,
-   "星罗棋布": 0.938,
-   "智破千军": 1.965,
-   "机变无穷": 1.883,
-   "焰燎江天": 1.48,
-   "狂风大作": 0.92,
-   "纵马横枪": 1.077,
-   "草船借箭": 1.197,
-   "虎啸生威": 1.351,
-   "誓死无退": 1.74,
-   "诡道玄机": 1.853,
-   "谋而后动": 1.817,
-   "雄护南疆": 2.155,
-   "驱兽御象": 1.32
+   "太平余响": 0.864,
+   "奇正相生": 0.966,
+   "子午奇谋": 1.542,
+   "巧策引锋": 1.522,
+   "披坚执锐": 0.967,
+   "攻其不备": 0.961,
+   "无当飞军": 1.24,
+   "智破千军": 1.995,
+   "机变无穷": 1.29,
+   "焰燎江天": 1.483,
+   "狂风大作": 0.905,
+   "纵马横枪": 1.06,
+   "草船借箭": 1.201,
+   "虎啸生威": 1.323,
+   "誓死无退": 1.591,
+   "诡道玄机": 1.886,
+   "谋而后动": 1.824,
+   "雄护南疆": 2.164,
+   "风袭逍遥": 0.966,
+   "驱兽御象": 1.316
   },
   "dmg": {
-   "七进七出": 1.048,
-   "万人之敌": 1.032,
-   "万军辟易": 1.466,
+   "七进七出": 1.052,
+   "万人之敌": 1.033,
+   "万军辟易": 1.457,
    "上兵伐谋": 1.08,
-   "九伐中原": 1.223,
-   "五雷轰顶": 1.145,
-   "伏兵四起": 1.071,
-   "兵动若神": 0.873,
-   "决水破敌": 0.825,
-   "凤仪淑慎": 1.022,
-   "出其不意": 1.22,
-   "刚烈": 1.198,
-   "势如破竹": 1.133,
-   "勇冠贲育": 0.81,
-   "十二奇策": 1.123,
-   "十面埋伏": 1.131,
-   "千机重城": 1.462,
+   "临机制胜": 0.977,
+   "九伐中原": 1.218,
+   "五雷轰顶": 1.142,
+   "伏兵四起": 1.083,
+   "兵动若神": 0.87,
+   "决水破敌": 0.862,
+   "凤仪淑慎": 1.033,
+   "出其不意": 1.224,
+   "刚烈": 1.195,
+   "势如破竹": 1.121,
+   "勇冠贲育": 0.809,
+   "十二奇策": 1.115,
+   "十面埋伏": 1.099,
+   "千机重城": 1.464,
    "南疆烈刃": 1.103,
-   "及锋而试": 1.343,
-   "合聚群雄": 1.111,
-   "围师必阙": 0.855,
-   "太平余响": 1.108,
-   "太平授道": 0.91,
-   "奇正相生": 1.086,
-   "奇门遁甲": 1.241,
-   "妖风大作": 1.068,
-   "威名显赫": 1.18,
-   "威震华夏": 1.124,
-   "子午奇谋": 1.058,
-   "巧策引锋": 1.099,
-   "怀锋献策": 1.092,
-   "恩威并行": 1.145,
-   "惩前毖后": 1.145,
-   "披坚执锐": 0.912,
-   "指点乾坤": 1.141,
+   "及锋而试": 1.352,
+   "合聚群雄": 1.09,
+   "围师必阙": 0.852,
+   "太平余响": 1.096,
+   "太平授道": 0.912,
+   "奇正相生": 1.081,
+   "奇门遁甲": 1.249,
+   "妖风大作": 1.066,
+   "威名显赫": 1.176,
+   "威震华夏": 1.155,
+   "子午奇谋": 1.062,
+   "巧策引锋": 1.109,
+   "怀锋献策": 1.068,
+   "恩威并行": 1.124,
+   "惩前毖后": 1.147,
+   "战八方": 0.979,
+   "披坚执锐": 0.908,
+   "指点乾坤": 1.139,
    "掠阵破军": 1.098,
-   "摧坚克难": 1.101,
-   "攻其不备": 0.825,
-   "文武双全": 0.898,
-   "文治武功": 1.121,
-   "料事如神": 0.973,
-   "斩将夺旗": 0.901,
-   "断戈夺锋": 1.062,
-   "断敌粮道": 1.044,
-   "旋略勇进": 1.026,
-   "无当飞军": 1.097,
-   "明其虚实": 1.305,
-   "星罗棋布": 1.074,
-   "智破千军": 0.849,
-   "暗渡阴平": 0.917,
-   "未雨绸缪": 1.345,
-   "机变无穷": 0.817,
-   "权倾朝野": 1.045,
-   "横扫千军": 0.903,
-   "横江破阵": 0.858,
-   "水淹七军": 1.034,
-   "潜龙在渊": 1.515,
-   "火烧连营": 1.277,
-   "烈火张天": 1.08,
-   "烈火焚营": 1.074,
-   "睹事知机": 0.946,
-   "神略制变": 0.939,
-   "筹策夺锋": 1.043,
-   "红妆缭乱": 0.89,
-   "纵马横枪": 1.116,
-   "经天纬地": 1.165,
+   "摧坚克难": 1.098,
+   "攻其不备": 0.822,
+   "文治武功": 1.13,
+   "料事如神": 0.977,
+   "斩将夺旗": 0.89,
+   "断戈夺锋": 1.065,
+   "断敌粮道": 1.043,
+   "旋略勇进": 1.029,
+   "无当飞军": 1.076,
+   "明其虚实": 1.306,
+   "星罗棋布": 1.089,
+   "智破千军": 0.843,
+   "暗渡阴平": 0.94,
+   "未雨绸缪": 1.346,
+   "机变无穷": 0.923,
+   "权倾朝野": 1.046,
+   "横扫千军": 0.901,
+   "横江破阵": 0.856,
+   "水淹七军": 1.044,
+   "潜龙在渊": 1.478,
+   "火烧连营": 1.27,
+   "烈火张天": 1.079,
+   "烈火焚营": 1.047,
+   "睹事知机": 0.949,
+   "神略制变": 0.937,
+   "筹策夺锋": 1.045,
+   "红妆缭乱": 0.895,
+   "纵马横枪": 1.108,
+   "经天纬地": 1.172,
    "荼蘼心计": 1.307,
-   "虎步连环": 1.059,
-   "誓死无退": 1.571,
-   "诛凶殄逆": 1.037,
+   "虎步连环": 1.057,
+   "誓死无退": 1.678,
+   "诛凶殄逆": 1.042,
    "诡道玄机": 1.063,
-   "诱敌深入": 1.38,
-   "谋而后动": 1.116,
+   "诱敌深入": 1.395,
+   "谋而后动": 1.126,
    "连环计": 2,
-   "闭月": 1.365,
-   "雄护南疆": 0.894,
-   "风急雨晦": 0.962,
-   "风袭逍遥": 0.558,
-   "驱兽御象": 1.039,
-   "鸩饮毒弑": 0.968,
-   "鹰视狼顾": 1.161,
-   "黄天惑心": 1.121
+   "闭月": 1.363,
+   "雄护南疆": 0.892,
+   "风急雨晦": 0.964,
+   "风袭逍遥": 0.653,
+   "驱兽御象": 1.042,
+   "鸩饮毒弑": 0.978,
+   "鹰视狼顾": 1.16,
+   "黄天惑心": 1.116
   },
   "heal": {
    "临机制胜": 1.7,
-   "乱世奸雄": 1.161,
-   "保境安民": 1.13,
+   "乱世奸雄": 1.167,
+   "保境安民": 1.128,
    "制霸江东": 1.7,
-   "南疆烈刃": 1.4,
-   "同舟共济": 1.115,
-   "天香": 1.246,
-   "太平余响": 1.285,
-   "奇正相生": 1.056,
-   "如沐春风": 1.472,
-   "屯田令": 0.942,
-   "岿然不动": 1.617,
-   "御敌临前": 1.07,
+   "南疆烈刃": 1.377,
+   "同舟共济": 1.105,
+   "国色": 0.976,
+   "天香": 1.257,
+   "太平余响": 1.345,
+   "奇正相生": 1.065,
+   "如沐春风": 1.482,
+   "屯田令": 0.949,
+   "岿然不动": 1.619,
+   "御敌临前": 1.062,
    "悲愤诗": 0.961,
    "惩前毖后": 1.172,
-   "折冲御侮": 1.094,
-   "披坚执锐": 1.047,
-   "木牛流马": 1.057,
+   "折冲御侮": 1.09,
+   "披坚执锐": 1.055,
+   "木牛流马": 1.056,
    "横征暴敛": 1.7,
-   "洗筋伐髓": 1.14,
-   "淑懿之德": 1.239,
+   "洗筋伐髓": 1.146,
+   "淑懿之德": 1.259,
    "清风驱疾": 1.7,
-   "潜师袭远": 1.631,
+   "潜师袭远": 1.625,
    "直谏固政": 1.7,
    "睹事知机": 0.959,
-   "神略制变": 1.058,
-   "调和阴阳": 1.419,
-   "风急雨晦": 1.185
+   "神略制变": 1.066,
+   "调和阴阳": 1.133,
+   "青囊急救": 0.979,
+   "风急雨晦": 1.192
   },
   "seeds": 30,
   "iters": 6
  },
  "calibration": {
-  "lambda": 0.2,
+  "lambda": 0.21,
   "prior": {
-   "attacker": 0.4166666666666667,
-   "defensive": 0.3871527777777778,
-   "draw": 0.19618055555555555
+   "attacker": 0.4196277495769882,
+   "defensive": 0.38578680203045684,
+   "draw": 0.19458544839255498
   },
-  "n": 576
+  "n": 591
  }
 }
