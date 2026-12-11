@@ -89,8 +89,9 @@ export class Battle {
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
+  harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
   addProp(h, id, delta) {
-    if (!this.inDebuff && (HARM_UP.has(id) ? delta > 0 : delta < 0)) this.negative(h);
+    if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
     if (id >= 1 && id <= 4) { h.stat[id] += delta; if (delta < 0) h.statDowns++; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return () => { h.stat[id] -= delta; if (delta < 0) h.statDowns--; }; }
     const cur = h.p(id);
     const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + cur) : delta;

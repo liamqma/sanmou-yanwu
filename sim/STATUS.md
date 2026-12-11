@@ -135,6 +135,8 @@ Battle flow:
 - 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
 - 横征暴敛 (engine, `negative()` in `engine.mjs`): its -10% layers (max 4) all renew on a new one. Heals per carrier-round 2.87 -> 3.81 (reports 4.25, unscaled); forward train healing 227,061 -> 633,919 for 626,862, heal scale 1.7 -> 1.13.
+- Engine, `timed`: a state applied again renews its duration, no property change (刚烈: 1,424 adds, 2,783 refreshes in 4,258 triggers); stackable ones add a layer up to `max`.
+- 15 more entries follow it (知人善任: 391 of 606 launches refresh). Log-loss gain 0.349 -> 0.392 / 0.289 -> 0.350 / 0.351 -> 0.403.
 - Engine calibration (`calibrate.mjs`, train only): per skill a trigger-rate, a damage and a heal scale so that hits per round, damage per hit and healing per round match the reports; scales within 2% of 1 are dropped.
 - A scale far from 1 marks a definition still wrong: rates 机变无穷 x1.72, 谋而后动 x1.74, 誓死无退 x1.55, 巧策引锋 x1.44 (x1.90 before round 15); damage 誓死无退 x1.64, 鹰视狼顾 x1.34, 纵马横枪 x0.66; five heal scales at the 1.7 limit (保境安民 x1.70 -> x1.07).
 
@@ -155,8 +157,7 @@ Code facts:
 - Dealt floor: one matchup (3 train reports of one chain), no held-out hit; the exact value (fit 0.051, reports 0.049-0.053) and whether the category factor sits inside the floor (the code leaves it outside) are open.
 - Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
 - DamageChange is logged before crit and 抵御 (measured): 40 hits in 11 train reports, 0 within ±5% now, 32 with the two factors left out of the prediction; the chained replay counts the crit twice on them.
-- Engine, 刚烈: every trigger adds another -30% for 2 rounds; the reports show one state that a new trigger renews (28 hits, one train report), so simulated heroes fall under the dealt floor more often.
-- Engine, 刚烈: the hit stays a flat 1.54 x 武力. With the replay law (0.8 + the 统率 part) the log-loss gain falls 0.222 -> 0.206 on train and 0.245 -> 0.210 on others (4 calibrations each), in battles with the skill (249 of 424 others), mostly real draws.
+- Engine, 刚烈: the hit stays a flat 1.54 x 武力; the replay law took 0.016 / 0.035 off the log-loss gain (train / others) while the -30% still stacked.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
