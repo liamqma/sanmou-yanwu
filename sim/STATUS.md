@@ -130,6 +130,8 @@ Battle flow:
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
 - Its -3% stacks last until the carrier falls (all removed in 16 of 16 deaths; none on the ally's death, none by time). Engine triggers per carrier battle 10.0 -> 13.0 (reports 13.9), others 11.3 -> 13.7 (15.1); forward rows moved less than seed noise.
+- 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
+- 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Female list in `engine/skills.mjs` (20 names, all 18 corpus women). Train heals ±5% 88.7 -> 90.3%.
 - Engine calibration (`calibrate.mjs`, train only): per skill a trigger-rate, a damage and a heal scale so that hits per round, damage per hit and healing per round match the reports; scales within 2% of 1 are dropped.
 - A scale far from 1 marks a definition still wrong: rates 机变无穷 x1.72, 谋而后动 x1.74, 誓死无退 x1.55, 巧策引锋 x1.44 (x1.90 before round 15); damage 誓死无退 x1.64, 鹰视狼顾 x1.34, 纵马横枪 x0.66; five heal scales at the 1.7 limit (保境安民 x1.70 -> x1.07).
 
@@ -184,6 +186,7 @@ Code facts:
 - Engine: outcomes are over-confident (predictions of about 80% came true 64% of the time on train, n=53; 99% came true 91%).
 - Engine, launches (measured): 谋而后动's carriers make 328 normal attacks for 389 (李儒 129 / 151, 姜维 104 / 135); 运智铺谋 grants 141 in their 159 acts, the engine at most 0.5 a round (a failed roll spends the round's trigger). 孙坚 acts 76 times for 85.
 - Engine, repeats: 谋而后动 launches 238 first + 205 repeats for 293 + 158: its calibrated rate (x1.76) makes the repeat 88% (reports 54%). No train side pairs 诛凶殄逆 with a 主动-launch reactor; 算无遗策's re-launch triggers 决堰倾涛 (10 of 11), not in the engine.
+- 调和阴阳 off its law (measured): 袁绍 and low-智力 carriers (智力 140-175) read 10-40% high, so the 智力 heal base is off there; #209301 / #209302 seem to pair with the -3% stacks 209303 / 209304 (one battle read). Engine: 建计举人's double heal not modelled.
 
 ## Tried, no gain
 

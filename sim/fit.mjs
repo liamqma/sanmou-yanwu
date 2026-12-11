@@ -107,11 +107,12 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
       const a = acc.get(inp.key); a.n++;
       if (inp.forbid || inp.actual <= 0 || inp.actual >= inp.wounded) return;
       const red = F.redScale(inp.red, constants);
-      if (a.mode === 'share') { const last = t.lastLossBy.get(inp.src.key); if (last > 0) a.xs.push(inp.actual / last / red); return; }
+      const actual = inp.actual / (inp.double ? 2 : 1);
+      if (a.mode === 'share') { const last = t.lastLossBy.get(inp.src.key); if (last > 0) a.xs.push(actual / last / red); return; }
       if (Object.values(inp.stats).some((x) => x == null)) return;
       const H = (F.healBase(inp.stats, a.mode, constants) + constants.HEAL_TROOPS * inp.troops / 1000) * (1 + inp.healTaken);
       if (!(H > 0)) return;
-      a.xs.push(inp.actual / H / red);
+      a.xs.push(actual / H / red);
     }, { statLookup });
   }
   const heals = {};

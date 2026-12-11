@@ -2,6 +2,7 @@ import { PROP as P, C, redScale } from './formulas.mjs';
 
 const FEMALE = new Set(['甘夫人', '小乔', '大乔', '张春华', '步练师', '祝融夫人', '祝融', '貂蝉', '甄洛', '张宁', '黄月英', '王异', '马云禄', '糜夫人', '关银屏', '吴国太', '蔡文姬', '卞夫人', '孙尚香', '邹氏']);
 export const isFemale = (name) => FEMALE.has(name);
+export const yinyangRate = (names) => 0.25 + 0.1 * names.filter(isFemale).length;
 const ambushHolder = (x) => { const p = x.t.parent(); return p ? x.t.hero(p.f.teamId, p.f.heroId) : x.credited; };
 export const NEGATIVE_BUFFS = new Set([1000, 1002, 1003, 1004, 1005, 1006, 1022, 1026, 90000, 90001, 90002, 90003, 90004, 90008]);
 const hasNegative = (h) => [...h.buffs.keys()].some((b) => NEGATIVE_BUFFS.has(b));
@@ -91,6 +92,8 @@ export const SHARE_BUFF_RULES = [
 export const HEAL_RULES = {
   '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
   '20290|202900': { rate: 0.5, mode: 'zlts2' },
+  '20930|209301': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
+  '20930|209302': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
 };
 
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3 };
@@ -386,7 +389,7 @@ Object.assign(HAND, {
   },
   调和阴阳: {
     onSetup(bt, h, sk) { sk.counters.mate = bt.sample(others(bt, h), 1)[0]?.key; sk.undos = []; },
-    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return; if (stack(sk, `s:${att.key}:${info.type}`, 10)) sk.undos.push(bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03)); const fem = bt.allies(h).filter((x) => isFemale(x.name)).length; bt.heal(h, vic, 0.25 + 0.1 * fem, 'zl', sk); },
+    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return; if (stack(sk, `s:${att.key}:${info.type}`, 10)) sk.undos.push(bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03)); bt.heal(h, vic, yinyangRate(bt.sides[h.side].heroes.map((x) => x.name)), 'zl', sk); },
     onDeath(bt, h, sk) { for (const undo of sk.undos.splice(0)) undo(); },
   },
   潜龙在渊: { onSetup(bt, h) { h.states.set('缴械', 3); }, onRoundEnd(bt, h, sk) { const c = { 4: 3.4, 6: 3.8, 8: 4.2 }[bt.round]; if (c) for (const v of bt.enemies(h)) hiHit(bt, h, v, c, sk, '指挥'); } },
