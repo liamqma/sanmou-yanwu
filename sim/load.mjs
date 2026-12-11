@@ -29,7 +29,7 @@ const catalogPath = () => path.join(researchDir(), 'tools/direct-battle-import/c
 export function hasReports() {
   try { return fs.existsSync(reportsDir()); } catch { return false; }
 }
-export const MERGED_SAMPLES = new Set(['2026-11-29-yanwu-cross-knockout', '2026-12-05-yanwu-knockout']);
+export const MERGED_SAMPLES = new Set(['2026-11-29-yanwu-cross-knockout', '2026-12-05-yanwu-knockout', '2026-12-12-yanwu-knockout']);
 
 export const PROP = { 1: '武力', 2: '智力', 3: '统率', 4: '先攻' };
 export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
