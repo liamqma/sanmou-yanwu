@@ -1,0 +1,140 @@
+{
+  "1": [
+    {
+      "name": "凌统",
+      "skills": [
+        "旋略勇进",
+        "避其锐气",
+        "御敌临前"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张昭",
+      "skills": [
+        "直谏固政",
+        "烈火焚营",
+        "知人善任"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "奇正相生",
+        "奇门遁甲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "避其锐气",
+        "潜师袭远"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "南华老仙",
+      "skills": [
+        "太平授道",
+        "任人唯贤",
+        "合聚群雄"
+      ],
+      "red": 1,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "孙坚2",
+      "skills": [
+        "诛凶殄逆",
+        "威名显赫",
+        "拔刀相向"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        2
+      ],
+      "support": false,
+      "supportSkills": [
+        "拔刀相向"
+      ]
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "1/8决赛",
+    "series": "辛组",
+    "seriesId": "州内淘汰赛|蕲春赛区|1/8决赛|辛组|1796991003",
+    "game": 3,
+    "gameId": "1796991010",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10024057600",
+        "name": "不起床丨卫",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10319057328",
+        "name": "小僵尸屮",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10474054860016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

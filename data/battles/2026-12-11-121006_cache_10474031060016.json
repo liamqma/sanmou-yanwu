@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "周瑜2",
+      "skills": [
+        "焰燎江天",
+        "明其虚实",
+        "横征暴敛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "刘备",
+      "skills": [
+        "携民渡江",
+        "知人善任",
+        "恩威并行"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "机变无穷",
+        "文武双全"
+      ],
+      "red": 4,
+      "skillRed": [
+        3,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "乐进",
+      "skills": [
+        "每战先登",
+        "虎步连环",
+        "无难之志"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王双",
+      "skills": [
+        "恃勇克敌",
+        "摧坚克难",
+        "铁骑横冲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "蒋钦2",
+      "skills": [
+        "横江破阵",
+        "轻装驰援",
+        "岿然不动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "偃月阵"
+    },
+    "2": {
+      "name": "钩行阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/8决赛",
+    "series": "乙组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/8决赛|乙组|1796991003",
+    "game": 1,
+    "gameId": "1796991003",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10037062090",
+        "name": "茶丨箜篌引",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10083068822",
+        "name": "小神仙",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10474031060016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

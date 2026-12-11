@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "曹纯",
+      "skills": [
+        "天下骁锐",
+        "合聚群雄",
+        "久砺成锋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孟获",
+      "skills": [
+        "雄护南疆",
+        "无难之志",
+        "步步为营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        4
+      ],
+      "support": false,
+      "supportSkills": [
+        "步步为营"
+      ]
+    },
+    {
+      "name": "祝融",
+      "skills": [
+        "南疆烈刃",
+        "兵贵神速",
+        "锐不可当"
+      ],
+      "red": 5,
+      "skillRed": [
+        0,
+        3,
+        0
+      ],
+      "support": true,
+      "supportSkills": [
+        "兵贵神速"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "折冲御侮",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "钟会",
+      "skills": [
+        "怀锋献策",
+        "蹈锋饮血",
+        "随机应变"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "王异",
+      "skills": [
+        "巧策引锋",
+        "运智铺谋",
+        "谋而后动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "蕲春赛区",
+    "round": "1/8决赛",
+    "series": "乙组",
+    "seriesId": "州内淘汰赛|蕲春赛区|1/8决赛|乙组|1796991003",
+    "game": 1,
+    "gameId": "1796991003",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10626061906",
+        "name": "長林丨江东",
+        "union": "千屿"
+      },
+      "2": {
+        "id": "10018062941",
+        "name": "基本无害",
+        "union": "千屿"
+      }
+    },
+    "battleIds": [
+      "10474018460016"
+    ],
+    "mergedDrawCount": 0
+  }
+}
