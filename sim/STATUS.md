@@ -130,7 +130,7 @@ Battle flow:
 - Action order: inside a side strictly by 先攻 (2,896 of 2,905 pairs); the engine draws one factor per side per round. Targets: the back row gets 40% of single-target picks with one front-row enemy, 22% with two (n=2,600; skills agree, n=506); a 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
-- Its -3% stacks last until the carrier falls (all removed in 16 of 16 deaths; none on the ally's death, none by time). Engine triggers per carrier battle 10.0 -> 13.0 (reports 13.9), others 11.3 -> 13.7 (15.1); forward rows moved less than seed noise.
+- A hero's death ends at once what it put on others (train: 6,401 of 6,555 buffs, layers and states, 调和阴阳's stacks too); a shared state is its last applier's; 庇佑's -20% stays (`lasting`). Engine `release`: train log-loss gain 0.392 -> 0.400.
 - 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
 - 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
@@ -157,7 +157,7 @@ Code facts:
 - Dealt floor: one matchup (3 train reports of one chain), no held-out hit; the exact value (fit 0.051, reports 0.049-0.053) and whether the category factor sits inside the floor (the code leaves it outside) are open.
 - Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
 - DamageChange is logged before crit and 抵御 (measured): 40 hits in 11 train reports, 0 within ±5% now, 32 with the two factors left out of the prediction; the chained replay counts the crit twice on them.
-- Engine, 刚烈: the hit stays a flat 1.54 x 武力; the replay law took 0.016 / 0.035 off the log-loss gain (train / others) while the -30% still stacked.
+- Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 怀锋献策: the 兵刃 strike is 5% low for other players' lineups (0.948 median, n=31).
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
@@ -169,7 +169,7 @@ Code facts:
 - 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
 - 伏兵 (measured): the replay reads the pool after the hit's own absorption; with the pool before it the 395 enemy hits on a 伏兵 holder (19 battles) go from 232 to 255 within ±5%.
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
-- 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine keeps a dead caster's layers and 青囊急救 does not remove them.
+- 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
 - 草船借箭 against the text by side, 红度 0: 1.007 (n=20), 1.015 (n=5), 1.034 (n=14), 1.043 (n=15) at 4,000+ troops, 1.005-1.152 under 1,500 (n=25); 红度 1: 1.058-1.094 (13 sides). The text gives 195 held-out hits within ±5% for 193, 329 train for 359.
 - Stat lookup: a same-player value ignores a 红度 gained since.
 - Mixed-type hits: 权倾朝野's 兵刃 hits read 0.92 of the law and 1.00 with k = 0.0017 (12 of 12 within ±5%, one battle); the fit takes 0.924 for both types, so its 谋略 hits (0.99 -> 1.07 over rounds 1-4) miss: 12 of 30 within ±5%, 13 before.
