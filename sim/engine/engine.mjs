@@ -51,6 +51,7 @@ export const ENGINE = {
 };
 
 const TAKEN_PROPS = new Set([13, 14, 15]);
+const HARM_UP = new Set([13, 14, 15, 27, 28, 29, 122, 191]);
 const STATUS_EFFECT = { 畏惧: [P.DMG_TAKEN, 0.1], 洪水: [P.TS, -20], 火攻: [P.ZL, -15], 风暴: [P.XG, -30], 妖术: [P.CRIT_DMG, -0.15] };
 
 class Hero {
@@ -85,9 +86,11 @@ export class Battle {
   pick(list) { return list[Math.floor(this.rand() * list.length)]; }
   sample(list, n) { const a = [...list]; const out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(this.rand() * a.length), 1)[0]); return out; }
   chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.rand() < p * r; }
-  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur; this.cur = sk; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; } }
+  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
+  negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
   addProp(h, id, delta) {
+    if (!this.inDebuff && (HARM_UP.has(id) ? delta > 0 : delta < 0)) this.negative(h);
     if (id >= 1 && id <= 4) { h.stat[id] += delta; if (delta < 0) h.statDowns++; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return () => { h.stat[id] -= delta; if (delta < 0) h.statDowns--; }; }
     const cur = h.p(id);
     const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + cur) : delta;
@@ -108,11 +111,12 @@ export class Battle {
   }
   debuff(v, name, rounds) {
     if (!v.alive) return false;
+    this.negative(v);
     if (v.states.has(name)) v.states.set(name, Math.max(v.states.get(name), rounds));
     else {
       v.states.set(name, rounds);
       const eff = STATUS_EFFECT[name];
-      if (eff) { const undo = this.addProp(v, eff[0], eff[1]); v.stateUndo.set(name, undo); }
+      if (eff) { this.inDebuff = true; const undo = this.addProp(v, eff[0], eff[1]); this.inDebuff = false; v.stateUndo.set(name, undo); }
     }
     this.fire('stateApplied', v, name);
     return true;
@@ -255,6 +259,7 @@ export class Battle {
   control(tgt, state, rounds) {
     if (!tgt.alive || tgt.states.has('清醒')) return false;
     if (STATUS_EFFECT[state]) return this.debuff(tgt, state, rounds);
+    this.negative(tgt);
     tgt.states.set(state, Math.max(tgt.states.get(state) ?? 0, rounds));
     return true;
   }
@@ -334,7 +339,7 @@ export class Battle {
     h.totals.launches[sk.name] = (h.totals.launches[sk.name] ?? 0) + 1;
     this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
-    else { const prev = this.cur; this.cur = sk; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; }
+    else { const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = h; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; this.curOwner = prevOwner; }
     if (cat === '追击') for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk);
     if (!repeat && h.alive && !this.over() && this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);
   }
