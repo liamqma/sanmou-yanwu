@@ -398,16 +398,16 @@ export function healInputs(t, e, i) {
   const f = e.f; const tgt = t.hero(f.teamId, f.heroId), src = t.hero(f.srcTeamId, f.srcHeroId);
   if (!tgt || !src) return null;
   const ev = t.b.events;
-  let forbid = null, func = null;
+  let forbid = null, func = null, double = false;
   for (let j = i - 1; j >= 0 && ev[j].tab >= e.tab; j--) {
-    if (ev[j].tab !== e.tab) continue;
+    if (ev[j].tab !== e.tab) { if (ev[j].name === 'BuffAdd' && t.st.skillInfo(ev[j].f.skillId)?.name === '建计举人') double = true; continue; }
     if (ev[j].name === 'ForbidHeal') forbid = ev[j].f; else if (ev[j].name === 'CauseFuncProp') func = ev[j].f; else break;
   }
   const lifesteal = f.sourceReason === 11;
   const st = t.st;
   const info = lifesteal ? { name: func?.propId === 57 ? '攻心' : '倒戈', desc: null } : st.skillInfo(f.skillId);
   return {
-    t, tgt, src, forbid, func, lifesteal, key: lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId), skillName: info.name, desc: info.desc, buffId: f.buffId,
+    t, tgt, src, forbid, func, double, lifesteal, key: lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId), skillName: info.name, desc: info.desc, buffId: f.buffId,
     actual: f.changeSoldierNum, wounded: tgt.wounded, troops: src.troops, red: lifesteal ? 0 : skillRed(src, f.skillId),
     stats: { wl: t.stat(src, 1), zl: t.stat(src, 2), ts: t.stat(src, 3), xg: t.stat(src, 4) },
     healTaken: t.prop(tgt, F.PROP.HEAL_TAKEN) / 10000,
@@ -425,7 +425,7 @@ export function predictHeal(inp, model) {
   } else {
     let def = model.heals?.get(inp.key);
     if (rule?.share) { const s = rule.share(inp); def = s == null ? null : { rate: s, mode: 'share' }; }
-    else if (rule) def = rule;
+    else if (rule) def = rule.rateOf ? { rate: rule.rateOf(inp), mode: rule.mode } : rule;
     else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * F.redScale(inp.red, model.C);
@@ -436,7 +436,7 @@ export function predictHeal(inp, model) {
     }
   }
   if (inp.forbid) v *= inp.forbid.badlyHurtRatio / 100;
-  return rule ? Math.ceil(v) : v;
+  return (rule ? Math.ceil(v) : v) * (inp.double ? 2 : 1);
 }
 
 const MULT_DISPLAY = new Set([13, 14, 15]);
