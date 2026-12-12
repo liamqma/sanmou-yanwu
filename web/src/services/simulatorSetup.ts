@@ -1,17 +1,11 @@
-import { storage } from '../utils/storage';
-import type { Allocation, SimTeam } from './simulatorProtocol';
+import { allocPoints } from '../../../sim/engine/formations.mjs';
+import type { SimTeam } from './simulatorProtocol';
+import { DEFAULT_FORMATION, MAX_RED, SIMULATOR_STORAGE_VERSION, TEAM_SIZE, type PlacedHero } from './simulatorEntry';
 
-export const SIMULATOR_STORAGE_VERSION = 1;
-export const DEFAULT_FORMATION = '箕形阵';
-export const TEAM_SIZE = 3;
-export const MAX_RED = 5;
-export const ALLOCATIONS: { value: Allocation; label: string }[] = [
-  { value: 'auto', label: '推荐' },
-  { value: 'wl', label: '武力' },
-  { value: 'zl', label: '智力' },
-  { value: 'ts', label: '统率' },
-  { value: 'xg', label: '先攻' },
-];
+export { MAX_RED };
+export const STAT_KEYS = ['wl', 'zl', 'ts', 'xg'] as const;
+export const STAT_LABELS = ['武力', '智力', '统率', '先攻'];
+export type StatKey = (typeof STAT_KEYS)[number];
 
 export type OpponentMode = 'one' | 'all';
 
@@ -19,7 +13,7 @@ export interface SetupHero {
   name: string | null;
   skills: [string | null, string | null];
   red: number;
-  alloc: Allocation;
+  spread: number[] | null;
 }
 
 export interface SetupTeam {
@@ -39,13 +33,7 @@ export interface CardNames {
   skills: Record<string, unknown>;
 }
 
-export interface PlacedHero {
-  name: string;
-  skills: (string | null)[];
-  red?: number;
-}
-
-const emptyHero = (): SetupHero => ({ name: null, skills: [null, null], red: 0, alloc: 'auto' });
+const emptyHero = (): SetupHero => ({ name: null, skills: [null, null], red: 0, spread: null });
 
 export const emptyTeam = (): SetupTeam => ({
   formation: DEFAULT_FORMATION,
@@ -62,7 +50,60 @@ export const emptySetup = (): SimulatorSetup => ({
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-const allocations = new Set(ALLOCATIONS.map(({ value }) => value));
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+export const totalPoints = (red: number): number => allocPoints(red);
+
+const recommended = (red: number, usual: number) => STAT_KEYS.map((_, k) => (k === usual ? totalPoints(red) : 0));
+
+export const spreadOf = (hero: SetupHero, usual: number): number[] => hero.spread ?? recommended(hero.red, usual);
+
+export const freePoints = (hero: SetupHero, usual: number): number => totalPoints(hero.red) - sum(spreadOf(hero, usual));
+
+const settle = (hero: SetupHero, spread: number[], usual: number): SetupHero => ({
+  ...hero,
+  spread: spread.every((value, k) => value === recommended(hero.red, usual)[k]) ? null : spread,
+});
+
+export function withRed(hero: SetupHero, red: number, usual: number): SetupHero {
+  const next = Math.min(MAX_RED, Math.max(0, red));
+  if (next === hero.red) return hero;
+  if (!hero.spread) return { ...hero, red: next };
+  const spread = [...hero.spread];
+  let excess = sum(spread) - totalPoints(next);
+  while (excess > 0) {
+    const most = spread.indexOf(Math.max(...spread));
+    const taken = Math.min(excess, spread[most]);
+    spread[most] -= taken;
+    excess -= taken;
+  }
+  return settle({ ...hero, red: next }, spread, usual);
+}
+
+export function stepStat(hero: SetupHero, stat: number, delta: 1 | -1, usual: number): SetupHero {
+  const spread = [...spreadOf(hero, usual)];
+  if (delta > 0 && freePoints(hero, usual) <= 0) return hero;
+  if (delta < 0 && spread[stat] <= 0) return hero;
+  spread[stat] += delta;
+  return settle(hero, spread, usual);
+}
+
+export const washPoints = (hero: SetupHero): SetupHero => ({ ...hero, spread: STAT_KEYS.map(() => 0) });
+
+export const recommendPoints = (hero: SetupHero): SetupHero => ({ ...hero, spread: null });
+
+const readSpread = (hero: Record<string, unknown>, red: number): number[] | null => {
+  if (Array.isArray(hero.spread)) {
+    const spread = hero.spread;
+    const valid =
+      spread.length === STAT_KEYS.length &&
+      spread.every((value) => typeof value === 'number' && Number.isInteger(value) && value >= 0) &&
+      sum(spread as number[]) <= totalPoints(red);
+    return valid ? (spread as number[]) : null;
+  }
+  const legacy = STAT_KEYS.indexOf(hero.alloc as StatKey);
+  return legacy < 0 ? null : STAT_KEYS.map((_, k) => (k === legacy ? totalPoints(red) : 0));
+};
 
 export function normalizeTeam(raw: unknown, cards: CardNames, formations: readonly string[]): SetupTeam {
   const team = emptyTeam();
@@ -76,7 +117,7 @@ export function normalizeTeam(raw: unknown, cards: CardNames, formations: readon
     if (!isRecord(hero)) continue;
     const target = team.heroes[slot];
     if (typeof hero.red === 'number' && Number.isInteger(hero.red)) target.red = Math.min(MAX_RED, Math.max(0, hero.red));
-    if (typeof hero.alloc === 'string' && allocations.has(hero.alloc as Allocation)) target.alloc = hero.alloc as Allocation;
+    target.spread = readSpread(hero, target.red);
     const name = typeof hero.name === 'string' ? hero.name : null;
     if (!name || !cards.heroes[name] || usedHeroes.has(name)) continue;
     usedHeroes.add(name);
@@ -93,7 +134,7 @@ export function normalizeTeam(raw: unknown, cards: CardNames, formations: readon
 }
 
 export function parseSetup(raw: unknown, cards: CardNames, formations: readonly string[]): SimulatorSetup {
-  if (!isRecord(raw) || raw.version !== SIMULATOR_STORAGE_VERSION) return emptySetup();
+  if (!isRecord(raw) || (raw.version !== 1 && raw.version !== SIMULATOR_STORAGE_VERSION)) return emptySetup();
   return {
     version: SIMULATOR_STORAGE_VERSION,
     mine: normalizeTeam(raw.mine, cards, formations),
@@ -110,7 +151,7 @@ export const toSimTeam = (team: SetupTeam): SimTeam => ({
     name: hero.name ?? '',
     skills: hero.skills.filter((skill): skill is string => Boolean(skill)),
     red: hero.red,
-    alloc: hero.alloc,
+    spread: hero.spread,
   })),
 });
 
@@ -119,13 +160,7 @@ export const teamFromBuild = (formation: string, heroes: PlacedHero[]): SetupTea
   heroes: Array.from({ length: TEAM_SIZE }, (_, slot) => {
     const hero = heroes[slot];
     return hero
-      ? { name: hero.name, skills: [hero.skills[0] ?? null, hero.skills[1] ?? null], red: hero.red ?? 0, alloc: 'auto' }
+      ? { name: hero.name, skills: [hero.skills[0] ?? null, hero.skills[1] ?? null], red: hero.red ?? 0, spread: null }
       : emptyHero();
   }),
 });
-
-export function storeMineTeam(heroes: PlacedHero[]): void {
-  const stored = storage.loadSimulator();
-  const base = isRecord(stored) && stored.version === SIMULATOR_STORAGE_VERSION ? stored : emptySetup();
-  storage.saveSimulator({ ...base, mine: teamFromBuild(DEFAULT_FORMATION, heroes) });
-}

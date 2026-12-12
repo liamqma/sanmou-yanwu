@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Box, MenuItem, Select, Typography } from '@mui/material';
 import { brandFont, uiColors } from '../../theme/theme';
 import { CardPickerDialog, SlotTile } from '../game/TeamBuilder';
-import type { SetupTeam } from '../../services/simulatorSetup';
+import HeroPointsDialog from './HeroPointsDialog';
+import type { SetupHero, SetupTeam } from '../../services/simulatorSetup';
 
 export interface Formation {
   name: string;
@@ -76,6 +77,7 @@ interface SimTeamCardProps {
   skills: string[];
   innate: Record<string, string>;
   onChange: (team: SetupTeam) => void;
+  onHero: (slot: number, update: (hero: SetupHero) => SetupHero) => void;
   top?: ReactNode;
   footer?: ReactNode;
 }
@@ -91,9 +93,11 @@ export const SimCard = ({ label, top, children }: { label: string; top?: ReactNo
   </Box>
 );
 
-const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, onChange, top, footer }: SimTeamCardProps) => {
+const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, onChange, onHero, top, footer }: SimTeamCardProps) => {
   const [picker, setPicker] = useState<PickerState | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pointsSlot, setPointsSlot] = useState<number | null>(null);
+  const [pointsOpen, setPointsOpen] = useState(false);
   const formation = formations.find((item) => item.name === team.formation);
   const usedHeroes = new Set(team.heroes.map((hero) => hero.name).filter(Boolean));
   const usedSkills = new Set(team.heroes.flatMap((hero) => hero.skills).filter(Boolean));
@@ -115,6 +119,7 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
     const target = next[picker.slot];
     if (picker.field === 'hero') {
       target.name = name;
+      target.spread = null;
       if (!name) target.skills = [null, null];
       else target.skills = target.skills.map((skill) => (skill === innate[name] ? null : skill)) as typeof target.skills;
     } else {
@@ -158,9 +163,12 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
                 label={`${title}第${slot + 1}位武将：${hero.name ?? '空'}`}
                 support={false}
                 unseen={false}
-                onOpen={() =>
-                  open({ kind: 'hero', slot, field: 'hero', current: hero.name, title: `${title}：选择武将` })
-                }
+                onOpen={() => {
+                  if (hero.name) {
+                    setPointsSlot(slot);
+                    setPointsOpen(true);
+                  } else open({ kind: 'hero', slot, field: 'hero', current: null, title: `${title}：选择武将` });
+                }}
               />
             </Box>
             <Box sx={{ display: 'grid', gap: 0.75, flex: 1, minWidth: 0 }}>
@@ -183,6 +191,19 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
         ))}
       </Box>
       {footer}
+      <HeroPointsDialog
+        open={pointsOpen}
+        hero={pointsSlot === null ? null : team.heroes[pointsSlot]}
+        onUpdate={(update) => {
+          if (pointsSlot !== null) onHero(pointsSlot, update);
+        }}
+        onReplace={() => {
+          if (pointsSlot === null) return;
+          setPointsOpen(false);
+          open({ kind: 'hero', slot: pointsSlot, field: 'hero', current: team.heroes[pointsSlot].name, title: `${title}：选择武将` });
+        }}
+        onClose={() => setPointsOpen(false)}
+      />
       <CardPickerDialog
         open={pickerOpen}
         title={picker?.title}

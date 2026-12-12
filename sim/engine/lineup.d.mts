@@ -7,6 +7,7 @@ export interface HeroSpec {
   red?: number;
   grade?: number;
   alloc?: StatKey;
+  spread?: number[];
   troop?: string;
 }
 
@@ -90,3 +91,7 @@ export function simulateSeries(lineup: Lineup, options?: RunOptions & { maxDraws
 export function sampleBattle(lineup: Lineup, options?: RunOptions & { sideNames?: [string, string] }): SampleResult;
 
 export function formationList(): { id: number; name: string; positions: number[]; front: boolean[] }[];
+
+export function allocPoints(red?: number): number;
+
+export function usualAlloc(hero: { name?: string; dbName?: string; stats: Record<StatKey, number> }): StatKey;

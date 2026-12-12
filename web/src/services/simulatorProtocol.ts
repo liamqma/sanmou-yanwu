@@ -1,10 +1,8 @@
-export type Allocation = 'auto' | 'wl' | 'zl' | 'ts' | 'xg';
-
 export interface SimHero {
   name: string;
   skills: string[];
   red: number;
-  alloc: Allocation;
+  spread: number[] | null;
 }
 
 export interface SimTeam {

@@ -23,7 +23,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import GameCardArt from '../common/GameCardArt';
 import CardSearch from '../common/CardSearch';
-import { MAX_RED, storeMineTeam } from '../../services/simulatorSetup';
+import { MAX_RED, storeMineTeam } from '../../services/simulatorEntry';
 import type { LayoutEvaluation } from '../../services/lineupProtocol';
 import type {
   LayoutPosition,

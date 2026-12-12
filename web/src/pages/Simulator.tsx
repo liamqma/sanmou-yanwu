@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import commonTeams from 'virtual:common-teams';
 import { formationList } from '../../../sim/engine/formations.mjs';
@@ -10,7 +10,6 @@ import {
   BattleLogDialog,
   CommonTeamDialog,
   PairResultView,
-  SettingsDialog,
   type TeamRow,
 } from '../components/simulator/SimResults';
 import { database, defaultSkill } from '../data';
@@ -43,15 +42,12 @@ type View =
   | { kind: 'pair'; result: PairResult | null; mine: SimTeam; theirs: SimTeam }
   | { kind: 'all'; rates: (number | null)[]; average: number | null; done: number; mine: SimTeam };
 
-const isDefault = (hero: SetupHero) => hero.red === 0 && hero.alloc === 'auto';
-
 const Simulator = () => {
   const [setup, setSetup] = useState<SimulatorSetup>(emptySetup);
   const [restored, setRestored] = useState(false);
   const [view, setView] = useState<View>({ kind: 'setup' });
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const [editing, setEditing] = useState(false);
   const [sample, setSample] = useState<{ open: boolean; seed: number; log: SampleLog | null }>({
     open: false,
     seed: 1,
@@ -75,16 +71,7 @@ const Simulator = () => {
     []
   );
 
-  const shown = setup.mode === 'all' ? [setup.mine] : [setup.mine, setup.theirs];
   const ready = teamComplete(setup.mine) && (setup.mode === 'all' || teamComplete(setup.theirs));
-  const allDefault = shown.every((team) => team.heroes.every(isDefault));
-  const settingsTeams = useMemo(
-    () => [
-      { label: '我方', team: setup.mine },
-      ...(setup.mode === 'all' ? [] : [{ label: '对手', team: setup.theirs }]),
-    ],
-    [setup]
-  );
 
   const update = (change: Partial<SimulatorSetup>) => setSetup((current) => ({ ...current, ...change }));
 
@@ -165,13 +152,11 @@ const Simulator = () => {
     );
   };
 
-  const changeHero = (group: number, slot: number, hero: SetupHero) => {
-    const key = group === 0 ? 'mine' : 'theirs';
+  const changeHero = (key: 'mine' | 'theirs', slot: number, update: (hero: SetupHero) => SetupHero) =>
     setSetup((current) => ({
       ...current,
-      [key]: { ...current[key], heroes: current[key].heroes.map((item, index) => (index === slot ? hero : item)) },
+      [key]: { ...current[key], heroes: current[key].heroes.map((item, index) => (index === slot ? update(item) : item)) },
     }));
-  };
 
   const back = () => {
     runRef.current++;
@@ -188,6 +173,7 @@ const Simulator = () => {
       skills={SKILLS}
       innate={defaultSkill}
       onChange={(team) => update({ [key]: team })}
+      onHero={(slot, change) => changeHero(key, slot, change)}
       {...extra}
     />
   );
@@ -258,14 +244,6 @@ const Simulator = () => {
               </Typography>
             </Box>
           )}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mx: 0.5, mb: 1.5 }}>
-            <Typography variant="body2" color="text.secondary">
-              {allDefault ? '加点和红度按默认' : '加点和红度已修改'}
-            </Typography>
-            <Button variant="text" size="small" onClick={() => setEditing(true)} sx={{ minHeight: 32, color: 'primary.dark' }}>
-              修改
-            </Button>
-          </Box>
           <Button variant="contained" size="large" fullWidth onClick={start} disabled={!ready}>
             开始模拟
           </Button>
@@ -300,7 +278,6 @@ const Simulator = () => {
       )}
 
       <CommonTeamDialog open={picking} teams={COMMON_NAMES} onPick={pickCommon} onClose={() => setPicking(false)} />
-      <SettingsDialog open={editing} teams={settingsTeams} onChange={changeHero} onClose={() => setEditing(false)} />
       <BattleLogDialog
         open={sample.open}
         log={sample.log}

@@ -27,7 +27,7 @@ const sideSpec = (team: SimTeam): SideSpec => ({
       name: hero.name,
       skills: hero.skills,
       red: hero.red,
-      ...(hero.alloc === 'auto' ? {} : { alloc: hero.alloc }),
+      ...(hero.spread ? { spread: hero.spread } : {}),
     })
   ),
 });

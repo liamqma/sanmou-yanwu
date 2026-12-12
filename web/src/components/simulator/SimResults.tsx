@@ -7,8 +7,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -18,8 +16,7 @@ import {
 } from '@mui/material';
 import { uiColors } from '../../theme/theme';
 import { SimCard } from './SimTeamCard';
-import { ALLOCATIONS, MAX_RED, type SetupHero, type SetupTeam } from '../../services/simulatorSetup';
-import type { Allocation, HeroTotals, PairResult, SampleLog } from '../../services/simulatorProtocol';
+import type { HeroTotals, PairResult, SampleLog } from '../../services/simulatorProtocol';
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -297,76 +294,6 @@ export const CommonTeamDialog = ({
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose}>取消</Button>
-    </DialogActions>
-  </Dialog>
-);
-
-interface SettingsRow {
-  group: string;
-  slot: number;
-  hero: SetupHero;
-}
-
-export const SettingsDialog = ({
-  open,
-  teams,
-  onChange,
-  onClose,
-}: {
-  open: boolean;
-  teams: { label: string; team: SetupTeam }[];
-  onChange: (group: number, slot: number, hero: SetupHero) => void;
-  onClose: () => void;
-}) => (
-  <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-    <DialogTitle>加点和红度</DialogTitle>
-    <DialogContent>
-      {teams.map(({ label, team }, group) => {
-        const rows: SettingsRow[] = team.heroes.flatMap((hero, slot) => (hero.name ? [{ group: label, slot, hero }] : []));
-        if (rows.length === 0) return null;
-        return (
-          <Box key={label} component="section" aria-label={label} sx={{ mb: 1.5 }}>
-            <Typography component="h3" variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
-              {label}
-            </Typography>
-            {rows.map(({ slot, hero }) => (
-              <Box key={slot} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
-                <Typography sx={{ flex: 1, fontSize: 14, fontWeight: 600 }}>{hero.name}</Typography>
-                <Select
-                  size="small"
-                  value={hero.red}
-                  onChange={(event) => onChange(group, slot, { ...hero, red: Number(event.target.value) })}
-                  inputProps={{ 'aria-label': `${label}${hero.name}红度` }}
-                  renderValue={(value) => `红度 ${value}`}
-                  sx={{ fontSize: 13, minWidth: 92 }}
-                >
-                  {Array.from({ length: MAX_RED + 1 }, (_, red) => (
-                    <MenuItem key={red} value={red}>
-                      {red}
-                    </MenuItem>
-                  ))}
-                </Select>
-                <Select
-                  size="small"
-                  value={hero.alloc}
-                  onChange={(event) => onChange(group, slot, { ...hero, alloc: event.target.value as Allocation })}
-                  inputProps={{ 'aria-label': `${label}${hero.name}加点` }}
-                  sx={{ fontSize: 13, minWidth: 84 }}
-                >
-                  {ALLOCATIONS.map(({ value, label: name }) => (
-                    <MenuItem key={value} value={value}>
-                      {name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </Box>
-            ))}
-          </Box>
-        );
-      })}
-    </DialogContent>
-    <DialogActions>
-      <Button onClick={onClose}>完成</Button>
     </DialogActions>
   </Dialog>
 );

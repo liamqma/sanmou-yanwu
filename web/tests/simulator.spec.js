@@ -47,6 +47,28 @@ test.describe('simulated battles', () => {
     expect(await placedHeroes(theirs)).toEqual(opponent);
     await expect(theirs.getByRole('combobox', { name: '对手阵型' })).toHaveText(commonTeams.teams[0].builds[0].formation);
 
+    await mine.getByRole('button', { name: `我方第1位武将：${team[0]}` }).click();
+    const points = page.getByRole('dialog', { name: team[0] });
+    const free = points.getByTestId('simulator-free-points');
+    await expect(free).toHaveText('0');
+    await expect(points.getByLabel('推荐加点的属性')).toBeVisible();
+    const red = Number(await points.getByTestId('simulator-value-红度').textContent());
+    const total = 50 + 10 * red;
+    await points.getByRole('button', { name: '洗点' }).click();
+    await expect(free).toHaveText(String(total));
+    await expect(points.getByTestId('simulator-value-武力')).not.toContainText('(+');
+    await points.getByRole('button', { name: '增加武力' }).click();
+    await points.getByRole('button', { name: '增加武力' }).click();
+    await expect(free).toHaveText(String(total - 2));
+    await expect(points.getByTestId('simulator-value-武力')).toContainText('(+2)');
+    await expect(points.getByRole('button', { name: '减少智力' })).toBeDisabled();
+    await points.getByRole('button', { name: '推荐加点' }).click();
+    await expect(free).toHaveText('0');
+    await expect(points.getByRole('button', { name: '增加武力' })).toBeDisabled();
+    await expect(points.getByTestId(/^simulator-stat-/).filter({ hasText: `(+${total})` })).toHaveCount(1);
+    await points.getByRole('button', { name: '完成' }).click();
+    await expect(points).toBeHidden();
+
     await page.getByRole('button', { name: '开始模拟' }).click();
     const result = page.getByRole('region', { name: '模拟结果' });
     await expect(result.getByText('我方胜率', { exact: true })).toBeVisible(SIMULATION);
@@ -75,8 +97,8 @@ test.describe('simulated battles', () => {
     await page.addInitScript((stored) => {
       localStorage.setItem('simulator', stored);
     }, JSON.stringify({
-      version: 1,
-      mine: { formation: build.formation, heroes: build.heroes.map((hero) => ({ ...hero, alloc: 'auto' })) },
+      version: 2,
+      mine: { formation: build.formation, heroes: build.heroes.map((hero) => ({ ...hero, spread: null })) },
       theirs: { formation: '箕形阵', heroes: [] },
       mode: 'one',
     }));

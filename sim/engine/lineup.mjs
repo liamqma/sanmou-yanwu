@@ -1,5 +1,5 @@
 import { simulate } from './engine.mjs';
-import { formationList, allocPoints } from './formations.mjs';
+import { formationList, allocPoints, usualAlloc } from './formations.mjs';
 import { C } from './formulas.mjs';
 import { HAND, skillDef } from './skills.mjs';
 
@@ -8,7 +8,7 @@ export const TROOP_NAME = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
 export const STAT_KEYS = ['wl', 'zl', 'ts', 'xg'];
 export const STAT_NAME = { wl: '武力', zl: '智力', ts: '统率', xg: '先攻' };
 export const FULL_TROOPS = 10000;
-export { formationList, allocPoints };
+export { formationList, allocPoints, usualAlloc };
 
 const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
 export function parseSide(text, formation) {
@@ -37,8 +37,8 @@ export function buildLineup(spec, db, ids = {}) {
       const hero = findHero(db, h.name);
       if (!hero) throw new Error(`未知武将“${h.name}”`);
       const stats = STAT_KEYS.map((k) => hero.stats[k]);
-      const top = stats.indexOf(Math.max(...stats));
-      stats[h.alloc ? STAT_KEYS.indexOf(h.alloc) : top] += h.points ?? allocPoints(h.red ?? 0);
+      if (h.spread) h.spread.forEach((v, k) => { stats[k] += v; });
+      else stats[STAT_KEYS.indexOf(h.alloc ?? usualAlloc(hero))] += h.points ?? allocPoints(h.red ?? 0);
       const carried = (h.skills ?? []).filter(Boolean);
       if (carried.length > 2) throw new Error(`“${hero.dbName}”最多携带两个战法`);
       const skills = [hero.skill, ...carried].map((n, k) => {
