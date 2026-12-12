@@ -240,7 +240,7 @@ const Simulator = () => {
             >
               {modeSwitch}
               <Typography variant="body2" color="text.secondary">
-                对上周淘汰赛里最常见的 {commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。
+                对淘汰赛里最常见的 {commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。
               </Typography>
             </Box>
           )}

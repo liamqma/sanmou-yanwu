@@ -78,7 +78,7 @@ def wei() -> list[dict]:
     return [
         hero("钟会", "蹈锋饮血", "随机应变"),
         hero("姜维", "胜敌益强", "惩前毖后"),
-        hero("袁绍", "四面楚歌", "十面埋伏"),
+        hero("袁绍", "伏兵四起", "十面埋伏"),
     ]
 
 
@@ -97,13 +97,22 @@ def run(tmp_path: Path, files: dict[str, dict | str]) -> tuple[subprocess.Comple
     return done, json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
 
 
-def test_the_latest_knockout_date_is_ranked_by_players_and_builds_by_how_far_they_got(tmp_path: Path):
+def test_every_knockout_date_and_stage_is_ranked_by_player_entries_and_builds_newest_first(tmp_path: Path):
     files = {
         "2026-12-04-100000_cache_1.json": battle(wei(), charm(), (("p9", "旧甲"), ("p8", "旧乙"))),
-        "2026-12-04-100001_cache_2.json": battle(wei(), south(), (("p7", "旧丙"), ("p6", "旧丁"))),
-        "2026-12-12-090000_cache_3.json": battle(
-            wei(), south(), (("p1", "甲"), ("p2", "乙")), stage="跨州淘汰赛"
+        "2026-12-04-100001_cache_2.json": battle(
+            wei(), south(), (("p7", "旧丙"), ("p3", "丙")), formations=("雁形阵", "箕形阵")
         ),
+        "2026-12-05-090000_cache_3.json": battle(
+            wei(),
+            south(),
+            (("p1", "甲"), ("p2", "乙")),
+            winner="2",
+            stage="跨州淘汰赛",
+            round_name="决赛",
+            series="总决赛",
+        ),
+        "2026-12-12-090000_cache_8.json": battle(charm(), charm(), (("p1", "甲"), ("p2", "乙")), stage="跨州小组赛"),
         "2026-12-12-100000_cache_3.json": {"1": wei(), "2": south(), "winner": "1"},
         "screenshot_1791697419969.json": battle(charm(), charm(), (("p1", "甲"), ("p2", "乙"))),
         "2026-12-11-100000_cache_4.json": battle(
@@ -126,47 +135,48 @@ def test_the_latest_knockout_date_is_ranked_by_players_and_builds_by_how_far_the
             (("p3", "丙"), ("p6", "己")),
             formations=("方圆阵", "雁形阵"),
         ),
+        "2026-12-11-100004_cache_9.json": battle(
+            south(0, "未知战法"), charm(), (("p10", "庚"), ("p11", "辛")), formations=("锋矢阵", "雁形阵")
+        ),
     }
     done, result = run(tmp_path, files)
 
     assert done.returncode == 0, done.stderr
+    assert "未知战法" in done.stdout
     assert result["date"] == "2026-12-11"
-    assert result["stage"] == "州内淘汰赛"
-    assert [team["players"] for team in result["teams"]] == [3, 2, 1]
+    assert "stage" not in result
+    assert [team["players"] for team in result["teams"]] == [6, 4, 4]
     assert [sorted(h["name"] for h in team["builds"][0]["heroes"]) for team in result["teams"]] == [
         ["孟获", "祝融", "袁绍"],
-        ["孟获", "祝融", "貂蝉"],
         ["姜维", "袁绍", "钟会"],
+        ["孟获", "祝融", "貂蝉"],
     ]
     southern = result["teams"][0]["builds"]
-    assert southern == [
-        {
-            "formation": "方圆阵",
-            "heroes": [
-                {"name": "祝融", "skills": ["威名显赫", "十面埋伏"], "red": 5},
-                {"name": "孟获", "skills": ["合聚群雄", "避其锐气"], "red": 0},
-                {"name": "袁绍", "skills": ["胜敌益强", "及锋而试"], "red": 0},
-            ],
-        },
-        {
-            "formation": "雁形阵",
-            "heroes": [
-                {"name": "祝融", "skills": ["威名显赫", "锐不可当"], "red": 0},
-                {"name": "孟获", "skills": ["合聚群雄", "避其锐气"], "red": 0},
-                {"name": "袁绍", "skills": ["胜敌益强", "及锋而试"], "red": 0},
-            ],
-        },
-    ]
-    charmed = result["teams"][1]["builds"]
-    assert [build["formation"] for build in charmed] == ["箕形阵", "雁形阵"]
+    assert [build["formation"] for build in southern] == ["方圆阵", "雁形阵", "箕形阵"]
+    assert southern[0] == {
+        "formation": "方圆阵",
+        "heroes": [
+            {"name": "祝融", "skills": ["威名显赫", "十面埋伏"], "red": 5},
+            {"name": "孟获", "skills": ["合聚群雄", "避其锐气"], "red": 0},
+            {"name": "袁绍", "skills": ["胜敌益强", "及锋而试"], "red": 0},
+        ],
+    }
+    assert all("未知战法" not in hero["skills"] for build in southern for hero in build["heroes"])
+    assert [build["formation"] for build in result["teams"][2]["builds"]] == ["箕形阵", "雁形阵"]
     text = json.dumps(result, ensure_ascii=False)
-    for secret in ("甲", "乙", "丙", "丁", "戊", "己", "p1", "p2", "p3", "联盟", "测试赛区"):
+    for secret in ("甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "p1", "p2", "p3", "联盟", "测试赛区"):
         assert secret not in text
 
 
 def test_a_folder_without_knockout_battles_fails_without_writing(tmp_path: Path):
-    done, result = run(tmp_path, {"2026-12-11-100000_cache_1.json": {"1": wei(), "2": south(), "winner": "1"}})
+    done, result = run(
+        tmp_path,
+        {
+            "2026-12-11-100000_cache_1.json": {"1": wei(), "2": south(), "winner": "1"},
+            "2026-12-12-100000_cache_2.json": battle(wei(), south(), (("p1", "甲"), ("p2", "乙")), stage="跨州小组赛"),
+        },
+    )
 
     assert done.returncode == 1
-    assert "no 州内淘汰赛 battles" in done.stderr
+    assert "no 淘汰赛 battles" in done.stderr
     assert result is None

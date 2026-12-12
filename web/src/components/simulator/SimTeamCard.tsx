@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Box, MenuItem, Select, Typography } from '@mui/material';
-import { brandFont, uiColors } from '../../theme/theme';
-import { CardPickerDialog, SlotTile } from '../game/TeamBuilder';
+import { Box, ButtonBase, MenuItem, Select, Typography } from '@mui/material';
+import { useDraggable, useDroppable } from '@dnd-kit/react';
+import { uiColors } from '../../theme/theme';
+import { GAME_CARD_FALLBACK, getGameAsset } from '../../gameAssets';
+import { CardPickerDialog, Provider, SlotTile, pointerSensors, withoutAccessibility } from '../game/TeamBuilder';
 import HeroPointsDialog from './HeroPointsDialog';
 import type { SetupHero, SetupTeam } from '../../services/simulatorSetup';
 
@@ -12,50 +14,175 @@ export interface Formation {
 
 export type Tone = 'mine' | 'theirs';
 
-const GRID_ROWS = [
-  [2, 5, 8],
-  [4, 6, 10],
+const ROWS = [
+  { label: '前排', positions: [2, 5, 8] },
+  { label: '后排', positions: [4, 6, 10] },
 ];
+const COLUMNS = ['左', '中', '右'];
 
 const TONES = {
-  mine: { bg: uiColors.jade[100], border: uiColors.jade[300], ink: uiColors.jade[800] },
-  theirs: { bg: uiColors.seal[100], border: uiColors.seal[300], ink: uiColors.seal[800] },
+  mine: { bg: uiColors.jade[100], border: uiColors.jade[300], ring: uiColors.jade[700] },
+  theirs: { bg: uiColors.seal[100], border: uiColors.seal[300], ring: uiColors.seal[600] },
 };
 
-export const PositionGrid = ({ team, formation, tone, label }: { team: SetupTeam; formation?: Formation; tone: Tone; label: string }) => {
-  const at = new Map(formation?.positions.map((position, slot) => [position, team.heroes[slot]?.name ?? null]));
+interface CellData {
+  slot: number;
+}
+
+export const FormationDots = ({ formation, tone }: { formation: Formation; tone: Tone }) => (
+  <Box
+    aria-hidden="true"
+    sx={{ display: 'inline-grid', gridTemplateColumns: 'repeat(3, 5px)', gap: '2px', ml: 0.75, verticalAlign: 'middle', flex: 'none' }}
+  >
+    {ROWS.flatMap((row) => row.positions).map((position) => (
+      <Box
+        key={position}
+        sx={{
+          width: 5,
+          height: 5,
+          borderRadius: '50%',
+          bgcolor: formation.positions.includes(position) ? TONES[tone].ring : uiColors.neutral[300],
+        }}
+      />
+    ))}
+  </Box>
+);
+
+interface CellProps {
+  slot: number;
+  hero: string | null;
+  label: string;
+  tone: Tone;
+  selected: boolean;
+  onTap: () => void;
+}
+
+const Cell = ({ slot, hero, label, tone, selected, onTap }: CellProps) => {
   const colors = TONES[tone];
+  const type = `${tone}-position`;
+  const { ref: dropRef, isDropTarget } = useDroppable<CellData>({ id: `${type}-drop-${slot}`, accept: type, data: { slot } });
+  const { ref: dragRef, isDragging } = useDraggable<CellData>({
+    id: `${type}-${slot}`,
+    type,
+    data: { slot },
+    sensors: pointerSensors,
+  });
+  const art = hero ? getGameAsset(hero, 'hero') : null;
   return (
-    <Box
-      role="img"
-      aria-label={label}
-      sx={{ ml: 'auto', display: 'grid', gridTemplateColumns: 'repeat(3, 20px)', gridTemplateRows: 'repeat(2, 20px)', gap: '3px', flex: 'none' }}
-    >
-      {GRID_ROWS.flat().map((position) => {
-        const occupied = at.has(position);
-        const name = at.get(position);
-        return (
-          <Box
-            key={position}
-            data-position={position}
-            data-occupied={occupied ? 'true' : 'false'}
-            sx={{
-              borderRadius: '5px',
-              border: '1px solid',
-              borderColor: occupied ? colors.border : 'divider',
-              bgcolor: occupied ? colors.bg : uiColors.neutral[50],
-              color: colors.ink,
-              fontFamily: brandFont,
-              fontSize: 12,
-              fontWeight: 700,
-              lineHeight: '18px',
-              textAlign: 'center',
-            }}
-          >
-            {name ? [...name][0] : ''}
-          </Box>
-        );
-      })}
+    <Box ref={dropRef} sx={{ display: 'grid', placeItems: 'center' }}>
+      <ButtonBase
+        ref={dragRef}
+        aria-label={label}
+        aria-pressed={selected}
+        onClick={onTap}
+        sx={{
+          width: { xs: 40, sm: 46 },
+          height: { xs: 40, sm: 46 },
+          borderRadius: '50%',
+          overflow: 'hidden',
+          touchAction: 'manipulation',
+          border: hero ? '2px solid' : '1.5px dashed',
+          borderColor: colors.border,
+          bgcolor: hero ? colors.bg : 'transparent',
+          opacity: isDragging ? 0.5 : 1,
+          outline: selected || isDropTarget ? '3px solid' : 'none',
+          outlineColor: colors.ring,
+          outlineOffset: 2,
+          boxShadow: hero ? '0 1px 3px rgba(44,41,30,.28)' : 'none',
+          '&:focus-visible': { outline: '3px solid', outlineColor: colors.ring, outlineOffset: 2 },
+        }}
+      >
+        {hero && (
+          <img
+            src={art?.path ?? GAME_CARD_FALLBACK}
+            alt=""
+            loading="lazy"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 14%' }}
+          />
+        )}
+      </ButtonBase>
+    </Box>
+  );
+};
+
+const FreeCell = () => (
+  <Box sx={{ display: 'grid', placeItems: 'center', height: { xs: 40, sm: 46 } }}>
+    <Box sx={{ width: 22, height: 4, borderRadius: '2px', bgcolor: uiColors.neutral[200] }} />
+  </Box>
+);
+
+const swapped = <T,>(items: T[], first: number, second: number): T[] =>
+  items.map((item, index) => (index === first ? items[second] : index === second ? items[first] : item));
+
+export const Battlefield = ({
+  team,
+  formation,
+  tone,
+  title,
+  onSwap,
+}: {
+  team: SetupTeam;
+  formation?: Formation;
+  tone: Tone;
+  title: string;
+  onSwap: (heroes: SetupHero[]) => void;
+}) => {
+  const [active, setActive] = useState<number | null>(null);
+  const swap = (first: number, second: number) => {
+    setActive(null);
+    if (first !== second) onSwap(swapped(team.heroes, first, second));
+  };
+  const tap = (slot: number) => {
+    if (active === slot) setActive(null);
+    else if (active === null) setActive(slot);
+    else swap(active, slot);
+  };
+  return (
+    <Box sx={{ mb: 1.25 }}>
+      <Provider
+        plugins={withoutAccessibility}
+        onDragEnd={(event) => {
+          const source = event.operation.source?.data as CellData | undefined;
+          const target = event.operation.target?.data as CellData | undefined;
+          if (event.canceled || !source || !target) return;
+          swap(source.slot, target.slot);
+        }}
+      >
+        <Box
+          role="group"
+          aria-label={`${title}站位`}
+          sx={{ display: 'grid', gap: 0.75, py: 1, px: 1, borderRadius: '10px', bgcolor: uiColors.neutral[50], border: '1px solid', borderColor: 'divider' }}
+        >
+          {ROWS.map((row) => (
+            <Box key={row.label} sx={{ display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr)', alignItems: 'center' }}>
+              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 11 }}>
+                {row.label}
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+                {row.positions.map((position, column) => {
+                  const slot = formation ? formation.positions.indexOf(position) : -1;
+                  if (slot < 0) return <FreeCell key={position} />;
+                  const hero = team.heroes[slot]?.name ?? null;
+                  return (
+                    <Cell
+                      key={position}
+                      slot={slot}
+                      hero={hero}
+                      tone={tone}
+                      label={`${title}${row.label}${COLUMNS[column]}：${hero ?? '空'}`}
+                      selected={active === slot}
+                      onTap={() => tap(slot)}
+                    />
+                  );
+                })}
+              </Box>
+            </Box>
+          ))}
+        </Box>
+      </Provider>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, textAlign: 'center' }}>
+        点两个头像交换站位
+      </Typography>
     </Box>
   );
 };
@@ -145,11 +272,12 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
           {formations.map((item) => (
             <MenuItem key={item.name} value={item.name}>
               {item.name}
+              <FormationDots formation={item} tone={tone} />
             </MenuItem>
           ))}
         </Select>
-        <PositionGrid team={team} formation={formation} tone={tone} label={`${title}站位`} />
       </Box>
+      <Battlefield key={team.formation} team={team} formation={formation} tone={tone} title={title} onSwap={(heroes) => onChange({ ...team, heroes })} />
       <Box
         data-testid={`simulator-team-${tone}`}
         sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: { xs: 0.5, sm: 1 }, minWidth: 0 }}

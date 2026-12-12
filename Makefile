@@ -17,7 +17,7 @@ help:
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
 	@echo "  make check-lineup-teacher     - Check the description labels the lineup model is taught against the battles"
 	@echo "  make export-lineup            - Export the trained model and its parity fixtures to web/"
-	@echo "  make export-common-teams      - Write the most common teams of the latest 州内淘汰赛 to web/"
+	@echo "  make export-common-teams      - Write the most common teams of the knockout tournaments to web/"
 	@echo "  make build-telemetry EXPORT=  - Build the telemetry aggregate from a D1 export"
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
 	@echo "  make clean                    - Remove caches"

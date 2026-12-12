@@ -48,14 +48,14 @@ type OnMove = (source: MoveSource, target: MoveTarget) => void;
 type Plugins = NonNullable<Parameters<typeof DragDropProvider>[0]['plugins']>;
 type PluginList = Extract<Plugins, readonly unknown[]>;
 
-const Provider = DragDropProvider as unknown as ComponentType<
+export const Provider = DragDropProvider as unknown as ComponentType<
   PropsWithChildren<{ onDragEnd?: (event: DragEndEvent) => void; plugins?: Plugins }>
 >;
 
-const withoutAccessibility = (defaults: PluginList): PluginList =>
+export const withoutAccessibility = (defaults: PluginList): PluginList =>
   defaults.filter((plugin) => plugin !== Accessibility);
 
-const pointerSensors = [
+export const pointerSensors = [
   PointerSensor.configure({
     preventActivation: (event) =>
       event.target instanceof Element && Boolean(event.target.closest('[aria-label^="移除"]')),
@@ -509,7 +509,7 @@ const TeamBuilder = ({
                     </Typography>
                   )
                 )}
-                {team.every((slot) => slot.hero) && (
+                {team.every((slot) => slot.hero && slot.skills.every(Boolean)) && (
                   <Button
                     size="small"
                     variant="outlined"

@@ -26,9 +26,24 @@ test.describe('simulated battles', () => {
     const builder = page.getByRole('region', { name: '队伍编排' });
     const firstTeam = builder.getByTestId('team-builder-team-1');
     await expect(firstTeam.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    await expect(firstTeam.locator('[data-testid^="team-slot-skill-"]')).toHaveCount(6);
     const team = await placedHeroes(firstTeam);
+    const simulateTeam = firstTeam.getByRole('button', { name: '模拟队伍一' });
+    await expect(simulateTeam).toBeVisible();
 
-    await firstTeam.getByRole('button', { name: '模拟队伍一' }).click();
+    const carried = firstTeam.getByRole('button', { name: new RegExp(`^队伍一${team[0]}战法1：`) });
+    const skill = (await carried.getAttribute('aria-label')).split('：')[1];
+    await carried.click();
+    await page.getByRole('dialog').getByRole('button', { name: '移回当前阵容' }).click();
+    await expect(firstTeam.getByRole('button', { name: `队伍一${team[0]}战法1：空` })).toBeVisible();
+    await expect(firstTeam.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    await expect(simulateTeam).toHaveCount(0);
+    await firstTeam.getByRole('button', { name: `队伍一${team[0]}战法1：空` }).click();
+    await page.getByRole('dialog').getByRole('button', { name: `选择${skill}` }).click();
+    await expect(firstTeam.getByRole('button', { name: `队伍一${team[0]}战法1：${skill}` })).toBeVisible();
+    await expect(simulateTeam).toBeVisible();
+
+    await simulateTeam.click();
     await expect(page).toHaveURL(/\/simulate$/);
     await expect(page.getByRole('heading', { level: 1, name: '模拟对战' })).toBeVisible();
     const mine = page.getByRole('region', { name: '我方', exact: true });
@@ -68,6 +83,23 @@ test.describe('simulated battles', () => {
     await expect(points.getByTestId(/^simulator-stat-/).filter({ hasText: `(+${total})` })).toHaveCount(1);
     await points.getByRole('button', { name: '完成' }).click();
     await expect(points).toBeHidden();
+
+    const field = mine.getByRole('group', { name: '我方站位' });
+    await expect(mine.getByText('点两个头像交换站位')).toBeVisible();
+    await expect(field.getByRole('button')).toHaveCount(3);
+    await expect(field.getByRole('button', { name: /^我方前排左：/ })).toHaveCount(0);
+    const front = field.getByRole('button', { name: `我方前排中：${team[0]}` });
+    await front.click();
+    await expect(front).toHaveAttribute('aria-pressed', 'true');
+    await front.click();
+    await expect(front).toHaveAttribute('aria-pressed', 'false');
+    await front.click();
+    await field.getByRole('button', { name: `我方后排中：${team[1]}` }).click();
+    await expect(field.getByRole('button', { name: `我方前排中：${team[1]}` })).toHaveAttribute('aria-pressed', 'false');
+    await expect(field.getByRole('button', { name: `我方后排中：${team[0]}` })).toBeVisible();
+    await expect(field.getByRole('button', { name: `我方后排右：${team[2]}` })).toBeVisible();
+    expect(await placedHeroes(mine)).toEqual([team[1], team[0], team[2]]);
+    await expect(mine.getByRole('button', { name: `我方第1位武将：${team[1]}` })).toBeVisible();
 
     await page.getByRole('button', { name: '开始模拟' }).click();
     const result = page.getByRole('region', { name: '模拟结果' });
@@ -109,7 +141,7 @@ test.describe('simulated battles', () => {
 
     await page.getByRole('button', { name: '所有常见队伍' }).click();
     await expect(
-      page.getByText(`对上周淘汰赛里最常见的 ${commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。`)
+      page.getByText(`对淘汰赛里最常见的 ${commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。`)
     ).toBeVisible();
     await page.getByRole('button', { name: '开始模拟' }).click();
 
