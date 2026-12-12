@@ -127,3 +127,25 @@ export function sampleBattle(lineup, { seed = 1, model = null, data = null, cons
   if (cur.lines.length) rounds.push(cur);
   return { winner: r.winner, rounds: r.rounds, log: rounds, heroes: r.heroes };
 }
+
+export function simulateSeries(lineup, { seed = 1, model = null, data = null, constants = C, maxDraws = 5 } = {}) {
+  let current = lineup, first = null, draws = 0;
+  for (;;) {
+    const result = simulate(current, { seed: seed + draws * 104729, constants, model, data });
+    first ??= result;
+    if (result.winner !== 'draw') return { winner: result.winner, draws, first };
+    draws++;
+    if (draws >= maxDraws) {
+      const [a, d] = [0, 1].map((i) => result.heroes.filter((h) => h.side === i).reduce((sum, h) => sum + Math.max(0, h.troops), 0));
+      return { winner: a > d ? 'attacker' : d > a ? 'defensive' : 'draw', draws, first };
+    }
+    const left = new Map(result.heroes.map((h) => [h.key, h.troops]));
+    current = {
+      ...current,
+      sides: current.sides.map((s) => ({
+        ...s,
+        heroes: s.heroes.map((h) => ({ ...h, troops: left.get(`${s.teamId}_${h.heroId}`) ?? 0 })).filter((h) => h.troops > 0),
+      })),
+    };
+  }
+}

@@ -1,0 +1,113 @@
+const { test, expect } = require('@playwright/test');
+const { seedGame, makeGameState } = require('./helpers');
+const commonTeams = require('../public/game-data/common_teams.json');
+
+const HEROES = ['刘备', '关羽', '张飞', '诸葛亮', '赵云', '马超', '曹操', '司马懿', '夏侯惇', '孙权', '周瑜', '陆逊', '吕布', '张辽', '貂蝉'];
+const SKILLS = [
+  '乐不思蜀', '暗渡阴平', '恩威并行', '未雨绸缪', '诱敌深入', '风助火势', '瞋目横矛', '掠阵破军',
+  '及锋而试', '调和阴阳', '蹈锋饮血', '践墨随敌', '机变无穷', '潜龙在渊', '御敌临前', '虎步连环',
+  '神略制变', '惩前毖后', '万军辟易', '谋而后动', '黄天惑心', '断戈夺锋', '空城计', '步步为营',
+  '智破千军', '挫锐折锋', '运智铺谋', '十面埋伏',
+];
+const SIMULATION = { timeout: 90000 };
+const heroNames = (team) => team.builds[0].heroes.map((hero) => hero.name);
+const placedHeroes = (region) =>
+  region.locator('[data-testid^="team-slot-card-hero-"]').evaluateAll((nodes) =>
+    nodes.map((node) => node.dataset.testid.replace('team-slot-card-hero-', ''))
+  );
+
+test.describe('simulated battles', () => {
+  test('a team from 队伍编排 is simulated against a common team', async ({ page }) => {
+    await seedGame(page, makeGameState({ roundNumber: 10, heroes: HEROES, skills: SKILLS }), {
+      set1: [],
+      set2: [],
+      set3: [],
+    });
+    const builder = page.getByRole('region', { name: '队伍编排' });
+    const firstTeam = builder.getByTestId('team-builder-team-1');
+    await expect(firstTeam.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    const team = await placedHeroes(firstTeam);
+
+    await firstTeam.getByRole('button', { name: '模拟队伍一' }).click();
+    await expect(page).toHaveURL(/\/simulate$/);
+    await expect(page.getByRole('heading', { level: 1, name: '模拟对战' })).toBeVisible();
+    const mine = page.getByRole('region', { name: '我方', exact: true });
+    await expect(mine.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    expect(await placedHeroes(mine)).toEqual(team);
+    await expect(mine.getByRole('combobox', { name: '我方阵型' })).toHaveText('箕形阵');
+    await expect(page.getByRole('button', { name: '开始模拟' })).toBeDisabled();
+
+    await page.getByRole('button', { name: '从常见队伍里选 ›' }).click();
+    const picker = page.getByRole('dialog', { name: '从常见队伍里选' });
+    await expect(picker.getByRole('button')).toHaveCount(commonTeams.teams.length + 1);
+    const opponent = heroNames(commonTeams.teams[0]);
+    await picker.getByRole('button', { name: opponent.join(' · ') }).click();
+    const theirs = page.getByRole('region', { name: '对手', exact: true });
+    await expect(theirs.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    expect(await placedHeroes(theirs)).toEqual(opponent);
+    await expect(theirs.getByRole('combobox', { name: '对手阵型' })).toHaveText(commonTeams.teams[0].builds[0].formation);
+
+    await page.getByRole('button', { name: '开始模拟' }).click();
+    const result = page.getByRole('region', { name: '模拟结果' });
+    await expect(result.getByText('我方胜率', { exact: true })).toBeVisible(SIMULATION);
+    await expect(result.getByRole('meter', { name: '我方胜率' })).toBeVisible();
+    await expect(result.getByText(/^我方赢 \d+ 场$/)).toBeVisible();
+    await expect(result.getByText(/^对手赢 \d+ 场$/)).toBeVisible();
+    await expect(result.getByText(/^平均打 \d\.\d 回合$/)).toBeVisible();
+    await expect(result.getByTestId('simulator-hero-row')).toHaveCount(6);
+    for (const name of [...team, ...opponent]) {
+      await expect(result.getByRole('cell', { name, exact: true })).toHaveCount(1);
+    }
+
+    await result.getByRole('button', { name: '看一场战报' }).click();
+    const report = page.getByRole('dialog', { name: '一场战报' });
+    await expect(report.getByRole('region', { name: '第 1 回合' })).toBeVisible(SIMULATION);
+    await expect(report.getByText(/^(我方胜|对手胜|平局)，打了 \d 回合$/)).toBeVisible();
+    await expect(report.getByText(/^(我方|对手)·/).first()).toBeVisible();
+    await report.getByRole('button', { name: '关闭' }).click();
+
+    await result.getByRole('button', { name: '改阵容再试' }).click();
+    await expect(page.getByRole('region', { name: '对手', exact: true }).locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+  });
+
+  test('a team is simulated against every common team', async ({ page }) => {
+    const build = commonTeams.teams[1].builds[0];
+    await page.addInitScript((stored) => {
+      localStorage.setItem('simulator', stored);
+    }, JSON.stringify({
+      version: 1,
+      mine: { formation: build.formation, heroes: build.heroes.map((hero) => ({ ...hero, alloc: 'auto' })) },
+      theirs: { formation: '箕形阵', heroes: [] },
+      mode: 'one',
+    }));
+    await page.goto('/simulate');
+    const mine = page.getByRole('region', { name: '我方', exact: true });
+    await expect(mine.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: '开始模拟' })).toBeDisabled();
+
+    await page.getByRole('button', { name: '所有常见队伍' }).click();
+    await expect(
+      page.getByText(`对上周淘汰赛里最常见的 ${commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。`)
+    ).toBeVisible();
+    await page.getByRole('button', { name: '开始模拟' }).click();
+
+    const result = page.getByRole('region', { name: '模拟结果' });
+    await expect(result.getByText('平均胜率', { exact: true })).toBeVisible(SIMULATION);
+    await expect(
+      result.getByText(`对 ${commonTeams.teams.length} 支常见队伍，每支按用它的玩家各自的配法取平均`)
+    ).toBeVisible();
+    const rows = result.getByTestId('simulator-common-team-row');
+    await expect(rows).toHaveCount(7);
+    await expect(rows.first()).toContainText(heroNames(commonTeams.teams[0]).join(' · '));
+    await expect(rows.first()).toContainText(/\d+%/);
+    await result.getByRole('button', { name: `其余 ${commonTeams.teams.length - 7} 支 ›` }).click();
+    await expect(rows).toHaveCount(commonTeams.teams.length);
+
+    await rows.nth(2).click();
+    await expect(result.getByText('我方胜率', { exact: true })).toBeVisible(SIMULATION);
+    await expect(result.getByTestId('simulator-hero-row')).toHaveCount(6);
+    await result.getByRole('button', { name: '改阵容再试' }).click();
+    const theirs = page.getByRole('region', { name: '对手', exact: true });
+    expect(await placedHeroes(theirs)).toEqual(heroNames(commonTeams.teams[2]));
+  });
+});

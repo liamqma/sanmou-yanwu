@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type PropsWithChildren } from 'react';
+import { useState, type ComponentType, type PropsWithChildren, type Ref } from 'react';
 import {
   Alert,
   Box,
@@ -20,7 +20,10 @@ import {
   useDroppable,
   type DragEndEvent,
 } from '@dnd-kit/react';
+import { useNavigate } from 'react-router-dom';
 import GameCardArt from '../common/GameCardArt';
+import CardSearch from '../common/CardSearch';
+import { MAX_RED, storeMineTeam } from '../../services/simulatorSetup';
 import type { LayoutEvaluation } from '../../services/lineupProtocol';
 import type {
   LayoutPosition,
@@ -105,15 +108,17 @@ export const RosterDropZone = ({ children }: PropsWithChildren) => {
   );
 };
 
-interface SlotProps {
+interface SlotTileProps {
   kind: MoveSource['kind'];
   name: string | null;
-  position: LayoutPosition;
   label: string;
   disabled?: boolean;
   support: boolean;
   unseen: boolean;
   onOpen: () => void;
+  tileRef?: Ref<HTMLButtonElement>;
+  dragging?: boolean;
+  dropTarget?: boolean;
 }
 
 const UnseenMark = ({ onPortrait }: { onPortrait: boolean }) => (
@@ -137,7 +142,99 @@ const UnseenMark = ({ onPortrait }: { onPortrait: boolean }) => (
   </Typography>
 );
 
-const Slot = ({ kind, name, position, label, disabled = false, support, unseen, onOpen }: SlotProps) => {
+export const SlotTile = ({
+  kind,
+  name,
+  label,
+  disabled = false,
+  support,
+  unseen,
+  onOpen,
+  tileRef,
+  dragging = false,
+  dropTarget = false,
+}: SlotTileProps) => {
+  const isHero = kind === 'hero';
+  return (
+    <ButtonBase
+      ref={tileRef}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onOpen}
+      data-testid={!isHero && name ? `team-slot-skill-${name}` : undefined}
+      sx={{
+        display: isHero ? 'block' : 'flex',
+        alignItems: 'center',
+        width: '100%',
+        position: 'relative',
+        borderRadius: '6px',
+        opacity: dragging ? 0.5 : 1,
+        outline: dropTarget ? '3px solid' : 'none',
+        outlineColor: 'primary.main',
+        '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+        ...(isHero
+          ? {}
+          : {
+              minHeight: 32,
+              px: { xs: 0.5, sm: 0.75 },
+              justifyContent: 'flex-start',
+              border: '1px solid',
+              borderStyle: name ? 'solid' : 'dashed',
+              borderColor: support ? '#456c5f' : name || disabled ? 'divider' : 'primary.main',
+              bgcolor: name ? 'action.hover' : 'transparent',
+              color: name ? 'text.primary' : disabled ? 'text.disabled' : 'primary.main',
+              fontSize: { xs: 11, sm: 13 },
+              fontWeight: name ? 700 : 400,
+              lineHeight: 1.1,
+              whiteSpace: { xs: 'normal', sm: 'nowrap' },
+              pt: unseen ? { xs: '5px', sm: 0 } : 0,
+              textWrap: 'balance',
+              textAlign: 'left',
+            }),
+      }}
+    >
+      {isHero ? (
+        name ? (
+          <GameCardArt name={name} kind="hero" support={support} testIdPrefix="team-slot-card" />
+        ) : (
+          <Box
+            sx={{
+              aspectRatio: '160 / 248',
+              display: 'grid',
+              placeItems: 'center',
+              border: '1.5px dashed',
+              borderColor: 'primary.main',
+              borderRadius: '6px',
+              color: 'primary.main',
+              fontSize: 12,
+            }}
+          >
+            ＋武将
+          </Box>
+        )
+      ) : (
+        <>
+          <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {name ?? '＋战法'}
+          </Box>
+          {support && (
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, ml: 0.5, px: 0.375, fontSize: 10, color: '#fffaf0', bgcolor: 'rgba(69,108,95,.9)', borderRadius: 0.5, flex: 'none' }}>
+              援
+            </Box>
+          )}
+        </>
+      )}
+      {unseen && <UnseenMark onPortrait={isHero} />}
+    </ButtonBase>
+  );
+};
+
+interface SlotProps extends Omit<SlotTileProps, 'tileRef' | 'dragging' | 'dropTarget'> {
+  position: LayoutPosition;
+}
+
+const Slot = ({ position, ...tile }: SlotProps) => {
+  const { kind, name, disabled = false } = tile;
   const { ref: dropRef, isDropTarget } = useDroppable<DropData>({
     id: `slot-${position.team}-${position.slot}-${position.field}`,
     accept: kind,
@@ -151,82 +248,85 @@ const Slot = ({ kind, name, position, label, disabled = false, support, unseen, 
     disabled: !name,
     sensors: pointerSensors,
   });
-  const isHero = kind === 'hero';
   return (
     <Box ref={dropRef} sx={{ minWidth: 0 }}>
-      <ButtonBase
-        ref={name ? dragRef : undefined}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onOpen}
-        data-testid={!isHero && name ? `team-slot-skill-${name}` : undefined}
-        sx={{
-          display: isHero ? 'block' : 'flex',
-          alignItems: 'center',
-          width: '100%',
-          position: 'relative',
-          borderRadius: '6px',
-          opacity: isDragging ? 0.5 : 1,
-          outline: isDropTarget ? '3px solid' : 'none',
-          outlineColor: 'primary.main',
-          '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 2 },
-          ...(isHero
-            ? {}
-            : {
-                minHeight: 32,
-                px: { xs: 0.5, sm: 0.75 },
-                justifyContent: 'flex-start',
-                border: '1px solid',
-                borderStyle: name ? 'solid' : 'dashed',
-                borderColor: support ? '#456c5f' : name || disabled ? 'divider' : 'primary.main',
-                bgcolor: name ? 'action.hover' : 'transparent',
-                color: name ? 'text.primary' : disabled ? 'text.disabled' : 'primary.main',
-                fontSize: { xs: 11, sm: 13 },
-                fontWeight: name ? 700 : 400,
-                lineHeight: 1.1,
-                whiteSpace: { xs: 'normal', sm: 'nowrap' },
-                pt: unseen ? { xs: '5px', sm: 0 } : 0,
-                textWrap: 'balance',
-                textAlign: 'left',
-              }),
-        }}
-      >
-        {isHero ? (
-          name ? (
-            <GameCardArt name={name} kind="hero" support={support} testIdPrefix="team-slot-card" />
-          ) : (
-            <Box
-              sx={{
-                aspectRatio: '160 / 248',
-                display: 'grid',
-                placeItems: 'center',
-                border: '1.5px dashed',
-                borderColor: 'primary.main',
-                borderRadius: '6px',
-                color: 'primary.main',
-                fontSize: 12,
-              }}
-            >
-              ＋武将
-            </Box>
-          )
-        ) : (
-          <>
-            <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {name ?? '＋战法'}
-            </Box>
-            {support && (
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, ml: 0.5, px: 0.375, fontSize: 10, color: '#fffaf0', bgcolor: 'rgba(69,108,95,.9)', borderRadius: 0.5, flex: 'none' }}>
-                援
-              </Box>
-            )}
-          </>
-        )}
-        {unseen && <UnseenMark onPortrait={isHero} />}
-      </ButtonBase>
+      <SlotTile {...tile} tileRef={name ? dragRef : undefined} dragging={isDragging} dropTarget={isDropTarget} />
     </Box>
   );
 };
+
+interface CardPickerDialogProps {
+  open: boolean;
+  title?: string;
+  kind: MoveSource['kind'];
+  choices: string[];
+  supportItems?: ReadonlySet<string>;
+  emptyText: string;
+  removeLabel?: string;
+  searchable?: boolean;
+  onPick: (name: string) => void;
+  onRemove?: () => void;
+  onClose: () => void;
+  onExited?: () => void;
+}
+
+export const CardPickerDialog = ({
+  open,
+  title,
+  kind,
+  choices,
+  supportItems,
+  emptyText,
+  removeLabel,
+  searchable = false,
+  onPick,
+  onRemove,
+  onClose,
+  onExited,
+}: CardPickerDialogProps) => (
+  <Dialog open={open} onClose={onClose} slotProps={{ transition: { onExited } }} maxWidth="sm" fullWidth>
+    <DialogTitle>{title}</DialogTitle>
+    <DialogContent>
+      {searchable && choices.length > 0 && (
+        <Box sx={{ mb: 1.5 }}>
+          <CardSearch
+            items={choices}
+            kind={kind === 'hero' ? 'hero' : 'tactic'}
+            onPick={onPick}
+            label={kind === 'hero' ? '搜索武将' : '搜索战法'}
+            placeholder="名字、拼音或首字母"
+          />
+        </Box>
+      )}
+      {choices.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          {emptyText}
+        </Typography>
+      ) : (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 1 }}>
+          {choices.map((name) => (
+            <ButtonBase key={name} aria-label={`选择${name}`} onClick={() => onPick(name)} sx={{ display: 'block' }}>
+              <GameCardArt
+                name={name}
+                kind={kind === 'hero' ? 'hero' : 'tactic'}
+                support={Boolean(supportItems?.has(name))}
+                testIdPrefix="team-picker-card"
+              />
+            </ButtonBase>
+          ))}
+        </Box>
+      )}
+    </DialogContent>
+    <DialogActions>
+      {onRemove && removeLabel && (
+        <Button color="error" onClick={onRemove}>
+          {removeLabel}
+        </Button>
+      )}
+      <Button onClick={onClose}>取消</Button>
+    </DialogActions>
+  </Dialog>
+);
 
 interface PickerState {
   kind: MoveSource['kind'];
@@ -270,6 +370,7 @@ const TeamBuilder = ({
   onRestoreAuto,
   onFillRemaining,
 }: TeamBuilderProps) => {
+  const navigate = useNavigate();
   const [picker, setPicker] = useState<PickerState | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const openPicker = (next: PickerState) => {
@@ -291,6 +392,17 @@ const TeamBuilder = ({
     if (name) onMove({ kind: picker.kind, name, from: null }, picker.position);
     else if (picker.current) onMove({ kind: picker.kind, name: picker.current, from: picker.position }, null);
     setPickerOpen(false);
+  };
+
+  const simulate = (team: TeamLayout[number]) => {
+    storeMineTeam(
+      team.map((slot) => ({
+        name: slot.hero ?? '',
+        skills: slot.skills,
+        red: slot.hero && supportItems.has(slot.hero) ? MAX_RED : 0,
+      }))
+    );
+    navigate('/simulate');
   };
 
   const unknownHeroes = new Set(evaluation.unknown.heroes);
@@ -397,6 +509,27 @@ const TeamBuilder = ({
                     </Typography>
                   )
                 )}
+                {team.every((slot) => slot.hero) && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    aria-label={`模拟${TEAM_NAMES[t]}`}
+                    onClick={() => simulate(team)}
+                    sx={{
+                      minHeight: 28,
+                      minWidth: 0,
+                      px: 1,
+                      py: 0,
+                      ml: { xs: 'auto', sm: 0 },
+                      fontSize: 12,
+                      color: 'primary.dark',
+                      borderColor: 'primary.main',
+                      bgcolor: 'action.hover',
+                    }}
+                  >
+                    模拟
+                  </Button>
+                )}
               </Box>
               {team.map((slot, s) => (
                 <Box key={s} sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 0.75 }, minWidth: 0 }}>
@@ -450,43 +583,19 @@ const TeamBuilder = ({
         })}
       </Box>
 
-      <Dialog
+      <CardPickerDialog
         open={pickerOpen}
+        title={picker?.title}
+        kind={picker?.kind ?? 'hero'}
+        choices={choices}
+        supportItems={supportItems}
+        emptyText={`当前阵容中没有未编入的${picker?.kind === 'hero' ? '武将' : '战法'}。`}
+        removeLabel={picker?.current ? '移回当前阵容' : undefined}
+        onPick={pick}
+        onRemove={() => pick(null)}
         onClose={() => setPickerOpen(false)}
-        slotProps={{ transition: { onExited: () => setPicker(null) } }}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>{picker?.title}</DialogTitle>
-        <DialogContent>
-          {choices.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
-              当前阵容中没有未编入的{picker?.kind === 'hero' ? '武将' : '战法'}。
-            </Typography>
-          ) : (
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 1 }}>
-              {choices.map((name) => (
-                <ButtonBase key={name} aria-label={`选择${name}`} onClick={() => pick(name)} sx={{ display: 'block' }}>
-                  <GameCardArt
-                    name={name}
-                    kind={picker?.kind === 'hero' ? 'hero' : 'tactic'}
-                    support={supportItems.has(name)}
-                    testIdPrefix="team-picker-card"
-                  />
-                </ButtonBase>
-              ))}
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          {picker?.current && (
-            <Button color="error" onClick={() => pick(null)}>
-              移回当前阵容
-            </Button>
-          )}
-          <Button onClick={() => setPickerOpen(false)}>取消</Button>
-        </DialogActions>
-      </Dialog>
+        onExited={() => setPicker(null)}
+      />
     </Box>
   );
 };

@@ -15,6 +15,7 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import QueryStatsOutlinedIcon from '@mui/icons-material/QueryStatsOutlined';
 import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
 import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
+import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
 import { Link as RouterLink } from 'react-router-dom';
 import { TRAINING_BATTLES } from '../../data';
 import { brandFont } from '../../theme/theme';
@@ -27,6 +28,7 @@ interface HeaderProps {
 
 const DESTINATIONS = [
   { path: '/', label: '对局推荐', Icon: SportsEsportsOutlinedIcon },
+  { path: '/simulate', label: '模拟对战', Icon: CompareArrowsOutlinedIcon },
   { path: '/analytics', label: '数据洞察', Icon: QueryStatsOutlinedIcon },
   { path: '/contributors', label: '战报贡献榜', Icon: EmojiEventsOutlinedIcon },
 ];

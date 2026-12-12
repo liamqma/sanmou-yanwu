@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { searchForWorkspaceRoot } from 'vite';
 import { catalogVersion } from './src/catalogVersion.js';
 
 const DATABASE_MODULE_ID = 'virtual:game-database';
@@ -10,6 +11,8 @@ const CATALOG_VERSION_MODULE_ID = 'virtual:catalog-version';
 const RESOLVED_CATALOG_VERSION_MODULE_ID = `\0${CATALOG_VERSION_MODULE_ID}`;
 const LINEUP_MODEL_MODULE_ID = 'virtual:lineup-model';
 const RESOLVED_LINEUP_MODEL_MODULE_ID = `\0${LINEUP_MODEL_MODULE_ID}`;
+const COMMON_TEAMS_MODULE_ID = 'virtual:common-teams';
+const RESOLVED_COMMON_TEAMS_MODULE_ID = `\0${COMMON_TEAMS_MODULE_ID}`;
 const GAME_ASSETS_MODULE_ID = 'virtual:game-assets-manifest';
 const RESOLVED_GAME_ASSETS_MODULE_ID = `\0${GAME_ASSETS_MODULE_ID}`;
 const DATABASE_PATH = fileURLToPath(
@@ -18,6 +21,11 @@ const DATABASE_PATH = fileURLToPath(
 const LINEUP_MODEL_PATH = fileURLToPath(
   new URL('./public/game-data/lineup_model.json', import.meta.url)
 );
+const COMMON_TEAMS_PATH = fileURLToPath(
+  new URL('./public/game-data/common_teams.json', import.meta.url)
+);
+const WEB_ROOT = fileURLToPath(new URL('.', import.meta.url));
+const SIM_ROOT = fileURLToPath(new URL('../sim', import.meta.url));
 const GAME_ASSETS_PATH = fileURLToPath(
   new URL('./public/game-assets/manifest.json', import.meta.url)
 );
@@ -30,8 +38,13 @@ const gameDatabase = () => ({
     if (id === CATALOG_VERSION_MODULE_ID) return RESOLVED_CATALOG_VERSION_MODULE_ID;
     if (id === LINEUP_MODEL_MODULE_ID) return RESOLVED_LINEUP_MODEL_MODULE_ID;
     if (id === GAME_ASSETS_MODULE_ID) return RESOLVED_GAME_ASSETS_MODULE_ID;
+    if (id === COMMON_TEAMS_MODULE_ID) return RESOLVED_COMMON_TEAMS_MODULE_ID;
   },
   load(id) {
+    if (id === RESOLVED_COMMON_TEAMS_MODULE_ID) {
+      this.addWatchFile(COMMON_TEAMS_PATH);
+      return `export default ${readFileSync(COMMON_TEAMS_PATH, 'utf8')};`;
+    }
     if (id === RESOLVED_GAME_ASSETS_MODULE_ID) {
       this.addWatchFile(GAME_ASSETS_PATH);
       const manifest = JSON.parse(readFileSync(GAME_ASSETS_PATH, 'utf8'));
@@ -83,6 +96,9 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
+    fs: {
+      allow: [searchForWorkspaceRoot(WEB_ROOT), SIM_ROOT],
+    },
   },
   build: {
     outDir: 'build',

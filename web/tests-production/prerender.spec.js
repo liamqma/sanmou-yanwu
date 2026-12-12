@@ -18,6 +18,7 @@ async function capturePendingHydrationEvidence(page, outputPath) {
 
 const PRERENDERED_ROUTES = [
   ['/', '演武配将与战法推荐'],
+  ['/simulate', '模拟对战'],
   ['/analytics', '数据洞察'],
   ['/contributors', '战报贡献榜'],
   ['/404.html', '页面未找到'],
