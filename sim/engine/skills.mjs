@@ -67,6 +67,7 @@ export const DAMAGE_RULES = {
   '201701|2023013': { coef: (x) => 0.6 * Math.max(1, x.t.prop(x.defender, 154) / 10000) },
   '201701|2023016': { coef: (x) => 0.6 * Math.max(1, x.t.prop(x.defender, 154) / 10000) },
   '403201|4032013|逃兵': { direct: (x) => (x.a.wl == null ? null : xiongniDeserters(x.a.wl, x.victim.startTroops - x.victimTroops)) },
+  '503301|5033015': { type: higher, coef: (x) => 0.2 + 0.2 * (x.attacker.buffs.get(5033012)?.stacks ?? 0) },
 };
 
 const FRONT = new Set([2, 5, 8]);
@@ -95,6 +96,7 @@ export const HEAL_RULES = {
   '20290|202900': { rate: 0.5, mode: 'zlts2' },
   '20930|209301': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
   '20930|209302': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
+  '200001|2000011': { mode: 'zl', rateOf: (x) => (x.trigIndex ? 0.9 : 1) },
 };
 
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3 };
@@ -494,7 +496,6 @@ Object.assign(HAND, {
   千里突袭: { onLaunch(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const v = minBy(en, (x) => x.stat[4]); bt.hit(h, v, { coef: 2.8 * Math.max(0.1, 1 + K_XG * (h.stat[4] - v.stat[4])), type: 'phys', cat: '追击', skill: sk, tab: 3 }); if (v.alive && !v.front) bt.hit(h, v, { coef: 1.0, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   定军扬威: { onLaunch(bt, h, sk) { const v = h.lastTarget; if (!v?.alive) return; for (const k of [4, 1]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -V(bt, sk, k, -1, 'enemy', h, 18)) }); bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = h.lastTarget; const c = 4.0 * Math.max(0, 1 - 0.25 * (bt.round - 1)); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
-  诡道玄机: { onRoundStart(bt, h, sk) { if (!bt.chance(0.9)) return; const [v] = bt.targets(h, 'enemy_1'); if (v) { if (v.states.has('混乱')) bt.hit(h, v, { coef: 3.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); bt.control(v, '混乱', 2); } } },
 });
 
 const sc = (h, stat) => 1 + C.STAT_K * h.stat[stat];
@@ -534,6 +535,75 @@ Object.assign(HAND, {
   苦肉计: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.3 * sc(h, 3))]], 2); const al = others(bt, h); const m = al.length ? maxBy(al, (x) => x.stat[2]) : h; if (m !== h) bt.hit(m, h, { coef: 0.6, type: 'phys', cat: '主动', skill: sk, tab: 3, credit: h }); for (const v of bt.targets(m, 'enemy_2')) { bt.hit(m, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3, credit: h }); bt.debuff(v, '火攻', 2); } } },
   烈火焚营: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.debuff(v, '火攻', 2); } for (let i = 0; i < 3 && h.alive; i++) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 0.8 * (v.states.has('风暴') ? 1.3 : 1) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
   风助火势: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { const storm = v.states.has('风暴'), fire = v.states.has('火攻'); bt.control(v, '风暴', 1); bt.control(v, '火攻', 1); if (storm) timed(bt, v, sk.name, [[1, -V(bt, sk, 1, -1, 'enemy', h, 20 * sc(h, 1))]], 1); if (fire) timed(bt, v, sk.name, [[2, -20 * sc(h, 2) * redScale(sk.red)]], 1); } } },
+});
+
+const cleanse = (bt, t) => {
+  const st = [...t.states.keys()].find((k) => k !== '清醒' && t.stateOwner.has(k));
+  if (st) { t.states.delete(st); t.stateUndo.get(st)?.(); t.stateUndo.delete(st); t.stateOwner.delete(st); return; }
+  const harm = (b) => { const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
+  const first = t.buffs.find(harm);
+  if (!first) return;
+  const gone = t.buffs.filter((b) => b.name === first.name && harm(b));
+  t.buffs = t.buffs.filter((b) => !gone.includes(b));
+  for (const b of gone) b.undo?.();
+};
+Object.assign(HAND, {
+  携民渡江: {
+    onSetup(bt, h, sk) { const v = (8.536 + 0.07271 * h.stat[2]) * redScale(sk.red); for (const t of bt.allies(h)) bt.addProp(t, 3, v); },
+    onRoundEnd(bt, h, sk) { const al = bt.allies(h); const low = minBy(al, (x) => x.troops); for (const t of al) bt.heal(h, t, 1.0, 'zl', sk); cleanse(bt, low); bt.heal(h, low, 0.9, 'zl', sk); },
+  },
+  诡道玄机: {
+    takenFactorFor(bt, h, sk, vic, att) { return att.side === vic.side ? 0.4 : 1; },
+    onRoundStart(bt, h, sk) {
+      if (!bt.chance(0.9)) return;
+      const until = (sk.counters.until ??= new Map());
+      const held = (x) => x.states.has('混乱') || (until.get(x.key) ?? 0) >= bt.round;
+      const confuse = (x) => { if (bt.control(x, '混乱', 2)) until.set(x.key, bt.round + 2); };
+      const mates = others(bt, h), fr = mates.filter((x) => x.front), bk = mates.filter((x) => !x.front);
+      const t = fr.length && bk.length ? bt.pick(bt.rand() < 67 / 214 ? bk : fr) : bt.pick(mates);
+      if (t) { if (held(t)) { healBy(bt, h, t, sk, 1.1); healBy(bt, h, h, sk, 1.1); } confuse(t); }
+      const [v] = bt.targets(h, 'enemy_1');
+      if (v) { if (held(v)) bt.hit(h, v, { coef: 3.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); confuse(v); }
+    },
+    onRoundEnd(bt, h, sk) { const until = sk.counters.until; if (until) for (const x of bt.heroes) if (!x.states.has('混乱')) until.delete(x.key); },
+  },
+  慎思笃行: {
+    onAnyEachDealt(bt, h, sk, att, vic, dmg, info) {
+      if (!info.skill || info.skill === sk) return;
+      const t = others(bt, h).find((x) => x.skills[0] === info.skill);
+      if (!t) return;
+      const layers = (sk.counters.layers ??= new Map());
+      const own = layers.get(t.key) ?? [];
+      if (own.length >= 15) return;
+      own.push(bt.addProp(t, P.DMG_TAKEN, -V(bt, sk, 13, -1, 'ally', h, 0.04 * sc(h, 2))), bt.addProp(t, P.CRIT_DMG, 0.15), bt.addProp(t, P.MAGCRIT_DMG, 0.15));
+      layers.set(t.key, own);
+    },
+    onRoundEnd(bt, h, sk) {
+      const layers = sk.counters.layers;
+      if (!layers) return;
+      for (const t of others(bt, h)) {
+        const n = (layers.get(t.key)?.length ?? 0) / 3;
+        if (!n) continue;
+        const undo = [bt.addProp(t, P.CRIT_RATE, 0.1 * n), bt.addProp(t, P.MAGCRIT_RATE, 0.1 * n)];
+        const [v] = bt.targets(t, 'enemy_1');
+        if (v) hiHit(bt, t, v, 0.2 + 0.2 * n, sk, '指挥', h);
+        for (const u of undo) u();
+      }
+      for (const own of layers.values()) for (const u of own) u();
+      layers.clear();
+    },
+  },
+  虎踞江东: {
+    onSetup(bt, h, sk) {
+      const own = h.skills.filter((k, i) => i > 0 && k !== sk && !k.granted);
+      const a = own.filter((k) => k.type === '主动').length, n = own.length - a;
+      const top = Math.max(h.stat[1], h.stat[2], h.stat[3], h.stat[4]), r = redScale(sk.red);
+      for (const t of bt.allies(h)) {
+        if (a) { bt.addProp(t, P.ACTIVE_RATE, a * 0.07 * (0.8611 + 0.001038 * top) * r); bt.addProp(t, P.PHYS_TAKEN, -a * 0.05 * (0.8535 + 0.001105 * top) * r); }
+        if (n) { bt.addProp(t, P.DOUBLE_RATE, n * 0.28 * r); bt.addProp(t, P.MAG_TAKEN, -n * 0.05 * r); }
+      }
+    },
+  },
 });
 
 const NOOP = { effects: [], noop: true };

@@ -406,8 +406,13 @@ export function healInputs(t, e, i) {
   const lifesteal = f.sourceReason === 11;
   const st = t.st;
   const info = lifesteal ? { name: func?.propId === 57 ? '攻心' : '倒戈', desc: null } : st.skillInfo(f.skillId);
+  const key = lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId);
+  const bk = `heal|${src.key}|${key}`, parIdx = t.parent()?.i ?? 0;
+  if (!t.roundBlocks.has(bk)) t.roundBlocks.set(bk, []);
+  const blocks = t.roundBlocks.get(bk);
+  if (!blocks.includes(parIdx)) blocks.push(parIdx);
   return {
-    t, tgt, src, forbid, func, double, lifesteal, key: lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId), skillName: info.name, desc: info.desc, buffId: f.buffId,
+    t, tgt, src, forbid, func, double, lifesteal, key, trigIndex: blocks.indexOf(parIdx), skillName: info.name, desc: info.desc, buffId: f.buffId,
     actual: f.changeSoldierNum, wounded: tgt.wounded, troops: src.troops, red: lifesteal ? 0 : skillRed(src, f.skillId),
     stats: { wl: t.stat(src, 1), zl: t.stat(src, 2), ts: t.stat(src, 3), xg: t.stat(src, 4) },
     healTaken: t.prop(tgt, F.PROP.HEAL_TAKEN) / 10000,

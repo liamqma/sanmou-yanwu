@@ -240,6 +240,7 @@ export class Battle {
     if (ls > 0 && att.alive) this.recover(att, Math.round(dmg * ls), att, null, tab, 11);
     const info = { type, cat, skill };
     for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
+    this.fire('anyEachDealt', att, vic, dmg, info);
     this.depth++;
     if (this.depth <= 3) {
       for (const sk of vic.skills) if (vic.alive) this.call(vic, sk, 'onDamaged', att, dmg, info);
