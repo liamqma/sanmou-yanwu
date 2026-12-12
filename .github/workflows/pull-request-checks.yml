@@ -19,6 +19,7 @@ jobs:
       web: ${{ steps.changes.outputs.web }}
       data: ${{ steps.changes.outputs.data }}
       sim: ${{ steps.changes.outputs.sim }}
+      mcp: ${{ steps.changes.outputs.mcp }}
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v6
@@ -35,6 +36,7 @@ jobs:
           web=false
           data=false
           sim=false
+          mcp=false
           all=false
           changed_paths="$(mktemp "$RUNNER_TEMP/pull-request-changed-paths.XXXXXX")"
           trap 'rm -f "$changed_paths"' EXIT
@@ -61,9 +63,13 @@ jobs:
               sim/*)
                 sim=true
                 ;;
+              mcp/*)
+                mcp=true
+                ;;
               .node-version)
                 web=true
                 sim=true
+                mcp=true
                 ;;
               .python-version|pyproject.toml|uv.lock|uv.toml)
                 data=true
@@ -82,18 +88,26 @@ jobs:
                 web=true
                 ;;
             esac
+
+            case "$path" in
+              web/src/*|web/scripts/*|web/package.json|web/pnpm-lock.yaml|web/tsconfig.json|web/public/game-data/*|web/public/game-assets/manifest.json|sim/engine/*|sim/fitted.json)
+                mcp=true
+                ;;
+            esac
           done < "$changed_paths"
 
           if [[ "$all" == true ]]; then
             web=true
             data=true
             sim=true
+            mcp=true
           fi
 
           {
             echo "web=$web"
             echo "data=$data"
             echo "sim=$sim"
+            echo "mcp=$mcp"
           } >> "$GITHUB_OUTPUT"
 
           {
@@ -104,6 +118,7 @@ jobs:
             echo "| web | $web |"
             echo "| data | $data |"
             echo "| sim | $sim |"
+            echo "| mcp | $mcp |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   lint:
@@ -226,6 +241,36 @@ jobs:
       - name: Run the simulator tests
         run: make check-sim
 
+  mcp:
+    name: MCP server checks
+    if: needs.scope.outputs.mcp == 'true'
+    needs: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.16.0
+          run_install: false
+
+      - name: Install dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check, build and test the MCP server
+        run: make check-mcp
+
   required:
     name: Required PR checks
     if: always()
@@ -235,6 +280,7 @@ jobs:
       - web
       - data
       - sim
+      - mcp
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -243,6 +289,7 @@ jobs:
       WEB_RESULT: ${{ needs.web.result }}
       DATA_RESULT: ${{ needs.data.result }}
       SIM_RESULT: ${{ needs.sim.result }}
+      MCP_RESULT: ${{ needs.mcp.result }}
     steps:
       - name: Require every applicable workspace check
         run: |
@@ -252,7 +299,8 @@ jobs:
             "$LINT_RESULT" \
             "$WEB_RESULT" \
             "$DATA_RESULT" \
-            "$SIM_RESULT"; do
+            "$SIM_RESULT" \
+            "$MCP_RESULT"; do
             case "$result" in
               success|skipped) ;;
               *) failed=true ;;

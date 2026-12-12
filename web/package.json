@@ -21,6 +21,7 @@
   "scripts": {
     "start": "vite",
     "build": "node scripts/build.mjs",
+    "build:mcp": "node scripts/build-mcp.mjs",
     "preview": "vite preview",
     "lint": "node scripts/lint.mjs",
     "test": "vitest run",

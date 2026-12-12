@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>三选一</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: var(--color-background-primary, light-dark(#ffffff, #1f1f1d));
+        --panel: var(--color-background-secondary, light-dark(#f6f4ee, #2a2a27));
+        --ink: var(--color-text-primary, light-dark(#22211e, #f3f1ea));
+        --faint: var(--color-text-secondary, light-dark(#6d6b64, #b3b0a6));
+        --line: var(--color-border-primary, light-dark(#d8d5cb, #4b4a45));
+        --jade: light-dark(#456c5f, #8fc0ae);
+        --seal: light-dark(#b23b2a, #f0907d);
+        --radius: var(--border-radius-md, 8px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        font: 14px/1.5 var(--font-sans, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif);
+        color: var(--ink);
+        background: var(--paper);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 16px;
+      }
+      h2 {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--faint);
+      }
+      h3 {
+        font-size: 14px;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .switch {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .switch button {
+        border: 0;
+        padding: 4px 14px;
+        background: transparent;
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--jade);
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .group {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+        padding: 8px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        text-align: left;
+      }
+      .group[aria-current='true'] {
+        border-color: var(--jade);
+      }
+      .group h2 {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+      .group[aria-current='true'] h2 {
+        color: var(--jade);
+      }
+      .sets {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 30px;
+        align-items: center;
+      }
+      .chips:empty::before {
+        content: attr(data-empty);
+        color: var(--faint);
+        font-size: 13px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px 2px 2px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        font-weight: 600;
+      }
+      .chip img,
+      .match img {
+        width: 20px;
+        height: 31px;
+        border-radius: 3px;
+        object-fit: cover;
+      }
+      .chip span {
+        padding-left: 2px;
+      }
+      .chip button {
+        border: 0;
+        padding: 0 4px;
+        background: transparent;
+        color: var(--faint);
+        font-size: 16px;
+        line-height: 1;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 6px;
+        padding: 0 10px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+      }
+      .search:focus-within {
+        border-color: var(--jade);
+      }
+      .search label {
+        flex: none;
+        padding: 0 6px;
+        border-radius: 6px;
+        background: var(--jade);
+        color: var(--paper);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font-size: 16px;
+      }
+      .matches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .match {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 8px 3px 3px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        font-weight: 600;
+      }
+      .match[aria-selected='true'] {
+        border-color: var(--jade);
+        box-shadow: inset 0 0 0 1px var(--jade);
+      }
+      .go {
+        width: 100%;
+        padding: 10px;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--jade);
+        color: var(--paper);
+        font-weight: 700;
+      }
+      .go:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .note {
+        margin-top: 8px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+      .error {
+        color: var(--seal);
+      }
+      .result {
+        margin-top: 10px;
+        padding: 8px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .result[data-recommended='true'] {
+        border-color: var(--seal);
+      }
+      .result h3 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .badge {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--seal);
+        color: var(--paper);
+        font-size: 12px;
+      }
+      .verdict {
+        margin-left: auto;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .result[data-recommended='true'] .verdict {
+        color: var(--seal);
+      }
+      .team {
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      .team b {
+        color: var(--seal);
+      }
+      .plain {
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      .score {
+        display: inline-block;
+        margin: 0 6px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--panel);
+        color: var(--faint);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>演武三选一</h1>
+      <div class="switch" id="kind" role="group" aria-label="本轮选什么"></div>
+    </header>
+    <div id="held"></div>
+    <div class="sets" id="sets"></div>
+    <div class="search">
+      <label for="query" id="target"></label>
+      <input id="query" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="名字、拼音或首字母" />
+    </div>
+    <div class="matches" id="matches" role="listbox" aria-label="匹配的卡"></div>
+    <button class="go" id="go" type="button">计算推荐</button>
+    <p class="note" id="status" role="status"></p>
+    <div id="results"></div>
+    <script type="application/json" id="picker-data">
+      __PICKER_DATA__
+    </script>
+    <script>
+      (() => {
+        const data = JSON.parse(document.getElementById('picker-data').textContent);
+        const NOUN = { hero: '武将', skill: '战法' };
+        const TEAM_NAMES = ['队伍一', '队伍二', '队伍三'];
+        const SET_SIZE = 3;
+        const MATCH_LIMIT = 8;
+        const catalog = { hero: data.heroes, skill: data.skills };
+        const art = {
+          hero: new Map(data.heroes.map((card) => [card[0], card[3]])),
+          skill: new Map(data.skills.map((card) => [card[0], card[3]])),
+        };
+        const state = {
+          kind: 'hero',
+          heroes: [],
+          skills: [],
+          sets: [[], [], []],
+          target: 0,
+          query: '',
+          active: 0,
+          unknown: [],
+          busy: false,
+          error: '',
+          result: null,
+          plain: '',
+          shared: false,
+        };
+        const nodes = Object.fromEntries(
+          ['kind', 'held', 'sets', 'target', 'query', 'matches', 'go', 'status', 'results'].map((id) => [
+            id,
+            document.getElementById(id),
+          ])
+        );
+
+        const el = (tag, attributes = {}, ...children) => {
+          const node = document.createElement(tag);
+          for (const [name, value] of Object.entries(attributes)) {
+            if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+            else if (value !== false && value !== null && value !== undefined) node.setAttribute(name, value);
+          }
+          node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+          return node;
+        };
+
+        const portrait = (kind, name) => {
+          const path = art[kind].get(name);
+          if (!path) return null;
+          const image = el('img', { src: data.assets + path, alt: '' });
+          image.addEventListener('error', () => image.remove());
+          return image;
+        };
+
+        const listOf = (target) =>
+          target === 'heroes' ? state.heroes : target === 'skills' ? state.skills : state.sets[target];
+        const kindOf = (target) => (target === 'heroes' ? 'hero' : target === 'skills' ? 'skill' : state.kind);
+        const labelOf = (target) =>
+          target === 'heroes' ? '已有武将' : target === 'skills' ? '已有战法' : `第 ${target + 1} 组`;
+
+        const matches = () => {
+          const wanted = state.query.trim().toLowerCase();
+          if (!wanted) return [];
+          const taken = new Set(typeof state.target === 'number' ? state.sets.flat() : listOf(state.target));
+          const starts = [];
+          const contains = [];
+          for (const [name, full, initials] of catalog[kindOf(state.target)]) {
+            if (taken.has(name)) continue;
+            const lower = name.toLowerCase();
+            if (lower.startsWith(wanted) || full.startsWith(wanted) || initials.startsWith(wanted)) starts.push(name);
+            else if (lower.includes(wanted) || full.includes(wanted)) contains.push(name);
+          }
+          return [...starts, ...contains].slice(0, MATCH_LIMIT);
+        };
+
+        const edited = () => {
+          state.result = null;
+          state.plain = '';
+          state.error = '';
+          state.shared = false;
+          render();
+        };
+
+        const add = (name) => {
+          const list = listOf(state.target);
+          const isSet = typeof state.target === 'number';
+          if ((isSet ? state.sets.flat() : list).includes(name) || (isSet && list.length >= SET_SIZE)) return;
+          list.push(name);
+          if (isSet && list.length >= SET_SIZE) {
+            const next = state.sets.findIndex((set) => set.length < SET_SIZE);
+            if (next >= 0) state.target = next;
+          }
+          state.query = '';
+          state.active = 0;
+          nodes.query.value = '';
+          edited();
+        };
+
+        const remove = (target, name) => {
+          const list = listOf(target);
+          list.splice(list.indexOf(name), 1);
+          edited();
+        };
+
+        const aim = (target) => {
+          state.target = target;
+          state.active = 0;
+          render();
+          nodes.query.focus();
+        };
+
+        const chips = (target) =>
+          el(
+            'div',
+            { class: 'chips', 'data-empty': '点这里，再在下面搜索添加' },
+            listOf(target).map((name) =>
+              el(
+                'span',
+                { class: 'chip' },
+                portrait(kindOf(target), name),
+                el('span', {}, name),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    'aria-label': `移除${name}`,
+                    onclick: (event) => {
+                      event.stopPropagation();
+                      remove(target, name);
+                    },
+                  },
+                  '×'
+                )
+              )
+            )
+          );
+
+        const group = (target, count) =>
+          el(
+            'div',
+            {
+              class: 'group',
+              role: 'button',
+              tabindex: '0',
+              'aria-current': state.target === target ? 'true' : false,
+              onclick: () => aim(target),
+              onkeydown: (event) => {
+                if (event.key === 'Enter' && event.target === event.currentTarget) aim(target);
+              },
+            },
+            el('h2', {}, el('span', {}, labelOf(target)), el('span', {}, count)),
+            chips(target)
+          );
+
+        const memberText = (team, slot, offered) => {
+          const hero = team.heroes[slot];
+          const skills = team.skills.slice(2 * slot, 2 * slot + 2).filter(Boolean);
+          const mark = (name) => (offered.includes(name) ? el('b', {}, name) : name);
+          const parts = [mark(hero)];
+          if (skills.length > 0) {
+            parts.push('（');
+            skills.forEach((skill, k) => parts.push(k > 0 ? '、' : '', mark(skill)));
+            parts.push('）');
+          }
+          return parts;
+        };
+
+        const resultCard = (option, index) => {
+          const best = state.result.options[state.result.recommended].score;
+          const gap = best - option.score;
+          const top = gap < data.levelGap;
+          const alone = state.result.options.filter((other) => best - other.score < data.levelGap).length === 1;
+          return el(
+            'section',
+            { class: 'result', 'data-recommended': top ? 'true' : 'false' },
+            el(
+              'h3',
+              {},
+              `第 ${index + 1} 组`,
+              top && alone && el('span', { class: 'badge' }, '推荐'),
+              el('span', { class: 'verdict' }, top ? (alone ? '最优' : '并列最优') : `比最优低 ${gap.toFixed(1)}`)
+            ),
+            option.teams.map((team, t) => {
+              const slots = team.heroes.map((hero, slot) => (hero ? slot : -1)).filter((slot) => slot >= 0);
+              return el(
+                'p',
+                { class: 'team' },
+                TEAM_NAMES[t],
+                team.strength !== null && el('span', { class: 'score' }, `评分 ${Math.round(team.strength * 100)}`),
+                slots.length === 0 ? '空' : slots.flatMap((slot, k) => [k > 0 ? '，' : '', ...memberText(team, slot, state.sets[index])])
+              );
+            })
+          );
+        };
+
+        const render = () => {
+          nodes.kind.replaceChildren(
+            ...['hero', 'skill'].map((kind) =>
+              el(
+                'button',
+                {
+                  type: 'button',
+                  'aria-pressed': state.kind === kind ? 'true' : 'false',
+                  onclick: () => {
+                    if (state.kind === kind) return;
+                    state.kind = kind;
+                    state.sets = [[], [], []];
+                    edited();
+                  },
+                },
+                `选${NOUN[kind]}`
+              )
+            )
+          );
+          nodes.held.replaceChildren(
+            group('heroes', `${state.heroes.length} 名`),
+            group('skills', `${state.skills.length} 个`)
+          );
+          nodes.sets.replaceChildren(...state.sets.map((set, index) => group(index, `${set.length}/${SET_SIZE}`)));
+          nodes.target.textContent = labelOf(state.target);
+          nodes.query.setAttribute('aria-label', `搜索${NOUN[kindOf(state.target)]}，加到${labelOf(state.target)}`);
+          const found = matches();
+          state.active = Math.min(state.active, Math.max(found.length - 1, 0));
+          nodes.matches.replaceChildren(
+            ...found.map((name, index) =>
+              el(
+                'button',
+                {
+                  type: 'button',
+                  class: 'match',
+                  role: 'option',
+                  'aria-selected': index === state.active ? 'true' : 'false',
+                  onclick: () => add(name),
+                },
+                portrait(kindOf(state.target), name),
+                name
+              )
+            ),
+            ...(state.query.trim() && found.length === 0 ? [el('span', { class: 'note' }, '没有匹配的卡')] : [])
+          );
+          const ready = state.sets.every((set) => set.length > 0);
+          nodes.go.disabled = state.busy || !ready;
+          nodes.go.textContent = state.busy ? '正在计算…' : '计算推荐';
+          nodes.status.className = state.error ? 'note error' : 'note';
+          nodes.status.textContent =
+            state.error ||
+            (state.unknown.length > 0 ? `没认出这些卡名，请重新搜索添加：${state.unknown.join('、')}` : '') ||
+            (state.shared ? '结果已经交给对话，可以直接问 AI 该怎么选。' : '') ||
+            (ready ? '' : `先填好本轮的三组${NOUN[state.kind]}。`);
+          const result = state.result;
+          const unseen = result ? [...result.unknown.heroes, ...result.unknown.skills] : [];
+          nodes.results.replaceChildren(
+            ...(result
+              ? [
+                  ...result.options.map(resultCard),
+                  el(
+                    'p',
+                    { class: 'note' },
+                    unseen.length > 0 ? `模型没见过${unseen.join('、')}，按未知卡估算。` : '',
+                    '评分：模型估计的队伍强度，满分 100，淘汰赛队伍平均约 50。'
+                  ),
+                ]
+              : state.plain
+                ? [el('p', { class: 'result plain' }, state.plain)]
+                : [])
+          );
+        };
+
+        let nextId = 1;
+        const pending = new Map();
+        const post = (message) => window.parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+        const request = (method, params) =>
+          new Promise((resolve, reject) => {
+            const id = nextId++;
+            pending.set(id, { resolve, reject });
+            post({ id, method, params });
+          });
+        const notify = (method, params = {}) => post({ method, params });
+
+        const applyContext = (context) => {
+          if (context.theme) document.documentElement.style.colorScheme = context.theme;
+          for (const [name, value] of Object.entries(context.styles?.variables ?? {})) {
+            if (value) document.documentElement.style.setProperty(name, value);
+          }
+        };
+
+        const prefill = (input) => {
+          const kind = input.kind === 'skill' ? 'skill' : 'hero';
+          const unknown = [];
+          const keep = (cardKind, names) =>
+            [...new Set(Array.isArray(names) ? names.filter((name) => typeof name === 'string') : [])].filter(
+              (name) => art[cardKind].has(name) || (unknown.push(name), false)
+            );
+          state.kind = kind;
+          state.heroes = keep('hero', input.heroes);
+          state.skills = keep('skill', input.skills);
+          const sets = Array.isArray(input.options) ? input.options : [];
+          state.sets = [0, 1, 2].map((index) => keep(kind, sets[index]).slice(0, SET_SIZE));
+          state.unknown = unknown;
+          const open = state.sets.findIndex((set) => set.length < SET_SIZE);
+          state.target = open >= 0 ? open : 0;
+          edited();
+        };
+
+        const share = (text) =>
+          request('ui/update-model-context', {
+            content: [
+              {
+                type: 'text',
+                text: [
+                  `玩家在三选一界面里算了一次（本轮选${NOUN[state.kind]}）。`,
+                  `已有武将：${state.heroes.join('、') || '无'}`,
+                  `已有战法：${state.skills.join('、') || '无'}`,
+                  text,
+                ].join('\n'),
+              },
+            ],
+          }).then(
+            () => true,
+            () => false
+          );
+
+        const compute = async () => {
+          state.busy = true;
+          state.error = '';
+          state.result = null;
+          state.plain = '';
+          state.shared = false;
+          state.unknown = [];
+          render();
+          try {
+            const reply = await request('tools/call', {
+              name: data.tool,
+              arguments: { kind: state.kind, heroes: state.heroes, skills: state.skills, options: state.sets },
+            });
+            const text = (reply.content ?? [])
+              .filter((block) => block.type === 'text')
+              .map((block) => block.text)
+              .join('\n');
+            if (reply.isError || !text) throw new Error(text || '计算失败');
+            state.result = reply._meta?.[data.dataKey] ?? null;
+            state.plain = state.result ? '' : text;
+            state.busy = false;
+            render();
+            state.shared = await share(text);
+          } catch (error) {
+            state.error = error instanceof Error ? error.message : String(error);
+          }
+          state.busy = false;
+          render();
+        };
+
+        const watchSize = () => {
+          let last = '';
+          const report = () =>
+            requestAnimationFrame(() => {
+              const root = document.documentElement;
+              const kept = root.style.height;
+              root.style.height = 'max-content';
+              const height = Math.ceil(root.getBoundingClientRect().height);
+              root.style.height = kept;
+              const width = Math.ceil(window.innerWidth);
+              if (`${width}x${height}` === last) return;
+              last = `${width}x${height}`;
+              notify('ui/notifications/size-changed', { width, height });
+            });
+          report();
+          new ResizeObserver(report).observe(document.body);
+        };
+
+        const notifications = {
+          'ui/notifications/tool-input': (params) => prefill(params.arguments ?? {}),
+          'ui/notifications/host-context-changed': applyContext,
+        };
+
+        window.addEventListener('message', (event) => {
+          const message = event.data;
+          if (event.source !== window.parent || !message || message.jsonrpc !== '2.0') return;
+          if (typeof message.method === 'string') {
+            if (message.id === undefined) notifications[message.method]?.(message.params ?? {});
+            else if (message.method === 'ping' || message.method === 'ui/resource-teardown') {
+              post({ id: message.id, result: {} });
+            } else post({ id: message.id, error: { code: -32601, message: 'Method not found' } });
+            return;
+          }
+          const waiting = pending.get(message.id);
+          if (!waiting) return;
+          pending.delete(message.id);
+          if (message.error) waiting.reject(new Error(message.error.message || '请求失败'));
+          else waiting.resolve(message.result ?? {});
+        });
+
+        nodes.query.addEventListener('input', () => {
+          state.query = nodes.query.value;
+          state.active = 0;
+          render();
+        });
+        nodes.query.addEventListener('keydown', (event) => {
+          if (event.isComposing || event.keyCode === 229) return;
+          const found = matches();
+          if (found.length === 0) return;
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+          if (event.key === 'Enter') add(found[state.active]);
+          else if (step) {
+            state.active = (state.active + step + found.length) % found.length;
+            render();
+          } else return;
+          event.preventDefault();
+        });
+        nodes.go.addEventListener('click', compute);
+
+        render();
+        if (window.parent === window) return;
+        request('ui/initialize', {
+          appInfo: { name: 'yanwu-picker', version: '0.1.0' },
+          appCapabilities: {},
+          protocolVersion: '2026-01-26',
+        }).then((result) => {
+          applyContext(result.hostContext ?? {});
+          notify('ui/notifications/initialized');
+          watchSize();
+        });
+      })();
+    </script>
+  </body>
+</html>

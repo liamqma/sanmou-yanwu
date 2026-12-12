@@ -6,7 +6,8 @@ Before changing an area, read its section of [DOMAIN.md](DOMAIN.md), or
 - Work on a feature branch, never `master`. Share the approach and the checks
   you will run, and implement only after the user approves.
 - Run `make lint` and the target of each area you changed: `make check-web`,
-  `make check-data`, `make check-sim`. `make check` runs them all.
+  `make check-data`, `make check-sim`, `make check-mcp`. `make check` runs
+  them all.
 - `make lint` rejects comments, docstrings, mocked modules, skipped tests, new
   Markdown files and private registries.
 - Fix a failing check at its root cause. Never weaken or delete a check to

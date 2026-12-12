@@ -24,6 +24,7 @@ MARKDOWN_BYTE_BUDGETS = {
 WHOLE_FLOW_TESTS = (
     r"data/test_[a-z_]+\.py",
     r"sim/[a-z]+\.test\.mjs",
+    r"mcp/[a-z]+\.test\.mjs",
     r"web/tests/[A-Za-z]+\.spec\.js",
     r"web/tests-production/[A-Za-z]+\.spec\.js",
     r"web/functions/api/[a-z/]+\.test\.js",
@@ -55,7 +56,7 @@ REGISTRY_PINS = {
 DATABASE = "web/public/game-data/database.json"
 MAKEFILE = "Makefile"
 PULL_REQUEST_WORKFLOW = ".github/workflows/pull-request-checks.yml"
-CHECK_TARGETS = ("lint", "check-web", "check-data", "check-sim")
+CHECK_TARGETS = ("lint", "check-web", "check-data", "check-sim", "check-mcp")
 PACKAGE = "web/package.json"
 PNPM_BUILTINS = {"install", "exec", "dlx"}
 PATH_BASES = ("", "web", "data", "sim")
@@ -95,7 +96,8 @@ DEAD_TARGET = "make {target} is not a Makefile target"
 DEAD_SCRIPT = "pnpm {script} is not a script in web/package.json"
 TEST_PLACE = (
     "tests are whole-flow only: browser flows go in web/tests, Function requests in web/functions, "
-    "commands in data/test_*.py and sim/*.test.mjs; a check that two real halves agree is listed in "
+    "commands in data/test_*.py and sim/*.test.mjs, MCP requests in mcp/*.test.mjs; a check that two real halves agree "
+    "is listed in "
     "AGREEMENT_TESTS in lint.py"
 )
 SECOND_DATABASE = f"{DATABASE} is the one database: no second copy"

@@ -3,7 +3,7 @@ TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
 YANWU_CACHE_DIR ?= .cache/yanwu
 
-.PHONY: help check lint check-web check-data check-sim web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup export-common-teams build-telemetry
+.PHONY: help check lint check-web check-data check-sim check-mcp web mcp install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup export-common-teams build-telemetry
 
 help:
 	@echo "Available targets:"
@@ -12,7 +12,9 @@ help:
 	@echo "  make check-web                - Type-check, test and build the site"
 	@echo "  make check-data               - Run the data and telemetry tests"
 	@echo "  make check-sim                - Run the simulator tests"
+	@echo "  make check-mcp                - Type-check, build and test the MCP server"
 	@echo "  make web                      - Start the dev server (port 3000)"
+	@echo "  make mcp                      - Build the MCP server and serve it over HTTP (port 3001)"
 	@echo "  make sync-yanwu-corpus        - Download/verify the pinned external corpus when uncached"
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
 	@echo "  make check-lineup-teacher     - Check the description labels the lineup model is taught against the battles"
@@ -22,7 +24,7 @@ help:
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
 	@echo "  make clean                    - Remove caches"
 
-check: lint check-data check-sim check-web
+check: lint check-data check-sim check-web check-mcp
 
 lint:
 	$(PY) lint.py
@@ -37,8 +39,16 @@ check-data:
 check-sim:
 	cd sim && node --test
 
+check-mcp:
+	cd web && pnpm typecheck && pnpm build:mcp
+	cd mcp && node --test
+
 web:
 	cd web && pnpm start
+
+mcp:
+	cd web && pnpm build:mcp
+	node mcp/dist/server.mjs --http 3001
 
 install: sync
 
