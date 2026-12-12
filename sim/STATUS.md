@@ -53,20 +53,20 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (979) | held-out (49) | others (763) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 77.4% | 82.8% | 76.4% |
+| 1. damage events ±5% | >= 95% | 77.8% | 82.8% | 76.9% |
 | 2. heal events ±5% | >= 95% | 90.3% | 90.4% | 90.0% |
-| 3. end troops within 500 | >= 95% | 86.3% | 89.5% | 85.2% |
-| 4. side damage in band | >= 85% | 75.1% | 76.0% | 70.4% |
-| 5. rounds in band | >= 90% | 92.0% * | 91.8% * | 86.9% |
-| 6. log-loss gain over base rates | >= 0.15 | 0.349 * | 0.289 * | 0.351 * |
-| 6. ECE | <= 0.08 | 0.069 * | 0.075 * | 0.064 * |
-| winner right in decisive battles | | 81.6% | 89.2% | 81.7% |
+| 3. end troops within 500 | >= 95% | 88.2% | 89.5% | 87.2% |
+| 4. side damage in band | >= 85% | 76.0% | 74.0% | 72.7% |
+| 5. rounds in band | >= 90% | 93.3% * | 91.8% * | 91.9% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.432 * | 0.385 * | 0.440 * |
+| 6. ECE | <= 0.08 | 0.055 * | 0.099 | 0.051 * |
+| winner right in decisive battles | | 85.0% | 91.9% | 83.0% |
 
 - Scoring units, train / held-out / others: damage events 125,128 / 6,904 / 98,754, heal events 56,919 / 3,363 / 44,295, heroes 5,573 / 285 / 4,394, sides 1,908 / 96 / 1,502.
-- The 714 reports of 2026-12-11 before any refit ("new"): damage 75.5%, heal 87.7%, end troops 81.4%, side damage 71.8%, rounds 87.5%, log-loss gain 0.392, ECE 0.044, winner 84.5%. Eight seed sets after rounds 23-24: log-loss gain 0.349 / 0.306 / 0.347, ECE 0.066 / 0.073 / 0.064, winner 81.8 / 87.2 / 81.4%.
+- The 714 reports of 2026-12-11 before any refit ("new"): damage 75.5%, heal 87.7%, end troops 81.4%, side damage 71.8%, rounds 87.5%, log-loss gain 0.392, ECE 0.044, winner 84.5%. Eight seed sets after rounds 25-28: log-loss gain 0.430 / 0.388 / 0.440, ECE 0.054 / 0.083 / 0.046, winner 84.9 / 91.9 / 83.0%.
 - The 816 reports of 2026-12-04 before any refit ("new"): damage 66.4%, heal 87.8%, end troops 76.0%, side damage 55.4%, rounds 84.7%, log-loss gain 0.123, ECE 0.126, winner 74.8%.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
-- Not met: 1-4; 5 on others (the ECE of 6 is under 0.08 on all three since the 2026-12-12 refit). The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
+- Not met: 1-4; the ECE of 6 on held-out (49 reports) since rounds 25-28, the others' rounds now met. The 24 own reports of 2026-12-03 (7 held out) took the held-out log-loss gain from 0.39 to 0.13 and its ECE from 0.077 to 0.112 before any refit: the engine is over-confident on battles that end in a draw. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: every skill carried in the corpus has one except 智令从计, the innate skill of one hero in one 2026-12-03 report (141 hand-written, 43 parsed from the description). Of the 239 database skills 72 are parsed only and 26 have none (`cli.mjs` names them when they are in a lineup).
 - Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 421 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
 
