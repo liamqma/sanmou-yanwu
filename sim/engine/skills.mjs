@@ -514,6 +514,7 @@ Object.assign(HAND, {
 Object.assign(HAND, {
   苦肉计: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.3 * sc(h, 3))]], 2); const al = others(bt, h); const m = al.length ? maxBy(al, (x) => x.stat[2]) : h; if (m !== h) bt.hit(m, h, { coef: 0.6, type: 'phys', cat: '主动', skill: sk, tab: 3, credit: h }); for (const v of bt.targets(m, 'enemy_2')) { bt.hit(m, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3, credit: h }); bt.debuff(v, '火攻', 2); } } },
   烈火焚营: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.debuff(v, '火攻', 2); } for (let i = 0; i < 3 && h.alive; i++) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 0.8 * (v.states.has('风暴') ? 1.3 : 1) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
+  风助火势: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { const storm = v.states.has('风暴'), fire = v.states.has('火攻'); bt.control(v, '风暴', 1); bt.control(v, '火攻', 1); if (storm) timed(bt, v, sk.name, [[1, -V(bt, sk, 1, -1, 'enemy', h, 20 * sc(h, 1))]], 1); if (fire) timed(bt, v, sk.name, [[2, -20 * sc(h, 2) * redScale(sk.red)]], 1); } } },
 });
 
 const NOOP = { effects: [], noop: true };
