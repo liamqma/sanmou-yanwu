@@ -393,7 +393,8 @@ export class Battle {
         if (sk.type !== '主动' || !h.alive) continue;
         if (sk.prepared) { sk.prepared = false; this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); continue; }
         const p = (sk.prob ?? 0) / 100 + h.p(P.ACTIVE_RATE) + (sk.rateBonus ?? 0);
-        const ok = this.chance(p);
+        let ok = this.chance(p);
+        if (!ok) for (const o of this.allies(h)) for (const s2 of o.skills) if (!ok && o !== h && this.call(o, s2, 'reroll', h, sk)) ok = this.chance(p);
         for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveAttempt', h, sk);
         if (!h.alive) return;
         if (ok) {
