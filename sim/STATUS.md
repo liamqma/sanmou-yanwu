@@ -109,6 +109,8 @@ Skill laws:
 - That 逃兵 falls on every trigger once the target holds 5 凶逆 layers, the trigger's own included, and survives the hit (48 of 48 blocks, 0 of 147 with fewer layers).
 - 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
 - 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
+- 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
+- 火烧连营 (engine): as above; second layer 0.4 x (1 + 0.0011 智力) (536 of 922, text 40%). Forward train 68 -> 69%: 1.46 hits a launch for 2.39; the parsed 风助火势 gives no 火攻 (86% with it, in a copy).
 - A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
@@ -149,7 +151,6 @@ Code facts:
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
 - 焰燎江天 fires only from the partner's innate skill (804 of 804 trigger events: 草船借箭 783, 风急雨晦 21; none from 199 carried 惩前毖后 hits), at 41.9% of the checks with a trigger left (247 of 590), flat in the owner's 智力 from 300 to 480. It can be a critical hit (8 of 48 at 奇谋 0.30).
 - 南疆烈刃: the heal follows its own 40% roll, never another critical hit (with a 会心 bonus: 187 hits, 103 criticals, 74 heals; without: 785 criticals and 785 heals in 2,117 hits), and any attribute reduction on the target counts, not only its own steal. Criticals per hit of its owner: 35.1% in the reports, engine 29.1% -> 35.4%; heals per hit: 39.4%, engine 34.9% -> 39.7%.
-- Forward rows with the same refit on 179 reports before and after the four changes, four seed sets: side damage in band 76.9 / 64.9 / 72.9 -> 77.0 / 65.3 / 70.8, log-loss gain 0.335 / 0.109 / 0.293 -> 0.329 / 0.052 / 0.296, winner 81.4 / 84.6 / 75.0 -> 82.6 / 84.6 / 79.5. The held-out loss is mostly one drawn battle now called a win at 85% (77% before).
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -187,7 +188,6 @@ Code facts:
 - 南疆烈刃's heal after a kill shot follows the uncapped damage (measured): the 12 train events off the law are the 12 kills (249 healed on a loss of 21); the replay reads the logged loss. Its three constants are a fit, not a game formula.
 - Engine: the calibrated heal scale acts only on heals made through `heal()`; 南疆烈刃 and 太平余响 heal through `recover`, so their scales (x1.28, x1.70) are computed and never applied; 南疆烈刃's simulated healing is 8% under the train reports (16% before round 19).
 - 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
-- Engine: outcomes are over-confident (predictions of about 80% came true 64% of the time on train, n=53; 99% came true 91%).
 - Engine, launches (measured): 谋而后动's carriers make 328 normal attacks for 389 (李儒 129 / 151, 姜维 104 / 135); 运智铺谋 grants 141 in their 159 acts, the engine at most 0.5 a round (a failed roll spends the round's trigger). 孙坚 acts 76 times for 85.
 - Engine, repeats: 谋而后动 launches 238 first + 205 repeats for 293 + 158: its calibrated rate (x1.76) makes the repeat 88% (reports 54%). No train side pairs 诛凶殄逆 with a 主动-launch reactor; 算无遗策's re-launch triggers 决堰倾涛 (10 of 11), not in the engine.
 - 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
