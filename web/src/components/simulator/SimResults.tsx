@@ -1,0 +1,264 @@
+import { useState } from 'react';
+import {
+  Box,
+  Button,
+  ButtonBase,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
+import { uiColors } from '../../theme/theme';
+import { SimCard } from './SimTeamCard';
+import { RoundPortrait } from './BattleReportDialog';
+import type { HeroTotals, PairResult } from '../../services/simulatorProtocol';
+
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+const whole = (value: number) => Math.round(value).toLocaleString('en-US');
+const LOW_RATE = 0.35;
+
+const Meter = ({ value, height = 10, label }: { value: number; height?: number; label: string }) => (
+  <Box
+    role="meter"
+    aria-label={label}
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(value * 100)}
+    sx={{ display: 'flex', height, borderRadius: height / 2, overflow: 'hidden', bgcolor: uiColors.seal[200] }}
+  >
+    <Box sx={{ width: `${value * 100}%`, bgcolor: 'primary.main' }} />
+  </Box>
+);
+
+const BigFigure = ({ value, label }: { value: number; label: string }) => (
+  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.25 }}>
+    <Typography
+      component="strong"
+      sx={{ fontSize: 48, fontWeight: 700, lineHeight: 1, color: 'primary.dark', fontVariantNumeric: 'tabular-nums' }}
+    >
+      {percent(value)}
+    </Typography>
+    <Typography component="span" sx={{ fontWeight: 700 }}>
+      {label}
+    </Typography>
+  </Box>
+);
+
+const groupCell = { pt: 1.25, pb: 0.5, borderBottom: 0, fontSize: 12, fontWeight: 700, color: 'text.secondary' };
+const cell = { px: 0.5, py: 0.75, fontSize: 13, fontVariantNumeric: 'tabular-nums' };
+
+const HeroRows = ({ label, heroes }: { label: string; heroes: HeroTotals[] }) => (
+  <>
+    <TableRow>
+      <TableCell colSpan={3} sx={{ ...cell, ...groupCell }}>
+        {label}
+      </TableCell>
+    </TableRow>
+    {heroes.map((hero) => (
+      <TableRow key={hero.name} data-testid="simulator-hero-row">
+        <TableCell sx={cell}>{hero.name}</TableCell>
+        <TableCell align="right" sx={cell}>
+          {whole(hero.damage)}
+        </TableCell>
+        <TableCell align="right" sx={cell}>
+          {whole(hero.healing)}
+        </TableCell>
+      </TableRow>
+    ))}
+  </>
+);
+
+export const PairResultView = ({
+  result,
+  onSample,
+  onBack,
+}: {
+  result: PairResult;
+  onSample: () => void;
+  onBack: () => void;
+}) => (
+  <Box component="section" aria-label="模拟结果">
+    <SimCard label="胜率">
+      <BigFigure value={result.winRate} label="我方胜率" />
+      <Box sx={{ mt: 1.25, mb: 0.75 }}>
+        <Meter value={result.winRate} label="我方胜率" />
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'text.secondary' }}>
+        <span>我方赢 {result.wins} 场</span>
+        <span>对手赢 {result.losses} 场</span>
+      </Box>
+      <Typography variant="caption" component="p" color="text.secondary" sx={{ mt: 1.25 }}>
+        平均打 {result.rounds.toFixed(1)} 回合
+      </Typography>
+    </SimCard>
+    <SimCard label="平均每场">
+      <Table size="small" aria-label="平均每场伤害和治疗">
+        <TableHead>
+          <TableRow>
+            <TableCell sx={{ ...cell, fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>平均每场</TableCell>
+            <TableCell align="right" sx={{ ...cell, fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>
+              伤害
+            </TableCell>
+            <TableCell align="right" sx={{ ...cell, fontSize: 12, fontWeight: 700, color: 'text.secondary' }}>
+              治疗
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <HeroRows label="我方" heroes={result.mine} />
+          <HeroRows label="对手" heroes={result.theirs} />
+        </TableBody>
+      </Table>
+    </SimCard>
+    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+      <Button variant="outlined" onClick={onSample}>
+        看一场战报
+      </Button>
+      <Button variant="outlined" onClick={onBack}>
+        改阵容再试
+      </Button>
+    </Box>
+  </Box>
+);
+
+const SHOWN_TEAMS = 7;
+
+export interface TeamRow {
+  names: string[];
+  winRate: number | null;
+}
+
+export const AllResultView = ({
+  rows,
+  average,
+  onPick,
+  onBack,
+}: {
+  rows: TeamRow[];
+  average: number | null;
+  onPick: (index: number) => void;
+  onBack: () => void;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+  const finished = rows.map((row, index) => ({ ...row, index })).filter((row) => row.winRate !== null);
+  const shown = expanded ? finished : finished.slice(0, SHOWN_TEAMS);
+  const hidden = finished.length - SHOWN_TEAMS;
+  return (
+    <Box component="section" aria-label="模拟结果">
+      {average !== null && (
+        <SimCard label="平均胜率">
+          <BigFigure value={average} label="平均胜率" />
+          <Typography variant="caption" component="p" color="text.secondary" sx={{ mt: 1 }}>
+            对 {rows.length} 支常见队伍，每支按用它的玩家各自的配法取平均
+          </Typography>
+        </SimCard>
+      )}
+      {finished.length > 0 && (
+        <SimCard label="各队胜率">
+          <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+            {shown.map((row, position) => (
+              <Box component="li" key={row.index} sx={{ borderTop: position ? '1px dashed' : 0, borderColor: 'divider' }}>
+                <ButtonBase
+                  onClick={() => onPick(row.index)}
+                  data-testid="simulator-common-team-row"
+                  sx={{ display: 'block', width: '100%', textAlign: 'left', py: 1, borderRadius: 1 }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                    <Typography component="span" sx={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+                      {row.names.join(' · ')}
+                    </Typography>
+                    <Typography
+                      component="strong"
+                      sx={{
+                        fontSize: 15,
+                        fontWeight: 700,
+                        fontVariantNumeric: 'tabular-nums',
+                        color: (row.winRate ?? 0) < LOW_RATE ? 'error.main' : 'text.primary',
+                      }}
+                    >
+                      {percent(row.winRate ?? 0)}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ mt: 0.75 }}>
+                    <Meter value={row.winRate ?? 0} height={6} label={`对${row.names.join('、')}的胜率`} />
+                  </Box>
+                </ButtonBase>
+              </Box>
+            ))}
+          </Box>
+          {!expanded && hidden > 0 && (
+            <Button variant="text" size="small" onClick={() => setExpanded(true)} sx={{ px: 0, minHeight: 32 }}>
+              其余 {hidden} 支 ›
+            </Button>
+          )}
+          <Typography variant="caption" component="p" color="text.secondary">
+            点一行看这一对的明细和战报
+          </Typography>
+        </SimCard>
+      )}
+      <Button variant="outlined" fullWidth onClick={onBack}>
+        改阵容再试
+      </Button>
+    </Box>
+  );
+};
+
+export interface CommonTeamHero {
+  name: string;
+  skills: string[];
+}
+
+export const CommonTeamDialog = ({
+  open,
+  teams,
+  onPick,
+  onClose,
+}: {
+  open: boolean;
+  teams: CommonTeamHero[][];
+  onPick: (index: number) => void;
+  onClose: () => void;
+}) => (
+  <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+    <DialogTitle>从常见队伍里选</DialogTitle>
+    <DialogContent sx={{ px: { xs: 1.5, sm: 3 } }}>
+      <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+        {teams.map((heroes, index) => {
+          const names = heroes.map((hero) => hero.name);
+          return (
+            <Box component="li" key={names.join()} sx={{ borderTop: index ? '1px dashed' : 0, borderColor: 'divider' }}>
+              <ButtonBase
+                aria-label={names.join(' · ')}
+                onClick={() => onPick(index)}
+                sx={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 0.75, py: 1.25, borderRadius: '8px', alignItems: 'start' }}
+              >
+                {heroes.map((hero) => (
+                  <Box key={hero.name} data-testid="common-team-hero" sx={{ display: 'grid', justifyItems: 'center', gap: 0.25, minWidth: 0, textAlign: 'center' }}>
+                    <RoundPortrait name={hero.name} side={1} size={36} />
+                    <Box component="span" sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3, overflowWrap: 'anywhere' }}>
+                      {hero.name}
+                    </Box>
+                    {hero.skills.map((skill) => (
+                      <Box key={skill} component="span" data-testid="common-team-skill" sx={{ fontSize: 11, lineHeight: 1.35, color: 'text.secondary', overflowWrap: 'anywhere' }}>
+                        {skill}
+                      </Box>
+                    ))}
+                  </Box>
+                ))}
+              </ButtonBase>
+            </Box>
+          );
+        })}
+      </Box>
+    </DialogContent>
+    <DialogActions>
+      <Button onClick={onClose}>取消</Button>
+    </DialogActions>
+  </Dialog>
+);

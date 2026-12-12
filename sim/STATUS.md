@@ -1,6 +1,6 @@
 # Battle simulator — status ledger
 
-A command-line prototype, not used by `web/`, fitted to captured battle reports and measured against them.
+Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
 
 Corpus: 1,791 reports. 234 own battles (185 train / 49 held-out, sha1(battleID) % 5 == 0) and 1,557 of other players:
 27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛 and all 714 of the 2026-12-11

@@ -23,3 +23,14 @@ declare module 'virtual:game-assets-manifest' {
   const manifest: unknown;
   export default manifest;
 }
+
+declare module 'virtual:common-teams' {
+  const commonTeams: {
+    date: string;
+    teams: {
+      players: number;
+      builds: { formation: string; heroes: { name: string; skills: string[]; red: number }[] }[];
+    }[];
+  };
+  export default commonTeams;
+}

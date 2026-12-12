@@ -78,6 +78,9 @@ jobs:
               web/public/game-data/*|web/public/game-assets/manifest.json|web/src/services/__tests__/fixtures/*|web/migrations/*.sql)
                 data=true
                 ;;
+              sim/engine/*|sim/fitted.json)
+                web=true
+                ;;
             esac
           done < "$changed_paths"
 

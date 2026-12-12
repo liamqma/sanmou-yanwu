@@ -27,6 +27,15 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     index: true,
   },
   {
+    path: '/simulate',
+    title: '三国谋定天下演武模拟对战｜演武参谋',
+    description:
+      '三国谋定天下演武模拟对战，在浏览器里让两支队伍对打几百场，看胜率、每名武将的伤害和治疗，以及一场战报。',
+    heading: '模拟对战',
+    navLabel: '模拟对战',
+    index: true,
+  },
+  {
     path: '/analytics',
     title: '三国谋定天下演武数据与武将战法排行｜演武参谋',
     description:

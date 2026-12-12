@@ -15,3 +15,12 @@ export const FORMATIONS = {
 
 export const formationList = () => Object.entries(FORMATIONS).map(([id, f]) => ({ id: Number(id), name: f.name, positions: f.positions, front: f.positions.map((p) => FRONT_POS.has(p)) }));
 export const allocPoints = (red = 0) => 50 + C.RED_ALLOC * red;
+
+const ALLOC_KEYS = ['wl', 'zl', 'ts', 'xg'];
+const USUAL_ALLOC = { 乐进: 'xg', 刘备: 'zl', 夏侯惇: 'ts', 曹操: 'zl', 朱儁: 'zl', 田丰: 'xg', 蒋钦2: 'zl', 貂蝉: 'ts', 黄盖: 'xg', 张飞: 'xg' };
+
+export function usualAlloc(hero) {
+  const name = hero.dbName ?? hero.name;
+  if (USUAL_ALLOC[name]) return USUAL_ALLOC[name];
+  return ALLOC_KEYS.reduce((best, k) => (hero.stats[k] > hero.stats[best] ? k : best), ALLOC_KEYS[0]);
+}

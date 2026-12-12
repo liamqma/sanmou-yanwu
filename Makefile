@@ -3,7 +3,7 @@ TELEMETRY_STATE ?= data/telemetry_state.json
 YANWU_MANIFEST ?= data/external/yanwu-release.json
 YANWU_CACHE_DIR ?= .cache/yanwu
 
-.PHONY: help check lint check-web check-data check-sim web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup build-telemetry
+.PHONY: help check lint check-web check-data check-sim web install sync clean sync-yanwu-corpus train-lineup check-lineup-teacher export-lineup export-common-teams build-telemetry
 
 help:
 	@echo "Available targets:"
@@ -17,6 +17,7 @@ help:
 	@echo "  make train-lineup             - Train the lineup model into .cache/lineup-net/final"
 	@echo "  make check-lineup-teacher     - Check the description labels the lineup model is taught against the battles"
 	@echo "  make export-lineup            - Export the trained model and its parity fixtures to web/"
+	@echo "  make export-common-teams      - Write the most common teams of the knockout tournaments to web/"
 	@echo "  make build-telemetry EXPORT=  - Build the telemetry aggregate from a D1 export"
 	@echo "  make sync                     - Install Python dependencies (alias: install)"
 	@echo "  make clean                    - Remove caches"
@@ -59,6 +60,9 @@ check-lineup-teacher: sync-yanwu-corpus
 
 export-lineup:
 	uv run --group neural python -m data.export_lineup_model
+
+export-common-teams:
+	$(PY) data/export_common_teams.py
 
 build-telemetry:
 	@test -n "$(EXPORT)" || { echo "Usage: make build-telemetry EXPORT=/path/to/round_telemetry.sql"; exit 2; }

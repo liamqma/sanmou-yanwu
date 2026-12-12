@@ -1,5 +1,5 @@
 import { simulate } from './engine.mjs';
-import { formationList, allocPoints } from './formations.mjs';
+import { formationList, allocPoints, usualAlloc } from './formations.mjs';
 import { C } from './formulas.mjs';
 import { HAND, skillDef } from './skills.mjs';
 
@@ -8,7 +8,7 @@ export const TROOP_NAME = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
 export const STAT_KEYS = ['wl', 'zl', 'ts', 'xg'];
 export const STAT_NAME = { wl: '武力', zl: '智力', ts: '统率', xg: '先攻' };
 export const FULL_TROOPS = 10000;
-export { formationList, allocPoints };
+export { formationList, allocPoints, usualAlloc };
 
 const baseName = (n) => String(n).replace(/\d+$/, '').replace(/(?<=..)夫人$/, '');
 export function parseSide(text, formation) {
@@ -37,8 +37,8 @@ export function buildLineup(spec, db, ids = {}) {
       const hero = findHero(db, h.name);
       if (!hero) throw new Error(`未知武将“${h.name}”`);
       const stats = STAT_KEYS.map((k) => hero.stats[k]);
-      const top = stats.indexOf(Math.max(...stats));
-      stats[h.alloc ? STAT_KEYS.indexOf(h.alloc) : top] += h.points ?? allocPoints(h.red ?? 0);
+      if (h.spread) h.spread.forEach((v, k) => { stats[k] += v; });
+      else stats[STAT_KEYS.indexOf(h.alloc ?? usualAlloc(hero))] += h.points ?? allocPoints(h.red ?? 0);
       const carried = (h.skills ?? []).filter(Boolean);
       if (carried.length > 2) throw new Error(`“${hero.dbName}”最多携带两个战法`);
       const skills = [hero.skill, ...carried].map((n, k) => {
@@ -126,4 +126,125 @@ export function sampleBattle(lineup, { seed = 1, model = null, data = null, cons
   }
   if (cur.lines.length) rounds.push(cur);
   return { winner: r.winner, rounds: r.rounds, log: rounds, heroes: r.heroes };
+}
+
+const LINE_KIND = {
+  BattleStartAct: 'act', SkillLaunch: 'launch', PrepareSkillInitiate: 'prepare', NormalAttack: 'attack', NormalAttackDouble: 'double',
+  SoldierNumLossNormal: 'loss', SoldierNumLossByHeroSkill: 'loss', RecoverHeroSoldierNum: 'heal', EvadeDamageSuccess: 'evade',
+  ResistEffect: 'resist', UnderDamage: 'cover', DoShareDamage: 'share', BattleHeroSolderNumToZero: 'zero',
+};
+
+function reportLine(e, ref) {
+  const f = e.f;
+  const line = { indent: Math.max(0, e.tab - 1), kind: LINE_KIND[e.name] };
+  const set = (key, value) => { if (value != null) line[key] = value; };
+  switch (e.name) {
+    case 'NormalAttack': set('actor', ref(f.teamId, f.heroId)); set('target', ref(f.targetTeamId, f.targetHeroId)); break;
+    case 'SoldierNumLossNormal': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
+    case 'SoldierNumLossByHeroSkill': set('actor', ref(f.team2Id, f.heroId)); set('target', ref(f.teamId, f.targetHeroId)); set('skill', f.skillName); break;
+    case 'RecoverHeroSoldierNum': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); set('skill', f.skillName); break;
+    case 'EvadeDamageSuccess': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
+    case 'ResistEffect': case 'BattleHeroSolderNumToZero': set('target', ref(f.teamId, f.heroId)); break;
+    case 'UnderDamage': set('actor', ref(f.provideTeamId, f.provideHeroId)); set('target', ref(f.applyTeamId, f.applyHeroId)); break;
+    case 'DoShareDamage': set('actor', ref(f.applyTeamId, f.applyHeroId)); break;
+    default: set('actor', ref(f.teamId, f.heroId)); set('skill', f.skillName);
+  }
+  if (line.kind === 'loss' || line.kind === 'heal') { line.amount = f.changeSoldierNum; line.left = f.resultSoldierNum; }
+  if (line.kind === 'loss' && f.overHeadInfoType) line.crit = true;
+  return line;
+}
+
+const same = (a, b) => Boolean(a && b && a.side === b.side && a.slot === b.slot);
+
+function withEffects(turn, known) {
+  const lines = [];
+  let cause = null, depth = null, last = null, held = [];
+  const release = (indent) => { for (const item of held) lines.push(indent == null ? item : { ...item, indent }); held = []; };
+  for (const line of turn.lines) {
+    if (line.kind === 'evade' || line.kind === 'resist') { held.push(line); continue; }
+    if (line.kind === 'zero' && last && same(last.target, line.target)) { release(depth); lines.push({ ...line, indent: last.indent }); continue; }
+    if ((line.kind === 'loss' || line.kind === 'heal') && line.skill && known.has(line.skill)) {
+      const own = turn.actor && (same(turn.actor, line.actor) || same(turn.actor, line.target)) ? turn.actor : null;
+      const executor = own ?? line.actor ?? line.target;
+      const covered = cause && cause.skill === line.skill && (same(cause.actor, line.actor) || same(cause.actor, executor));
+      if (!covered && executor) {
+        const early = held.filter((item) => !(item.kind === 'resist' ? same(item.target, line.target) : same(item.actor, line.actor)));
+        held = held.filter((item) => !early.includes(item));
+        for (const item of early) lines.push(depth == null ? item : { ...item, indent: depth });
+        cause = { indent: Math.max(1, line.indent - 1), kind: 'effect', actor: executor, skill: line.skill };
+        lines.push(cause);
+      }
+      depth = cause?.kind === 'effect' ? cause.indent + 1 : null;
+      release(depth);
+      last = depth == null ? line : { ...line, indent: depth };
+      lines.push(last);
+      continue;
+    }
+    release(depth);
+    depth = null; last = null;
+    if (line.kind === 'launch' || line.kind === 'prepare') cause = line;
+    lines.push(line);
+  }
+  release(depth);
+  return lines;
+}
+
+export function battleReport(lineup, { seed = 1, model = null, data = null, constants = C } = {}) {
+  const r = simulate(lineup, { seed, constants, model, data, log: true });
+  const refs = new Map(lineup.sides.flatMap((s, side) => s.heroes.map((h, slot) => [`${s.teamId}_${h.heroId}`, { side, slot }])));
+  const ref = (team, hero) => (team == null || hero == null ? null : refs.get(`${Number(team)}_${hero}`) ?? null);
+  const results = new Map(r.heroes.map((h) => [h.key, h]));
+  const sides = lineup.sides.map((s) => ({
+    formation: s.formationName,
+    heroes: s.heroes.map((h) => {
+      const x = results.get(`${s.teamId}_${h.heroId}`);
+      const normal = x.bySkill['普攻'] ?? 0;
+      return {
+        name: h.dbName ?? h.name, start: h.troops, troops: x.troops, wounded: x.wounded, dead: h.troops - x.troops - x.wounded,
+        damage: x.damage, skillDamage: x.damage - normal, normalDamage: normal, healing: x.healing,
+        skills: h.skills.map((k) => ({ name: k.name, type: k.type, launches: x.launches[k.name] ?? 0, damage: x.bySkill[k.name] ?? 0, healing: x.healBySkill[k.name] ?? 0 })),
+      };
+    }),
+  }));
+  const log = [];
+  let round = { round: 0, turns: [] }, turn = null;
+  const open = (actor) => { turn = { actor, lines: [] }; round.turns.push(turn); };
+  for (const e of r.log) {
+    if (e.name === 'BattleRound') { log.push(round); round = { round: e.f.round, turns: [] }; turn = null; continue; }
+    if (e.name === 'BattleRoundActionEnd') { turn = null; continue; }
+    if (!LINE_KIND[e.name]) continue;
+    if (e.name === 'RecoverHeroSoldierNum' && !(e.f.changeSoldierNum > 0)) continue;
+    if (e.name === 'BattleStartAct') open(ref(e.f.teamId, e.f.heroId));
+    else if (!turn) open(null);
+    turn.lines.push(reportLine(e, ref));
+  }
+  log.push(round);
+  const known = new Set(lineup.sides.flatMap((s) => s.heroes.flatMap((h) => h.skills.map((k) => k.name))));
+  for (const item of log) {
+    item.turns = item.turns.filter((t) => t.lines.length);
+    for (const t of item.turns) t.lines = withEffects(t, known);
+  }
+  return { winner: r.winner, rounds: r.rounds, sides, log };
+}
+
+export function simulateSeries(lineup, { seed = 1, model = null, data = null, constants = C, maxDraws = 5 } = {}) {
+  let current = lineup, first = null, draws = 0;
+  for (;;) {
+    const result = simulate(current, { seed: seed + draws * 104729, constants, model, data });
+    first ??= result;
+    if (result.winner !== 'draw') return { winner: result.winner, draws, first };
+    draws++;
+    if (draws >= maxDraws) {
+      const [a, d] = [0, 1].map((i) => result.heroes.filter((h) => h.side === i).reduce((sum, h) => sum + Math.max(0, h.troops), 0));
+      return { winner: a > d ? 'attacker' : d > a ? 'defensive' : 'draw', draws, first };
+    }
+    const left = new Map(result.heroes.map((h) => [h.key, h.troops]));
+    current = {
+      ...current,
+      sides: current.sides.map((s) => ({
+        ...s,
+        heroes: s.heroes.map((h) => ({ ...h, troops: left.get(`${s.teamId}_${h.heroId}`) ?? 0 })).filter((h) => h.troops > 0),
+      })),
+    };
+  }
 }

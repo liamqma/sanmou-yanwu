@@ -5,6 +5,7 @@ import type { CurrentRoundInputs, GameState } from '../types/game';
 export const GAME_PROGRESS_STORAGE_KEY = 'gameProgress';
 export const GAME_PROGRESS_STORAGE_VERSION = 1;
 export const TEAM_BUILDER_STORAGE_KEY = 'teamBuilder';
+export const SIMULATOR_STORAGE_KEY = 'simulator';
 const SELECTED_SEASON_KEY = 'selectedSeason';
 
 const COOKIE_OPTS: Cookies.CookieAttributes = { expires: 365, path: '/', sameSite: 'Lax' };
@@ -195,5 +196,27 @@ export const storage = {
       path: COOKIE_OPTS.path,
       sameSite: COOKIE_OPTS.sameSite,
     });
+  },
+
+  saveSimulator: (value: unknown): void => {
+    const progressStorage = getLocalStorage();
+    if (!progressStorage) return;
+    try {
+      progressStorage.setItem(SIMULATOR_STORAGE_KEY, JSON.stringify(value));
+    } catch (e) {
+      console.error('Failed to save simulator setup:', e);
+    }
+  },
+
+  loadSimulator: (): unknown => {
+    const data = getLocalStorage()?.getItem(SIMULATOR_STORAGE_KEY);
+    if (!data) return null;
+
+    try {
+      return JSON.parse(data) as unknown;
+    } catch (e) {
+      console.error('Failed to parse simulator storage:', e);
+      return null;
+    }
   },
 };
