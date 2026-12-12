@@ -114,11 +114,56 @@ test.describe('simulated battles', () => {
     }
 
     await result.getByRole('button', { name: '看一场战报' }).click();
-    const report = page.getByRole('dialog', { name: '一场战报' });
-    await expect(report.getByRole('region', { name: '第 1 回合' })).toBeVisible(SIMULATION);
-    await expect(report.getByText(/^(我方胜|对手胜|平局)，打了 \d 回合$/)).toBeVisible();
-    await expect(report.getByText(/^(我方|对手)·/).first()).toBeVisible();
+    const report = page.getByRole('dialog', { name: '战报' });
+    const tabs = report.getByRole('tablist', { name: '战报内容' });
+    await expect(tabs.getByRole('tab')).toHaveText(['战果', '统计', '详情']);
+    await expect(tabs.getByRole('tab', { name: '战果' })).toHaveAttribute('aria-selected', 'true');
+    await expect(report.getByTestId('report-hero')).toHaveCount(6, SIMULATION);
+    const troops = report.getByTestId('report-troops');
+    await expect(troops).toHaveCount(6);
+    for (const figure of await troops.allTextContents()) expect(figure).toMatch(/^\d+\/10000$/);
+    await expect(report.getByTestId('report-outcome')).toHaveText(/^(胜|败|平)$/);
+    await expect(report.getByText(/^打了 \d 回合$/)).toBeVisible();
+    const sides = report.getByTestId('report-side-troops');
+    await expect(sides).toHaveCount(2);
+    for (const figure of await sides.allTextContents()) expect(figure).toMatch(/^\d+\/30000$/);
+    await expect(report.getByTestId('report-side').first()).toContainText(/损失 [\d,]+/);
+    await expect(report.getByTestId('report-skill')).toHaveCount(18);
+
+    await tabs.getByRole('tab', { name: '统计' }).click();
+    await expect(report.getByTestId('report-stat-row')).toHaveCount(6);
+    for (const header of ['总杀敌', '损失兵力', '总治疗', '战法杀敌', '普攻杀敌']) {
+      await expect(report.getByRole('columnheader', { name: header })).toBeVisible();
+    }
+
+    await tabs.getByRole('tab', { name: '详情' }).click();
+    const rail = report.getByRole('navigation', { name: '回合' });
+    await expect(rail.getByRole('button', { name: '布阵' })).toHaveAttribute('aria-current', 'true');
+    await rail.getByRole('button', { name: '一', exact: true }).click();
+    await expect(rail.getByRole('button', { name: '一', exact: true })).toHaveAttribute('aria-current', 'true');
+    await expect(report.getByRole('region', { name: '列队布阵' })).toContainText('强化效果');
+    const firstRound = report.getByRole('region', { name: '第一回合' });
+    const block = firstRound.getByTestId('report-block').filter({ has: page.getByTestId('report-turn-chip') }).first();
+    const chip = block.getByTestId('report-turn-chip');
+    await expect(chip).toHaveText(/行动回合$/);
+    await expect(block.getByTestId('report-line').first()).toHaveText(/开始行动$/);
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-expanded', 'false');
+    await expect(block.getByTestId('report-line')).toHaveCount(0);
+    await chip.click();
+    await expect(block.getByTestId('report-line').first()).toBeVisible();
+    await report.getByRole('checkbox', { name: '全部折叠' }).check();
+    await expect(report.locator('[data-testid="report-turn-chip"][aria-expanded="true"]')).toHaveCount(0);
+    await expect(report.getByTestId('report-final')).toHaveText(
+      /^(对手全部武将兵力为0，无法再战，我方胜利！|我方全部武将兵力为0，无法再战，对手胜利！|打满 \d 回合未分胜负，平局。)$/
+    );
+
+    await report.getByRole('button', { name: '再看一场' }).click();
+    await expect(report.getByTestId('report-final')).toBeVisible(SIMULATION);
+    await tabs.getByRole('tab', { name: '战果' }).click();
+    await expect(report.getByTestId('report-troops')).toHaveCount(6);
     await report.getByRole('button', { name: '关闭' }).click();
+    await expect(report).toBeHidden();
 
     await result.getByRole('button', { name: '改阵容再试' }).click();
     await expect(page.getByRole('region', { name: '对手', exact: true }).locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);

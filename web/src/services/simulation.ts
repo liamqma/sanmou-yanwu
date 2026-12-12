@@ -1,6 +1,14 @@
-import { buildLineup, sampleBattle, simulateSeries } from '../../../sim/engine/lineup.mjs';
-import type { EngineData, EngineDatabase, EngineModel, HeroSpec, SideSpec } from '../../../sim/engine/lineup.mjs';
-import type { CommonTeamResult, HeroTotals, PairResult, SampleLog, SimTeam } from './simulatorProtocol';
+import { battleReport, buildLineup, simulateSeries } from '../../../sim/engine/lineup.mjs';
+import type {
+  EngineData,
+  EngineDatabase,
+  EngineModel,
+  HeroRef,
+  HeroSpec,
+  ReportLine,
+  SideSpec,
+} from '../../../sim/engine/lineup.mjs';
+import type { BattleReportView, CommonTeamResult, HeroTotals, PairResult, SimTeam } from './simulatorProtocol';
 
 export const PAIR_SEEDS = 200;
 export const ALL_TEAMS_SEEDS = 60;
@@ -110,22 +118,25 @@ export function createSimulator(fitted: Fitted, database: Database) {
     };
   };
 
-  const sample = (mine: SimTeam, theirs: SimTeam, seed: number): SampleLog => {
+  const report = (mine: SimTeam, theirs: SimTeam, seed: number): BattleReportView => {
     const attacking = seed % 2 === 1;
     const lineup = attacking ? build(mine, theirs) : build(theirs, mine);
-    const battle = sampleBattle(lineup, {
-      seed: seedAt(seed),
-      model,
-      data,
-      sideNames: attacking ? ['我方', '对手'] : ['对手', '我方'],
-    });
+    const battle = battleReport(lineup, { seed: seedAt(seed), model, data });
     const won = attacking ? 'attacker' : 'defensive';
+    const view = (ref: HeroRef | null | undefined) =>
+      ref && !attacking ? { side: (1 - ref.side) as HeroRef['side'], slot: ref.slot } : ref;
+    const line = (item: ReportLine): ReportLine =>
+      attacking ? item : { ...item, actor: view(item.actor) ?? undefined, target: view(item.target) ?? undefined };
     return {
       outcome: battle.winner === 'draw' ? 'draw' : battle.winner === won ? 'win' : 'loss',
       rounds: battle.rounds,
-      log: battle.log,
+      sides: attacking ? battle.sides : [battle.sides[1], battle.sides[0]],
+      log: battle.log.map((round) => ({
+        round: round.round,
+        turns: round.turns.map((turn) => ({ actor: view(turn.actor) ?? null, lines: turn.lines.map(line) })),
+      })),
     };
   };
 
-  return { pair: (mine: SimTeam, theirs: SimTeam) => pair(mine, theirs, PAIR_SEEDS), all, sample };
+  return { pair: (mine: SimTeam, theirs: SimTeam) => pair(mine, theirs, PAIR_SEEDS), all, report };
 }

@@ -5,9 +5,9 @@ import { formationList } from '../../../sim/engine/formations.mjs';
 import PageIntro from '../components/common/PageIntro';
 import GameLoadingPanel from '../components/common/GameLoadingPanel';
 import SimTeamCard from '../components/simulator/SimTeamCard';
+import BattleReportDialog from '../components/simulator/BattleReportDialog';
 import {
   AllResultView,
-  BattleLogDialog,
   CommonTeamDialog,
   PairResultView,
   type TeamRow,
@@ -25,7 +25,7 @@ import {
   type SetupTeam,
   type SimulatorSetup,
 } from '../services/simulatorSetup';
-import type { PairResult, SampleLog, SimTeam } from '../services/simulatorProtocol';
+import type { BattleReportView, PairResult, SimTeam } from '../services/simulatorProtocol';
 import { storage } from '../utils/storage';
 
 const FORMATIONS = formationList().map(({ name, positions }) => ({ name, positions }));
@@ -48,7 +48,7 @@ const Simulator = () => {
   const [view, setView] = useState<View>({ kind: 'setup' });
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const [sample, setSample] = useState<{ open: boolean; seed: number; log: SampleLog | null }>({
+  const [sample, setSample] = useState<{ open: boolean; seed: number; log: BattleReportView | null }>({
     open: false,
     seed: 1,
     log: null,
@@ -143,7 +143,7 @@ const Simulator = () => {
     if (view.kind !== 'pair') return;
     setSample({ open: true, seed, log: null });
     const { mine, theirs } = view;
-    runSimulator('sample', { mine, theirs, seed }).then(
+    runSimulator('report', { mine, theirs, seed }).then(
       (log) => setSample((current) => (current.seed === seed ? { ...current, log } : current)),
       (failure: Error) => {
         setSample((current) => ({ ...current, open: false }));
@@ -278,10 +278,11 @@ const Simulator = () => {
       )}
 
       <CommonTeamDialog open={picking} teams={COMMON_NAMES} onPick={pickCommon} onClose={() => setPicking(false)} />
-      <BattleLogDialog
+      <BattleReportDialog
         open={sample.open}
-        log={sample.log}
+        report={sample.log}
         busy={sample.open && !sample.log}
+        formations={FORMATIONS}
         onAnother={() => showSample(sample.seed + 1)}
         onClose={() => setSample((current) => ({ ...current, open: false }))}
       />

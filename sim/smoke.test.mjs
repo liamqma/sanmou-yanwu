@@ -9,7 +9,7 @@ import { hasReports, loadAll, loadDatabase } from './load.mjs';
 import { loadEngineModel, loadModel } from './model.mjs';
 import { engineData, lineupFromBattle, simulate } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
-import { buildLineup, parseSide, simulateMany, sampleBattle } from './engine/lineup.mjs';
+import { battleReport, buildLineup, parseSide, simulateMany, sampleBattle } from './engine/lineup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENGINE_DIR = path.join(HERE, 'engine');
@@ -42,6 +42,32 @@ test('a lineup typed by name gives the same result for the same seed', () => {
   assert.ok(first.rounds >= 1 && first.rounds <= 8);
   assert.ok(first.heroes[0].damage.mean > 1000);
   assert.ok(sampleBattle(lineup, { seed: 3, model, data, constants: model.C }).log.length > 0);
+});
+
+test('a battle report adds up: troops follow its lines and dead troops are what is neither left nor wounded', () => {
+  const lineup = build(SPEC);
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const report = battleReport(lineup, { seed, model, data, constants: model.C });
+    assert.ok(report.rounds >= 1 && report.rounds <= 8);
+    assert.deepEqual(report.log.map((round) => round.round), [...Array(report.rounds + 1).keys()]);
+    const lines = report.log.flatMap((round) => round.turns.flatMap((turn) => turn.lines));
+    report.sides.forEach((side, s) => side.heroes.forEach((hero, slot) => {
+      const own = lines.filter((line) => line.target?.side === s && line.target.slot === slot && line.left != null);
+      const lost = own.filter((line) => line.kind === 'loss').reduce((total, line) => total + line.amount, 0);
+      const healed = own.filter((line) => line.kind === 'heal').reduce((total, line) => total + line.amount, 0);
+      assert.equal(own.at(-1)?.left ?? hero.start, hero.troops);
+      assert.equal(hero.start - lost + healed, hero.troops);
+      assert.equal(hero.dead, hero.start - hero.troops - hero.wounded);
+      assert.equal(hero.skillDamage + hero.normalDamage, hero.damage);
+      assert.equal(hero.skills[0].name, lineup.sides[s].heroes[slot].skills[0].name);
+    }));
+    const dealt = lines.filter((line) => line.kind === 'loss' && line.actor && line.actor.side !== line.target.side);
+    report.sides.forEach((side, s) => assert.equal(
+      dealt.filter((line) => line.actor.side === s).reduce((total, line) => total + line.amount, 0),
+      side.heroes.reduce((total, hero) => total + hero.damage, 0),
+    ));
+    assert.ok(report.log.slice(1).every((round) => round.turns.some((turn) => turn.actor)));
+  }
 });
 
 test('lineups by name: 红度 adds allocation points, unknown names are rejected', () => {

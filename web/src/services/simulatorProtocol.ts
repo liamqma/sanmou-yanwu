@@ -1,3 +1,5 @@
+import type { ReportRound, ReportSide } from '../../../sim/engine/lineup.mjs';
+
 export interface SimHero {
   name: string;
   skills: string[];
@@ -31,16 +33,17 @@ export interface CommonTeamResult {
   winRate: number;
 }
 
-export interface SampleLog {
+export interface BattleReportView {
   outcome: 'win' | 'loss' | 'draw';
   rounds: number;
-  log: { round: number; lines: { text: string; kind: string }[] }[];
+  sides: [ReportSide, ReportSide];
+  log: ReportRound[];
 }
 
 export interface SimulatorTasks {
   pair: { input: { mine: SimTeam; theirs: SimTeam }; output: PairResult };
   all: { input: { mine: SimTeam; teams: SimTeam[][] }; output: { teams: CommonTeamResult[]; average: number } };
-  sample: { input: { mine: SimTeam; theirs: SimTeam; seed: number }; output: SampleLog };
+  report: { input: { mine: SimTeam; theirs: SimTeam; seed: number }; output: BattleReportView };
 }
 
 export type SimulatorTask = keyof SimulatorTasks;

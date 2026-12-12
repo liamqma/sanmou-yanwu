@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { uiColors } from '../../theme/theme';
 import { SimCard } from './SimTeamCard';
-import type { HeroTotals, PairResult, SampleLog } from '../../services/simulatorProtocol';
+import type { HeroTotals, PairResult } from '../../services/simulatorProtocol';
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -207,66 +207,6 @@ export const AllResultView = ({
     </Box>
   );
 };
-
-const OUTCOME = { win: '我方胜', loss: '对手胜', draw: '平局' };
-const LINE_COLOR: Record<string, string> = {
-  launch: 'primary.dark',
-  heal: 'success.dark',
-  dead: 'error.main',
-};
-
-export const BattleLogDialog = ({
-  open,
-  log,
-  busy,
-  onAnother,
-  onClose,
-}: {
-  open: boolean;
-  log: SampleLog | null;
-  busy: boolean;
-  onAnother: () => void;
-  onClose: () => void;
-}) => (
-  <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth scroll="paper">
-    <DialogTitle>一场战报</DialogTitle>
-    <DialogContent dividers>
-      {log ? (
-        <>
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            {OUTCOME[log.outcome]}，打了 {log.rounds} 回合
-          </Typography>
-          {log.log.map(({ round, lines }) => (
-            <Box key={round} component="section" aria-label={round ? `第 ${round} 回合` : '战前'} sx={{ mb: 1.5 }}>
-              <Typography component="h3" variant="h3" sx={{ mb: 0.5 }}>
-                {round ? `第 ${round} 回合` : '战前'}
-              </Typography>
-              {lines.map((line, index) => (
-                <Typography
-                  key={index}
-                  variant="body2"
-                  sx={{ color: LINE_COLOR[line.kind] ?? 'text.primary', lineHeight: 1.5 }}
-                >
-                  {line.text}
-                </Typography>
-              ))}
-            </Box>
-          ))}
-        </>
-      ) : (
-        <Typography variant="body2" color="text.secondary" role="status">
-          正在生成战报…
-        </Typography>
-      )}
-    </DialogContent>
-    <DialogActions>
-      <Button onClick={onAnother} disabled={busy}>
-        再看一场
-      </Button>
-      <Button onClick={onClose}>关闭</Button>
-    </DialogActions>
-  </Dialog>
-);
 
 export const CommonTeamDialog = ({
   open,

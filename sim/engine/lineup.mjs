@@ -128,6 +128,65 @@ export function sampleBattle(lineup, { seed = 1, model = null, data = null, cons
   return { winner: r.winner, rounds: r.rounds, log: rounds, heroes: r.heroes };
 }
 
+const LINE_KIND = {
+  BattleStartAct: 'act', SkillLaunch: 'launch', PrepareSkillInitiate: 'prepare', NormalAttack: 'attack', NormalAttackDouble: 'double',
+  SoldierNumLossNormal: 'loss', SoldierNumLossByHeroSkill: 'loss', RecoverHeroSoldierNum: 'heal', EvadeDamageSuccess: 'evade',
+  ResistEffect: 'resist', UnderDamage: 'cover', DoShareDamage: 'share', BattleHeroSolderNumToZero: 'zero',
+};
+
+function reportLine(e, ref) {
+  const f = e.f;
+  const line = { indent: Math.max(0, e.tab - 1), kind: LINE_KIND[e.name] };
+  const set = (key, value) => { if (value != null) line[key] = value; };
+  switch (e.name) {
+    case 'NormalAttack': set('actor', ref(f.teamId, f.heroId)); set('target', ref(f.targetTeamId, f.targetHeroId)); break;
+    case 'SoldierNumLossNormal': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
+    case 'SoldierNumLossByHeroSkill': set('actor', ref(f.team2Id, f.heroId)); set('target', ref(f.teamId, f.targetHeroId)); set('skill', f.skillName); break;
+    case 'RecoverHeroSoldierNum': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); set('skill', f.skillName); break;
+    case 'EvadeDamageSuccess': case 'ResistEffect': case 'BattleHeroSolderNumToZero': set('target', ref(f.teamId, f.heroId)); break;
+    case 'UnderDamage': set('actor', ref(f.provideTeamId, f.provideHeroId)); set('target', ref(f.applyTeamId, f.applyHeroId)); break;
+    case 'DoShareDamage': set('actor', ref(f.applyTeamId, f.applyHeroId)); break;
+    default: set('actor', ref(f.teamId, f.heroId)); set('skill', f.skillName);
+  }
+  if (line.kind === 'loss' || line.kind === 'heal') { line.amount = f.changeSoldierNum; line.left = f.resultSoldierNum; }
+  if (line.kind === 'loss' && f.overHeadInfoType) line.crit = true;
+  return line;
+}
+
+export function battleReport(lineup, { seed = 1, model = null, data = null, constants = C } = {}) {
+  const r = simulate(lineup, { seed, constants, model, data, log: true });
+  const refs = new Map(lineup.sides.flatMap((s, side) => s.heroes.map((h, slot) => [`${s.teamId}_${h.heroId}`, { side, slot }])));
+  const ref = (team, hero) => (team == null || hero == null ? null : refs.get(`${Number(team)}_${hero}`) ?? null);
+  const results = new Map(r.heroes.map((h) => [h.key, h]));
+  const sides = lineup.sides.map((s) => ({
+    formation: s.formationName,
+    heroes: s.heroes.map((h) => {
+      const x = results.get(`${s.teamId}_${h.heroId}`);
+      const normal = x.bySkill['普攻'] ?? 0;
+      return {
+        name: h.dbName ?? h.name, start: h.troops, troops: x.troops, wounded: x.wounded, dead: h.troops - x.troops - x.wounded,
+        damage: x.damage, skillDamage: x.damage - normal, normalDamage: normal, healing: x.healing,
+        skills: h.skills.map((k) => ({ name: k.name, type: k.type, launches: x.launches[k.name] ?? 0, damage: x.bySkill[k.name] ?? 0, healing: x.healBySkill[k.name] ?? 0 })),
+      };
+    }),
+  }));
+  const log = [];
+  let round = { round: 0, turns: [] }, turn = null;
+  const open = (actor) => { turn = { actor, lines: [] }; round.turns.push(turn); };
+  for (const e of r.log) {
+    if (e.name === 'BattleRound') { log.push(round); round = { round: e.f.round, turns: [] }; turn = null; continue; }
+    if (e.name === 'BattleRoundActionEnd') { turn = null; continue; }
+    if (!LINE_KIND[e.name]) continue;
+    if (e.name === 'RecoverHeroSoldierNum' && !(e.f.changeSoldierNum > 0)) continue;
+    if (e.name === 'BattleStartAct') open(ref(e.f.teamId, e.f.heroId));
+    else if (!turn) open(null);
+    turn.lines.push(reportLine(e, ref));
+  }
+  log.push(round);
+  for (const item of log) item.turns = item.turns.filter((t) => t.lines.length);
+  return { winner: r.winner, rounds: r.rounds, sides, log };
+}
+
 export function simulateSeries(lineup, { seed = 1, model = null, data = null, constants = C, maxDraws = 5 } = {}) {
   let current = lineup, first = null, draws = 0;
   for (;;) {

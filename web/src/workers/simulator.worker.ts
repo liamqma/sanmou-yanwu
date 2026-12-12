@@ -24,7 +24,7 @@ const loadSimulator = () => {
 const handle = async (request: SimulatorRequest): Promise<unknown> => {
   const engine = await loadSimulator();
   if (request.task === 'pair') return engine.pair(request.input.mine, request.input.theirs);
-  if (request.task === 'sample') return engine.sample(request.input.mine, request.input.theirs, request.input.seed);
+  if (request.task === 'report') return engine.report(request.input.mine, request.input.theirs, request.input.seed);
   const total = request.input.teams.length;
   scope.postMessage({ id: request.id, progress: { done: 0, total } });
   return engine.all(request.input.mine, request.input.teams, (team, done) =>

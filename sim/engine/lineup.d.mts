@@ -80,6 +80,79 @@ export interface SampleResult {
   log: { round: number; lines: SampleLine[] }[];
 }
 
+export interface HeroRef {
+  side: 0 | 1;
+  slot: number;
+}
+
+export interface ReportSkill {
+  name: string;
+  type?: string;
+  launches: number;
+  damage: number;
+  healing: number;
+}
+
+export interface ReportHero {
+  name: string;
+  start: number;
+  troops: number;
+  wounded: number;
+  dead: number;
+  damage: number;
+  skillDamage: number;
+  normalDamage: number;
+  healing: number;
+  skills: ReportSkill[];
+}
+
+export interface ReportSide {
+  formation: string;
+  heroes: ReportHero[];
+}
+
+export type ReportLineKind =
+  | 'act'
+  | 'launch'
+  | 'prepare'
+  | 'attack'
+  | 'double'
+  | 'loss'
+  | 'heal'
+  | 'evade'
+  | 'resist'
+  | 'cover'
+  | 'share'
+  | 'zero';
+
+export interface ReportLine {
+  indent: number;
+  kind: ReportLineKind;
+  actor?: HeroRef;
+  target?: HeroRef;
+  skill?: string;
+  amount?: number;
+  left?: number;
+  crit?: boolean;
+}
+
+export interface ReportTurn {
+  actor: HeroRef | null;
+  lines: ReportLine[];
+}
+
+export interface ReportRound {
+  round: number;
+  turns: ReportTurn[];
+}
+
+export interface BattleReport {
+  winner: Outcome;
+  rounds: number;
+  sides: [ReportSide, ReportSide];
+  log: ReportRound[];
+}
+
 export function buildLineup(
   spec: { sides: SideSpec[] },
   db: EngineDatabase,
@@ -87,6 +160,8 @@ export function buildLineup(
 ): Lineup;
 
 export function simulateSeries(lineup: Lineup, options?: RunOptions & { maxDraws?: number }): SeriesResult;
+
+export function battleReport(lineup: Lineup, options?: RunOptions): BattleReport;
 
 export function sampleBattle(lineup: Lineup, options?: RunOptions & { sideNames?: [string, string] }): SampleResult;
 
