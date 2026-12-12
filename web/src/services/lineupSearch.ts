@@ -628,7 +628,7 @@ export class LineupEngine {
         [h, s] = next;
         value = nextValue;
       }
-      if (!best || value > best.score) best = { score: value, heroes: h, skills: s };
+      if (!best || value > best.score + 1e-9) best = { score: value, heroes: h, skills: s };
       onStart?.();
     }
     return best as Lineup;
