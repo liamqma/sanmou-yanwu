@@ -33,6 +33,7 @@ const FORMATION_NAMES = FORMATIONS.map(({ name }) => name);
 const HEROES = Object.keys(database.heroes);
 const SKILLS = Object.keys(database.skills);
 const COMMON_NAMES = commonTeams.teams.map((team) => team.builds[0].heroes.map((hero) => hero.name));
+const COMMON_HEROES = commonTeams.teams.map((team) => team.builds[0].heroes);
 const COMMON_BUILDS: SimTeam[][] = commonTeams.teams.map((team) =>
   team.builds.map((build) => toSimTeam(teamFromBuild(build.formation, build.heroes)))
 );
@@ -277,7 +278,7 @@ const Simulator = () => {
         </>
       )}
 
-      <CommonTeamDialog open={picking} teams={COMMON_NAMES} onPick={pickCommon} onClose={() => setPicking(false)} />
+      <CommonTeamDialog open={picking} teams={COMMON_HEROES} onPick={pickCommon} onClose={() => setPicking(false)} />
       <BattleReportDialog
         open={sample.open}
         report={sample.log}

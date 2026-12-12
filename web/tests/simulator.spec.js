@@ -16,6 +16,20 @@ const placedHeroes = (region) =>
     nodes.map((node) => node.dataset.testid.replace('team-slot-card-hero-', ''))
   );
 
+async function drag(page, source, target) {
+  await source.scrollIntoViewIfNeeded();
+  await target.scrollIntoViewIfNeeded();
+  const from = await source.boundingBox();
+  const to = await target.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 20 });
+  await page.mouse.up();
+  await page.waitForFunction(() => !document.querySelector('[data-dnd-dragging]'));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 test.describe('simulated battles', () => {
   test('a team from 队伍编排 is simulated against a common team', async ({ page }) => {
     await seedGame(page, makeGameState({ roundNumber: 10, heroes: HEROES, skills: SKILLS }), {
@@ -56,7 +70,13 @@ test.describe('simulated battles', () => {
     const picker = page.getByRole('dialog', { name: '从常见队伍里选' });
     await expect(picker.getByRole('button')).toHaveCount(commonTeams.teams.length + 1);
     const opponent = heroNames(commonTeams.teams[0]);
-    await picker.getByRole('button', { name: opponent.join(' · ') }).click();
+    const row = picker.getByRole('button', { name: opponent.join(' · ') });
+    await expect(row.getByTestId('common-team-hero')).toHaveCount(3);
+    await expect(row.locator('img')).toHaveCount(3);
+    await expect(row.getByTestId('common-team-skill')).toHaveText(
+      commonTeams.teams[0].builds[0].heroes.flatMap((hero) => hero.skills)
+    );
+    await row.click();
     const theirs = page.getByRole('region', { name: '对手', exact: true });
     await expect(theirs.locator('[data-testid^="team-slot-card-hero-"]')).toHaveCount(3);
     expect(await placedHeroes(theirs)).toEqual(opponent);
@@ -84,22 +104,28 @@ test.describe('simulated battles', () => {
     await points.getByRole('button', { name: '完成' }).click();
     await expect(points).toBeHidden();
 
-    const field = mine.getByRole('group', { name: '我方站位' });
-    await expect(mine.getByText('点两个头像交换站位')).toBeVisible();
-    await expect(field.getByRole('button')).toHaveCount(3);
-    await expect(field.getByRole('button', { name: /^我方前排左：/ })).toHaveCount(0);
-    const front = field.getByRole('button', { name: `我方前排中：${team[0]}` });
-    await front.click();
-    await expect(front).toHaveAttribute('aria-pressed', 'true');
-    await front.click();
-    await expect(front).toHaveAttribute('aria-pressed', 'false');
-    await front.click();
-    await field.getByRole('button', { name: `我方后排中：${team[1]}` }).click();
-    await expect(field.getByRole('button', { name: `我方前排中：${team[1]}` })).toHaveAttribute('aria-pressed', 'false');
-    await expect(field.getByRole('button', { name: `我方后排中：${team[0]}` })).toBeVisible();
-    await expect(field.getByRole('button', { name: `我方后排右：${team[2]}` })).toBeVisible();
-    expect(await placedHeroes(mine)).toEqual([team[1], team[0], team[2]]);
+    const grid = mine.getByRole('img', { name: '我方站位' });
+    const initial = (name) => [...name][0];
+    await expect(mine.getByText('拖动头像可交换站位')).toBeVisible();
+    await expect(grid.locator('[data-occupied="true"]')).toHaveCount(3);
+    await expect(grid.locator('[data-position="5"]')).toHaveText(initial(team[0]));
+    await expect(grid.locator('[data-position="6"]')).toHaveText(initial(team[1]));
+    await drag(
+      page,
+      mine.getByRole('button', { name: `我方第1位武将：${team[0]}` }),
+      mine.getByRole('button', { name: `我方第2位武将：${team[1]}` })
+    );
     await expect(mine.getByRole('button', { name: `我方第1位武将：${team[1]}` })).toBeVisible();
+    expect(await placedHeroes(mine)).toEqual([team[1], team[0], team[2]]);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(grid.locator('[data-position="5"]')).toHaveText(initial(team[1]));
+    await expect(grid.locator('[data-position="6"]')).toHaveText(initial(team[0]));
+    await expect(grid.locator('[data-position="10"]')).toHaveText(initial(team[2]));
+    await mine.getByRole('button', { name: `我方第1位武将：${team[1]}` }).click();
+    const moved = page.getByRole('dialog', { name: team[1] });
+    await expect(moved).toBeVisible();
+    await moved.getByRole('button', { name: '完成' }).click();
+    await expect(moved).toBeHidden();
 
     await page.getByRole('button', { name: '开始模拟' }).click();
     const result = page.getByRole('region', { name: '模拟结果' });
@@ -152,6 +178,25 @@ test.describe('simulated battles', () => {
     await expect(block.getByTestId('report-line')).toHaveCount(0);
     await chip.click();
     await expect(block.getByTestId('report-line').first()).toBeVisible();
+    const order = await report.getByTestId('report-block').evaluateAll((blocks) =>
+      blocks.map((block) =>
+        [...block.querySelectorAll('[data-testid="report-line"]')].map((line) => ({
+          text: line.textContent,
+          indent: parseFloat(line.style.paddingLeft) || 0,
+        }))
+      )
+    );
+    const consequence = /损失了兵力|恢复了兵力/;
+    for (const lines of order) {
+      lines.forEach((line, index) => {
+        if (index && /开始行动$/.test(lines[index - 1].text)) expect(line.text).not.toMatch(consequence);
+        if (/执行来自【.+】的效果$/.test(line.text)) {
+          const under = [];
+          for (let next = index + 1; next < lines.length && lines[next].indent > line.indent; next += 1) under.push(lines[next].text);
+          expect(under.some((text) => consequence.test(text))).toBe(true);
+        }
+      });
+    }
     await report.getByRole('checkbox', { name: '全部折叠' }).check();
     await expect(report.locator('[data-testid="report-turn-chip"][aria-expanded="true"]')).toHaveCount(0);
     await expect(report.getByTestId('report-final')).toHaveText(

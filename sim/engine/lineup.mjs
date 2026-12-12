@@ -143,7 +143,8 @@ function reportLine(e, ref) {
     case 'SoldierNumLossNormal': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
     case 'SoldierNumLossByHeroSkill': set('actor', ref(f.team2Id, f.heroId)); set('target', ref(f.teamId, f.targetHeroId)); set('skill', f.skillName); break;
     case 'RecoverHeroSoldierNum': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); set('skill', f.skillName); break;
-    case 'EvadeDamageSuccess': case 'ResistEffect': case 'BattleHeroSolderNumToZero': set('target', ref(f.teamId, f.heroId)); break;
+    case 'EvadeDamageSuccess': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
+    case 'ResistEffect': case 'BattleHeroSolderNumToZero': set('target', ref(f.teamId, f.heroId)); break;
     case 'UnderDamage': set('actor', ref(f.provideTeamId, f.provideHeroId)); set('target', ref(f.applyTeamId, f.applyHeroId)); break;
     case 'DoShareDamage': set('actor', ref(f.applyTeamId, f.applyHeroId)); break;
     default: set('actor', ref(f.teamId, f.heroId)); set('skill', f.skillName);
@@ -151,6 +152,41 @@ function reportLine(e, ref) {
   if (line.kind === 'loss' || line.kind === 'heal') { line.amount = f.changeSoldierNum; line.left = f.resultSoldierNum; }
   if (line.kind === 'loss' && f.overHeadInfoType) line.crit = true;
   return line;
+}
+
+const same = (a, b) => Boolean(a && b && a.side === b.side && a.slot === b.slot);
+
+function withEffects(turn, known) {
+  const lines = [];
+  let cause = null, depth = null, last = null, held = [];
+  const release = (indent) => { for (const item of held) lines.push(indent == null ? item : { ...item, indent }); held = []; };
+  for (const line of turn.lines) {
+    if (line.kind === 'evade' || line.kind === 'resist') { held.push(line); continue; }
+    if (line.kind === 'zero' && last && same(last.target, line.target)) { release(depth); lines.push({ ...line, indent: last.indent }); continue; }
+    if ((line.kind === 'loss' || line.kind === 'heal') && line.skill && known.has(line.skill)) {
+      const own = turn.actor && (same(turn.actor, line.actor) || same(turn.actor, line.target)) ? turn.actor : null;
+      const executor = own ?? line.actor ?? line.target;
+      const covered = cause && cause.skill === line.skill && (same(cause.actor, line.actor) || same(cause.actor, executor));
+      if (!covered && executor) {
+        const early = held.filter((item) => !(item.kind === 'resist' ? same(item.target, line.target) : same(item.actor, line.actor)));
+        held = held.filter((item) => !early.includes(item));
+        for (const item of early) lines.push(depth == null ? item : { ...item, indent: depth });
+        cause = { indent: Math.max(1, line.indent - 1), kind: 'effect', actor: executor, skill: line.skill };
+        lines.push(cause);
+      }
+      depth = cause?.kind === 'effect' ? cause.indent + 1 : null;
+      release(depth);
+      last = depth == null ? line : { ...line, indent: depth };
+      lines.push(last);
+      continue;
+    }
+    release(depth);
+    depth = null; last = null;
+    if (line.kind === 'launch' || line.kind === 'prepare') cause = line;
+    lines.push(line);
+  }
+  release(depth);
+  return lines;
 }
 
 export function battleReport(lineup, { seed = 1, model = null, data = null, constants = C } = {}) {
@@ -183,7 +219,11 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
     turn.lines.push(reportLine(e, ref));
   }
   log.push(round);
-  for (const item of log) item.turns = item.turns.filter((t) => t.lines.length);
+  const known = new Set(lineup.sides.flatMap((s) => s.heroes.flatMap((h) => h.skills.map((k) => k.name))));
+  for (const item of log) {
+    item.turns = item.turns.filter((t) => t.lines.length);
+    for (const t of item.turns) t.lines = withEffects(t, known);
+  }
   return { winner: r.winner, rounds: r.rounds, sides, log };
 }
 

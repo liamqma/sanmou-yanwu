@@ -115,6 +115,7 @@ export type ReportLineKind =
   | 'act'
   | 'launch'
   | 'prepare'
+  | 'effect'
   | 'attack'
   | 'double'
   | 'loss'

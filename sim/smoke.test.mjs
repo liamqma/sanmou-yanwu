@@ -67,6 +67,21 @@ test('a battle report adds up: troops follow its lines and dead troops are what 
       side.heroes.reduce((total, hero) => total + hero.damage, 0),
     ));
     assert.ok(report.log.slice(1).every((round) => round.turns.some((turn) => turn.actor)));
+    const known = new Set(lineup.sides.flatMap((side) => side.heroes.flatMap((hero) => hero.skills.map((skill) => skill.name))));
+    for (const turn of report.log.flatMap((round) => round.turns)) {
+      let cause = null;
+      for (const line of turn.lines) {
+        if (['launch', 'prepare', 'effect'].includes(line.kind)) {
+          assert.ok(line.actor && line.skill, line.kind);
+          cause = line;
+        }
+        if ((line.kind === 'loss' || line.kind === 'heal') && known.has(line.skill)) {
+          assert.equal(cause?.skill, line.skill);
+          if (cause.kind === 'effect') assert.equal(line.indent, cause.indent + 1);
+        }
+      }
+    }
+    assert.ok(lines.some((line) => line.kind === 'effect'));
   }
 });
 

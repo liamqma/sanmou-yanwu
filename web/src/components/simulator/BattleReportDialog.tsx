@@ -55,7 +55,7 @@ const TroopBar = ({ value, total, side, testId, height = 6 }: { value: number; t
   </Box>
 );
 
-const RoundPortrait = ({ name, side, size = 28 }: { name: string; side: number; size?: number }) => (
+export const RoundPortrait = ({ name, side, size = 28 }: { name: string; side: number; size?: number }) => (
   <Box
     component="img"
     src={getGameAsset(name, 'hero')?.path ?? GAME_CARD_FALLBACK}
@@ -230,12 +230,15 @@ const SkillName = styled('span')({ fontWeight: 700 });
 const Loss = styled('span')({ color: uiColors.seal[500], fontVariantNumeric: 'tabular-nums' });
 const Gain = styled('span')(({ theme }) => ({ color: theme.palette.success.dark, fontVariantNumeric: 'tabular-nums' }));
 
-type Names = string[][];
+interface Names {
+  heroes: string[][];
+  skills: ReadonlySet<string>;
+}
 
 const heroName = (names: Names, ref?: HeroRef | null) => {
   if (!ref) return '[?]';
   const Name = ref.side === 0 ? MineName : TheirName;
-  return <Name>[{names[ref.side][ref.slot] ?? '?'}]</Name>;
+  return <Name>[{names.heroes[ref.side][ref.slot] ?? '?'}]</Name>;
 };
 
 const skillName = (skill?: string) => <SkillName>【{skill ?? '战法'}】</SkillName>;
@@ -248,6 +251,8 @@ const lineContent = (line: ReportLine, names: Names): ReactNode => {
       return <>{actor}开始行动</>;
     case 'launch':
       return <>{actor}发动战法{skillName(line.skill)}</>;
+    case 'effect':
+      return <>{actor}执行来自{skillName(line.skill)}的效果</>;
     case 'prepare':
       return <>{actor}开始准备战法{skillName(line.skill)}</>;
     case 'attack':
@@ -265,6 +270,7 @@ const lineContent = (line: ReportLine, names: Names): ReactNode => {
       return (
         <>
           {target}恢复了兵力<Gain>{line.amount}</Gain>
+          {line.skill && !names.skills.has(line.skill) ? `（${line.skill}）` : ''}
         </>
       );
     case 'evade':
@@ -345,7 +351,7 @@ const TurnBlock = ({ turn, names, open, onFold }: { turn: ReportTurn; names: Nam
       </Block>
     );
   }
-  const label = `${names[turn.actor.side][turn.actor.slot]}行动回合`;
+  const label = `${names.heroes[turn.actor.side][turn.actor.slot]}行动回合`;
   return (
     <Block side={turn.actor.side}>
       <ButtonBase
@@ -363,7 +369,10 @@ const TurnBlock = ({ turn, names, open, onFold }: { turn: ReportTurn; names: Nam
 };
 
 const DetailTab = ({ report, folded, onFold, sectionRef }: DetailProps) => {
-  const names = report.sides.map((data) => data.heroes.map((hero) => hero.name));
+  const names: Names = {
+    heroes: report.sides.map((data) => data.heroes.map((hero) => hero.name)),
+    skills: new Set(report.sides.flatMap((data) => data.heroes.flatMap((hero) => hero.skills.map((skill) => skill.name)))),
+  };
   const setup = report.log.find((round) => round.round === 0);
   const setupLines = setup?.turns.flatMap((turn) => turn.lines) ?? [];
   const played = report.log.filter((round) => round.round > 0);

@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import { uiColors } from '../../theme/theme';
 import { SimCard } from './SimTeamCard';
+import { RoundPortrait } from './BattleReportDialog';
 import type { HeroTotals, PairResult } from '../../services/simulatorProtocol';
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -208,6 +209,11 @@ export const AllResultView = ({
   );
 };
 
+export interface CommonTeamHero {
+  name: string;
+  skills: string[];
+}
+
 export const CommonTeamDialog = ({
   open,
   teams,
@@ -215,21 +221,40 @@ export const CommonTeamDialog = ({
   onClose,
 }: {
   open: boolean;
-  teams: string[][];
+  teams: CommonTeamHero[][];
   onPick: (index: number) => void;
   onClose: () => void;
 }) => (
   <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
     <DialogTitle>从常见队伍里选</DialogTitle>
-    <DialogContent>
+    <DialogContent sx={{ px: { xs: 1.5, sm: 3 } }}>
       <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none' }}>
-        {teams.map((names, index) => (
-          <Box component="li" key={names.join()} sx={{ borderTop: index ? '1px dashed' : 0, borderColor: 'divider' }}>
-            <ButtonBase onClick={() => onPick(index)} sx={{ width: '100%', justifyContent: 'flex-start', py: 1.25, fontSize: 14 }}>
-              {names.join(' · ')}
-            </ButtonBase>
-          </Box>
-        ))}
+        {teams.map((heroes, index) => {
+          const names = heroes.map((hero) => hero.name);
+          return (
+            <Box component="li" key={names.join()} sx={{ borderTop: index ? '1px dashed' : 0, borderColor: 'divider' }}>
+              <ButtonBase
+                aria-label={names.join(' · ')}
+                onClick={() => onPick(index)}
+                sx={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 0.75, py: 1.25, borderRadius: '8px', alignItems: 'start' }}
+              >
+                {heroes.map((hero) => (
+                  <Box key={hero.name} data-testid="common-team-hero" sx={{ display: 'grid', justifyItems: 'center', gap: 0.25, minWidth: 0, textAlign: 'center' }}>
+                    <RoundPortrait name={hero.name} side={1} size={36} />
+                    <Box component="span" sx={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3, overflowWrap: 'anywhere' }}>
+                      {hero.name}
+                    </Box>
+                    {hero.skills.map((skill) => (
+                      <Box key={skill} component="span" data-testid="common-team-skill" sx={{ fontSize: 11, lineHeight: 1.35, color: 'text.secondary', overflowWrap: 'anywhere' }}>
+                        {skill}
+                      </Box>
+                    ))}
+                  </Box>
+                ))}
+              </ButtonBase>
+            </Box>
+          );
+        })}
       </Box>
     </DialogContent>
     <DialogActions>
