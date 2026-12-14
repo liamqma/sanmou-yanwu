@@ -154,7 +154,7 @@ try {
       route: '/',
       viewport,
       seed: progress(fullRoster()),
-      prepare: (page) => page.getByTestId('team-builder-team-1').getByText(/胜率/).waitFor(),
+      prepare: (page) => page.getByTestId('team-builder-team-1').getByText(/^评分 \d+$/).waitFor(),
     });
   }
   const roundOneInputs = {
