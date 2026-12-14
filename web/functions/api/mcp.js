@@ -1,4 +1,5 @@
 import { SITE } from '../../src/seo/config';
+import { candidateSkills } from '../../scripts/candidateSkills.mjs';
 import { LineupScorer } from '../../src/services/lineupModel';
 import { LineupEngine } from '../../src/services/lineupSearch';
 
@@ -8,7 +9,10 @@ const kind = { type: 'string', enum: ['hero', 'skill'], description: '武将 her
 const names = (maxItems, minItems = 0) => ({
   type: 'array', items: { type: 'string', minLength: 1, maxLength: 32 }, minItems, maxItems, uniqueItems: true,
 });
-const groups = { type: 'array', minItems: 3, maxItems: 3, items: names(3, 1) };
+const groups = {
+  type: 'array', minItems: 3, maxItems: 3, items: names(3, 2),
+  description: '三组张数相同，每组两名或三名武将，或三个橙色普通战法。',
+};
 const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const tools = [
   {
@@ -24,7 +28,7 @@ const tools = [
   },
   {
     name: 'pick_set',
-    description: '用演武阵容模型比较三组候选。heroes 和 skills 是此前实际选中的卡，options 按游戏顺序填写。',
+    description: '校验三组候选。heroes 和 skills 填全部已有卡，options 按游戏顺序填写。仅空卡池选将演示在远端评分。返回 requiresLocalScoring 时，须用已核验的配套 Node 脚本处理 input 才能得到评分。',
     inputSchema: schema({ kind, heroes: names(20), skills: names(32), options: groups }, ['kind', 'options']),
   },
 ].map(tool => ({ ...tool, annotations: { readOnlyHint: true, openWorldHint: false } }));
@@ -52,9 +56,12 @@ async function view(context) {
     asset(context, '/game-data/database.json').then(r => r.json()),
   ]);
   if (!template.includes('__PICKER_DATA__')) throw new Error('Missing picker');
-  const cards = (items, art) => Object.keys(items).map(name =>
+  const cards = (items, art) => items.map(name =>
     [name, art[name]?.path ? SITE.origin + art[name].path : '']);
-  const data = JSON.stringify({ hero: cards(db.heroes, manifest.heroes), skill: cards(db.skills, manifest.tactics) });
+  const data = JSON.stringify({
+    hero: cards(Object.keys(db.heroes), manifest.heroes),
+    skill: cards([...candidateSkills(db)], manifest.tactics),
+  });
   return {
     uri: picker.uri,
     mimeType: picker.mimeType,
@@ -76,10 +83,11 @@ async function loadModel(context) {
 
 async function call(context, name, args) {
   if (!record(args)) return invalid('请提供工具参数。');
-  const { kind, options, heroes = [], skills = [], queries } = args;
+  const { kind = name === 'open_picker' ? 'hero' : undefined, options, heroes = [], skills = [], queries } = args;
+  const prompt = '请在选牌面板填入本轮三组候选后发送。如果没有面板，请直接发三组卡名。';
   if (name === 'open_picker') {
-    if (kind !== undefined && !['hero', 'skill'].includes(kind)) return invalid('请选择武将或战法。');
-    return text('请在选牌面板填入本轮三组候选后发送。如果没有面板，请直接发三组卡名。');
+    if (!['hero', 'skill'].includes(kind)) return invalid('请选择武将或战法。');
+    if (options === undefined) return text(prompt);
   }
   const db = await (await asset(context, '/game-data/database.json')).json();
   if (name === 'find_cards') {
@@ -92,8 +100,9 @@ async function call(context, name, args) {
     }).join('\n'));
   }
   if (!['hero', 'skill'].includes(kind) || !list(heroes, 20) || !list(skills, 32) ||
-      !Array.isArray(options) || options.length !== 3 || !options.every(group => list(group, 3, 1))) {
-    return invalid('请填写已有卡牌和三组候选，每组一至三张卡。');
+      !Array.isArray(options) || options.length !== 3 ||
+      !options.every(group => list(group, 3, kind === 'hero' ? 2 : 3) && group.length === options[0].length)) {
+    return invalid('请填写已有卡牌和三组等长候选，每组两名或三名武将，或三个橙色普通战法。');
   }
   const allHeroes = kind === 'hero' ? heroes.concat(options.flat()) : heroes;
   const allSkills = kind === 'skill' ? skills.concat(options.flat()) : skills;
@@ -102,6 +111,16 @@ async function call(context, name, args) {
   }
   const unknown = [...allHeroes.filter(n => !Object.hasOwn(db.heroes, n)), ...allSkills.filter(n => !Object.hasOwn(db.skills, n))];
   if (unknown.length) return invalid('未收录的卡牌：' + unknown.join('、'));
+  if (kind === 'skill') {
+    const allowed = candidateSkills(db);
+    if (!options.flat().every(skill => allowed.has(skill))) return invalid('候选战法只能是橙色普通战法。');
+  }
+  if (name === 'open_picker') return text(prompt);
+  if (kind === 'skill' || heroes.length || skills.length) {
+    return text('候选已校验，远端未评分。请将本次完整 MCP 响应传给已核验的配套 Node 脚本。没有脚本或核验失败时，请说明无法评分。', {
+      structuredContent: { requiresLocalScoring: true, input: { kind, heroes, skills, options } },
+    });
+  }
   const engine = await loadModel(context);
   const { deepened } = engine.pick(heroes, skills, options, kind);
   const scores = deepened.map(lineup => lineup.score);
@@ -111,7 +130,7 @@ async function call(context, name, args) {
     '第 ' + (i + 1) + ' 组（' + group.join('、') + '）' +
     (best - scores[i] < 0.05 ? '最优' : '比最优低 ' + (best - scores[i]).toFixed(1) + ' 分'));
   return text(['按阵容总分比较，分差不代表胜率。', ...lines].join('\n'), {
-    structuredContent: { scores, recommendedIndex, version: engine.version },
+    structuredContent: { scores, recommendedIndex, version: engine.version, unknown: engine.unknown(allHeroes, allSkills) },
   });
 }
 
@@ -174,7 +193,7 @@ export async function onRequest(context) {
           protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
           capabilities: { tools: {}, resources: {} },
           serverInfo: { name: 'sanmou-yanwu', title: SITE.name, version: '0.1.0' },
-          instructions: '请用 open_picker 收集候选，收到三组卡名后用 pick_set 评分，按需用 find_cards 查证。请等玩家确认实际选择再记入下一轮。',
+          instructions: '请用 open_picker 收集候选，用 pick_set 校验。若返回 requiresLocalScoring，远端未评分，请在用户的计算环境中使用已核验的配套 Node 脚本处理 input。按需用 find_cards 查证。请等玩家确认实际选择再记入下一轮。',
         });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools });

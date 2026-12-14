@@ -5,8 +5,10 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { candidateSkills } from './candidateSkills.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const clientOutDir = resolve(webRoot, 'build');
@@ -26,6 +28,34 @@ try {
     root: webRoot,
     configFile: viteConfig,
   });
+
+  const game = resolve(clientOutDir, 'game-data');
+  const mcp = resolve(clientOutDir, 'mcp');
+  await build({
+    root: webRoot,
+    configFile: false,
+    publicDir: false,
+    define: {
+      YANWU_MODEL: await readFile(resolve(game, 'lineup_model.json'), 'utf8'),
+      YANWU_WEIGHTS: JSON.stringify(await readFile(resolve(game, 'lineup_model.bin'), 'base64')),
+    },
+    build: {
+      ssr: resolve(webRoot, 'scripts/score.mjs'),
+      outDir: mcp,
+      emptyOutDir: false,
+      rollupOptions: { output: { entryFileNames: 'score.mjs' } },
+    },
+  });
+  const digest = createHash('sha256').update(await readFile(resolve(mcp, 'score.mjs'))).digest('hex');
+  const prompt = await readFile(resolve(webRoot, 'scripts/workbuddy.txt'), 'utf8');
+  const database = JSON.parse(await readFile(resolve(game, 'database.json'), 'utf8'));
+  const tactics = [...candidateSkills(database)];
+  const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
+  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt
+    .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
+    .replace('__SHA256__', digest)
+    .replace('__HERO__', Object.keys(database.heroes).join(' '))
+    .replace('__SKILL__', tactics.join(' ')));
 
   await build({
     root: webRoot,

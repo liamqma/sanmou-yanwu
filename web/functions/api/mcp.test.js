@@ -54,6 +54,9 @@ test('an MCP client can discover the picker and read its interactive card catalo
   expect(view).toMatchObject({ uri, mimeType: 'text/html;profile=mcp-app' });
   expect(view._meta.ui.csp.resourceDomains).toContain('https://sanmouyanwu.com');
   expect(view.text).toContain('刘备');
+  expect(view.text).toContain('筹策夺锋');
+  expect(view.text).not.toContain('携民渡江');
+  expect(view.text).not.toContain('避其锐气');
   expect(view.text).toContain('ui/message');
 });
 
@@ -76,6 +79,45 @@ test('the advisor looks up a hero and scores all three groups using the publishe
   }
   const invalid = await call('pick_set', { ...args, options: [['无此武将', '关羽', '张飞'], ...options.slice(1)] });
   expect(invalid.isError).toBe(true);
+});
+
+const heroes = [['刘备', '关羽'], ['曹操', '典韦'], ['孙权', '周瑜']];
+const skills = [['筹策夺锋', '久砺成锋', '保境安民'], ['随机应变', '乐不思蜀', '暗渡阴平'], ['恩威并行', '未雨绸缪', '诱敌深入']];
+
+test('real pools and skill choices return checked inputs for scoring in the user environment', async () => {
+  for (const input of [
+    { kind: 'hero', heroes: ['张飞'], skills: [], options: heroes },
+    { kind: 'hero', heroes: [], skills: ['避其锐气'], options: heroes },
+    { kind: 'skill', heroes: [], skills: [], options: skills },
+    {
+      kind: 'skill', heroes: [...heroes.flat(), '张飞'],
+      skills: ['风助火势', '瞋目横矛', '掠阵破军', '及锋而试', '调和阴阳', '蹈锋饮血', '践墨随敌', '机变无穷'],
+      options: skills,
+    },
+  ]) {
+    const pick = await call('pick_set', input);
+    expect(pick.isError).not.toBe(true);
+    expect(pick.content[0].text).toContain('远端未评分');
+    expect(pick.structuredContent).toEqual({ requiresLocalScoring: true, input });
+  }
+});
+
+test('picker and scorer reject malformed groups and ineligible tactics before scoring', async () => {
+  for (const input of [
+    { kind: 'hero', options: heroes.map(group => group.slice(0, 1)) },
+    { kind: 'hero', options: [[...heroes[0], '张飞'], ...heroes.slice(1)] },
+    { kind: 'skill', options: skills.map(group => group.slice(0, 2)) },
+    { kind: 'skill', options: [['携民渡江', '久砺成锋', '保境安民'], ...skills.slice(1)] },
+    { kind: 'skill', options: [['避其锐气', '久砺成锋', '保境安民'], ...skills.slice(1)] },
+  ]) {
+    for (const tool of ['open_picker', 'pick_set']) {
+      const rejected = await call(tool, input);
+      expect(rejected.isError).toBe(true);
+      expect(rejected.structuredContent).toBeUndefined();
+    }
+  }
+  const duplicate = await call('pick_set', { kind: 'hero', heroes: ['刘备'], options: heroes });
+  expect(duplicate.isError).toBe(true);
 });
 
 test('WorkBuddy can POST cross-origin but unrelated sites and GET streams are declined', async () => {

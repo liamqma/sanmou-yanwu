@@ -145,8 +145,11 @@
         search.placeholder = search.disabled ? '本组已满，点击卡名可移除' : '搜索' + names[kind] + '，添加到第 ' + (active + 1) + ' 组';
         showCards();
         get('copy').hidden = true;
-        get('send').disabled = !groups.every(group => group.length > 0);
-        get('status').textContent = get('send').disabled ? '按游戏顺序填写三组候选' : '发送后由参谋分析三组搭配';
+        const size = groups[0].length;
+        const validSize = size === 3 || (kind === 'hero' && size === 2);
+        get('send').disabled = !validSize || !groups.every(group => group.length === size);
+        const hint = kind === 'hero' ? '每组三名，第 7、9 轮每组两名，点组号切换' : '每组三个橙色普通战法';
+        get('status').textContent = get('send').disabled ? hint : '发送后由参谋分析三组搭配';
       }
 
       let nextId = 0;
