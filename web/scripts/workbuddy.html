@@ -1,6 +1,6 @@
 <style>
 #yw{font:14px/1.5 system-ui;color:#29322e;background:#fbf8ef;border:1px solid #e7dfcc;border-radius:14px;padding:12px;color-scheme:light}
-#yw header,#yw footer{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#yw header,#yw footer{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 #yw button,#yw input,#yw select{font:inherit;color:inherit;background:#fffdf8;border:1px solid #d2c8b4;border-radius:8px;padding:6px 9px;margin:3px;cursor:pointer}
 #yw b{font:700 19px "Songti SC",serif;color:#304f45;border-left:4px solid #a8392f;padding-left:8px}
 #yw button:disabled{opacity:.58;cursor:default}
@@ -17,7 +17,7 @@
 #pool{max-height:150px;overflow:auto;margin:6px 0}
 </style>
 <div id="yw">
-<header><b id="title"></b><select id="season" aria-label="当前赛季"></select></header>
+<header><b id="title"></b><span><button id="prev" aria-label="上一赛季">‹</button><select id="season" aria-label="当前赛季"></select><button id="next" aria-label="下一赛季">›</button></span></header>
 <small id="hint"></small><nav id="plan"></nav><div id="rows"></div>
 <input id="search" autocomplete="off">
 <div id="pool"></div><footer id="actions"></footer>
@@ -25,25 +25,35 @@
 <script>
 (()=>{
 const el=id=>document.getElementById(id);
-const H='__HERO__'.split(' '),O='__SKILL__'.split(' '),P='__OTHER__'.split(' ');
+const H='__HERO__'.split(' '),O='__SKILL__'.split(' '),P='__OTHER__'.split(' '),X='__SIGNATURE__'.split(' ');
 const season=el('season'),q=el('search'),rows=el('rows'),pool=el('pool'),actions=el('actions'),plan=el('plan'),hint=el('hint');
 const empty=()=>[[],[],[]],isHero=r=>[-1,1,4,7,9].includes(r);
 let heroes=[],skills=[],round=-1,g=empty(),sh=[],ss=[],locks=empty(),mode=0,a=0,sent=false;
+let receipt,previous,session;
+const max=__SEASON__;
+for(let i=max;i;i--)season.add(new Option('赛季 '+i,i));
+season.onchange=()=>draw(q.value);
+for(const [id,delta] of [['prev',-1],['next',1]])el(id).onclick=()=>{season.value=+season.value+delta;season.onchange()};
 function btn(parent,name,click,style='',disabled=false){
  const b=document.createElement('button');b.textContent=name;b.onclick=click;b.className=style;b.disabled=disabled;parent.append(b)
 }
 function change(m=0){mode=m;a=0;draw()}
-function data(){return {season:+season.value,round,heroes,skills,support:{hero:sh[0]||'',skills:ss},locks}}
+function data(){return {season:+season.value,round,heroes,skills,support:{hero:sh[0]||'',skills:[...ss]},locks,previous,session}}
 __SETUP__
-function draw(){
+const unlocked=new Map(H.concat(O,P,X).map((n,i)=>[n,parseInt(('__HS__'+'__SS__')[i],36)]));
+function draw(query=''){
  const start=round<1,team=mode===3,support=mode===1||mode===2;
  const hero=mode?mode!==2:isHero(round),kind=hero?'hero':'skill',label=hero?'武将':'战法',owned=hero?heroes:skills;
  const size=support?mode:team?3:start?(hero?4:8):([7,9].includes(round)?2:3);
  const groups=team?locks:support?[hero?sh:ss]:start?[owned]:g,ready=groups.every(r=>r.length===size);
- q.value='';for(const box of [rows,pool,plan,actions])box.replaceChildren();
- season.disabled=!start;
+ q.value=query;for(const box of [rows,pool,plan,actions])box.replaceChildren();
+ const allowed=n=>unlocked.get(n)<=+season.value;
+ el('prev').disabled=+season.value===1;el('next').disabled=+season.value===max;
  el('title').textContent=mode?(team?'预排阵容':'预期支援 · '+label):start?'初始'+label+'  '+owned.length+'/'+size:'第 '+round+' 轮 · '+label+'三选一';
  hint.textContent=team?'先选队号，再点已有或支援武将。留空的位置自动补齐。':support?'从第一轮起按计划推算，游戏第六轮后才开放支援。可随时修改。':start?(hero?'开局 1/2 · 选赛季和 4 名初始武将。续局可在下方粘贴上次「演武选牌」消息。':'开局 2/2 · 选择 8 个已有战法，武将技最多选 1 个'):sent?'点游戏里实际选的组，直接继续。':'建议尽早预选支援、固定想同队的武将，或交给系统自动配队。每组 '+size+' 张。';
+ const later=[...heroes,...skills,...sh,...ss,...g.flat()].filter(n=>!allowed(n));
+ if(later.length)hint.textContent+=' 已选的后续赛季卡仍保留：'+later.join('、');
+ if(sent&&receipt)hint.textContent+=' 正式版匿名统计赛季和选牌。';
  if(!start&&!mode&&!sent){
   btn(plan,'支援武将 '+(sh[0]||'0/1'),()=>change(1));
   btn(plan,'支援战法 '+(ss.join('、')||'0/2'),()=>change(2));
@@ -53,10 +63,11 @@ function draw(){
   const line=document.createElement('div');rows.append(line);
   if(groups.length===3)btn(line,(sent?'选第':'第')+(i+1)+(team?'队':'组'),()=>{
    if(!sent){a=i;draw();return}
-   owned.push(...r);round++;g=empty();sent=false;a=0;
+   previous=receipt&&{...receipt,round,season:+season.value,options:g,support:data().support,choice:i,at:Date.now()};
+   receipt=undefined;owned.push(...r);round++;g=empty();sent=false;a=0;
    if(round<=10){draw();return}
    el('title').textContent='十轮选牌完成';hint.textContent='已提交最终卡池，请查看配队建议。';
-   rows.replaceChildren();actions.replaceChildren();sendPrompt('演武结束 '+JSON.stringify(data()))
+   rows.replaceChildren();actions.replaceChildren();season.parentElement.hidden=true;sendPrompt('演武结束 '+JSON.stringify(data()))
   },sent||i===a?'on':'');
   r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{
    r.splice(j,1);if(mode===1)locks=locks.map(z=>z.filter(c=>c!==n));a=i;draw()
@@ -64,7 +75,7 @@ function draw(){
   if(groups.length===3&&r.length<size)btn(line,team?'＋ 固定武将':'＋ 还差 '+(size-r.length)+' 张',()=>{a=i;draw();q.focus()},'slot');
  });
  q.hidden=sent||ready;
- if(sent){btn(actions,'修改候选',()=>{sent=false;draw()});return}
+ if(sent){btn(actions,'修改候选',()=>{if(receipt)session=receipt.session;receipt=undefined;sent=false;draw()});return}
  if(mode){
   if(team)btn(actions,'自动配队',()=>{locks=empty();change()});
   btn(actions,'返回选牌',()=>change(),'on')
@@ -77,7 +88,7 @@ function draw(){
   },'on',!ready)
  }
  if(ready){pool.textContent=start||mode?'已选齐，点卡名可移除':'三组已填齐，可以提交了。';return}
- const cards=team?heroes.concat(sh):support?(hero?H:O.concat(P)).filter((n,i)=>hero&&+season.value>=4||parseInt((hero?'__HS__':'__SS__')[i],36)<=+season.value):hero?H:start?[...O,...P,...(skills.some(n=>X.includes(n))?[]:X)]:O;
+ const cards=team?heroes.concat(sh):(hero?H:support?O.concat(P):start?[...O,...P,...(skills.some(n=>X.includes(n))?[]:X)]:O).filter(allowed);
  q.placeholder='搜索'+label+'名，或用空格分隔多个名字';
  function filter(){
   pool.replaceChildren();

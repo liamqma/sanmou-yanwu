@@ -1,4 +1,4 @@
-import { database, POPULARITY } from '../data';
+import { database, MAX_SEASON, POPULARITY } from '../data';
 import { stratagemSupportSkills } from './gameLogic';
 import type { DatabaseItems, RoundType, GameState, Recommendation } from '../types/game';
 import { runLineup } from './lineupClient';
@@ -30,13 +30,6 @@ export const api = {
     const seasons = (entries: [string, { season: number }][]) =>
       Object.fromEntries(entries.map(([name, item]) => [name, { season: item.season }]));
     const regularSkills = names(regular);
-    const maxSeason = [...heroEntries, ...skillEntries].reduce(
-      (latest, [, item]) =>
-        Number.isInteger(item.season) && item.season >= 1
-          ? Math.max(latest, item.season)
-          : latest,
-      1
-    );
 
     return {
       heroes: heroEntries.map(([name]) => name).sort(byPopularity(POPULARITY.heroes)),
@@ -46,7 +39,7 @@ export const api = {
       regularSkills,
       orangeRegularSkills: names(regular.filter(([, skill]) => skill.color === 'orange')),
       heroSkills,
-      maxSeason,
+      maxSeason: MAX_SEASON,
     };
   },
 

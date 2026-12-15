@@ -3,6 +3,7 @@ import {
   getRoundType,
   ROUND_NUMBERS,
 } from '../../../src/services/gameLogic';
+import { database } from '../../../src/data';
 import {
   MAX_EVENT_AGE_MS,
   MAX_FUTURE_SKEW_MS,
@@ -43,6 +44,11 @@ const cloneEvent = (overrides = {}) => ({
   paired_scores: [...EVENT_ONE.paired_scores],
   ...overrides,
 });
+
+const lastSeason = Math.max(
+  ...Object.values(database.heroes).map(card => card.season),
+  ...Object.values(database.skills).map(card => card.season)
+);
 
 class FakeD1 {
   constructor() {
@@ -144,6 +150,42 @@ describe('POST /api/telemetry/rounds', () => {
     expect(response.status).toBe(400);
     expect(database.eventIds.size).toBe(0);
   });
+
+  test('accepts the first and latest seasons alongside a queued pick without a season', async () => {
+    const events = [
+      cloneEvent(),
+      ...[1, lastSeason].map(season => cloneEvent({
+        event_id: crypto.randomUUID(),
+        session_id: crypto.randomUUID(),
+        pool_before: { ...EVENT_ONE.pool_before, season },
+      })),
+    ];
+    const response = await onRequestPost({
+      request: requestFor({ events }),
+      env: { TELEMETRY_DB: new FakeD1() },
+    });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ ok: true, accepted: 3, duplicates: 0 });
+  });
+
+  test.each([0, -1, lastSeason + 1, 1.5, '3', null, true])(
+    'rejects season %j before storing any pick',
+    async (season) => {
+      const database = new FakeD1();
+      const invalid = cloneEvent({
+        event_id: crypto.randomUUID(),
+        session_id: crypto.randomUUID(),
+        pool_before: { ...EVENT_ONE.pool_before, season },
+      });
+      const response = await onRequestPost({
+        request: requestFor({ events: [cloneEvent(), invalid] }),
+        env: { TELEMETRY_DB: database },
+      });
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({ error: expect.stringContaining('season') });
+      expect(database.eventIds.size).toBe(0);
+    }
+  );
 
   test('rejects an event that carries an unknown field without writing it', async () => {
     const database = new FakeD1();

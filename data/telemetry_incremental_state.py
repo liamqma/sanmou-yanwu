@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 from collections import Counter
 from typing import Any, Iterable, Mapping
 
@@ -264,9 +265,17 @@ def validate_state(
         "preference_model_version_counts",
         "session_hll",
     }
-    if not isinstance(summary, dict) or set(summary) != required_summary:
+    if not isinstance(summary, dict) or set(summary) - {"season_counts"} != required_summary:
         raise InvalidTelemetryError("telemetry state summary is invalid")
     event_count = _require_non_negative_int(summary["event_count"], "event count")
+    if "season_counts" in summary:
+        counts = summary["season_counts"]
+        _validate_count_mapping(counts, "season counts")
+        if any(
+            key != "unknown" and not re.fullmatch(r"[1-9][0-9]*", key)
+            for key in counts
+        ) or sum(counts.values()) != event_count:
+            raise InvalidTelemetryError("telemetry state season counts are inconsistent")
     invalid_event_count = _require_non_negative_int(
         summary["invalid_event_count"], "invalid event count"
     )
@@ -879,6 +888,10 @@ def _fold_event(
     event: Mapping[str, Any],
 ) -> None:
     summary = state["summary"]
+    season = event["pool_before"].get("season")
+    if season is not None or "season_counts" in summary:
+        counts = summary.setdefault("season_counts", {"unknown": summary["event_count"]})
+        _increment_count(counts, str(season) if season is not None else "unknown")
     summary["event_count"] += 1
     model_version = str(event["model_version"])
     _increment_bounded_model_version(

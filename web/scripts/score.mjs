@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { preferenceData } from './draftData.mjs';
 import { simulateTeams } from './draftSim.mjs';
+import { receipt, recordChoice } from './draftTelemetry.mjs';
 import { chatReply } from './workbuddyReply.mjs';
 import { choicePercentages } from '../src/services/preferenceModel';
 import { getItemsPerSet, getRoundType } from '../src/services/gameLogic';
@@ -35,10 +37,10 @@ async function playerPreference(input, warnings) {
       warnings.push('玩家选择查询失败（' + error.message + '），改用随附数据。');
     }
   }
-  const percentages = choicePercentages(YANWU_PREFERENCE, {
+  const percentages = choicePercentages(preferenceData, {
     roundType: input.kind, poolBefore: { heroes: input.heroes, skills: input.skills }, offeredSets: input.options,
   });
-  return { percentages, eventCount: YANWU_PREFERENCE.eventCount, source: 'snapshot' };
+  return { percentages, eventCount: preferenceData.eventCount, source: 'snapshot' };
 }
 
 async function describe(queries, warnings) {
@@ -110,13 +112,14 @@ if (!Array.isArray(locks) || locks.length > 3 || !locks.every(team => cards(team
 }
 const fixed = Array.from({ length: 9 }, (_, i) => locks[Math.floor(i / 3)]?.[i % 3] || '');
 const constrained = fixed.some(Boolean);
-const season = payload.season ?? YANWU_MAX_SEASON;
-if (chat && (!Number.isInteger(season) || season < 1 || season > YANWU_MAX_SEASON)) throw new Error('请核对赛季。');
+const season = payload.season === undefined ? YANWU_MAX_SEASON : payload.season;
+if ((direct || lineup) && (!Number.isInteger(season) || season < 1 || season > YANWU_MAX_SEASON)) throw new Error('请核对赛季。');
 function reply(result) {
   if (!chat) return console.log(JSON.stringify(result));
   const plan = { hero, skills: extra };
   const teams = Array.from({ length: 3 }, (_, i) => locks[i] || []);
   const state = { season, round, heroes, skills, options, support: plan, locks: teams };
+  if (direct) state.receipt = receipt(result, payload.previous?.session ?? payload.session);
   console.log(chatReply(result, state));
 }
 const started = performance.now();
@@ -141,6 +144,7 @@ if (lineup) {
   const result = playable(arrange());
   const warnings = [];
   reply({ version, unknown, ...result, warnings, simulation: simulate(result.teams, warnings) });
+  if (chat) await recordChoice(payload, true);
 } else {
   const deepened = constrained
     ? options.map(option => playable(arrange(option)))
@@ -159,7 +163,10 @@ if (lineup) {
     const simulatedAt = performance.now();
     const simulation = simulate(teams, warnings);
     const simulationMs = performance.now() - simulatedAt;
-    const descriptions = await describe(winner, warnings);
+    const [descriptions] = await Promise.all([
+      describe(winner, warnings),
+      chat && recordChoice(payload, false),
+    ]);
     const timing = {
       scoreMs: Math.round(scored - started),
       lookupMs: Math.round(performance.now() - scored - simulationMs),

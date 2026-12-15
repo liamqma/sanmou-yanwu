@@ -4,6 +4,10 @@ const lineupModel = require('../public/game-data/lineup_model.json');
 const { seedGame, makeGameState, fixtureHeroes, fixtureSkills } = require('./helpers');
 
 const orangeHeroes = Object.keys(database.heroes || {}).sort();
+const latestSeason = Math.max(
+  ...Object.values(database.heroes).map(card => card.season),
+  ...Object.values(database.skills).map(card => card.season)
+);
 
 const heroesToSelect = orangeHeroes.slice(0, 4);
 
@@ -154,7 +158,7 @@ test.describe('Game Rounds - Skill Selection', () => {
       round_number: 1,
       round_type: 'hero',
       schema_version: 1,
-      pool_before: { heroes: heroesToSelect, skills: skillsToSelect },
+      pool_before: { season: latestSeason, heroes: heroesToSelect, skills: skillsToSelect },
       offered_sets: [
         round1Heroes.slice(0, 3),
         round1Heroes.slice(3, 6),
@@ -366,6 +370,7 @@ test.describe('Game Rounds - Skill Selection', () => {
     await answerTelemetry(page, events);
 
     const pool = {
+      season: latestSeason,
       heroes: fixtureHeroes.slice(0, 10),
       skills: fixtureSkills.slice(0, 20),
       hero_support: fixtureHeroes[10],

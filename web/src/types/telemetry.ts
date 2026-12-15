@@ -10,6 +10,7 @@ export interface RoundTelemetryEvent {
   model_version: string;
   catalog_version: string;
   pool_before: {
+    season?: number;
     heroes: string[];
     skills: string[];
     hero_support?: string;
@@ -28,6 +29,7 @@ export interface RoundTelemetryInput {
   roundType: RoundType;
   modelVersion: string;
   poolBefore: {
+    season: number;
     heroes: string[];
     skills: string[];
     heroSupport?: string;

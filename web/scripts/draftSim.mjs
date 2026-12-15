@@ -1,11 +1,12 @@
 import fitted from '../../sim/fitted.json';
+import { database } from './draftData.mjs';
 import { createSimulator } from '../src/services/simulation';
 
 const formation = '箕形阵';
 const seedsPerSide = 10;
 
 export function simulateTeams(teams) {
-  const simulator = createSimulator(fitted, YANWU_DATABASE);
+  const simulator = createSimulator(fitted, database);
   const opponents = [...YANWU_COMMON_TEAMS.teams]
     .sort((a, b) => b.players - a.players)
     .slice(0, 3)

@@ -109,6 +109,7 @@ class InvalidTelemetryEventError(InvalidTelemetryError):
 @dataclass(frozen=True)
 class TelemetryContract:
     catalog_version: str
+    max_season: int
     hero_names: frozenset[str]
     pool_skill_names: frozenset[str]
     round_skill_names: frozenset[str]
@@ -229,6 +230,15 @@ def load_catalog(database_path: Path) -> TelemetryContract:
     }
     return TelemetryContract(
         catalog_version=catalog_version,
+        max_season=max(
+            (
+                card["season"]
+                for cards in (heroes, skills)
+                for card in cards.values()
+                if _is_int(card.get("season")) and card["season"] >= 1
+            ),
+            default=1,
+        ),
         hero_names=frozenset(heroes),
         pool_skill_names=frozenset(skills),
         round_skill_names=frozenset(round_skill_names),
@@ -441,9 +451,13 @@ def _validate_event_fields(
     pool = _load_json_field(row["pool_before_json"], "pool_before_json")
     if not isinstance(pool, dict) or not {"heroes", "skills"}.issubset(pool):
         raise InvalidTelemetryError("pool_before_json must contain heroes and skills")
-    allowed_pool_keys = {"heroes", "skills", "hero_support", "skills_support"}
+    allowed_pool_keys = {"heroes", "skills", "hero_support", "skills_support", "season"}
     if set(pool) - allowed_pool_keys:
         raise InvalidTelemetryError("pool_before_json has unexpected fields")
+    if "season" in pool and (
+        not _is_int(pool["season"]) or not 1 <= pool["season"] <= contract.max_season
+    ):
+        raise InvalidTelemetryError("pool season is invalid")
     pool_heroes = _validate_item_list(
         pool["heroes"], "pool heroes", 20, set(contract.hero_names)
     )
@@ -584,6 +598,7 @@ def _validate_event_fields(
         "pool_before": {
             "heroes": list(pool_heroes),
             "skills": list(pool_skills),
+            **({"season": pool["season"]} if "season" in pool else {}),
             **({"hero_support": hero_support} if hero_support else {}),
             **({"skills_support": list(skills_support)} if skills_support else {}),
         },

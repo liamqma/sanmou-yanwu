@@ -1,4 +1,4 @@
-import { CATALOG_VERSION } from '../data';
+import { CATALOG_VERSION, MAX_SEASON } from '../data';
 import type { RoundTelemetryEvent, RoundTelemetryInput } from '../types/telemetry';
 import {
   getItemsPerSet,
@@ -39,6 +39,9 @@ const isValidPreference = (input: RoundTelemetryInput): boolean => {
 
 const isValidInput = (input: RoundTelemetryInput): boolean => {
   if (
+    !Number.isInteger(input.poolBefore.season) ||
+    input.poolBefore.season < 1 ||
+    input.poolBefore.season > MAX_SEASON ||
     !Number.isInteger(input.roundNumber) ||
     input.roundNumber < 1 ||
     input.roundNumber > TOTAL_ROUNDS
@@ -96,6 +99,7 @@ export const createRoundTelemetryEvent = (
     model_version: input.modelVersion,
     catalog_version: CATALOG_VERSION,
     pool_before: {
+      season: input.poolBefore.season,
       heroes: [...input.poolBefore.heroes],
       skills: [...input.poolBefore.skills],
       ...(input.poolBefore.heroSupport

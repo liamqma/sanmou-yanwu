@@ -1,4 +1,5 @@
 import teacher from '../../data/lineup_teacher.json';
+import { database } from './draftData.mjs';
 
 function table(teams, support) {
   const planned = new Set([support.hero, ...support.skills]);
@@ -41,7 +42,7 @@ function review(teams) {
   const used = new Set();
   function skill(name) {
     used.add(name);
-    const card = YANWU_DATABASE.skills[name];
+    const card = database.skills[name];
     const info = teacher.cards[name];
     const traits = info?.text === card.desc ? info.tags.map(tag => tags[tag]) : [];
     return name + '(' + [card.type, ...traits].join('/') + ')';
@@ -49,27 +50,21 @@ function review(teams) {
   const lines = teams.map(({ heroes, skills }, i) => {
     const players = heroes.flatMap((name, j) => {
       if (!name) return [];
-      const innate = YANWU_DATABASE.heroes[name].skill;
+      const innate = database.heroes[name].skill;
       const equipped = skills.slice(2 * j, 2 * j + 2).filter(Boolean);
       return [name + '自带' + [innate, ...equipped].map(skill).join('+')];
     });
     return '第' + (i + 1) + '队 ' + players.join('，');
   });
   for (const { skill, why } of teacher.conditions) {
-    if (used.has(skill) && teacher.cards[skill].text === YANWU_DATABASE.skills[skill].desc) lines.push(skill + '：' + why);
+    if (used.has(skill) && teacher.cards[skill].text === database.skills[skill].desc) lines.push(skill + '：' + why);
   }
   return lines.join('\n');
 }
 
 function continuation(state) {
   const json = JSON.stringify(state).replaceAll('<', '\\u003c');
-  const setup = [
-    'const X=[],current=' + json + ';',
-    "season.add(new Option('赛季 '+current.season,current.season));",
-    'heroes=current.heroes;skills=current.skills;round=current.round;g=current.options;',
-    'sh=current.support.hero?[current.support.hero]:[];ss=current.support.skills;locks=current.locks;sent=true;',
-  ].join('\n');
-  return YANWU_PANEL.replace('__SETUP__', () => setup);
+  return YANWU_PANEL.replace('__STATE__', () => json);
 }
 
 export function chatReply(result, state) {

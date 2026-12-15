@@ -1,5 +1,3 @@
-const X='__SIGNATURE__'.split(' ');
-for(let i=__SEASON__;i;i--)season.add(new Option('赛季 '+i,i));
 function resume(text){
  const x=JSON.parse(text.slice(text.indexOf('{'))),r=x.round,h=isHero(r),t=x.support||{},u=t.hero?[t.hero]:[],v=t.skills||[],l=x.locks||empty(),o=x.options;
  const valid=(arr,cards)=>Array.isArray(arr)&&new Set(arr).size===arr.length&&arr.every(n=>cards.includes(n));
@@ -10,5 +8,6 @@ function resume(text){
  !Array.isArray(o)||o.length!==3||!o.every(z=>Array.isArray(z)&&z.length===([7,9].includes(r)?2:3)&&valid(z,h?H:O))||
  !valid(heroPool.concat(h?o.flat():[]),H)||!valid(x.skills.concat(v,h?[]:o.flat()),O.concat(P,X))||
  !Array.isArray(l)||l.length!==3||!l.every(z=>Array.isArray(z)&&z.length<=3)||!valid(l.flat(),heroPool)||!Array.from(season.options).some(b=>+b.value===x.season))throw Error();
+ session=x.previous?.session||x.session;
  season.value=x.season;heroes=x.heroes;skills=x.skills;round=r;sh=u;ss=v;locks=l;g=o;sent=true;change()
 }

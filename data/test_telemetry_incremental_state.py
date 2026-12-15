@@ -166,6 +166,64 @@ class IncrementalTelemetryStateTests(unittest.TestCase):
         validate_state(state, self.catalog_version)
         validate_public_artifact(artifact)
 
+    def test_weekly_build_keeps_season_counts_after_purge_without_relabelling_old_picks(self) -> None:
+        database = json.loads(self.database_path.read_text(encoding="utf-8"))
+        database["skills"]["i"]["season"] = 3
+        self.database_path.write_text(json.dumps(database), encoding="utf-8")
+        catalog = load_catalog(self.database_path).catalog_version
+        arguments = [
+            self.export_path,
+            "--database", self.database_path,
+            "--output", self.output_path,
+            "--state", self.state_path,
+        ]
+
+        def pick(index: int, season: object) -> tuple:
+            row = list(_event(catalog, suffix=index))
+            row[9] = json.dumps({**json.loads(row[9]), "season": season})
+            return tuple(row)
+
+        _write_export(self.export_path, [_event(catalog, suffix=1)])
+        self.assertEqual(_run([*arguments, "--initialize-state"])[0], 0)
+        self.assertNotIn("season_counts", self._load_state()["summary"])
+        _write_export(
+            self.export_path,
+            [pick(2, 1), pick(3, 3), pick(4, 3)],
+            row_ids=[2, 3, 4],
+        )
+        self.assertEqual(_run(arguments)[0], 0)
+        self.assertEqual(
+            self._load_state()["summary"]["season_counts"],
+            {"unknown": 1, "1": 1, "3": 2},
+        )
+        invalid = [None, True, "2", 1.5, 0, -1, 4]
+        rows = [
+            _event(catalog, suffix=5),
+            pick(6, 2),
+            *(pick(index, season) for index, season in enumerate(invalid, start=7)),
+        ]
+        _write_export(self.export_path, rows, row_ids=list(range(5, 5 + len(rows))))
+        self.assertEqual(_run(arguments)[0], 0)
+        state = self._load_state()
+        self.assertEqual(
+            state["summary"]["season_counts"],
+            {"unknown": 2, "1": 1, "2": 1, "3": 2},
+        )
+        public = json.loads(self.output_path.read_text(encoding="utf-8"))
+        self.assertEqual(public["summary"]["event_count"], 6)
+        self.assertEqual(public["summary"]["invalid_event_count"], len(invalid))
+        self.assertNotIn("season_counts", public["summary"])
+        self.assertEqual(_run(arguments)[0], 0)
+        self.assertEqual(self._load_state(), state)
+
+        for counts in ({"1": 5}, {"01": 6}, {"1": True}, {"invalid": 6}):
+            with self.subTest(counts=counts):
+                state["summary"]["season_counts"] = counts
+                self.state_path.write_text(json.dumps(state), encoding="utf-8")
+                code, message = _run(arguments)
+                self.assertEqual(code, 1)
+                self.assertIn("season counts", message)
+
     def test_every_round_is_accepted_only_in_its_own_shape(self) -> None:
         cards = {"hero": "ABCDEFGHI", "skill": "abcdefghi"}
         for round_number, (kind, size) in ROUND_OFFERS.items():

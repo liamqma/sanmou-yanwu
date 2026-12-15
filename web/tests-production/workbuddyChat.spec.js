@@ -99,7 +99,17 @@ test('the reply pairs each hero with their tactics and continues from the actual
   await page.setContent(widget);
   const button = name => page.getByRole('button', { name, exact: true });
   const actual = (result.recommendedIndex + 1) % 3;
+  const season = page.getByRole('combobox', { name: '当前赛季' });
+  await expect(season).toBeEnabled();
+  await expect(season).toHaveValue('18');
+  await season.selectOption('16');
+  await expect(page.getByText(/已选的后续赛季卡仍保留/)).toContainText('久砺成锋');
   await button('选第' + (actual + 1) + '组').click();
+  await expect(season).toHaveValue('16');
+  await expect(button('保境安民')).toHaveCount(0);
+  await expect(button('乐不思蜀')).toBeVisible();
+  await button('下一赛季').click();
+  await expect(button('保境安民')).toBeVisible();
   const submit = button('提交三组，获取推荐');
   await expect(submit).toBeDisabled();
   const options = [['保境安民', '随机应变', '乐不思蜀'], ['暗渡阴平', '未雨绸缪', '诱敌深入'], ['恩威并行', '风助火势', '瞋目横矛']];
@@ -109,7 +119,12 @@ test('the reply pairs each hero with their tactics and continues from the actual
   await expect.poll(() => messages.length).toBe(1);
   expect(messages[0]).toMatch(/^演武选牌 /);
   expect(JSON.parse(messages[0].slice('演武选牌 '.length))).toEqual({
-    ...opening, kind: 'skill', round: 2, heroes: opening.heroes.concat(opening.options[actual]), options,
+    ...opening, season: 17, kind: 'skill', round: 2, heroes: opening.heroes.concat(opening.options[actual]), options,
+    previous: {
+      session: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.any(Number),
+      model: result.version, scores: expect.any(String), preference: result.preference.percentages ? expect.any(String) : null,
+      round: 1, season: 16, choice: actual, options: opening.options, support: opening.support,
+    },
   });
 });
 

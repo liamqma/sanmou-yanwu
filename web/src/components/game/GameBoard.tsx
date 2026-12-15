@@ -622,6 +622,7 @@ const GameBoard = () => {
         roundType,
         modelVersion: currentRecommendation.model_version,
         poolBefore: {
+          season: state.selectedSeason,
           heroes: [...(gameState.current_heroes || [])],
           skills: [...(gameState.current_skills || []), ...extraSupportSkills],
           ...(supportHero ? { heroSupport: supportHero } : {}),

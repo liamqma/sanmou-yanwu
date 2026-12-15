@@ -224,7 +224,7 @@ test('every pick of a game carries one session id and a new game in the same tab
   expect(newGamePick).not.toBe(firstPick);
 });
 
-test('the Function stores the event the site posts, stamped with the hash of the shipped catalog', async ({ page }) => {
+test('the Function stores the selected season and shipped catalog hash on confirmed picks', async ({ page }) => {
   const rows = [];
   const exchanges = [];
   const telemetryDatabase = {
@@ -254,7 +254,11 @@ test('the Function stores the event the site posts, stamped with the hash of the
     await route.fulfill({ status: response.status, contentType: 'application/json', body });
   });
 
-  await startAtRoundOne(page);
+  await page.goto('/');
+  await page.getByRole('combobox', { name: '当前赛季' }).click();
+  await page.getByRole('option', { name: '赛季 16', exact: true }).click();
+  await startFromSetup(page);
+  expect(rows).toHaveLength(0);
   await confirmFirstSet(page);
 
   await expect
@@ -267,4 +271,10 @@ test('the Function stores the event the site posts, stamped with the hash of the
       },
     ]);
   expect(rows).toHaveLength(1);
+  expect(JSON.parse(rows[0][8])).toEqual({ season: 16, heroes: startingHeroes, skills: startingSkills });
+  await page.reload();
+  await offerSkills(page);
+  await confirmFirstSet(page);
+  await expect.poll(() => rows.length).toBe(2);
+  expect(JSON.parse(rows[1][8]).season).toBe(16);
 });

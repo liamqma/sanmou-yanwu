@@ -1,3 +1,7 @@
+import catalog from '../../../public/game-data/database.json' with { type: 'json' };
+import { latestSeason } from '../../../src/season.js';
+
+const MAX_SEASON = latestSeason(catalog);
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_BATCH_SIZE = 8;
 export const MAX_EVENT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -138,9 +142,14 @@ export function validateRoundEvent(event, nowMs = Date.now()) {
 
   if (!isRecord(event.pool_before)) return 'pool_before must contain heroes and skills';
   const poolKeys = Object.keys(event.pool_before);
-  const allowedPoolKeys = new Set(['heroes', 'skills', 'hero_support', 'skills_support']);
+  const allowedPoolKeys = new Set(['season', 'heroes', 'skills', 'hero_support', 'skills_support']);
   if (poolKeys.some((key) => !allowedPoolKeys.has(key))) {
     return 'pool_before has unexpected fields';
+  }
+  const { season } = event.pool_before;
+  if (Object.hasOwn(event.pool_before, 'season') &&
+      (!Number.isInteger(season) || season < 1 || season > MAX_SEASON)) {
+    return 'pool_before.season must identify a published season';
   }
   if (!Object.hasOwn(event.pool_before, 'heroes') || !Object.hasOwn(event.pool_before, 'skills')) {
     return 'pool_before must contain heroes and skills';
