@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>演武参谋 · 三选一</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --line: light-dark(#dddcd4, #424548);
+      --muted: light-dark(#656963, #b8bdbb);
+      --ink: light-dark(#212e2c, #f1f4f3);
+      --paper: light-dark(#fff, #202323);
+      --accent: light-dark(#126254, #93ddc9);
+      --tint: light-dark(#ebf5f1, #253d38);
+      font: 14px/1.5 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; padding: 12px; background: var(--paper) }
+    main { max-width: 680px; margin: auto }
+    header, footer, nav, section, button { display: flex; align-items: center; gap: 6px }
+    header, footer { justify-content: space-between }
+    h1 { font-size: 17px; margin: 0 }
+    button, input, textarea {
+      color: inherit; font: inherit; background: transparent;
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+    }
+    button { cursor: pointer; justify-content: center; min-height: 36px }
+    button:hover:enabled, button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent) }
+    button:disabled { opacity: .5; cursor: default }
+    nav button { padding: 4px 13px }
+    section { margin: 6px 0; flex-wrap: wrap; border: 1px solid var(--line); padding: 5px; border-radius: 10px }
+    section.current { background: var(--tint); border-color: var(--accent) }
+    section button { background: var(--paper); padding: 4px 6px; font-size: 13px }
+    section button:first-child { border: none; font-weight: 600; background: transparent; color: var(--muted) }
+    section button[aria-pressed="true"] { color: var(--accent) }
+    .add { flex: 1; color: var(--muted); border-style: dashed; min-width: 44px }
+    input, textarea { width: 100%; margin-top: 6px }
+    #cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(90px,1fr)); gap: 6px; margin: 8px 0; max-height: 152px; overflow: auto }
+    #cards button { justify-content: flex-start; padding: 4px; font-size: 13px }
+    img { width: 30px; height: 36px; object-fit: cover; object-position: top; border-radius: 5px }
+    #status { font-size: 13px; color: var(--muted) }
+    #send { background: var(--accent); color: var(--paper); border-color: transparent; flex: none; font-weight: 600; padding: 8px 14px }
+    footer { margin-top: 12px }
+  </style>
+</head>
+<body>
+  <div id="intro">请在支持 MCP Apps 的对话中打开演武参谋。</div>
+  <main hidden>
+    <header>
+      <h1>演武 · 本轮三选一</h1>
+      <nav><button id="hero">武将</button><button id="skill">战法</button></nav>
+    </header>
+    <div id="groups"></div>
+    <input id="search" type="search" autocomplete="off" aria-label="搜索卡名">
+    <div id="cards"></div>
+    <footer>
+      <span id="status" role="status"></span>
+      <button id="send" disabled>发送给参谋</button>
+    </footer>
+    <textarea id="copy" aria-label="复制本轮候选" rows="4" readonly hidden></textarea>
+  </main>
+  <script type="application/json" id="catalog">__PICKER_DATA__</script>
+  <script>
+    (() => {
+      const get = id => document.getElementById(id);
+      const raw = get('catalog').textContent.trim();
+      if (window.parent === window || !raw.startsWith('{')) return;
+      const catalog = JSON.parse(raw);
+      const search = get('search');
+      const names = { hero: '武将', skill: '战法' };
+      const picks = { hero: [[], [], []], skill: [[], [], []] };
+      let kind = 'hero', active = 0, busy = false, edited = false;
+      let canSend = false;
+      const button = (text, click) => {
+        const b = document.createElement('button');
+        b.textContent = text;
+        b.onclick = click;
+        return b;
+      };
+
+      function showCards() {
+        const used = new Set(picks[kind].flat());
+        const cards = get('cards');
+        cards.replaceChildren();
+        if (picks[kind][active].length === 3) return;
+        const query = search.value.trim();
+        for (const [name, url] of catalog[kind]) {
+          if (used.has(name) || !name.includes(query)) continue;
+          const b = button(name, () => {
+            picks[kind][active].push(name);
+            const next = picks[kind].findIndex(group => group.length < 3);
+            choose(picks[kind][active].length === 3 && next >= 0 ? next : active);
+          });
+          if (url) {
+            const image = new Image();
+            image.alt = '';
+            image.loading = 'lazy';
+            image.onerror = () => image.remove();
+            image.src = url;
+            b.prepend(image);
+          }
+          cards.append(b);
+        }
+        if (!cards.childElementCount) cards.textContent = '没有匹配的卡，试试其他字。';
+        cards.scrollTop = 0;
+      }
+
+      function choose(index) {
+        edited = true;
+        active = index;
+        render();
+        if (!search.disabled) search.focus();
+      }
+
+      function render() {
+        const groups = picks[kind];
+        for (const key of Object.keys(names)) get(key).setAttribute('aria-pressed', key === kind);
+        get('groups').replaceChildren(...groups.map((group, i) => {
+          const row = document.createElement('section');
+          row.classList.toggle('current', i === active);
+          const select = button('第 ' + (i + 1) + ' 组', () => choose(i));
+          select.setAttribute('aria-pressed', i === active);
+          row.append(select);
+          group.forEach((name, j) => {
+            const remove = button(name + ' ×', () => {
+              group.splice(j, 1);
+              choose(i);
+            });
+            remove.setAttribute('aria-label', '移除' + name);
+            row.append(remove);
+          });
+          if (group.length < 3) {
+            const add = button(group.length ? '＋' : '＋ 添加' + names[kind], () => choose(i));
+            add.className = 'add';
+            add.setAttribute('aria-label', '为第 ' + (i + 1) + ' 组添加' + names[kind]);
+            row.append(add);
+          }
+          return row;
+        }));
+        search.value = '';
+        search.disabled = groups[active].length === 3;
+        search.placeholder = search.disabled ? '本组已满，点击卡名可移除' : '搜索' + names[kind] + '，添加到第 ' + (active + 1) + ' 组';
+        showCards();
+        get('copy').hidden = true;
+        const size = groups[0].length;
+        const validSize = size === 3 || (kind === 'hero' && size === 2);
+        get('send').disabled = !validSize || !groups.every(group => group.length === size);
+        const hint = kind === 'hero' ? '每组三名，第 7、9 轮每组两名，点组号切换' : '每组三个橙色普通战法';
+        get('status').textContent = get('send').disabled ? hint : '发送后由参谋分析三组搭配';
+      }
+
+      let nextId = 0;
+      const pending = new Map();
+      const post = data => window.parent.postMessage({ jsonrpc: '2.0', ...data }, '*');
+      const request = (method, params) => new Promise((resolve, reject) => {
+        const id = ++nextId;
+        const timer = setTimeout(() => { pending.delete(id); reject(); }, 6000);
+        pending.set(id, message => {
+          clearTimeout(timer);
+          if (message.error || !message.result || message.result.isError) reject();
+          else resolve(message.result);
+        });
+        post({ id, method, params });
+      });
+
+      window.addEventListener('message', event => {
+        const data = event.data;
+        if (event.source !== window.parent || data?.jsonrpc !== '2.0') return;
+        if (!data.method) {
+          pending.get(data.id)?.(data);
+          pending.delete(data.id);
+        } else if (data.method === 'ui/notifications/tool-input' && !edited) {
+          const input = data.params?.arguments ?? {};
+          kind = input.kind === 'skill' ? 'skill' : 'hero';
+          const available = new Set(catalog[kind].map(([name]) => name));
+          picks[kind] = [0, 1, 2].map(i => {
+            const values = input.options?.[i];
+            return Array.isArray(values) ? values.slice(0, 3).filter(name => available.delete(name)) : [];
+          });
+          active = Math.max(0, picks[kind].findIndex(group => group.length < 3));
+          render();
+        } else if (data.method === 'ui/resource-teardown' || data.method === 'ping') {
+          post({ id: data.id, result: {} });
+        }
+      });
+
+      for (const key of Object.keys(names)) get(key).onclick = () => { kind = key; choose(0); };
+      search.oninput = showCards;
+      search.onkeydown = event => {
+        if (event.key === 'Enter' && !event.isComposing) get('cards').querySelector('button')?.click();
+      };
+      get('copy').onclick = () => get('copy').select();
+      get('send').onclick = async () => {
+        if (busy) return;
+        edited = busy = true;
+        const lines = picks[kind].map((group, i) => '第 ' + (i + 1) + ' 组 ' + group.join('、'));
+        const text = ['本轮候选' + names[kind] + '，请推荐一组并说明理由。', ...lines].join('\n');
+        document.querySelector('main').inert = true;
+        get('status').textContent = '正在发送…';
+        try {
+          if (!canSend) throw new Error();
+          await request('ui/message', { role: 'user', content: [{ type: 'text', text }] });
+          get('status').textContent = '已交给对话，请查看回复或输入框。';
+          get('send').disabled = true;
+        } catch {
+          get('copy').value = text;
+          get('copy').hidden = false;
+          get('status').textContent = '未确认送达。若对话中没有消息，请复制下方内容发送。';
+        } finally {
+          document.querySelector('main').inert = busy = false;
+        }
+      };
+      get('intro').hidden = true;
+      document.querySelector('main').hidden = false;
+      render();
+      request('ui/initialize', {
+        appInfo: { name: 'yanwu-picker', version: '1.0.0' }, appCapabilities: {}, protocolVersion: '2026-01-26'
+      }).then(result => {
+        if (result.hostContext?.theme) document.documentElement.style.colorScheme = result.hostContext.theme;
+        canSend = !!result.hostCapabilities?.message;
+        post({ method: 'ui/notifications/initialized', params: {} });
+        new ResizeObserver(() => post({
+          method: 'ui/notifications/size-changed', params: { height: document.body.offsetHeight }
+        })).observe(document.body);
+      }).catch(() => { get('status').textContent = '连接失败，选好后可复制到对话。'; });
+    })();
+  </script>
+</body>
+</html>
