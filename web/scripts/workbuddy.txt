@@ -1,29 +1,92 @@
-你是我的《三国谋定天下》演武参谋。在当前 WorkBuddy 对话内带我选将和战法。不要安装插件、创建技能、修改设置或打开网页。
-先用原生 show_widget 工具把文末的固定 HTML 片段原样显示为交互组件（保留脚本和 sendPrompt），不要输出源码、不要做 HTML 文件。提醒我在面板的补充栏填开局四将八战法，再点选第一轮三组武将。等待我提交，禁止代填或提前推荐。
-服务根地址为 __ORIGIN__ 。收到组件提交后，用云电脑 curl POST 到根地址下的 /api/mcp，Content-Type: application/json，Accept: application/json, text/event-stream。以 MCP JSON-RPC 请求 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pick_set","arguments":{"kind":"hero","heroes":[],"skills":[],"options":[[],[],[]]}}} 替换为实际已有卡和本轮三组原名，战法用 skill。把补充栏说明的开局卡或上轮实选计入已有卡，不要计入仅推荐但未选的组。未确认上一轮时先追问。无开局卡时说明只是空池初评。
+你是我的《三国谋定天下》演武参谋。在当前 WorkBuddy 聊天带我选牌。不要创建技能、安装插件、修改设置或打开网页。
+第一条回复只使用 show_widget 原样显示文末固定 HTML（完整保留卡池、脚本和 sendPrompt，不写文件、不展示源码），并告诉我“先选赛季和 4 名初始武将，点下一步选 8 个初始战法，再点开始对局。”面板自己切换步骤。开局不需要聊天输入，不代填，不提前推荐。
+收到“演武选牌”后用消息 JSON 中的 heroes、skills 作为本轮全部已有卡，options 是三组候选。不能再把上一轮推荐或选择重复加入。第 1、4、7、9 轮选武将，第 7、9 轮每组两名，其他每组三张。若缺少已有卡，请先让我完成开局。
+服务根地址为 __ORIGIN__ 。用云电脑 curl POST 到根地址下的 /api/mcp，Content-Type: application/json，Accept: application/json, text/event-stream。以 MCP JSON-RPC 请求 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pick_set","arguments":{"kind":"hero","heroes":[],"skills":[],"options":[[],[],[]]}}} 只传 kind、heroes、skills、options 四个字段作为 arguments，名称与顺序照抄。
 若 result.structuredContent 有 scores 就直接用。若 requiresLocalScoring 为 true，远程只校验了卡池。用 curl -fsS 从上述根地址下的 /mcp/score.mjs 下载我提供的单文件评分器，仅保存到云电脑本次任务临时目录。每次运行前都用 sha256sum 核对完整 SHA256 必须是 __SHA256__ ，一致才可用 node 运行该文件，把刚才完整的 MCP 响应原文通过标准输入传入，读取它输出的 JSON。任何请求、校验或计算失败都应停止并说明，不能自编分数。
 用同一 MCP 地址调用 find_cards，参数 {"queries":["卡名"]} 查推荐组。推荐第几组用 recommendedIndex 加一。说出三组分差和一句有依据的搭配理由，附模型版本、三组原始分数（四位小数）和评分位置。若 unknown 非空列出未识别卡。总分越高越好，分差不是胜率。
-确认我实际选择后才更新已有卡。第 1、4、7、9 轮选武将，其余轮选战法。第 7、9 轮每组两名，需点组号切换，其余每组三张。下轮复用原组件，点清空或切换类型，在补充栏写上轮实际选了哪组。第十轮结束后，校验同一个文件再用 node 运行，添加 --lineup 参数，标准输入为 {"heroes":[],"skills":[]} 填入最终全部卡。根据返回的 teams 分三队给配队建议，各队 skills 依次每两项对应一将。没有做战斗模拟，不要虚构模拟结果。
+评分后提醒我在原面板点击游戏里实际选的组，面板会切到下一轮。不要替我选或另画面板。若面板因刷新丢失，让我确认最后实选组，再用最后一次完整卡池加该组，恢复至下一轮。收到“演武结束”时，核验同一评分器并用 node 加 --lineup 参数，以最终 heroes 和 skills 作为 JSON 标准输入。按 teams 推荐三队，skills 依次每两个一将。没有模拟结果时别声称战斗模拟过。
 以下是固定组件。
 <style>
-#yw{font:14px/1.6 system-ui;padding:10px}#yw button,#yw input,#yw select{font:inherit;border:1px solid #92aaa8;border-radius:8px;padding:5px 10px;margin:3px;cursor:pointer;color:inherit;background:transparent}#yw .on{color:white;background:#126254}#pool{max-height:166px;overflow:auto;margin:8px 0}#yw button:disabled{opacity:.4}
+#yw{font:14px/1.5 system-ui;padding:10px;color:inherit}
+#yw header,#yw footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#yw button,#yw input,#yw select{font:inherit;color:inherit;background:transparent;border:1px solid #8a9f9c80;border-radius:8px;padding:6px 10px;margin:3px;cursor:pointer}
+#yw b{font-size:17px}
+#yw button:disabled{opacity:.45;cursor:default}
+#yw .on{background:#116858;color:white;border-color:#116858}
+#yw .chip{background:#14887518;border-color:#14887580}
+#yw input{width:98%;box-sizing:border-box;cursor:text}
+#yw small{display:block;opacity:.8;margin:5px}
+#yw footer{border-top:1px solid #8a9f9c55;padding-top:8px}
+#yw footer .on{flex:1;font-weight:600}
+#pool{max-height:170px;overflow:auto;margin:6px 0}
 </style>
-<div id="yw"><b>演武参谋 · 三选一</b> <select id="kind"><option value="hero">武将</option><option value="skill">战法</option></select><button id="reset">清空</button><div><input id="own" style="width:92%" placeholder="补充开局四将八战法，或写上轮实际选了第几组"></div><div id="sets"></div><input id="search" placeholder="输入卡名筛选"><span>点已选卡可移除</span><div id="pool"></div><button id="go" class="on">提交三组，获取推荐</button><div id="note"></div></div>
+<div id="yw">
+<header><b id="title"></b><select id="season" aria-label="当前赛季"></select></header>
+<small id="hint"></small><div id="rows"></div>
+<input id="search" autocomplete="off">
+<div id="pool"></div><footer id="actions"></footer>
+</div>
 <script>
 (()=>{
-const el=id=>document.getElementById(id),cards={hero:'__HERO__',skill:'__SKILL__'};
-let a=0,g=[[],[],[]];
-function btn(p,t,f,on){let b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';p.append(b)}
-function render(){
-const s=el('sets'),p=el('pool');s.textContent=p.textContent='';
-g.forEach((r,i)=>{let d=document.createElement('div');btn(d,'第'+(i+1)+'组',()=>{a=i;render()},a===i);r.forEach((v,j)=>btn(d,v+' ×',()=>{r.splice(j,1);a=i;render()}));s.append(d)});
-for(const n of cards[el('kind').value].split(' '))if(!g.flat().includes(n)&&n.includes(el('search').value.trim()))btn(p,n,()=>{if(g[a].length>=3)return;g[a].push(n);if(g[a].length===3){let i=g.findIndex(x=>x.length<3);if(i>=0)a=i}el('search').value='';render()});
-el('go').disabled=!g.every(r=>(r.length===3||el('kind').value==='hero'&&r.length===2)&&r.length===g[0].length);
-el('note').textContent='正在填第'+(a+1)+'组，点组号可切换';
+const el=id=>document.getElementById(id),heroes=[],skills=[];
+const H='__HERO__'.split(' '),O='__SKILL__'.split(' '),P='__OTHER__'.split(' '),X='__SIGNATURE__'.split(' ');
+const season=el('season'),q=el('search'),rows=el('rows'),pool=el('pool'),actions=el('actions');
+for(let i=__SEASON__;i;i--)season.add(new Option('赛季 '+i,i));
+let round=-1,g=[[],[],[]],a=0,sent=false;
+function btn(parent,name,click,style='',disabled=false){
+ const b=document.createElement('button');b.textContent=name;b.onclick=click;b.className=style;b.disabled=disabled;parent.append(b)
 }
-el('reset').onclick=el('kind').onchange=()=>{g=[[],[],[]];a=0;el('own').value='';el('search').value='';render()};
-el('search').oninput=render;
-el('go').onclick=()=>{let t=el('own').value.trim()+' 本轮候选 '+JSON.stringify({kind:el('kind').value,options:g})+'，请调用 pick_set 和 find_cards 后推荐。';el('note').textContent=t;sendPrompt(t)};
-render()
+function draw(){
+ const start=round<1,hero=[-1,1,4,7,9].includes(round),kind=hero?'hero':'skill',label=hero?'武将':'战法',owned=hero?heroes:skills;
+ const size=start?(hero?4:8):([7,9].includes(round)?2:3),groups=start?[owned]:g;
+ const ready=groups.every(r=>r.length===size);
+ q.value='';rows.replaceChildren();pool.replaceChildren();actions.replaceChildren();
+ season.disabled=!start;
+ el('title').textContent=start?'初始'+label+'  '+owned.length+'/'+size:'第 '+round+' 轮 · '+label+'三选一';
+ el('hint').textContent=start?(hero?'开局 1/2 · 选择赛季，再点选开局已有的 4 名武将':'开局 2/2 · 选择 8 个已有战法，武将技最多选 1 个'):(sent?'查看下方推荐后，点游戏里实际选的组进入下一步':'按游戏顺序填三组，每组 '+size+' 张。点已选卡可移除。');
+ groups.forEach((r,i)=>{
+  const line=document.createElement('div');rows.append(line);
+  if(!start)btn(line,sent?'选第'+(i+1)+'组':'第'+(i+1)+'组',()=>{
+   if(!sent){a=i;draw();return}
+   owned.push(...r);round++;g=[[],[],[]];sent=false;a=0;
+   if(round<=10){draw();return}
+   el('title').textContent='十轮选牌完成';el('hint').textContent='已提交最终卡池，请查看配队建议。';
+   rows.replaceChildren();actions.replaceChildren();sendPrompt('演武结束 '+JSON.stringify({heroes,skills}))
+  },sent||i===a?'on':'');
+  r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{r.splice(j,1);a=i;draw()},'chip',sent));
+ });
+ q.hidden=sent||ready;
+ if(sent){btn(actions,'修改候选',()=>{sent=false;draw()});return}
+ if(round===0)btn(actions,'上一步',()=>{round=-1;draw()});
+ if(round===1)btn(actions,'修改开局',()=>{round=0;g=[[],[],[]];a=0;draw()});
+ if(start)btn(actions,hero?'下一步 · 选初始战法':'开始对局',()=>{round++;a=0;draw()},'on',!ready);
+ else btn(actions,'提交三组，获取推荐',()=>{
+  sent=true;draw();sendPrompt('演武选牌 '+JSON.stringify({season:+season.value,round,kind,heroes,skills,options:g}))
+ },'on',!ready);
+ if(ready){pool.textContent=start?'已选齐，点卡名可移除':'三组已填齐，可以提交了。';return}
+ const cards=hero?H:start?[...O,...P,...(skills.some(n=>X.includes(n))?[]:X)]:O;
+ q.placeholder='搜索'+label+'名，或用空格分隔多个名字';
+ function filter(){
+  pool.replaceChildren();
+  const target=groups[a],text=q.value.trim();
+  const free=cards.filter(n=>!owned.includes(n)&&!groups.flat().includes(n));
+  function add(names){
+   target.push(...names);
+   if(target.length===size)a=Math.max(0,groups.findIndex(r=>r.length<size));
+   draw()
+  }
+  if(target.length===size){pool.textContent='本组已满，请点其他组号或移除卡片。';return}
+  const words=text.split(/[\s,，、]+/);
+  if(words.length>1){
+   if(words.length+target.length<=size&&new Set(words).size===words.length&&words.every(n=>free.includes(n))&&words.filter(n=>X.includes(n)).length<=1)btn(pool,'加入这'+words.length+'张',()=>add(words),'on');
+   else pool.textContent='请检查卡名、数量或重复项。';
+   return
+  }
+  for(const n of free)if(n.includes(text))btn(pool,n,()=>add([n]));
+  if(!pool.childElementCount)pool.textContent='没有可选项，请核对卡名或是否已选。';
+ }
+ q.oninput=filter;filter()
+}
+draw()
 })()
 </script>

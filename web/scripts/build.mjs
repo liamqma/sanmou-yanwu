@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
-import { candidateSkills } from './candidateSkills.mjs';
+import { candidateSkills, heroSkills } from './candidateSkills.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const clientOutDir = resolve(webRoot, 'build');
@@ -49,13 +49,19 @@ try {
   const digest = createHash('sha256').update(await readFile(resolve(mcp, 'score.mjs'))).digest('hex');
   const prompt = await readFile(resolve(webRoot, 'scripts/workbuddy.txt'), 'utf8');
   const database = JSON.parse(await readFile(resolve(game, 'database.json'), 'utf8'));
-  const tactics = [...candidateSkills(database)];
+  const tactics = candidateSkills(database);
+  const signatures = heroSkills(database);
+  const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
+  const seasons = [...Object.values(database.heroes), ...Object.values(database.skills)].map(card => card.season || 1);
   const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
   await writeFile(resolve(mcp, 'workbuddy.txt'), prompt
     .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
     .replace('__SHA256__', digest)
+    .replace('__SEASON__', String(Math.max(...seasons)))
     .replace('__HERO__', Object.keys(database.heroes).join(' '))
-    .replace('__SKILL__', tactics.join(' ')));
+    .replace('__SKILL__', [...tactics].join(' '))
+    .replace('__OTHER__', otherSkills.join(' '))
+    .replace('__SIGNATURE__', [...signatures].join(' ')));
 
   await build({
     root: webRoot,
