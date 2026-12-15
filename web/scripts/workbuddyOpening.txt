@@ -1,5 +1,5 @@
 function resume(text){
- const x=JSON.parse(text.slice(text.indexOf('{'))),r=x.round,h=isHero(r),t=x.support||{},u=t.hero?[t.hero]:[],v=t.skills||[],l=x.locks||empty(),o=x.options;
+ const x=unpackDraft(JSON.parse(text.slice(text.indexOf('{')))),r=x.round,h=isHero(r),t=x.support||{},u=t.hero?[t.hero]:[],v=t.skills||[],l=x.locks||empty(),o=x.options;
  const list=Array.isArray,integer=Number.isInteger,valid=(arr,cards)=>list(arr)&&new Set(arr).size===arr.length&&arr.every(n=>cards.includes(n));
  if(!integer(r)||r<1||r>10||!integer(x.season)||x.season<1||x.season>max||!list(x.heroes)||!list(x.skills))throw Error();
  const heroPool=x.heroes.concat(u);
@@ -9,6 +9,6 @@ function resume(text){
  !list(o)||o.length!==3||!o.every(z=>valid(z,h?H:O)&&z.length===([7,9].includes(r)?2:3))||
  !valid(heroPool.concat(h?o.flat():[]),H)||!valid(x.skills.concat(v,h?[]:o.flat()),O.concat(P,X))||
  !list(l)||l.length!==3||!l.every(z=>list(z)&&z.length<=3)||!valid(l.flat(),heroPool))throw Error();
- session=x.previous?.session||x.session;
+ session=typeof x.previous==='string'?x.previous.split('/')[0]:x.previous?.session||x.session;
  season.value=x.season;heroes=x.heroes;skills=x.skills;round=r;sh=u;ss=v;locks=l;g=o;sent=true;change()
 }

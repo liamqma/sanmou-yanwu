@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { preferenceData } from './draftData.mjs';
 import { getItemsPerSet, getRoundType, TOTAL_ROUNDS } from '../src/services/gameLogic';
 import { predictPlayerPreference } from '../src/services/preferenceModel';
@@ -6,14 +6,30 @@ import { predictPlayerPreference } from '../src/services/preferenceModel';
 const sessionId = value => typeof value === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 
+function tag(version, preference) {
+  return createHash('sha256').update(JSON.stringify([version, preference])).digest('hex').slice(0, 12);
+}
+
 export function receipt(result, session) {
   const values = Buffer.alloc(24);
   result.scores.forEach((score, index) => values.writeDoubleLE(score, index * 8));
   return {
     session: sessionId(session) ? session : randomUUID(),
-    model: result.version,
     scores: values.toString('base64url'),
-    preference: result.preference.percentages && preferenceData.preference_model?.version,
+    tag: tag(result.version, result.preference.percentages && preferenceData.preference_model?.version),
+  };
+}
+
+export function unpackReceipt(value, round, version) {
+  const [session, scores, id, at, season, choice, hero, skills, ...groups] = value.split('/');
+  const preference = preferenceData.preference_model?.version;
+  const tracked = id === tag(version, preference);
+  if (!tracked && id !== tag(version, null)) return { session };
+  return {
+    session, scores, model: version, preference: tracked ? preference : null,
+    at: Number(at), season: Number(season), choice: Number(choice), round: round - 1,
+    support: { hero, skills: skills ? skills.split(' ') : [] },
+    options: groups.map(group => group.split(' ')),
   };
 }
 

@@ -14,6 +14,7 @@ import { preferenceSnapshot } from './preferenceSnapshot.mjs';
 import { catalogVersion } from '../src/catalogVersion.js';
 import { latestSeason } from '../src/season.js';
 import { searchDictionary, seasonCards, seasonLetters } from './workbuddyCards.mjs';
+import { unpackDraft } from './workbuddyDraft.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const clientOutDir = resolve(webRoot, 'build');
@@ -108,7 +109,7 @@ try {
     .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
     .replace('__SHA256__', digest);
   const opening = await readFile(resolve(webRoot, 'scripts/workbuddyOpening.txt'), 'utf8');
-  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + widget(opening, true));
+  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + widget(unpackDraft + '\n' + opening, true));
   await writeFile(resolve(mcp, 'preference.json'), JSON.stringify(snapshot));
 
   await build({

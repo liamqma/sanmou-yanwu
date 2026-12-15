@@ -49,6 +49,17 @@ function btn(parent,name,click,style='',disabled=false){
 }
 function change(m=0){mode=m;a=0;draw()}
 function data(){return {season:+season.value,round,heroes,skills,support:{hero:sh[0]||'',skills:[...ss]},locks,previous,session}}
+const pack=parts=>parts.map(p=>Array.isArray(p)?p.join(' '):p).join('/');
+function submit(kind){
+ const prefix=kind?'演武选牌 ':'演武结束 ',x=data();
+ if(kind)Object.assign(x,{kind,options:g});
+ let msg=prefix+JSON.stringify(x);
+ if(previous||msg.length>495){
+  const draft=pack([heroes,skills,sh,ss,...locks,...(kind?g:[])]);
+  msg=prefix+JSON.stringify({season:x.season,round,draft,previous,session})
+ }
+ sendPrompt(msg)
+}
 __SETUP__
 function draw(query=''){
  const start=opening&&round<1,team=mode===3,support=mode===1||mode===2;
@@ -77,11 +88,11 @@ function draw(query=''){
   const line=comparing?column(r,i):document.createElement('div');rows.append(line);
   if(groups.length===3)btn(line,(sent?'选第':'第')+(i+1)+(team?'队':'组'),()=>{
    if(!sent){a=i;draw();return}
-   if(!opening)previous=receipt&&{...receipt,round,season:+season.value,options:g,support:data().support,choice:i,at:Date.now()};
+   if(!opening&&receipt)previous=pack([receipt.session,receipt.scores,receipt.tag,Date.now(),season.value,i,sh,ss,...g]);
    receipt=undefined;owned.push(...r);round++;g=empty();sent=false;a=0;
    if(round<=10){draw();return}
    el('title').textContent='十轮选牌完成';hint.textContent='';
-   rows.replaceChildren();actions.replaceChildren();season.parentElement.hidden=true;sendPrompt('演武结束 '+JSON.stringify(data()))
+   rows.replaceChildren();actions.replaceChildren();season.parentElement.hidden=true;submit()
   },comparing?(i===current.best?'on':''):sent||i===a?'on':'');
   if(comparing)return;
   r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{
@@ -103,7 +114,7 @@ function draw(query=''){
   if(opening&&round===1)btn(actions,'修改开局',()=>{round=0;g=empty();sh=[];ss=[];locks=empty();change()});
   if(start)btn(actions,hero?'下一步 · 选初始战法':'开始对局',()=>{round++;change()},'on',!ready);
   else btn(actions,'提交三组，获取推荐',()=>{
-   sent=true;draw();sendPrompt('演武选牌 '+JSON.stringify({...data(),kind,options:g}))
+   sent=true;draw();submit(kind)
   },'on',!ready)
  }
  if(ready){pool.textContent=start||mode?'已选齐，点卡名可移除':'三组已填齐，可以提交了。';return}

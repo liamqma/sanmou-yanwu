@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { execFile } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const { once } = require('node:events');
 const { readFileSync } = require('node:fs');
 const { createServer } = require('node:http');
@@ -50,6 +51,12 @@ test('WorkBuddy records the actual pick, season and support at confirmation once
     const { port } = server.address();
     const messages = [];
     await page.exposeFunction('sendPrompt', message => { messages.push(message); });
+    const submitted = (index, prefix) => {
+      const message = messages[index];
+      expect(message.length).toBeLessThanOrEqual(500);
+      expect(message.startsWith(prefix)).toBe(true);
+      return JSON.parse(message.slice(prefix.length));
+    };
     const button = name => page.getByRole('button', { name, exact: true });
     const pick = async reply => {
       const recommended = Number(reply.match(/推荐第\s*(\d)\s*组/)[1]) - 1;
@@ -62,8 +69,10 @@ test('WorkBuddy records the actual pick, season and support at confirmation once
     const skills = fixtureSkills.slice(0, 23);
     const support = { hero: fixtureHeroes[18], skills: fixtureSkills.slice(32, 34) };
     const options = [fixtureHeroes.slice(12, 14), fixtureHeroes.slice(14, 16), fixtureHeroes.slice(16, 18)];
+    const session = randomUUID();
+    const model = require('../build/game-data/lineup_model.json').version;
     const ninth = await score(port, '--round', {
-      season: 16, round: 9, kind: 'hero', heroes, skills, options, support, locks: [[], [], []],
+      session, season: 16, round: 9, kind: 'hero', heroes, skills, options, support, locks: [[], [], []],
     });
     expect(responses).toEqual([]);
     expect(rows()).toEqual([]);
@@ -77,9 +86,13 @@ test('WorkBuddy records the actual pick, season and support at confirmation once
     for (const tactic of tactics.flat()) await button(tactic).click();
     await button('提交三组，获取推荐').click();
     await expect.poll(() => messages.length).toBe(1);
-    expect(messages[0]).toMatch(/^演武选牌 /);
-    const next = JSON.parse(messages[0].slice('演武选牌 '.length));
-    expect(next).toMatchObject({ season: 17, round: 10, previous: { season: 16, round: 9, support } });
+    const next = submitted(0, '演武选牌 ');
+    expect(next).toMatchObject({ season: 17, round: 10, draft: expect.any(String) });
+    expect(next.previous.split('/')).toEqual([
+      session, expect.stringMatching(/^[\w-]{32}$/), expect.stringMatching(/^[a-f0-9]{12}$/),
+      expect.stringMatching(/^\d+$/), '16', String(first.chosen_index), support.hero,
+      support.skills.join(' '), ...options.map(group => group.join(' ')),
+    ]);
     const tenth = await score(port, '--round', next);
     const accepted = { ok: true, accepted: 1, duplicates: 0 };
     expect(responses).toEqual([accepted]);
@@ -87,7 +100,7 @@ test('WorkBuddy records the actual pick, season and support at confirmation once
     const [heroPick] = rows();
     expect(heroPick).toMatchObject({
       ...first, round_number: 9, round_type: 'hero', catalog_version: catalogVersion(database),
-      session_id: next.previous.session, model_version: next.previous.model,
+      session_id: session, model_version: model,
     });
     expect(JSON.parse(heroPick.pool_before_json)).toEqual({
       season: 16, heroes, skills, hero_support: support.hero, skills_support: support.skills,
@@ -98,20 +111,19 @@ test('WorkBuddy records the actual pick, season and support at confirmation once
     await button('修改候选').click();
     await button('提交三组，获取推荐').click();
     await expect.poll(() => messages.length).toBe(2);
-    const revised = JSON.parse(messages[1].slice('演武选牌 '.length));
+    const revised = submitted(1, '演武选牌 ');
     expect(revised).toMatchObject({ season: 17, session: heroPick.session_id, round: 10 });
     const second = await pick(await score(port, '--round', revised));
     expect(responses).toEqual([accepted]);
     await expect.poll(() => messages.length).toBe(3);
-    expect(messages[2]).toMatch(/^演武结束 /);
-    const end = JSON.parse(messages[2].slice('演武结束 '.length));
+    const end = submitted(2, '演武结束 ');
     await score(port, '--lineup', end);
     expect(responses).toEqual([accepted, accepted]);
     const recorded = rows();
     expect(recorded).toHaveLength(2);
     const skillPick = recorded[1];
     expect(skillPick).toMatchObject({
-      ...second, round_number: 10, round_type: 'skill', session_id: heroPick.session_id,
+      ...second, round_number: 10, round_type: 'skill', session_id: session, model_version: model,
     });
     expect(JSON.parse(skillPick.pool_before_json)).toEqual({
       season: 17, heroes: heroes.concat(options[first.chosen_index]), skills,

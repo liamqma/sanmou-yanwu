@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { resolve } = require('node:path');
 const sharp = require('sharp');
 const manifest = require('../public/game-assets/manifest.json');
@@ -105,9 +106,34 @@ async function checkTeams(article, teams, input, option) {
   }
 }
 
-async function showRound(page, input) {
+function compactPick(message, next, previous, result, choice) {
+  const prefix = next.round === 11 ? '演武结束 ' : '演武选牌 ';
+  expect(message.startsWith(prefix)).toBe(true);
+  expect(message.length).toBeLessThanOrEqual(500);
+  const payload = JSON.parse(message.slice(prefix.length));
+  const { season, round, heroes, skills, support, locks, options = [] } = next;
+  const list = names => names.join(' ');
+  expect(payload).toEqual({
+    season, round,
+    draft: [list(heroes), list(skills), support.hero, list(support.skills), ...locks.map(list), ...options.map(list)].join('/'),
+    previous: expect.any(String),
+  });
+  const preference = result.preference.percentages ? require('../build/mcp/preference.json').preference_model.version : null;
+  const tag = createHash('sha256').update(JSON.stringify([result.version, preference])).digest('hex').slice(0, 12);
+  const parts = payload.previous.split('/');
+  expect(parts).toEqual([
+    expect.stringMatching(/^[a-f0-9-]{36}$/), expect.stringMatching(/^[\w-]{32}$/), tag,
+    expect.stringMatching(/^\d{13}$/), String(previous.season), String(choice),
+    previous.support.hero, list(previous.support.skills), ...previous.options.map(list),
+  ]);
+  const bytes = Buffer.from(parts[1], 'base64url');
+  expect([0, 8, 16].map(offset => bytes.readDoubleLE(offset))).toEqual(result.scores);
+  return payload;
+}
+
+async function showRound(page, input, submitted = input) {
   const result = JSON.parse(run(input, '--round'));
-  const reply = run(input, '--round', '--chat');
+  const reply = run(submitted, '--round', '--chat');
   const widget = reply.match(/<style>[\s\S]*<\/script>/)[0];
   const [text, internal] = reply.slice(0, reply.indexOf(widget)).split('【内部');
   const { scores, recommendedIndex, lineups, preference } = result;
@@ -224,16 +250,17 @@ test('simulation requires explicit confirmation and a valid formation for every 
   checkSimulation({ teams: confirmed.teams });
 });
 
-test('three hero options show their own teams and continue from the actual pick', async ({ page }) => {
+test('three hero options continue from the actual pick and the next message resumes with support and locks', async ({ page, request }) => {
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
   const result = await showRound(page, opening);
   const button = name => page.getByRole('button', { name, exact: true });
-  const request = { teams: completeTeams(result.teams) };
-  expect(request.teams).toHaveLength(2);
+  const simulation = { teams: completeTeams(result.teams) };
+  expect(simulation.teams).toHaveLength(2);
   await button('模拟').click();
-  await expect.poll(() => messages.slice()).toEqual(['演武模拟请求 ' + JSON.stringify(request)]);
-  checkSimulation(request);
+  await expect.poll(() => messages.slice()).toEqual(['演武模拟请求 ' + JSON.stringify(simulation)]);
+  expect(messages[0].length).toBeLessThanOrEqual(500);
+  checkSimulation(simulation);
   messages.length = 0;
   const actual = (result.recommendedIndex + 1) % 3;
   const season = page.getByRole('combobox', { name: '当前赛季' });
@@ -261,14 +288,31 @@ test('three hero options show their own teams and continue from the actual pick'
   expect(messages).toHaveLength(0);
   await submit.click();
   await expect.poll(() => messages.length).toBe(1);
-  expect(messages[0]).toMatch(/^演武选牌 /);
-  expect(JSON.parse(messages[0].slice('演武选牌 '.length))).toEqual({
+  const next = {
     ...opening, season: 17, kind: 'skill', round: 2, heroes: opening.heroes.concat(opening.options[actual]), options,
-    previous: {
-      session: expect.stringMatching(/^[a-f0-9-]{36}$/), at: expect.any(Number),
-      model: result.version, scores: expect.any(String), preference: result.preference.percentages ? expect.any(String) : null,
-      round: 1, season: 16, choice: actual, options: opening.options, support: opening.support,
-    },
+  };
+  const compact = compactPick(messages[0], next, { ...opening, season: 16 }, result, actual);
+  await showRound(page, next, compact);
+
+  const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
+  await page.setContent(prompt.match(/<style>[\s\S]*<\/script>/)[0]);
+  await search.fill(messages[0]);
+  await expect(season).toHaveValue('17');
+  await expect(page.locator('#title')).toContainText('第 2 轮');
+  await expect(page.locator('#rows .chip')).toHaveText(options.flat());
+  await button('修改候选').click();
+  await expect(button('支援武将 吕布')).toBeVisible();
+  await expect(button('支援战法 久砺成锋、筹策夺锋')).toBeVisible();
+  await expect(button('预排阵容 · 已固定 2 将')).toBeVisible();
+  await button('诱敌深入 ×').click();
+  await button('掠阵破军').click();
+  await submit.click();
+  await expect.poll(() => messages.length).toBe(2);
+  expect(messages[1].length).toBeLessThanOrEqual(500);
+  expect(messages[1]).toMatch(/^演武选牌 /);
+  expect(JSON.parse(messages[1].slice('演武选牌 '.length))).toEqual({
+    ...next, session: compact.previous.split('/')[0],
+    options: [options[0], ['暗渡阴平', '未雨绸缪', '掠阵破军'], options[2]],
   });
 });
 
@@ -284,13 +328,14 @@ test('three tactic options show their own teams and the last choice submits the 
   const locks = [[], [], []];
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
-  await showRound(page, { season: 18, round: 10, kind: 'skill', heroes, skills, options, support, locks });
+  const last = { season: 18, round: 10, kind: 'skill', heroes, skills, options, support, locks };
+  const scored = await showRound(page, last);
   await page.getByRole('button', { name: '选第3组', exact: true }).click();
   await expect(page.getByText('十轮选牌完成')).toBeVisible();
   await expect.poll(() => messages.length).toBe(1);
-  expect(messages[0]).toMatch(/^演武结束 /);
-  const pool = JSON.parse(messages[0].slice('演武结束 '.length));
-  expect(pool).toMatchObject({ heroes, skills: skills.concat(options[2]), support, locks });
+  const pool = compactPick(messages[0], {
+    season: last.season, round: 11, heroes, skills: skills.concat(options[2]), support, locks,
+  }, last, scored, 2);
   const reply = run(pool, '--lineup', '--chat');
   const result = JSON.parse(run(pool, '--lineup'));
   const text = reply.split('【内部')[0];

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { preferenceData } from './draftData.mjs';
 import { battleReply } from './draftSim.mjs';
-import { receipt, recordChoice } from './draftTelemetry.mjs';
+import { receipt, recordChoice, unpackReceipt } from './draftTelemetry.mjs';
+import { unpackDraft } from './workbuddyDraft.mjs';
 import { chatReply } from './workbuddyReply.mjs';
 import { choicePercentages } from '../src/services/preferenceModel';
 import { getItemsPerSet, getRoundType } from '../src/services/gameLogic';
@@ -59,7 +60,9 @@ const lineup = process.argv[2] === '--lineup';
 const battle = ['--prepare', '--simulate'].includes(process.argv[2]);
 const chat = (direct || lineup || battle) && process.argv[3] === '--chat';
 if ((direct || lineup || battle) && process.stdin.isTTY) throw new Error('请通过标准输入传入完整的 JSON。');
-const payload = JSON.parse(readFileSync(0, 'utf8'));
+const input = JSON.parse(readFileSync(0, 'utf8'));
+const payload = direct || lineup ? unpackDraft(input) : input;
+if (direct && typeof input.draft === 'string') payload.kind = getRoundType(payload.round);
 if (battle) {
   const result = battleReply(payload, process.argv[2] === '--simulate', chat);
   console.log(chat ? result : JSON.stringify(result));
@@ -124,6 +127,9 @@ const weights = Buffer.from(YANWU_WEIGHTS, 'base64');
 const engine = new LineupEngine(new LineupScorer(YANWU_MODEL, weights.buffer.slice(weights.byteOffset, weights.byteOffset + weights.byteLength)));
 const unknown = engine.unknown(allHeroes, allSkills);
 const version = engine.version;
+if ((direct || lineup) && typeof payload.previous === 'string') {
+  payload.previous = unpackReceipt(payload.previous, round, version);
+}
 const arrange = option => constrained
   ? engine.fill(fixed, Array(18).fill(''), ...pool(option))
   : engine.lineup(...pool(option));
