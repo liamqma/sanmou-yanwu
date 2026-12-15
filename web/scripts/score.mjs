@@ -1,14 +1,42 @@
 import { readFileSync } from 'node:fs';
+import { getItemsPerSet, getRoundType } from '../src/services/gameLogic';
 import { LineupScorer } from '../src/services/lineupModel';
 import { LineupEngine } from '../src/services/lineupSearch';
 
-const payload = JSON.parse(readFileSync(0, 'utf8'));
+async function describe(queries, warnings) {
+  if (!YANWU_ORIGIN) return '';
+  try {
+    const response = await fetch(new URL('/api/mcp', YANWU_ORIGIN), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id: 1, method: 'tools/call',
+        params: { name: 'find_cards', arguments: { queries } },
+      }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const { result } = await response.json();
+    const text = result?.content?.[0]?.text;
+    if (result?.isError || typeof text !== 'string' || !text) throw new Error('无有效资料');
+    return text;
+  } catch (error) {
+    warnings.push('查卡失败（' + error.message + '），已保留评分和配队。');
+    return '';
+  }
+}
+
+const direct = process.argv[2] === '--round';
 const lineup = process.argv[2] === '--lineup';
+if ((direct || lineup) && process.stdin.isTTY) throw new Error('请通过标准输入传入完整的卡池 JSON。');
+const payload = JSON.parse(readFileSync(0, 'utf8'));
 const job = payload.result?.structuredContent;
-if (!lineup && (payload.result?.isError || job?.requiresLocalScoring !== true)) {
+if (!direct && !lineup && (payload.result?.isError || job?.requiresLocalScoring !== true)) {
   throw new Error('请提供 pick_set 校验通过且需要本地评分的完整 MCP 响应。');
 }
-const { heroes, skills, kind, options } = lineup ? payload : job.input;
+const { heroes, skills, kind, options, round } = direct || lineup ? payload : job.input;
+const { support = {}, locks = [] } = direct || lineup ? payload : {};
 const cards = (values, limit) => Array.isArray(values) && values.length <= limit &&
   values.every(name => typeof name === 'string' && name.length > 0 && name.length <= 32) &&
   new Set(values).size === values.length;
@@ -18,18 +46,72 @@ if (!lineup && (!['hero', 'skill'].includes(kind) || !Array.isArray(options) || 
       (group.length === 3 || (kind === 'hero' && group.length === 2))))) {
   throw new Error('需要三组等长的候选卡。');
 }
+if (direct && (!Number.isInteger(round) || kind !== getRoundType(round) || options[0].length !== getItemsPerSet(round))) {
+  throw new Error('候选类型或数量与轮次不符。');
+}
+if (!support || typeof support !== 'object' || Array.isArray(support)) throw new Error('支援格式错误。');
+const { hero = '', skills: extra = [] } = support;
+if (typeof hero !== 'string' || !cards(extra, 2) || extra.some(name => YANWU_SIGNATURES.includes(name))) {
+  throw new Error('预期支援最多一名武将、两个非武将技。');
+}
+const pool = (option = []) => [
+  heroes.concat(kind === 'hero' ? option : [], hero ? [hero] : []),
+  skills.concat(kind === 'skill' ? option : [], extra),
+];
+const [poolHeroes, poolSkills] = pool();
+const [allHeroes, allSkills] = pool(lineup ? [] : options.flat());
+if (!cards(allHeroes, 30) || !cards(allSkills, 43)) throw new Error('已有卡、支援和候选中有重复卡牌。');
+if (direct || lineup) {
+  const missing = [...allHeroes.filter(name => !Object.hasOwn(YANWU_HEROES, name)),
+    ...allSkills.filter(name => !YANWU_SKILLS.includes(name))];
+  if (missing.length) throw new Error('未收录的卡牌：' + missing.join('、'));
+  if (direct && kind === 'skill' && !options.flat().every(name => YANWU_TACTICS.includes(name))) {
+    throw new Error('候选战法只能是橙色普通战法。');
+  }
+}
+if (!Array.isArray(locks) || locks.length > 3 || !locks.every(team => cards(team, 3)) ||
+    !cards(locks.flat(), 9) || !locks.flat().every(name => poolHeroes.includes(name))) {
+  throw new Error('每队最多指定三名已有或支援武将，不能重复指定。');
+}
+const fixed = Array.from({ length: 9 }, (_, i) => locks[Math.floor(i / 3)]?.[i % 3] || '');
+const constrained = fixed.some(Boolean);
+const started = performance.now();
 const weights = Buffer.from(YANWU_WEIGHTS, 'base64');
 const engine = new LineupEngine(new LineupScorer(YANWU_MODEL, weights.buffer.slice(weights.byteOffset, weights.byteOffset + weights.byteLength)));
-const allHeroes = !lineup && kind === 'hero' ? heroes.concat(options.flat()) : heroes;
-const allSkills = !lineup && kind === 'skill' ? skills.concat(options.flat()) : skills;
-if (!cards(allHeroes, 29) || !cards(allSkills, 41)) throw new Error('已有卡与候选中有重复。');
 const unknown = engine.unknown(allHeroes, allSkills);
 const version = engine.version;
+const arrange = option => constrained
+  ? engine.fill(fixed, Array(18).fill(''), ...pool(option))
+  : engine.lineup(...pool(option));
+
+function playable(result) {
+  const invalid = result.teams.flatMap(team => team.skills.filter((skill, i) =>
+    skill && skill === YANWU_HEROES[team.heroes[Math.floor(i / 2)]]));
+  if (!invalid.length) return result;
+  const heroes = result.teams.flatMap(team => team.heroes);
+  const skills = result.teams.flatMap(team => team.skills.map(skill => invalid.includes(skill) ? '' : skill));
+  return engine.fill(heroes, skills, heroes, skills);
+}
+
 if (lineup) {
-  console.log(JSON.stringify({ version, unknown, ...engine.lineup(heroes, skills) }));
+  console.log(JSON.stringify({ version, unknown, ...playable(arrange()) }));
 } else {
-  const { deepened } = engine.pick(heroes, skills, options, kind);
+  const deepened = constrained
+    ? options.map(option => playable(arrange(option)))
+    : engine.pick(poolHeroes, poolSkills, options, kind).deepened;
   const scores = deepened.map(result => result.score);
   const recommendedIndex = scores.indexOf(Math.max(...scores));
-  console.log(JSON.stringify({ version, unknown, scores, recommendedIndex }));
+  const output = { version, unknown, scores, recommendedIndex };
+  if (direct) {
+    const winner = options[recommendedIndex];
+    const best = deepened[recommendedIndex];
+    const orphaned = best.teams.some(team => team.skills.some((skill, i) => skill && !team.heroes[Math.floor(i / 2)]));
+    const { teams } = playable(orphaned ? arrange(winner) : best);
+    const scored = performance.now();
+    const warnings = [];
+    const descriptions = await describe(winner, warnings);
+    const timing = { scoreMs: Math.round(scored - started), lookupMs: Math.round(performance.now() - scored) };
+    Object.assign(output, { teams, descriptions, timing, warnings });
+  }
+  console.log(JSON.stringify(output));
 }

@@ -31,11 +31,20 @@ try {
 
   const game = resolve(clientOutDir, 'game-data');
   const mcp = resolve(clientOutDir, 'mcp');
+  const database = JSON.parse(await readFile(resolve(game, 'database.json'), 'utf8'));
+  const tactics = candidateSkills(database);
+  const signatures = heroSkills(database);
+  const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
   await build({
     root: webRoot,
     configFile: false,
     publicDir: false,
     define: {
+      YANWU_ORIGIN: JSON.stringify(origin || ''),
+      YANWU_HEROES: JSON.stringify(Object.fromEntries(Object.entries(database.heroes).map(([name, hero]) => [name, hero.skill]))),
+      YANWU_SKILLS: JSON.stringify(Object.keys(database.skills)),
+      YANWU_TACTICS: JSON.stringify([...tactics]),
+      YANWU_SIGNATURES: JSON.stringify([...signatures]),
       YANWU_MODEL: await readFile(resolve(game, 'lineup_model.json'), 'utf8'),
       YANWU_WEIGHTS: JSON.stringify(await readFile(resolve(game, 'lineup_model.bin'), 'base64')),
     },
@@ -48,16 +57,15 @@ try {
   });
   const digest = createHash('sha256').update(await readFile(resolve(mcp, 'score.mjs'))).digest('hex');
   const prompt = await readFile(resolve(webRoot, 'scripts/workbuddy.txt'), 'utf8');
-  const database = JSON.parse(await readFile(resolve(game, 'database.json'), 'utf8'));
-  const tactics = candidateSkills(database);
-  const signatures = heroSkills(database);
   const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
   const seasons = [...Object.values(database.heroes), ...Object.values(database.skills)].map(card => card.season || 1);
-  const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
+  const seasonCodes = (items, cards) => items.map(name => cards[name].season.toString(36)).join('');
   await writeFile(resolve(mcp, 'workbuddy.txt'), prompt
     .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
     .replace('__SHA256__', digest)
     .replace('__SEASON__', String(Math.max(...seasons)))
+    .replace('__HS__', seasonCodes(Object.keys(database.heroes), database.heroes))
+    .replace('__SS__', seasonCodes([...tactics, ...otherSkills], database.skills))
     .replace('__HERO__', Object.keys(database.heroes).join(' '))
     .replace('__SKILL__', [...tactics].join(' '))
     .replace('__OTHER__', otherSkills.join(' '))

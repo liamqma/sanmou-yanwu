@@ -82,6 +82,77 @@ test('the chat panel collects the opening roster before round one and carries th
   expect(payload(1)).toMatchObject({ season: 2, round: 2, kind: 'skill', heroes: [...heroes, ...groups[1]], skills, options: tactics });
 });
 
+test('players can resume an old round, plan support and teammates and carry only their actual choice forward', async ({ page, request }) => {
+  const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
+  const widget = prompt.match(/<style>[\s\S]*<\/script>/)[0];
+  const messages = [];
+  await page.exposeFunction('sendPrompt', text => { messages.push(text); });
+  await page.setViewportSize({ width: 360, height: 750 });
+  await page.setContent(widget);
+  const button = name => page.getByRole('button', { name, exact: true });
+  const click = name => button(name).click();
+  const input = page.getByRole('textbox');
+  const old = {
+    season: 18, round: 1, kind: 'hero',
+    heroes: ['赵云', '马超', '黄忠', '诸葛亮'],
+    skills: ['破阵驰围', '运筹帷幄', '铁骑横冲', '横扫千军', '舍生取义', '指点乾坤', '水淹七军', '出其不意'],
+    options: [['刘备', '关羽', '张飞'], ['曹操', '典韦', '许褚'], ['孙权', '周瑜', '陆逊']],
+  };
+  const resume = data => input.fill('演武选牌 ' + JSON.stringify(data));
+  await resume({ ...old, round: 7 });
+  await expect(page.getByText('请粘贴完整的演武选牌消息。')).toBeVisible();
+  await resume(old);
+  await click('修改候选');
+  await click('支援武将 0/1');
+  await expect(button('赵云')).toHaveCount(0);
+  await expect(button('刘备')).toHaveCount(0);
+  await click('吕布');
+  await click('返回选牌');
+  await click('支援战法 0/2');
+  await expect(button('携民渡江')).toHaveCount(0);
+  await expect(button('曲辞谄媚')).toHaveCount(0);
+  await click('久砺成锋');
+  await click('筹策夺锋');
+  await click('返回选牌');
+  await click('预排阵容 · 自动配队');
+  await click('第2队');
+  await click('赵云');
+  await click('吕布');
+  await click('返回选牌');
+  await click('支援武将 吕布');
+  await click('吕布 ×');
+  await click('返回选牌');
+  await click('预排阵容 · 已固定 1 将');
+  await expect(button('赵云 ×')).toBeVisible();
+  await click('自动配队');
+  await click('支援武将 0/1');
+  await click('吕布');
+  await click('返回选牌');
+  await click('预排阵容 · 自动配队');
+  await click('赵云');
+  await click('吕布');
+  await click('返回选牌');
+  expect(messages).toHaveLength(0);
+  await click('提交三组，获取推荐');
+  await expect.poll(() => messages.length).toBe(1);
+  const payload = index => JSON.parse(messages[index].slice('演武选牌 '.length));
+  const support = { hero: '吕布', skills: ['久砺成锋', '筹策夺锋'] };
+  const locks = [['赵云', '吕布'], [], []];
+  expect(payload(0)).toEqual({ ...old, support, locks });
+  await page.setContent(widget);
+  await input.fill(messages[0]);
+  await click('选第2组');
+  await expect(button('久砺成锋')).toHaveCount(0);
+  await expect(button('筹策夺锋')).toHaveCount(0);
+  for (const name of ['保境安民', '随机应变', '乐不思蜀', '暗渡阴平', '未雨绸缪', '诱敌深入', '恩威并行', '风助火势', '瞋目横矛']) {
+    await click(name);
+  }
+  await click('提交三组，获取推荐');
+  await expect.poll(() => messages.length).toBe(2);
+  expect(payload(1)).toMatchObject({ round: 2, kind: 'skill', heroes: old.heroes.concat(old.options[1]), skills: old.skills, support, locks });
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('the player prompt pins a standalone model that scores a real second round and builds teams', async ({ request }) => {
   const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
   const script = resolve(__dirname, '../build/mcp/score.mjs');
