@@ -2,6 +2,7 @@ import { SITE } from '../../src/seo/config';
 import { candidateSkills } from '../../scripts/candidateSkills.mjs';
 import { LineupScorer } from '../../src/services/lineupModel';
 import { LineupEngine } from '../../src/services/lineupSearch';
+import { choicePercentages } from '../../src/services/preferenceModel';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const picker = { uri: 'ui://yanwu/picker.html', name: '演武三选一', mimeType: 'text/html;profile=mcp-app' };
@@ -14,6 +15,7 @@ const groups = {
   description: '三组张数相同，每组两名或三名武将，或三个橙色普通战法。',
 };
 const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const choiceSchema = schema({ kind, heroes: names(20), skills: names(32), options: groups }, ['kind', 'options']);
 const tools = [
   {
     name: 'open_picker',
@@ -29,7 +31,12 @@ const tools = [
   {
     name: 'pick_set',
     description: '校验三组候选。heroes 和 skills 填全部已有卡，options 按游戏顺序填写。仅空卡池选将演示在远端评分。返回 requiresLocalScoring 时，须用已核验的配套 Node 脚本处理 input 才能得到评分。',
-    inputSchema: schema({ kind, heroes: names(20), skills: names(32), options: groups }, ['kind', 'options']),
+    inputSchema: choiceSchema,
+  },
+  {
+    name: 'player_preference',
+    description: '用网站汇总的历史选牌数据估计玩家选择倾向。heroes 和 skills 填已有卡和预计支援，每张只计一次。options 按游戏顺序填写。percentages 为三组预估百分比，数据不可用时为 null。eventCount 是全站历史选牌总次数。',
+    inputSchema: choiceSchema,
   },
 ].map(tool => ({ ...tool, annotations: { readOnlyHint: true, openWorldHint: false } }));
 
@@ -116,6 +123,21 @@ async function call(context, name, args) {
     if (!options.flat().every(skill => allowed.has(skill))) return invalid('候选战法只能是橙色普通战法。');
   }
   if (name === 'open_picker') return text(prompt);
+  if (name === 'player_preference') {
+    const snapshot = await asset(context, '/mcp/preference.json').then(r => r.json()).catch(() => null);
+    const percentages = snapshot && choicePercentages(snapshot, {
+      roundType: kind, poolBefore: { heroes, skills }, offeredSets: options,
+    });
+    if (!percentages || !Number.isSafeInteger(snapshot.eventCount) || snapshot.eventCount <= 0) {
+      return text('玩家选择数据暂不可用，请跳过这项参考。', {
+        structuredContent: { percentages: null, eventCount: 0 },
+      });
+    }
+    const shares = percentages.map((value, i) => '第 ' + (i + 1) + ' 组 ' + value + '%');
+    return text('按历史选牌预估，玩家选择' + shares.join('、') + '。这些比例不代表本局投票或胜率。', {
+      structuredContent: { percentages, eventCount: snapshot.eventCount },
+    });
+  }
   if (kind === 'skill' || heroes.length || skills.length) {
     return text('候选已校验，远端未评分。请将本次完整 MCP 响应传给已核验的配套 Node 脚本。没有脚本或核验失败时，请说明无法评分。', {
       structuredContent: { requiresLocalScoring: true, input: { kind, heroes, skills, options } },
@@ -193,7 +215,7 @@ export async function onRequest(context) {
           protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
           capabilities: { tools: {}, resources: {} },
           serverInfo: { name: 'sanmou-yanwu', title: SITE.name, version: '0.1.0' },
-          instructions: '请用 open_picker 收集候选，用 pick_set 校验。若返回 requiresLocalScoring，远端未评分，请在用户的计算环境中使用已核验的配套 Node 脚本处理 input。按需用 find_cards 查证。请等玩家确认实际选择再记入下一轮。',
+          instructions: '请用 open_picker 收集候选，用 pick_set 校验。若返回 requiresLocalScoring，远端未评分，请在用户的计算环境中使用已核验的配套 Node 脚本处理 input。评分后用 player_preference 参考玩家选择倾向，有完整队伍和模拟条件时再模拟，最后用 find_cards 核对搭配。请等玩家确认实际选择再记入下一轮。',
         });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools });

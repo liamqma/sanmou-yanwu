@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { candidateSkills, heroSkills } from './candidateSkills.mjs';
+import { preferenceSnapshot } from './preferenceSnapshot.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const clientOutDir = resolve(webRoot, 'build');
@@ -32,6 +33,7 @@ try {
   const game = resolve(clientOutDir, 'game-data');
   const mcp = resolve(clientOutDir, 'mcp');
   const database = JSON.parse(await readFile(resolve(game, 'database.json'), 'utf8'));
+  const snapshot = await preferenceSnapshot(game);
   const tactics = candidateSkills(database);
   const signatures = heroSkills(database);
   const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
@@ -50,6 +52,9 @@ try {
     publicDir: false,
     define: {
       YANWU_ORIGIN: JSON.stringify(origin || ''),
+      YANWU_DATABASE: JSON.stringify(database),
+      YANWU_COMMON_TEAMS: await readFile(resolve(game, 'common_teams.json'), 'utf8'),
+      YANWU_PREFERENCE: JSON.stringify(snapshot),
       YANWU_PANEL: JSON.stringify(panel),
       YANWU_MAX_SEASON: String(Math.max(...seasons)),
       YANWU_HEROES: JSON.stringify(Object.fromEntries(Object.entries(database.heroes).map(([name, hero]) => [name, hero.skill]))),
@@ -74,6 +79,7 @@ try {
     .replace('__SEASON__', String(Math.max(...seasons)))
     .replace('__SIGNATURE__', [...signatures].join(' '));
   await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + panel.replace('__SETUP__', opening.trimEnd()));
+  await writeFile(resolve(mcp, 'preference.json'), JSON.stringify(snapshot));
 
   await build({
     root: webRoot,

@@ -1,30 +1,63 @@
 import { readFileSync } from 'node:fs';
+import { simulateTeams } from './draftSim.mjs';
 import { chatReply } from './workbuddyReply.mjs';
+import { choicePercentages } from '../src/services/preferenceModel';
 import { getItemsPerSet, getRoundType } from '../src/services/gameLogic';
 import { LineupScorer } from '../src/services/lineupModel';
 import { LineupEngine } from '../src/services/lineupSearch';
 
+async function callMcp(name, args) {
+  const response = await fetch(new URL('/api/mcp', YANWU_ORIGIN), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(3500),
+  });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const { result } = await response.json();
+  if (!result || result.isError) throw new Error('无有效资料');
+  return result;
+}
+
+async function playerPreference(input, warnings) {
+  if (YANWU_ORIGIN) {
+    try {
+      const { percentages, eventCount } = (await callMcp('player_preference', input)).structuredContent;
+      if (percentages === null) return { percentages, eventCount: 0, source: 'mcp' };
+      if (Array.isArray(percentages) && percentages.length === 3 &&
+          percentages.every(n => Number.isInteger(n) && n >= 0) &&
+          percentages.reduce((sum, n) => sum + n, 0) === 100 && Number.isSafeInteger(eventCount) && eventCount > 0) {
+        return { percentages, eventCount, source: 'mcp' };
+      }
+      throw new Error('无有效比例');
+    } catch (error) {
+      warnings.push('玩家选择查询失败（' + error.message + '），改用随附数据。');
+    }
+  }
+  const percentages = choicePercentages(YANWU_PREFERENCE, {
+    roundType: input.kind, poolBefore: { heroes: input.heroes, skills: input.skills }, offeredSets: input.options,
+  });
+  return { percentages, eventCount: YANWU_PREFERENCE.eventCount, source: 'snapshot' };
+}
+
 async function describe(queries, warnings) {
   if (!YANWU_ORIGIN) return '';
   try {
-    const response = await fetch(new URL('/api/mcp', YANWU_ORIGIN), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({
-        jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: 'find_cards', arguments: { queries } },
-      }),
-      redirect: 'error',
-      signal: AbortSignal.timeout(3500),
-    });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const { result } = await response.json();
-    const text = result?.content?.[0]?.text;
-    if (result?.isError || typeof text !== 'string' || !text) throw new Error('无有效资料');
-    return text;
+    const result = await callMcp('find_cards', { queries });
+    return result.content[0].text;
   } catch (error) {
     warnings.push('查卡失败（' + error.message + '），已保留评分和配队。');
     return '';
+  }
+}
+
+function simulate(teams, warnings) {
+  try {
+    return simulateTeams(teams);
+  } catch (error) {
+    warnings.push('模拟失败（' + error.message + '），已保留评分和配队。');
+    return null;
   }
 }
 
@@ -105,7 +138,9 @@ function playable(result) {
 }
 
 if (lineup) {
-  reply({ version, unknown, ...playable(arrange()) });
+  const result = playable(arrange());
+  const warnings = [];
+  reply({ version, unknown, ...result, warnings, simulation: simulate(result.teams, warnings) });
 } else {
   const deepened = constrained
     ? options.map(option => playable(arrange(option)))
@@ -120,9 +155,17 @@ if (lineup) {
     const { teams } = playable(orphaned ? arrange(winner) : best);
     const scored = performance.now();
     const warnings = [];
+    const preference = await playerPreference({ heroes: poolHeroes, skills: poolSkills, kind, options }, warnings);
+    const simulatedAt = performance.now();
+    const simulation = simulate(teams, warnings);
+    const simulationMs = performance.now() - simulatedAt;
     const descriptions = await describe(winner, warnings);
-    const timing = { scoreMs: Math.round(scored - started), lookupMs: Math.round(performance.now() - scored) };
-    Object.assign(output, { teams, descriptions, timing, warnings });
+    const timing = {
+      scoreMs: Math.round(scored - started),
+      lookupMs: Math.round(performance.now() - scored - simulationMs),
+      simulationMs: Math.round(simulationMs),
+    };
+    Object.assign(output, { teams, preference, simulation, descriptions, timing, warnings });
   }
   reply(output);
 }

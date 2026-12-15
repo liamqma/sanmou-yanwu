@@ -1,19 +1,27 @@
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { preferenceSnapshot } from '../../scripts/preferenceSnapshot.mjs';
+import { normalizePreferenceForDisplay, predictPlayerPreference } from '../../src/services/preferenceModel';
 import { onRequest } from './mcp.js';
 
 const endpoint = 'https://test.pages.dev/api/mcp';
-const env = {
+const game = fileURLToPath(new URL('../../public/game-data', import.meta.url));
+const assets = directory => ({
   ASSETS: {
     async fetch(request) {
       const { pathname } = new URL(request.url);
+      if (pathname === '/mcp/preference.json') return Response.json(await preferenceSnapshot(directory));
       return new Response(await readFile(new URL(`../../public${pathname}`, import.meta.url)));
     },
   },
-};
+});
+const env = assets(game);
 
-const post = (message, headers = {}) =>
+const post = (message, headers = {}, bindings = env) =>
   onRequest({
-    env,
+    env: bindings,
     request: new Request(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...headers },
@@ -42,7 +50,9 @@ test('an MCP client can discover the picker and read its interactive card catalo
   expect(ready.status).toBe(202);
 
   const { tools } = await rpc('tools/list');
-  expect(tools.map(({ name }) => name)).toEqual(expect.arrayContaining(['open_picker', 'find_cards', 'pick_set']));
+  expect(tools.map(({ name }) => name)).toEqual(expect.arrayContaining(['open_picker', 'find_cards', 'pick_set', 'player_preference']));
+  expect(tools.find(tool => tool.name === 'player_preference').inputSchema)
+    .toEqual(tools.find(tool => tool.name === 'pick_set').inputSchema);
   const picker = tools.find(({ name }) => name === 'open_picker');
   const uri = picker._meta.ui.resourceUri;
   expect(uri).toMatch(/^ui:\/\//);
@@ -84,6 +94,43 @@ test('the advisor looks up a hero and scores all three groups using the publishe
 const heroes = [['刘备', '关羽'], ['曹操', '典韦'], ['孙权', '周瑜']];
 const skills = [['筹策夺锋', '久砺成锋', '保境安民'], ['随机应变', '乐不思蜀', '暗渡阴平'], ['恩威并行', '未雨绸缪', '诱敌深入']];
 
+test('player_preference matches the site for both round types and counts planned support once', async () => {
+  const telemetry = JSON.parse(await readFile(join(game, 'telemetry_data.json'), 'utf8'));
+  const poolBefore = {
+    heroes: ['赵云', '马超', '黄忠', '诸葛亮'], skills: ['瞋目横矛', '掠阵破军'],
+    heroSupport: '张宝', skillsSupport: ['同舟共济', '运筹帷幄'],
+  };
+  for (const [kind, options] of [['hero', heroes], ['skill', skills]]) {
+    const result = await call('player_preference', {
+      kind, options,
+      heroes: [...poolBefore.heroes, poolBefore.heroSupport],
+      skills: [...poolBefore.skills, ...poolBefore.skillsSupport],
+    });
+    const prediction = predictPlayerPreference(telemetry, { roundType: kind, poolBefore, offeredSets: options });
+    const percentages = normalizePreferenceForDisplay(prediction.probabilities, 100).map(p => Math.round(p * 100));
+    expect(result.structuredContent).toEqual({ percentages, eventCount: telemetry.summary.event_count });
+    expect(percentages.reduce((sum, value) => sum + value, 0)).toBe(100);
+    expect(result.content[0].text).toContain('预估');
+    percentages.forEach((p, i) => expect(result.content[0].text).toContain(`第 ${i + 1} 组 ${p}%`));
+  }
+});
+
+test('player_preference skips estimates when the telemetry catalog is stale', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'mcp-telemetry-'));
+  try {
+    const telemetry = JSON.parse(await readFile(join(game, 'telemetry_data.json'), 'utf8'));
+    await copyFile(join(game, 'database.json'), join(directory, 'database.json'));
+    await writeFile(join(directory, 'telemetry_data.json'), JSON.stringify({ ...telemetry, catalog_version: '000000000000' }));
+    const params = { name: 'player_preference', arguments: { kind: 'hero', options: heroes } };
+    const response = await post({ id: 1, method: 'tools/call', params }, {}, assets(directory));
+    const { result } = await response.json();
+    expect(result.structuredContent).toEqual({ percentages: null, eventCount: 0 });
+    expect(result.content[0].text).toContain('暂不可用');
+  } finally {
+    await rm(directory, { recursive: true });
+  }
+});
+
 test('real pools and skill choices return checked inputs for scoring in the user environment', async () => {
   for (const input of [
     { kind: 'hero', heroes: ['张飞'], skills: [], options: heroes },
@@ -102,7 +149,7 @@ test('real pools and skill choices return checked inputs for scoring in the user
   }
 });
 
-test('picker and scorer reject malformed groups and ineligible tactics before scoring', async () => {
+test('picker, scorer and preference reject malformed groups and ineligible tactics', async () => {
   for (const input of [
     { kind: 'hero', options: heroes.map(group => group.slice(0, 1)) },
     { kind: 'hero', options: [[...heroes[0], '张飞'], ...heroes.slice(1)] },
@@ -110,14 +157,16 @@ test('picker and scorer reject malformed groups and ineligible tactics before sc
     { kind: 'skill', options: [['携民渡江', '久砺成锋', '保境安民'], ...skills.slice(1)] },
     { kind: 'skill', options: [['避其锐气', '久砺成锋', '保境安民'], ...skills.slice(1)] },
   ]) {
-    for (const tool of ['open_picker', 'pick_set']) {
+    for (const tool of ['open_picker', 'pick_set', 'player_preference']) {
       const rejected = await call(tool, input);
       expect(rejected.isError).toBe(true);
       expect(rejected.structuredContent).toBeUndefined();
     }
   }
-  const duplicate = await call('pick_set', { kind: 'hero', heroes: ['刘备'], options: heroes });
-  expect(duplicate.isError).toBe(true);
+  for (const tool of ['pick_set', 'player_preference']) {
+    const duplicate = await call(tool, { kind: 'hero', heroes: ['刘备'], options: heroes });
+    expect(duplicate.isError).toBe(true);
+  }
 });
 
 test('WorkBuddy can POST cross-origin but unrelated sites and GET streams are declined', async () => {

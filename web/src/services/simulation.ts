@@ -61,7 +61,7 @@ export function createSimulator(fitted: Fitted, database: Database) {
   const build = (first: SimTeam, second: SimTeam) =>
     buildLineup({ sides: [sideSpec(first), sideSpec(second)] }, database, { skillId: data.skillId });
 
-  const pair = (mine: SimTeam, theirs: SimTeam, seeds: number): PairResult => {
+  const pair = (mine: SimTeam, theirs: SimTeam, seeds = PAIR_SEEDS): PairResult => {
     const roles = [
       { lineup: build(mine, theirs), side: 0, win: 'attacker' },
       { lineup: build(theirs, mine), side: 1, win: 'defensive' },
@@ -138,5 +138,5 @@ export function createSimulator(fitted: Fitted, database: Database) {
     };
   };
 
-  return { pair: (mine: SimTeam, theirs: SimTeam) => pair(mine, theirs, PAIR_SEEDS), all, report };
+  return { pair, all, report };
 }

@@ -1,5 +1,9 @@
 import type { RoundType } from '../types/game';
-import type { PreferencePrediction, TelemetryData } from '../types/telemetryData';
+import type { PreferenceModelArtifact, PreferencePrediction } from '../types/telemetryData';
+
+type PreferenceSnapshot = {
+  preference_model: Pick<PreferenceModelArtifact, 'status' | 'version' | 'feature_schema_version' | 'weights'> | null;
+};
 
 export interface PreferenceContext {
   roundType: RoundType;
@@ -58,7 +62,7 @@ export const normalizePreferenceForDisplay = (
 };
 
 export const predictPlayerPreference = (
-  artifact: TelemetryData,
+  artifact: PreferenceSnapshot,
   context: PreferenceContext
 ): PreferencePrediction | null => {
   const model = artifact.preference_model;
@@ -82,4 +86,10 @@ export const predictPlayerPreference = (
     version: model.version,
     probabilities: normalizePreferenceForDisplay(softmax(utilities)),
   };
+};
+
+export const choicePercentages = (artifact: PreferenceSnapshot, context: PreferenceContext): number[] | null => {
+  const prediction = predictPlayerPreference(artifact, context);
+  if (!prediction) return null;
+  return normalizePreferenceForDisplay(prediction.probabilities, 100).map(value => Math.round(value * 100));
 };

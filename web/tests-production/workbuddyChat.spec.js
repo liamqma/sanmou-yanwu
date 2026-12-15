@@ -34,14 +34,65 @@ function checkTable(text, teams) {
   });
 }
 
+function checkEvidence(text, { teams, scores, preference, simulation }) {
+  const neural = text.indexOf('神经网络');
+  const choices = text.indexOf('玩家选择');
+  const battles = text.indexOf('模拟');
+  expect(neural).toBeGreaterThan(text.lastIndexOf('|'));
+  expect(text).not.toMatch(/[-−]\d/);
+  teams.forEach(({ strength }, i) => {
+    const rating = strength == null ? '—' : Math.round(strength * 100) + '分';
+    expect(text.slice(neural).split('\n')[0]).toContain('第' + (i + 1) + '队 ' + rating);
+  });
+  if (scores) {
+    expect(choices).toBeGreaterThan(neural);
+    const best = scores.indexOf(Math.max(...scores)) + 1;
+    expect(text.slice(neural, choices)).toContain('第' + best + '组最优');
+    const { percentages, eventCount, source } = preference;
+    expect(['mcp', 'snapshot']).toContain(source);
+    if (source === 'snapshot') expect(eventCount).toBe(require('../build/mcp/preference.json').eventCount);
+    if (percentages === null) {
+      expect(eventCount).toBe(0);
+      expect(text).toContain('暂无可用数据');
+      expect(text).not.toContain('%');
+    } else {
+      expect(eventCount).toBeGreaterThan(0);
+      expect(percentages).toHaveLength(3);
+      expect(percentages.every(value => Number.isInteger(value) && value >= 0)).toBe(true);
+      expect(percentages.reduce((sum, value) => sum + value, 0)).toBe(100);
+      expect(text.slice(choices).match(/第\d组 \d+%/g)).toEqual(
+        percentages.map((value, i) => '第' + (i + 1) + '组 ' + value + '%'));
+    }
+  } else {
+    expect(choices).toBe(-1);
+  }
+  const complete = teams.flatMap(({ heroes }, i) => heroes.filter(Boolean).length === 3 ? [i + 1] : []);
+  expect(simulation.rows.map(row => row.team)).toEqual(complete);
+  if (!complete.length) return expect(battles).toBe(-1);
+  expect(battles).toBeGreaterThan(scores ? choices : neural);
+  expect(simulation.opponents).toHaveLength(3);
+  expect(text.slice(battles)).toContain(simulation.formation);
+  expect(text.slice(battles).match(/第\d队 \d+胜\d+平\d+负/g)).toEqual(
+    simulation.rows.map(({ team, wins, draws, losses, battles, emptySlots }) => {
+      expect(battles).toBe(60);
+      expect(wins + draws + losses).toBe(battles);
+      expect(emptySlots).toBe(6 - teams[team - 1].skills.filter(Boolean).length);
+      return '第' + team + '队 ' + wins + '胜' + draws + '平' + losses + '负';
+    }));
+}
+
 test('the reply pairs each hero with their tactics and continues from the actual pick below the table', async ({ page }) => {
   const result = JSON.parse(run(opening, '--round'));
   const reply = run(opening, '--round', '--chat');
   const widget = reply.match(/<style>[\s\S]*<\/script>/)[0];
-  const text = reply.slice(0, reply.indexOf(widget));
+  const text = reply.split('【内部')[0];
+  expect(text).toMatch(/^\*\*推荐第/);
   expect(text).toMatch(new RegExp('推荐第\\s*' + (result.recommendedIndex + 1) + '\\s*组'));
   for (const hero of opening.options[result.recommendedIndex]) expect(text).toContain(hero);
-  checkTable(text, result.teams);
+  checkTable(reply.slice(0, reply.indexOf(widget)), result.teams);
+  expect(result.preference).toBeDefined();
+  expect(result.simulation.rows).toHaveLength(2);
+  checkEvidence(text, result);
 
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
@@ -83,6 +134,33 @@ test('the last choice submits the actual roster once and the final table has no 
   const pool = JSON.parse(messages[0].slice('演武结束 '.length));
   expect(pool).toMatchObject({ heroes, skills: skills.concat(options[2]), support, locks });
   const reply = run(pool, '--lineup', '--chat');
-  checkTable(reply, JSON.parse(run(pool, '--lineup')).teams);
+  const result = JSON.parse(run(pool, '--lineup'));
+  const text = reply.split('【内部')[0];
+  checkTable(reply, result.teams);
+  expect(result.simulation.rows).toHaveLength(3);
+  checkEvidence(text, result);
   expect(reply).not.toMatch(/<script|show_widget|sendPrompt|选第\s*\d+\s*组/);
+});
+
+test('no battle record is shown when all three teams are short of heroes', () => {
+  const pool = { heroes: opening.heroes, skills: [], locks: [['赵云', '马超'], ['黄忠'], ['诸葛亮']] };
+  const result = JSON.parse(run(pool, '--lineup'));
+  const text = run(pool, '--lineup', '--chat').split('【内部')[0];
+  expect(result.simulation.rows).toEqual([]);
+  checkTable(text, result.teams);
+  checkEvidence(text, result);
+});
+
+test('a carried restriction and the innate active tactics on its team reach the private review only', () => {
+  const heroes = ['关羽', '张飞', '吕布'];
+  const pool = { heroes, skills: ['空城计'], locks: [heroes, [], []] };
+  const [visible, review] = run(pool, '--lineup', '--chat').split('【内部核对，不展示】');
+  expect(visible).toContain('空城计');
+  expect(visible).not.toMatch(/敌我全体|发动率降低|搭配提醒|威震华夏/);
+  const first = review.split('第2队')[0];
+  expect(first).toContain('关羽自带威震华夏(主动');
+  expect(first).toContain('张飞自带万人之敌(主动');
+  expect(first).toContain('吕布自带骁勇无前(主动');
+  expect(first).toContain('空城计(指挥)');
+  expect(review).toContain('敌我全体主动战法发动率降低');
 });
