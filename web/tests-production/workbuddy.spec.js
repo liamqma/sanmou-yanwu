@@ -25,6 +25,27 @@ test('pasting a list fills just the active step and rejects duplicate or incompl
   await expect(page.getByRole('button', { name: '提交三组，获取推荐' })).toBeDisabled();
 });
 
+test('the opening lists match the published cards for every season', async ({ page, request }) => {
+  const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
+  const { heroes, skills } = await (await request.get('/game-data/database.json')).json();
+  const latest = Math.max(...Object.values(heroes).concat(Object.values(skills)).map(card => card.season));
+  await page.setContent(prompt.match(/<style>[\s\S]*<\/script>/)[0]);
+  const season = page.getByLabel('当前赛季');
+  const check = async cards => {
+    for (let n = 1; n <= latest; n++) {
+      await season.selectOption(String(n));
+      const available = Object.keys(cards).filter(name => cards[name].season <= n);
+      expect((await page.locator('#pool button').allTextContents()).sort()).toEqual(available.sort());
+    }
+  };
+  await check(heroes);
+  for (const name of ['赵云', '马超', '黄忠', '诸葛亮']) {
+    await page.getByRole('button', { name, exact: true }).click();
+  }
+  await page.getByRole('button', { name: /下一步/ }).click();
+  await check(skills);
+});
+
 test('the chat panel collects the opening roster before round one and carries the actual pick into round two', async ({ page, request }) => {
   const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
   const db = await (await request.get('/game-data/database.json')).json();
@@ -56,8 +77,10 @@ test('the chat panel collects the opening roster before round one and carries th
   const search = page.getByRole('textbox');
   await search.fill('南华老仙 赵云');
   await expect(button('加入这2张')).toHaveCount(0);
+  await expect(page.getByText(/南华老仙 从赛季 18 开放/)).toBeVisible();
   await page.locator('#season').selectOption('18');
   await expect(button('加入这2张')).toBeVisible();
+  await expect(page.getByText(/南华老仙 从赛季 18 开放/)).toHaveCount(0);
   await page.locator('#season').selectOption('2');
   await expect(button('加入这2张')).toHaveCount(0);
   await search.fill('');

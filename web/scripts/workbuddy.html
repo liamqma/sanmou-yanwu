@@ -105,6 +105,8 @@ function draw(query=''){
   }
   if(target.length===size){pool.textContent='本组已满，请点其他组号或移除卡片。';return}
   const words=text.split(/[\s,，、]+/);
+  const laterCard=words.find(n=>!team&&unlocked.get(n)>+season.value);
+  if(laterCard){pool.textContent=laterCard+' 从赛季 '+unlocked.get(laterCard)+' 开放，可在右上角切换赛季。';return}
   if(words.length>1){
    if(words.length+target.length<=size&&new Set(words).size===words.length&&words.every(n=>free.includes(n))&&words.filter(n=>X.includes(n)).length<=1)btn(pool,'加入这'+words.length+'张',()=>add(words),'on');
    else pool.textContent='请检查卡名、数量或重复项，包括支援。';
