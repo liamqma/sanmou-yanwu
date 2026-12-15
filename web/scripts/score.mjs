@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { chatReply } from './workbuddyReply.mjs';
 import { getItemsPerSet, getRoundType } from '../src/services/gameLogic';
 import { LineupScorer } from '../src/services/lineupModel';
 import { LineupEngine } from '../src/services/lineupSearch';
@@ -29,6 +30,7 @@ async function describe(queries, warnings) {
 
 const direct = process.argv[2] === '--round';
 const lineup = process.argv[2] === '--lineup';
+const chat = (direct || lineup) && process.argv[3] === '--chat';
 if ((direct || lineup) && process.stdin.isTTY) throw new Error('请通过标准输入传入完整的卡池 JSON。');
 const payload = JSON.parse(readFileSync(0, 'utf8'));
 const job = payload.result?.structuredContent;
@@ -75,6 +77,15 @@ if (!Array.isArray(locks) || locks.length > 3 || !locks.every(team => cards(team
 }
 const fixed = Array.from({ length: 9 }, (_, i) => locks[Math.floor(i / 3)]?.[i % 3] || '');
 const constrained = fixed.some(Boolean);
+const season = payload.season ?? YANWU_MAX_SEASON;
+if (chat && (!Number.isInteger(season) || season < 1 || season > YANWU_MAX_SEASON)) throw new Error('请核对赛季。');
+function reply(result) {
+  if (!chat) return console.log(JSON.stringify(result));
+  const plan = { hero, skills: extra };
+  const teams = Array.from({ length: 3 }, (_, i) => locks[i] || []);
+  const state = { season, round, heroes, skills, options, support: plan, locks: teams };
+  console.log(chatReply(result, state));
+}
 const started = performance.now();
 const weights = Buffer.from(YANWU_WEIGHTS, 'base64');
 const engine = new LineupEngine(new LineupScorer(YANWU_MODEL, weights.buffer.slice(weights.byteOffset, weights.byteOffset + weights.byteLength)));
@@ -94,7 +105,7 @@ function playable(result) {
 }
 
 if (lineup) {
-  console.log(JSON.stringify({ version, unknown, ...playable(arrange()) }));
+  reply({ version, unknown, ...playable(arrange()) });
 } else {
   const deepened = constrained
     ? options.map(option => playable(arrange(option)))
@@ -113,5 +124,5 @@ if (lineup) {
     const timing = { scoreMs: Math.round(scored - started), lookupMs: Math.round(performance.now() - scored) };
     Object.assign(output, { teams, descriptions, timing, warnings });
   }
-  console.log(JSON.stringify(output));
+  reply(output);
 }

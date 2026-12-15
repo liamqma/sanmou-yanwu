@@ -1,0 +1,88 @@
+const { test, expect } = require('@playwright/test');
+const { execFileSync } = require('node:child_process');
+const { resolve } = require('node:path');
+
+const scorer = resolve(__dirname, '../build/mcp/score.mjs');
+const run = (input, ...args) => execFileSync(process.execPath, [scorer, ...args], {
+  input: JSON.stringify(input), encoding: 'utf8',
+});
+const opening = {
+  season: 18, round: 1, kind: 'hero',
+  heroes: ['赵云', '马超', '黄忠', '诸葛亮'],
+  skills: ['破阵驰围', '运筹帷幄', '铁骑横冲', '横扫千军', '舍生取义', '指点乾坤', '水淹七军', '出其不意'],
+  options: [['刘备', '关羽', '张飞'], ['曹操', '典韦', '许褚'], ['孙权', '周瑜', '陆逊']],
+  support: { hero: '吕布', skills: ['久砺成锋', '筹策夺锋'] },
+  locks: [[], ['赵云', '吕布'], []],
+};
+
+function checkTable(text, teams) {
+  expect(text).not.toMatch(/三组分数|越高越好|模型版本|计算用时|战法原文|warnings|unknown|scoreMs|lookupMs|recommendedIndex|-?\d+\.\d{4}/i);
+  const rows = text.split('\n').map(line => line.trim()).filter(line => line.startsWith('|'));
+  expect(rows).toHaveLength(5);
+  expect(rows[1]).toMatch(/^\|[ |:-]+\|$/);
+  teams.forEach(({ heroes, skills }, team) => {
+    const cells = rows[team + 2].split('|').slice(1, -1).map(cell => cell.trim());
+    expect(cells).toHaveLength(4);
+    heroes.forEach((hero, slot) => {
+      const cell = cells[slot + 1];
+      if (!hero) return expect(cell).toBe('—');
+      expect(cell).toContain(hero);
+      for (const tactic of skills.slice(slot * 2, slot * 2 + 2).filter(Boolean)) {
+        expect(cell).toContain(tactic);
+      }
+    });
+  });
+}
+
+test('the reply pairs each hero with their tactics and continues from the actual pick below the table', async ({ page }) => {
+  const result = JSON.parse(run(opening, '--round'));
+  const reply = run(opening, '--round', '--chat');
+  const widget = reply.match(/<style>[\s\S]*<\/script>/)[0];
+  const text = reply.slice(0, reply.indexOf(widget));
+  expect(text).toMatch(new RegExp('推荐第\\s*' + (result.recommendedIndex + 1) + '\\s*组'));
+  for (const hero of opening.options[result.recommendedIndex]) expect(text).toContain(hero);
+  checkTable(text, result.teams);
+
+  const messages = [];
+  await page.exposeFunction('sendPrompt', message => { messages.push(message); });
+  await page.setContent(widget);
+  const button = name => page.getByRole('button', { name, exact: true });
+  const actual = (result.recommendedIndex + 1) % 3;
+  await button('选第' + (actual + 1) + '组').click();
+  const submit = button('提交三组，获取推荐');
+  await expect(submit).toBeDisabled();
+  const options = [['保境安民', '随机应变', '乐不思蜀'], ['暗渡阴平', '未雨绸缪', '诱敌深入'], ['恩威并行', '风助火势', '瞋目横矛']];
+  for (const skill of options.flat()) await button(skill).click();
+  expect(messages).toHaveLength(0);
+  await submit.click();
+  await expect.poll(() => messages.length).toBe(1);
+  expect(messages[0]).toMatch(/^演武选牌 /);
+  expect(JSON.parse(messages[0].slice('演武选牌 '.length))).toEqual({
+    ...opening, kind: 'skill', round: 2, heroes: opening.heroes.concat(opening.options[actual]), options,
+  });
+});
+
+test('the last choice submits the actual roster once and the final table has no more controls', async ({ page, request }) => {
+  const db = await (await request.get('/game-data/database.json')).json();
+  const signature = new Set(Object.values(db.heroes).map(hero => hero.skill));
+  const normal = Object.keys(db.skills).filter(name =>
+    db.skills[name].color === 'orange' && !db.skills[name].shadow && !signature.has(name));
+  const heroes = Object.keys(db.heroes).slice(0, 14);
+  const skills = normal.slice(0, 23);
+  const options = [normal.slice(23, 26), normal.slice(26, 29), normal.slice(29, 32)];
+  const support = { hero: '', skills: [] };
+  const locks = [[], [], []];
+  const last = run({ season: 18, round: 10, kind: 'skill', heroes, skills, options, support, locks }, '--round', '--chat');
+  const messages = [];
+  await page.exposeFunction('sendPrompt', message => { messages.push(message); });
+  await page.setContent(last.match(/<style>[\s\S]*<\/script>/)[0]);
+  await page.getByRole('button', { name: '选第3组', exact: true }).click();
+  await expect(page.getByText('十轮选牌完成')).toBeVisible();
+  await expect.poll(() => messages.length).toBe(1);
+  expect(messages[0]).toMatch(/^演武结束 /);
+  const pool = JSON.parse(messages[0].slice('演武结束 '.length));
+  expect(pool).toMatchObject({ heroes, skills: skills.concat(options[2]), support, locks });
+  const reply = run(pool, '--lineup', '--chat');
+  checkTable(reply, JSON.parse(run(pool, '--lineup')).teams);
+  expect(reply).not.toMatch(/<script|show_widget|sendPrompt|选第\s*\d+\s*组/);
+});

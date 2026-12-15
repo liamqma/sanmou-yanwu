@@ -35,12 +35,23 @@ try {
   const tactics = candidateSkills(database);
   const signatures = heroSkills(database);
   const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
+  const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
+  const seasons = [...Object.values(database.heroes), ...Object.values(database.skills)].map(card => card.season || 1);
+  const seasonCodes = (items, cards) => items.map(name => cards[name].season.toString(36)).join('');
+  const panel = (await readFile(resolve(webRoot, 'scripts/workbuddy.html'), 'utf8'))
+    .replace('__HS__', seasonCodes(Object.keys(database.heroes), database.heroes))
+    .replace('__SS__', seasonCodes([...tactics, ...otherSkills], database.skills))
+    .replace('__HERO__', Object.keys(database.heroes).join(' '))
+    .replace('__SKILL__', [...tactics].join(' '))
+    .replace('__OTHER__', otherSkills.join(' '));
   await build({
     root: webRoot,
     configFile: false,
     publicDir: false,
     define: {
       YANWU_ORIGIN: JSON.stringify(origin || ''),
+      YANWU_PANEL: JSON.stringify(panel),
+      YANWU_MAX_SEASON: String(Math.max(...seasons)),
       YANWU_HEROES: JSON.stringify(Object.fromEntries(Object.entries(database.heroes).map(([name, hero]) => [name, hero.skill]))),
       YANWU_SKILLS: JSON.stringify(Object.keys(database.skills)),
       YANWU_TACTICS: JSON.stringify([...tactics]),
@@ -56,20 +67,13 @@ try {
     },
   });
   const digest = createHash('sha256').update(await readFile(resolve(mcp, 'score.mjs'))).digest('hex');
-  const prompt = await readFile(resolve(webRoot, 'scripts/workbuddy.txt'), 'utf8');
-  const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
-  const seasons = [...Object.values(database.heroes), ...Object.values(database.skills)].map(card => card.season || 1);
-  const seasonCodes = (items, cards) => items.map(name => cards[name].season.toString(36)).join('');
-  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt
+  const prompt = (await readFile(resolve(webRoot, 'scripts/workbuddy.txt'), 'utf8'))
     .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
-    .replace('__SHA256__', digest)
+    .replace('__SHA256__', digest);
+  const opening = (await readFile(resolve(webRoot, 'scripts/workbuddyOpening.txt'), 'utf8'))
     .replace('__SEASON__', String(Math.max(...seasons)))
-    .replace('__HS__', seasonCodes(Object.keys(database.heroes), database.heroes))
-    .replace('__SS__', seasonCodes([...tactics, ...otherSkills], database.skills))
-    .replace('__HERO__', Object.keys(database.heroes).join(' '))
-    .replace('__SKILL__', [...tactics].join(' '))
-    .replace('__OTHER__', otherSkills.join(' '))
-    .replace('__SIGNATURE__', [...signatures].join(' ')));
+    .replace('__SIGNATURE__', [...signatures].join(' '));
+  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + panel.replace('__SETUP__', opening.trimEnd()));
 
   await build({
     root: webRoot,

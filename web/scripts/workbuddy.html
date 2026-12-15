@@ -1,0 +1,109 @@
+<style>
+#yw{font:14px/1.5 system-ui;color:#29322e;background:#fbf8ef;border:1px solid #e7dfcc;border-radius:14px;padding:12px;color-scheme:light}
+#yw header,#yw footer{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#yw button,#yw input,#yw select{font:inherit;color:inherit;background:#fffdf8;border:1px solid #d2c8b4;border-radius:8px;padding:6px 9px;margin:3px;cursor:pointer}
+#yw b{font:700 19px "Songti SC",serif;color:#304f45;border-left:4px solid #a8392f;padding-left:8px}
+#yw button:disabled{opacity:.58;cursor:default}
+#yw button:hover:not(:disabled){border-color:#456c5f}
+#yw .on{background:#36594d;color:white;border-color:#36594d}
+#yw .chip{background:#edf3ef;border-color:#c4d5cc;color:#304f45;opacity:1}
+#yw .slot{flex:1;margin:3px;border:1px dashed #d2c8b4;border-radius:8px;color:#59635d;text-align:center;padding:6px 2px;font-size:13px}
+#rows>div{display:flex;align-items:center;flex-wrap:wrap}
+#yw nav button{color:#5f4925;background:#f0e5cf;border-color:#b79658;font-weight:600}
+#yw input{width:98%;box-sizing:border-box;cursor:text}
+#yw small{display:block;color:#59635d;font-size:13px;margin:6px 3px}
+#yw footer{border-top:1px solid #e7dfcc;padding-top:8px}
+#yw footer .on{flex:1;font-weight:600}
+#pool{max-height:150px;overflow:auto;margin:6px 0}
+</style>
+<div id="yw">
+<header><b id="title"></b><select id="season" aria-label="当前赛季"></select></header>
+<small id="hint"></small><nav id="plan"></nav><div id="rows"></div>
+<input id="search" autocomplete="off">
+<div id="pool"></div><footer id="actions"></footer>
+</div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+const H='__HERO__'.split(' '),O='__SKILL__'.split(' '),P='__OTHER__'.split(' ');
+const season=el('season'),q=el('search'),rows=el('rows'),pool=el('pool'),actions=el('actions'),plan=el('plan'),hint=el('hint');
+const empty=()=>[[],[],[]],isHero=r=>[-1,1,4,7,9].includes(r);
+let heroes=[],skills=[],round=-1,g=empty(),sh=[],ss=[],locks=empty(),mode=0,a=0,sent=false;
+function btn(parent,name,click,style='',disabled=false){
+ const b=document.createElement('button');b.textContent=name;b.onclick=click;b.className=style;b.disabled=disabled;parent.append(b)
+}
+function change(m=0){mode=m;a=0;draw()}
+function data(){return {season:+season.value,round,heroes,skills,support:{hero:sh[0]||'',skills:ss},locks}}
+__SETUP__
+function draw(){
+ const start=round<1,team=mode===3,support=mode===1||mode===2;
+ const hero=mode?mode!==2:isHero(round),kind=hero?'hero':'skill',label=hero?'武将':'战法',owned=hero?heroes:skills;
+ const size=support?mode:team?3:start?(hero?4:8):([7,9].includes(round)?2:3);
+ const groups=team?locks:support?[hero?sh:ss]:start?[owned]:g,ready=groups.every(r=>r.length===size);
+ q.value='';for(const box of [rows,pool,plan,actions])box.replaceChildren();
+ season.disabled=!start;
+ el('title').textContent=mode?(team?'预排阵容':'预期支援 · '+label):start?'初始'+label+'  '+owned.length+'/'+size:'第 '+round+' 轮 · '+label+'三选一';
+ hint.textContent=team?'先选队号，再点已有或支援武将。留空的位置自动补齐。':support?'从第一轮起按计划推算，游戏第六轮后才开放支援。可随时修改。':start?(hero?'开局 1/2 · 选赛季和 4 名初始武将。续局可在下方粘贴上次「演武选牌」消息。':'开局 2/2 · 选择 8 个已有战法，武将技最多选 1 个'):sent?'点游戏里实际选的组，直接继续。':'建议尽早预选支援、固定想同队的武将，或交给系统自动配队。每组 '+size+' 张。';
+ if(!start&&!mode&&!sent){
+  btn(plan,'支援武将 '+(sh[0]||'0/1'),()=>change(1));
+  btn(plan,'支援战法 '+(ss.join('、')||'0/2'),()=>change(2));
+  btn(plan,locks.flat().length?'预排阵容 · 已固定 '+locks.flat().length+' 将':'预排阵容 · 自动配队',()=>change(3))
+ }
+ groups.forEach((r,i)=>{
+  const line=document.createElement('div');rows.append(line);
+  if(groups.length===3)btn(line,(sent?'选第':'第')+(i+1)+(team?'队':'组'),()=>{
+   if(!sent){a=i;draw();return}
+   owned.push(...r);round++;g=empty();sent=false;a=0;
+   if(round<=10){draw();return}
+   el('title').textContent='十轮选牌完成';hint.textContent='已提交最终卡池，请查看配队建议。';
+   rows.replaceChildren();actions.replaceChildren();sendPrompt('演武结束 '+JSON.stringify(data()))
+  },sent||i===a?'on':'');
+  r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{
+   r.splice(j,1);if(mode===1)locks=locks.map(z=>z.filter(c=>c!==n));a=i;draw()
+  },'chip',sent));
+  if(groups.length===3&&r.length<size)btn(line,team?'＋ 固定武将':'＋ 还差 '+(size-r.length)+' 张',()=>{a=i;draw();q.focus()},'slot');
+ });
+ q.hidden=sent||ready;
+ if(sent){btn(actions,'修改候选',()=>{sent=false;draw()});return}
+ if(mode){
+  if(team)btn(actions,'自动配队',()=>{locks=empty();change()});
+  btn(actions,'返回选牌',()=>change(),'on')
+ }else{
+  if(round===0)btn(actions,'上一步',()=>{round=-1;change()});
+  if(round===1&&typeof resume==='function')btn(actions,'修改开局',()=>{round=0;g=empty();sh=[];ss=[];locks=empty();change()});
+  if(start)btn(actions,hero?'下一步 · 选初始战法':'开始对局',()=>{round++;change()},'on',!ready);
+  else btn(actions,'提交三组，获取推荐',()=>{
+   sent=true;draw();sendPrompt('演武选牌 '+JSON.stringify({...data(),kind,options:g}))
+  },'on',!ready)
+ }
+ if(ready){pool.textContent=start||mode?'已选齐，点卡名可移除':'三组已填齐，可以提交了。';return}
+ const cards=team?heroes.concat(sh):support?(hero?H:O.concat(P)).filter((n,i)=>hero&&+season.value>=4||parseInt((hero?'__HS__':'__SS__')[i],36)<=+season.value):hero?H:start?[...O,...P,...(skills.some(n=>X.includes(n))?[]:X)]:O;
+ q.placeholder='搜索'+label+'名，或用空格分隔多个名字';
+ function filter(){
+  pool.replaceChildren();
+  const target=groups[a],text=q.value.trim();
+  if(round===-1&&text.includes('{')){
+   try{resume(text)}catch{pool.textContent='请粘贴完整的演武选牌消息。'}return
+  }
+  const used=team?locks.flat():owned.concat(g.flat(),sh,ss);
+  const free=cards.filter(n=>!used.includes(n));
+  function add(names){
+   target.push(...names);
+   if(target.length===size)a=Math.max(0,groups.findIndex(r=>r.length<size));
+   draw()
+  }
+  if(target.length===size){pool.textContent='本组已满，请点其他组号或移除卡片。';return}
+  const words=text.split(/[\s,，、]+/);
+  if(words.length>1){
+   if(words.length+target.length<=size&&new Set(words).size===words.length&&words.every(n=>free.includes(n))&&words.filter(n=>X.includes(n)).length<=1)btn(pool,'加入这'+words.length+'张',()=>add(words),'on');
+   else pool.textContent='请检查卡名、数量或重复项，包括支援。';
+   return
+  }
+  for(const n of free)if(n.includes(text))btn(pool,n,()=>add([n]));
+  if(!pool.childElementCount)pool.textContent='没有可选项，请核对卡名、已选或预期支援。';
+ }
+ q.oninput=filter;filter()
+}
+draw()
+})()
+</script>
