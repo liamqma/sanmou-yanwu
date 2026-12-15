@@ -25,6 +25,35 @@ test('pasting a list fills just the active step and rejects duplicate or incompl
   await expect(page.getByRole('button', { name: '提交三组，获取推荐' })).toBeDisabled();
 });
 
+test('letters find names and Enter prefers a complete abbreviation over a prefix', async ({ page, request }) => {
+  const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
+  await page.setContent(prompt.match(/<style>[\s\S]*<\/script>/)[0]);
+  const search = page.getByRole('textbox');
+  const results = page.locator('#pool button');
+  await search.fill('LB');
+  await expect(results).toHaveText(['刘备', '吕布']);
+  for (const key of ['lvbu', 'LÜBU']) {
+    await search.fill(key);
+    await expect(results).toHaveText(['吕布']);
+  }
+  await search.fill('GY');
+  await expect(results.first()).toHaveText('关羽');
+  await expect(page.getByRole('button', { name: '关银屏', exact: true })).toBeVisible();
+  await search.press('Enter');
+  await expect(page.getByRole('button', { name: '关羽 ×' })).toBeVisible();
+  await expect(search).toHaveValue('');
+  await search.fill('赵云 马超 黄忠');
+  await search.press('Enter');
+  await page.getByRole('button', { name: /下一步/ }).click();
+  for (const key of ['wycm', 'weiyuchoumou']) {
+    await search.fill(key);
+    await expect(results).toHaveText(['未雨绸缪']);
+  }
+  await search.fill('kcj');
+  await search.press('Enter');
+  await expect(page.getByRole('button', { name: '空城计 ×' })).toBeVisible();
+});
+
 test('the opening lists match the published cards for every season', async ({ page, request }) => {
   const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
   const { heroes, skills } = await (await request.get('/game-data/database.json')).json();
@@ -70,11 +99,15 @@ test('the chat panel collects the opening roster before round one and carries th
   await page.locator('#season').selectOption('2');
   await unavailable('南华老仙');
   await expect(button('陆逊')).toBeVisible();
+  const search = page.getByRole('textbox');
+  await search.fill('LuXuN');
+  await expect(page.locator('#pool button')).toHaveText(['陆逊']);
   await button('上一赛季').click();
+  await expect(search).toHaveValue('LuXuN');
   await unavailable('陆逊');
   await button('下一赛季').click();
+  await expect(search).toHaveValue('LuXuN');
   await expect(button('陆逊')).toBeVisible();
-  const search = page.getByRole('textbox');
   await search.fill('南华老仙 赵云');
   await expect(button('加入这2张')).toHaveCount(0);
   await expect(page.getByText(/南华老仙 从赛季 18 开放/)).toBeVisible();
@@ -85,9 +118,16 @@ test('the chat panel collects the opening roster before round one and carries th
   await expect(button('加入这2张')).toHaveCount(0);
   await search.fill('');
   await expect(button(/第\s*[一1]\s*组/)).toBeHidden();
+  await search.fill('ZhaoYun');
   await choose(heroes);
   await button('诸葛亮 ×').click();
   await expect(next).toBeDisabled();
+  await search.fill('gl');
+  await unavailable('诸葛亮');
+  for (const query of ['zhuGeLiang', 'geliang', '  ZgL  ']) {
+    await search.fill(query);
+    await expect(page.locator('#pool button')).toHaveText(['诸葛亮']);
+  }
   await button('诸葛亮').click();
   await next.click();
   await expect(button(/第\s*[一1]\s*组/)).toBeHidden();
@@ -97,7 +137,10 @@ test('the chat panel collects the opening roster before round one and carries th
   await button('携民渡江').click();
   await unavailable('曲辞谄媚');
   await button('携民渡江 ×').click();
-  await choose(skills.slice(0, 7));
+  await choose(skills.slice(0, 2));
+  await search.fill('pZcW');
+  await expect(page.locator('#pool button')).toHaveText(['破阵驰围']);
+  await choose(skills.slice(2, 7));
   await unavailable('携民渡江');
   await expect(start).toBeDisabled();
   await button(skills[7]).click();
@@ -117,6 +160,10 @@ test('the chat panel collects the opening roster before round one and carries th
   await expect(button('穷追不舍')).toBeVisible();
   await button('返回选牌').click();
   await unavailable(heroes[0]);
+  await search.fill('zhaoyun');
+  await unavailable(heroes[0]);
+  await search.fill('LiuBei');
+  await expect(page.locator('#pool button')).toHaveText(['刘备']);
   await choose(groups[0]);
   await unavailable(groups[0][0]);
   await choose(groups.flat().slice(3, 8));
@@ -129,6 +176,8 @@ test('the chat panel collects the opening roster before round one and carries th
   expect(payload(0)).toMatchObject({ season: 2, round: 1, kind: 'hero', heroes, skills, options: groups });
   await button('选第2组').click();
   for (const name of ['携民渡江', '穷追不舍', '风助火势', '破阵驰围', '筹策夺锋']) await unavailable(name);
+  await search.fill('CJKN');
+  await expect(button('胜敌益强')).toHaveCount(0);
   await choose(tactics.flat());
   await submit.click();
   await expect.poll(() => messages.length).toBe(2);
@@ -159,17 +208,30 @@ test('players can resume an old round, plan support and teammates and carry only
   await click('支援武将 0/1');
   await expect(button('赵云')).toHaveCount(0);
   await expect(button('刘备')).toHaveCount(0);
+  await input.fill('zhaoyun');
+  await expect(button('赵云')).toHaveCount(0);
+  await input.fill('Lb');
+  await expect(button('刘备')).toHaveCount(0);
+  await expect(button('孙坚')).toHaveCount(0);
   await click('吕布');
   await click('返回选牌');
   await click('支援战法 0/2');
   await expect(button('携民渡江')).toHaveCount(0);
   await expect(button('曲辞谄媚')).toHaveCount(0);
+  await input.fill('chengfeng');
+  await expect(button('筹策夺锋')).toHaveCount(0);
   await click('久砺成锋');
   await click('筹策夺锋');
   await click('返回选牌');
   await click('预排阵容 · 自动配队');
   await click('第2队');
+  await input.fill('ZY');
+  await expect(page.locator('#pool button')).toHaveText(['赵云']);
   await click('赵云');
+  await input.fill('zhaoyun');
+  await expect(button('赵云')).toHaveCount(0);
+  await input.fill('lb');
+  await expect(page.locator('#pool button')).toHaveText(['吕布']);
   await click('吕布');
   await click('返回选牌');
   await click('支援武将 吕布');
@@ -197,6 +259,9 @@ test('players can resume an old round, plan support and teammates and carry only
   await click('选第2组');
   await expect(button('久砺成锋')).toHaveCount(0);
   await expect(button('筹策夺锋')).toHaveCount(0);
+  await input.fill('JLCF');
+  await expect(button('久砺成锋')).toHaveCount(0);
+  await input.fill('');
   for (const name of ['保境安民', '随机应变', '乐不思蜀', '暗渡阴平', '未雨绸缪', '诱敌深入', '恩威并行', '风助火势', '瞋目横矛']) {
     await click(name);
   }

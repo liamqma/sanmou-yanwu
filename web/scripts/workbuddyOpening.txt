@@ -1,13 +1,14 @@
 function resume(text){
  const x=JSON.parse(text.slice(text.indexOf('{'))),r=x.round,h=isHero(r),t=x.support||{},u=t.hero?[t.hero]:[],v=t.skills||[],l=x.locks||empty(),o=x.options;
- const valid=(arr,cards)=>Array.isArray(arr)&&new Set(arr).size===arr.length&&arr.every(n=>cards.includes(n));
- if(!Number.isInteger(r)||r<1||r>10||!Array.isArray(x.heroes)||!Array.isArray(x.skills))throw Error();
- const heroPool=x.heroes.concat(u),prev=Array.from({length:r-1},(_,i)=>i+1);
- if(!Array.isArray(v)||v.length>2||!valid(v,O.concat(P))||
- x.heroes.length!==4+prev.filter(isHero).reduce((n,k)=>n+(k>=7?2:3),0)||x.skills.length!==8+3*prev.filter(k=>!isHero(k)).length||
- !Array.isArray(o)||o.length!==3||!o.every(z=>Array.isArray(z)&&z.length===([7,9].includes(r)?2:3)&&valid(z,h?H:O))||
+ const list=Array.isArray,integer=Number.isInteger,valid=(arr,cards)=>list(arr)&&new Set(arr).size===arr.length&&arr.every(n=>cards.includes(n));
+ if(!integer(r)||r<1||r>10||!integer(x.season)||x.season<1||x.season>max||!list(x.heroes)||!list(x.skills))throw Error();
+ const heroPool=x.heroes.concat(u);
+ let nh=4,ns=8;
+ for(let i=1;i<r;i++)if(isHero(i))nh+=i>=7?2:3;else ns+=3;
+ if(!valid(v,O.concat(P))||v.length>2||x.heroes.length!==nh||x.skills.length!==ns||
+ !list(o)||o.length!==3||!o.every(z=>valid(z,h?H:O)&&z.length===([7,9].includes(r)?2:3))||
  !valid(heroPool.concat(h?o.flat():[]),H)||!valid(x.skills.concat(v,h?[]:o.flat()),O.concat(P,X))||
- !Array.isArray(l)||l.length!==3||!l.every(z=>Array.isArray(z)&&z.length<=3)||!valid(l.flat(),heroPool)||!Array.from(season.options).some(b=>+b.value===x.season))throw Error();
+ !list(l)||l.length!==3||!l.every(z=>list(z)&&z.length<=3)||!valid(l.flat(),heroPool))throw Error();
  session=x.previous?.session||x.session;
  season.value=x.season;heroes=x.heroes;skills=x.skills;round=r;sh=u;ss=v;locks=l;g=o;sent=true;change()
 }

@@ -12,6 +12,7 @@ import { candidateSkills, heroSkills } from './candidateSkills.mjs';
 import { preferenceSnapshot } from './preferenceSnapshot.mjs';
 import { catalogVersion } from '../src/catalogVersion.js';
 import { latestSeason } from '../src/season.js';
+import { searchDictionary, seasonCards, seasonLetters } from './workbuddyCards.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const clientOutDir = resolve(webRoot, 'build');
@@ -41,20 +42,25 @@ try {
   const origin = process.env.CF_PAGES_BRANCH === 'master' ? 'https://sanmouyanwu.com' : process.env.CF_PAGES_URL;
   const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
   const maxSeason = latestSeason(database);
-  const seasonCodes = (items, cards) => items.map(name => cards[name].season.toString(36)).join('');
+  const heroes = Object.keys(database.heroes);
   const panel = (await readFile(resolve(webRoot, 'scripts/workbuddy.html'), 'utf8'))
-    .replace('__HS__', seasonCodes(Object.keys(database.heroes), database.heroes))
-    .replace('__SS__', seasonCodes([...tactics, ...otherSkills, ...signatures], database.skills))
-    .replace('__SEASON__', String(maxSeason))
-    .replace('__HERO__', Object.keys(database.heroes).join(' '))
-    .replace('__SKILL__', [...tactics].join(' '))
-    .replace('__SIGNATURE__', [...signatures].join(' '))
-    .replace('__OTHER__', otherSkills.join(' '));
-  const widget = setup => panel.replace('__SETUP__', () => setup).replace(/<script>([\s\S]*?)<\/script>/, (_, js) => {
-    const { code, errors } = minifySync('workbuddy.js', js, { compress: false });
-    if (errors.length) throw new Error(errors[0].message);
-    return '<script>\n' + code + '\n</script>';
-  });
+    .replace('__SEASONS__', seasonLetters.slice(0, maxSeason))
+    .replace('__HERO__', seasonCards(heroes, database.heroes))
+    .replace('__SKILL__', seasonCards([...tactics], database.skills))
+    .replace('__OTHER__', seasonCards(otherSkills, database.skills));
+  const widget = (setup, opening) => {
+    const special = opening ? [...signatures] : [];
+    return panel
+      .replace('__OPENING__', String(opening))
+      .replace('__SIGNATURE__', seasonCards(special, database.skills))
+      .replace('__PINYIN__', searchDictionary([...heroes, ...tactics, ...otherSkills, ...special]))
+      .replace('__SETUP__', () => setup)
+      .replace(/<script>([\s\S]*?)<\/script>/, (_, js) => {
+        const { code, errors } = minifySync('workbuddy.js', js);
+        if (errors.length) throw new Error(errors[0].message);
+        return '<script>\n' + code + '\n</script>';
+      });
+  };
   const continuation = await readFile(resolve(webRoot, 'scripts/workbuddyContinuation.txt'), 'utf8');
   await build({
     root: webRoot,
@@ -65,7 +71,7 @@ try {
       YANWU_DATABASE: JSON.stringify(database),
       YANWU_COMMON_TEAMS: await readFile(resolve(game, 'common_teams.json'), 'utf8'),
       YANWU_PREFERENCE: JSON.stringify(snapshot),
-      YANWU_PANEL: JSON.stringify(widget(continuation)),
+      YANWU_PANEL: JSON.stringify(widget(continuation, false)),
       YANWU_MAX_SEASON: String(maxSeason),
       YANWU_CATALOG: JSON.stringify(catalogVersion(database)),
       YANWU_COLLECT: JSON.stringify(process.env.CF_PAGES_BRANCH === 'master'),
@@ -88,7 +94,7 @@ try {
     .replaceAll('__ORIGIN__', origin || 'https://sanmouyanwu.com')
     .replace('__SHA256__', digest);
   const opening = await readFile(resolve(webRoot, 'scripts/workbuddyOpening.txt'), 'utf8');
-  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + widget(opening));
+  await writeFile(resolve(mcp, 'workbuddy.txt'), prompt.trimEnd() + '\n' + widget(opening, true));
   await writeFile(resolve(mcp, 'preference.json'), JSON.stringify(snapshot));
 
   await build({

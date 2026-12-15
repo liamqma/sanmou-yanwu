@@ -1,4 +1,5 @@
 const current=__STATE__;
+Object.assign(unlocked,current.special);
 season.value=current.season;
 heroes=current.heroes;skills=current.skills;round=current.round;g=current.options;
 sh=current.support.hero?[current.support.hero]:[];ss=current.support.skills;locks=current.locks;sent=true;

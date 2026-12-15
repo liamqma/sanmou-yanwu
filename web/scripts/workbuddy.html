@@ -1,19 +1,20 @@
 <style>
-#yw{font:14px/1.5 system-ui;color:#29322e;background:#fbf8ef;border:1px solid #e7dfcc;border-radius:14px;padding:12px;color-scheme:light}
-#yw header,#yw footer{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
-#yw button,#yw input,#yw select{font:inherit;color:inherit;background:#fffdf8;border:1px solid #d2c8b4;border-radius:8px;padding:6px 9px;margin:3px;cursor:pointer}
-#yw b{font:700 19px "Songti SC",serif;color:#304f45;border-left:4px solid #a8392f;padding-left:8px}
-#yw button:disabled{opacity:.58;cursor:default}
-#yw button:hover:not(:disabled){border-color:#456c5f}
-#yw .on{background:#36594d;color:white;border-color:#36594d}
-#yw .chip{background:#edf3ef;border-color:#c4d5cc;color:#304f45;opacity:1}
-#yw .slot{flex:1;margin:3px;border:1px dashed #d2c8b4;border-radius:8px;color:#59635d;text-align:center;padding:6px 2px;font-size:13px}
-#rows>div{display:flex;align-items:center;flex-wrap:wrap}
-#yw nav button{color:#5f4925;background:#f0e5cf;border-color:#b79658;font-weight:600}
-#yw input{width:98%;box-sizing:border-box;cursor:text}
-#yw small{display:block;color:#59635d;font-size:13px;margin:6px 3px}
-#yw footer{border-top:1px solid #e7dfcc;padding-top:8px}
-#yw footer .on{flex:1;font-weight:600}
+#yw{font:14px/1.5 system-ui;color:#304f45;background:#fbf8ef;border-radius:14px;padding:12px;color-scheme:light}
+header,footer,#rows>div{display:flex;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}
+button,input,select{font:inherit;color:inherit;background:#fffdf8;border:1px solid #d2c8b4;border-radius:8px;padding:6px 9px;margin:3px}
+button,select{cursor:pointer}
+b{font:700 19px serif;border-left:4px solid #a8392f;padding-left:8px}
+button:disabled{opacity:.58;cursor:default}
+button:hover{border-color:#456c5f}
+.on{background:#36594d;color:white}
+button.chip{background:#edf3ef;opacity:1}
+.slot{flex:1;border-style:dashed;font-size:13px}
+nav button{color:#5f4925;background:#f0e5cf;font-weight:600}
+input{width:98%;box-sizing:border-box}
+small{display:block;font-size:13px;margin:6px 3px}
+footer{border-top:1px solid #e7dfcc;padding-top:8px}
+footer .on{flex:1;font-weight:600}
 #pool{max-height:150px;overflow:auto;margin:6px 0}
 </style>
 <div id="yw">
@@ -25,12 +26,20 @@
 <script>
 (()=>{
 const el=id=>document.getElementById(id);
-const H='__HERO__'.split(' '),O='__SKILL__'.split(' '),P='__OTHER__'.split(' '),X='__SIGNATURE__'.split(' ');
+const opening=__OPENING__,unlocked={},sounds={},seasons='__SEASONS__',max=seasons.length;
+function names(data){
+ return Array.from(data.matchAll(/([^a-z]+)([a-z])/gi),([,name,code])=>{
+  unlocked[name]=seasons.indexOf(code)+1;return name
+ })
+}
+const H=names('__HERO__'),O=names('__SKILL__'),P=names('__OTHER__'),X=names('__SIGNATURE__');
+for(const [,end,group] of '__PINYIN__'.matchAll(/([A-Z]+)([^A-Z]+)/g))
+ for(const [,first,chars] of group.matchAll(/([a-z-]+)([^a-z-]+)/g))
+  for(const char of chars)sounds[char]=first.replace('-','')+end.toLowerCase();
 const season=el('season'),q=el('search'),rows=el('rows'),pool=el('pool'),actions=el('actions'),plan=el('plan'),hint=el('hint');
 const empty=()=>[[],[],[]],isHero=r=>[-1,1,4,7,9].includes(r);
 let heroes=[],skills=[],round=-1,g=empty(),sh=[],ss=[],locks=empty(),mode=0,a=0,sent=false;
 let receipt,previous,session,teams;
-const max=__SEASON__;
 for(let i=max;i;i--)season.add(new Option('赛季 '+i,i));
 season.onchange=()=>draw(q.value);
 for(const [id,delta] of [['prev',-1],['next',1]])el(id).onclick=()=>{season.value=+season.value+delta;season.onchange()};
@@ -40,20 +49,19 @@ function btn(parent,name,click,style='',disabled=false){
 function change(m=0){mode=m;a=0;draw()}
 function data(){return {season:+season.value,round,heroes,skills,support:{hero:sh[0]||'',skills:[...ss]},locks,previous,session}}
 __SETUP__
-const unlocked=new Map(H.concat(O,P,X).map((n,i)=>[n,parseInt(('__HS__'+'__SS__')[i],36)]));
 function draw(query=''){
- const start=round<1,team=mode===3,support=mode===1||mode===2;
+ const start=opening&&round<1,team=mode===3,support=mode===1||mode===2;
  const hero=mode?mode!==2:isHero(round),kind=hero?'hero':'skill',label=hero?'武将':'战法',owned=hero?heroes:skills;
  const size=support?mode:team?3:start?(hero?4:8):([7,9].includes(round)?2:3);
  const groups=team?locks:support?[hero?sh:ss]:start?[owned]:g,ready=groups.every(r=>r.length===size);
  q.value=query;for(const box of [rows,pool,plan,actions])box.replaceChildren();
- const allowed=n=>unlocked.get(n)<=+season.value;
+ const allowed=n=>unlocked[n]<=+season.value;
  el('prev').disabled=+season.value===1;el('next').disabled=+season.value===max;
  el('title').textContent=mode?(team?'预排阵容':'预期支援 · '+label):start?'初始'+label+'  '+owned.length+'/'+size:'第 '+round+' 轮 · '+label+'三选一';
- hint.textContent=team?'先选队号，再点已有或支援武将。留空的位置自动补齐。':support?'从第一轮起按计划推算，游戏第六轮后才开放支援。可随时修改。':start?(hero?'开局 1/2 · 选赛季和 4 名初始武将。续局可在下方粘贴上次「演武选牌」消息。':'开局 2/2 · 选择 8 个已有战法，武将技最多选 1 个'):sent?'点游戏里实际选的组，直接继续。':'建议尽早预选支援、固定想同队的武将，或交给系统自动配队。每组 '+size+' 张。';
+ hint.textContent=team?'选队号后点武将，空位自动补齐。':support?'可提前规划，第六轮后开放支援。':start?(hero?'选赛季和四将。续局请粘贴上次「演武选牌」消息。':'选八战法，武将技最多一个。'):sent?'点游戏里实际选的组继续。':'建议尽早预选支援或固定队友，空位自动配队。每组 '+size+' 张。';
  const later=[...heroes,...skills,...sh,...ss,...g.flat()].filter(n=>!allowed(n));
  if(later.length)hint.textContent+=' 已选的后续赛季卡仍保留：'+later.join('、');
- if(sent&&receipt)hint.textContent+=' 正式版匿名统计赛季和选牌。';
+ if(!opening&&sent&&receipt)hint.textContent+=' 正式版匿名统计赛季和选牌。';
  if(!start&&!mode&&!sent){
   btn(plan,'支援武将 '+(sh[0]||'0/1'),()=>change(1));
   btn(plan,'支援战法 '+(ss.join('、')||'0/2'),()=>change(2));
@@ -63,10 +71,10 @@ function draw(query=''){
   const line=document.createElement('div');rows.append(line);
   if(groups.length===3)btn(line,(sent?'选第':'第')+(i+1)+(team?'队':'组'),()=>{
    if(!sent){a=i;draw();return}
-   previous=receipt&&{...receipt,round,season:+season.value,options:g,support:data().support,choice:i,at:Date.now()};
+   if(!opening)previous=receipt&&{...receipt,round,season:+season.value,options:g,support:data().support,choice:i,at:Date.now()};
    receipt=undefined;owned.push(...r);round++;g=empty();sent=false;a=0;
    if(round<=10){draw();return}
-   el('title').textContent='十轮选牌完成';hint.textContent='已提交最终卡池，请查看配队建议。';
+   el('title').textContent='十轮选牌完成';hint.textContent='';
    rows.replaceChildren();actions.replaceChildren();season.parentElement.hidden=true;sendPrompt('演武结束 '+JSON.stringify(data()))
   },sent||i===a?'on':'');
   r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{
@@ -76,16 +84,16 @@ function draw(query=''){
  });
  q.hidden=sent||ready;
  if(sent){
-  btn(actions,'修改候选',()=>{if(receipt)session=receipt.session;receipt=undefined;sent=false;draw()});
-  if(receipt&&teams.length)btn(actions,'模拟',()=>sendPrompt('演武模拟请求 '+JSON.stringify({teams})),'on');
+  btn(actions,'修改候选',()=>{if(!opening&&receipt)session=receipt.session;receipt=undefined;sent=false;draw()});
+  if(!opening&&receipt&&teams.length)btn(actions,'模拟',()=>sendPrompt('演武模拟请求 '+JSON.stringify({teams})),'on');
   return
  }
  if(mode){
   if(team)btn(actions,'自动配队',()=>{locks=empty();change()});
   btn(actions,'返回选牌',()=>change(),'on')
  }else{
-  if(round===0)btn(actions,'上一步',()=>{round=-1;change()});
-  if(round===1&&typeof resume==='function')btn(actions,'修改开局',()=>{round=0;g=empty();sh=[];ss=[];locks=empty();change()});
+  if(opening&&round===0)btn(actions,'上一步',()=>{round=-1;change()});
+  if(opening&&round===1)btn(actions,'修改开局',()=>{round=0;g=empty();sh=[];ss=[];locks=empty();change()});
   if(start)btn(actions,hero?'下一步 · 选初始战法':'开始对局',()=>{round++;change()},'on',!ready);
   else btn(actions,'提交三组，获取推荐',()=>{
    sent=true;draw();sendPrompt('演武选牌 '+JSON.stringify({...data(),kind,options:g}))
@@ -93,11 +101,11 @@ function draw(query=''){
  }
  if(ready){pool.textContent=start||mode?'已选齐，点卡名可移除':'三组已填齐，可以提交了。';return}
  const cards=team?heroes.concat(sh):(hero?H:support?O.concat(P):start?[...O,...P,...(skills.some(n=>X.includes(n))?[]:X)]:O).filter(allowed);
- q.placeholder='搜索'+label+'名，或用空格分隔多个名字';
+ q.placeholder=label+'名、拼音或首字母，多张中文名用空格隔开';
  function filter(){
   pool.replaceChildren();
   const target=groups[a],text=q.value.trim();
-  if(round===-1&&text.includes('{')){
+  if(opening&&round===-1&&text.includes('{')){
    try{resume(text)}catch{pool.textContent='请粘贴完整的演武选牌消息。'}return
   }
   const used=team?locks.flat():owned.concat(g.flat(),sh,ss);
@@ -107,18 +115,26 @@ function draw(query=''){
    if(target.length===size)a=Math.max(0,groups.findIndex(r=>r.length<size));
    draw()
   }
-  if(target.length===size){pool.textContent='本组已满，请点其他组号或移除卡片。';return}
+  if(target.length===size){pool.textContent='本组已满，请切换组号。';return}
   const words=text.split(/[\s,，、]+/);
-  const laterCard=words.find(n=>!team&&unlocked.get(n)>+season.value);
-  if(laterCard){pool.textContent=laterCard+' 从赛季 '+unlocked.get(laterCard)+' 开放，可在右上角切换赛季。';return}
+  const laterCard=words.find(n=>!team&&unlocked[n]>+season.value);
+  if(laterCard){pool.textContent=laterCard+' 从赛季 '+unlocked[laterCard]+' 开放，可在右上角切换赛季。';return}
   if(words.length>1){
    if(words.length+target.length<=size&&new Set(words).size===words.length&&words.every(n=>free.includes(n))&&words.filter(n=>X.includes(n)).length<=1)btn(pool,'加入这'+words.length+'张',()=>add(words),'on');
-   else pool.textContent='请检查卡名、数量或重复项，包括支援。';
+   else pool.textContent='请检查卡名、数量或重复项。';
    return
   }
-  for(const n of free)if(n.includes(text))btn(pool,n,()=>add([n]));
-  if(!pool.childElementCount)pool.textContent='没有可选项，请核对卡名、已选或预期支援。';
+  const key=text.toLowerCase().replaceAll('ü','v'),exact=[],starts=[],others=[];
+  for(const n of free){
+   const parts=Array.from(n,c=>sounds[c]||c),full=parts.join(''),abbr=parts.map(s=>s[0]).join('');
+   if([n,full,abbr].includes(key))exact.push(n);
+   else if(n.startsWith(key)||full.startsWith(key)||abbr.startsWith(key))starts.push(n);
+   else if(n.includes(key)||full.includes(key))others.push(n)
+  }
+  for(const n of exact.concat(starts,others))btn(pool,n,()=>add([n]));
+  if(!pool.childElementCount)pool.textContent='没有可选项，请核对卡名或赛季。';
  }
+ q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&q.value.trim())pool.querySelector('button')?.click()};
  q.oninput=filter;filter()
 }
 draw()

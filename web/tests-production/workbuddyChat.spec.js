@@ -160,7 +160,14 @@ test('the reply pairs each hero with their tactics and continues from the actual
   await expect(season).toHaveValue('16');
   await expect(button('保境安民')).toHaveCount(0);
   await expect(button('乐不思蜀')).toBeVisible();
+  const search = page.getByRole('textbox');
+  await search.fill('poZhenChiWei');
+  await expect(button('破阵驰围')).toHaveCount(0);
+  await search.fill('bJaM');
+  await expect(button('保境安民')).toHaveCount(0);
+  await expect(button('乐不思蜀')).toHaveCount(0);
   await button('下一赛季').click();
+  await expect(search).toHaveValue('bJaM');
   await expect(button('保境安民')).toBeVisible();
   const submit = button('提交三组，获取推荐');
   await expect(submit).toBeDisabled();

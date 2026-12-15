@@ -53,6 +53,8 @@ function review(teams) {
 }
 
 function continuation(state) {
+  state.special = Object.fromEntries(state.skills.filter(name => YANWU_SIGNATURES.includes(name))
+    .map(name => [name, database.skills[name].season]));
   const json = JSON.stringify(state).replaceAll('<', '\\u003c');
   return YANWU_PANEL.replace('__STATE__', () => json);
 }
