@@ -7,6 +7,7 @@ import {
 import { dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 import { build, minifySync } from 'vite';
 import { candidateSkills, heroSkills } from './candidateSkills.mjs';
 import { preferenceSnapshot } from './preferenceSnapshot.mjs';
@@ -43,6 +44,17 @@ try {
   const otherSkills = Object.keys(database.skills).filter(name => !tactics.has(name) && !signatures.has(name));
   const maxSeason = latestSeason(database);
   const heroes = Object.keys(database.heroes);
+  const assets = JSON.parse(await readFile(resolve(clientOutDir, 'game-assets/manifest.json'), 'utf8'));
+  const thumbnails = {};
+  for (const [names, cards] of [[heroes, assets.heroes], [tactics, assets.tactics]]) {
+    for (const name of names) {
+      if (!cards[name]) continue;
+      const image = await sharp(resolve(clientOutDir, '.' + cards[name].path))
+        .resize(40, 62).webp({ quality: 20 }).toBuffer();
+      thumbnails[name] = image.toString('base64');
+    }
+  }
+  const comparison = await readFile(resolve(webRoot, 'scripts/workbuddyComparison.css'), 'utf8');
   const panel = (await readFile(resolve(webRoot, 'scripts/workbuddy.html'), 'utf8'))
     .replace('__SEASONS__', seasonLetters.slice(0, maxSeason))
     .replace('__HERO__', seasonCards(heroes, database.heroes))
@@ -51,6 +63,7 @@ try {
   const widget = (setup, opening) => {
     const special = opening ? [...signatures] : [];
     return panel
+      .replace('__COMPARISON__', opening ? '' : comparison)
       .replace('__OPENING__', String(opening))
       .replace('__SIGNATURE__', seasonCards(special, database.skills))
       .replace('__PINYIN__', searchDictionary([...heroes, ...tactics, ...otherSkills, ...special]))
@@ -72,6 +85,7 @@ try {
       YANWU_COMMON_TEAMS: await readFile(resolve(game, 'common_teams.json'), 'utf8'),
       YANWU_PREFERENCE: JSON.stringify(snapshot),
       YANWU_PANEL: JSON.stringify(widget(continuation, false)),
+      YANWU_THUMBNAILS: JSON.stringify(thumbnails),
       YANWU_MAX_SEASON: String(maxSeason),
       YANWU_CATALOG: JSON.stringify(catalogVersion(database)),
       YANWU_COLLECT: JSON.stringify(process.env.CF_PAGES_BRANCH === 'master'),

@@ -1,6 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { resolve } = require('node:path');
+const sharp = require('sharp');
+const manifest = require('../public/game-assets/manifest.json');
+const { database } = require('../tests/helpers');
 
 const scorer = resolve(__dirname, '../build/mcp/score.mjs');
 const run = (input, ...args) => execFileSync(process.execPath, [scorer, ...args], {
@@ -15,12 +18,26 @@ const opening = {
   locks: [[], ['赵云', '吕布'], []],
 };
 
-function checkTable(text, teams) {
+function checkReply(text, result) {
   expect(text).not.toMatch(/三组分数|越高越好|模型版本|计算用时|战法原文|warnings|unknown|scoreMs|lookupMs|recommendedIndex|-?\d+\.\d{4}/i);
+  expect(text).not.toMatch(/[-−]\d|神经网络|历史预估|\d+胜|\d+平|\d+负|simulationMs/);
+  expect(result).not.toHaveProperty('simulation');
+  expect(result).not.toHaveProperty('simulationMs');
+  expect(result).not.toHaveProperty('timing.simulationMs');
+}
+
+const rating = strength => strength == null ? '—' : Math.round(strength * 100) + '分';
+
+function checkTable(text, result) {
+  checkReply(text, result);
+  const neural = text.indexOf('**算法**');
+  expect(neural).toBeGreaterThan(text.lastIndexOf('|'));
+  expect(text).not.toContain('玩家选择');
   const rows = text.split('\n').map(line => line.trim()).filter(line => line.startsWith('|'));
   expect(rows).toHaveLength(5);
   expect(rows[1]).toMatch(/^\|[ |:-]+\|$/);
-  teams.forEach(({ heroes, skills }, team) => {
+  result.teams.forEach(({ heroes, skills, strength }, team) => {
+    expect(text.slice(neural).split('\n')[0]).toContain('第' + (team + 1) + '队 ' + rating(strength));
     const cells = rows[team + 2].split('|').slice(1, -1).map(cell => cell.trim());
     expect(cells).toHaveLength(4);
     heroes.forEach((hero, slot) => {
@@ -34,41 +51,120 @@ function checkTable(text, teams) {
   });
 }
 
-function checkEvidence(text, result) {
-  const { teams, scores, preference } = result;
-  const neural = text.indexOf('**算法**');
-  const choices = text.indexOf('**玩家选择**');
-  expect(neural).toBeGreaterThan(text.lastIndexOf('|'));
-  expect(text).not.toMatch(/[-−]\d|神经网络|历史预估|\d+胜|\d+平|\d+负|simulationMs/);
-  expect(result).not.toHaveProperty('simulation');
-  expect(result).not.toHaveProperty('simulationMs');
-  expect(result).not.toHaveProperty('timing.simulationMs');
-  teams.forEach(({ strength }, i) => {
-    const rating = strength == null ? '—' : Math.round(strength * 100) + '分';
-    expect(text.slice(neural).split('\n')[0]).toContain('第' + (i + 1) + '队 ' + rating);
-  });
-  if (scores) {
-    expect(choices).toBeGreaterThan(neural);
-    const best = scores.indexOf(Math.max(...scores)) + 1;
-    expect(text.slice(neural, choices)).toContain('第' + best + '组最优');
-    const { percentages, eventCount, source } = preference;
-    expect(['mcp', 'snapshot']).toContain(source);
-    if (source === 'snapshot') expect(eventCount).toBe(require('../build/mcp/preference.json').eventCount);
-    if (percentages === null) {
-      expect(eventCount).toBe(0);
-      expect(text).toContain('暂无可用数据');
-      expect(text).not.toContain('%');
-    } else {
-      expect(eventCount).toBeGreaterThan(0);
-      expect(percentages).toHaveLength(3);
-      expect(percentages.every(value => Number.isInteger(value) && value >= 0)).toBe(true);
-      expect(percentages.reduce((sum, value) => sum + value, 0)).toBe(100);
-      expect(text.slice(choices).match(/第\d组 \d+%/g)).toEqual(
-        percentages.map((value, i) => '第' + (i + 1) + '组 ' + value + '%'));
-    }
+function checkPreference({ percentages, eventCount, source }) {
+  expect(['mcp', 'snapshot']).toContain(source);
+  if (source === 'snapshot') expect(eventCount).toBe(require('../build/mcp/preference.json').eventCount);
+  if (percentages === null) {
+    expect(eventCount).toBe(0);
   } else {
-    expect(choices).toBe(-1);
+    expect(eventCount).toBeGreaterThan(0);
+    expect(percentages).toHaveLength(3);
+    expect(percentages.every(value => Number.isInteger(value) && value >= 0)).toBe(true);
+    expect(percentages.reduce((sum, value) => sum + value, 0)).toBe(100);
   }
+}
+
+async function checkTeams(article, teams, input, option) {
+  const { support, locks, kind } = input;
+  const planned = [support.hero, ...support.skills].filter(Boolean);
+  const allowedHeroes = input.heroes.concat(support.hero, kind === 'hero' ? option : []).filter(Boolean);
+  const allowedSkills = input.skills.concat(support.skills, kind === 'skill' ? option : []);
+  const usedHeroes = teams.flatMap(team => team.heroes).filter(Boolean);
+  const usedSkills = teams.flatMap(team => team.skills).filter(Boolean);
+  expect(new Set(usedHeroes).size).toBe(Math.min(9, allowedHeroes.length));
+  expect(usedHeroes).toHaveLength(new Set(usedHeroes).size);
+  expect(usedSkills).toHaveLength(new Set(usedSkills).size);
+  expect(allowedHeroes).toEqual(expect.arrayContaining(usedHeroes));
+  expect(allowedSkills).toEqual(expect.arrayContaining(usedSkills));
+  const sections = article.locator('section');
+  expect(teams).toHaveLength(3);
+  await expect(sections).toHaveCount(3);
+  for (const [index, { heroes, skills, strength }] of teams.entries()) {
+    expect(heroes).toHaveLength(3);
+    expect(skills).toHaveLength(6);
+    expect(heroes.slice(0, locks[index].length)).toEqual(locks[index]);
+    const section = sections.nth(index);
+    await expect(section).toContainText('第' + (index + 1) + '队');
+    await expect(section).toContainText(rating(strength));
+    const cells = section.locator('div');
+    await expect(cells).toHaveCount(3);
+    for (const [slot, hero] of heroes.entries()) {
+      const cell = cells.nth(slot);
+      const equipped = skills.slice(slot * 2, slot * 2 + 2).filter(Boolean);
+      if (!hero) {
+        expect(equipped).toEqual([]);
+        await expect(cell).toContainText('—');
+        continue;
+      }
+      expect(equipped).not.toContain(database.heroes[hero].skill);
+      const names = [hero, ...equipped];
+      const text = await cell.innerText();
+      for (const name of names) expect(text).toContain(name + (planned.includes(name) ? '〔援〕' : ''));
+      expect(await cell.locator('mark').allInnerTexts()).toEqual(names.filter(name => option.includes(name)));
+    }
+  }
+}
+
+async function showRound(page, input) {
+  const result = JSON.parse(run(input, '--round'));
+  const reply = run(input, '--round', '--chat');
+  const widget = reply.match(/<style>[\s\S]*<\/script>/)[0];
+  const [text, internal] = reply.slice(0, reply.indexOf(widget)).split('【内部');
+  const { scores, recommendedIndex, lineups, preference } = result;
+  expect(scores).toHaveLength(3);
+  expect(recommendedIndex).toBe(scores.indexOf(Math.max(...scores)));
+  expect(lineups).toHaveLength(3);
+  expect(result.teams).toEqual(lineups[recommendedIndex]);
+  expect(text.trim()).toBe('');
+  const heading = '推荐第 ' + (recommendedIndex + 1) + ' 组 · ' + input.options[recommendedIndex].join('、');
+  expect(internal).toContain('**' + heading + '**');
+  expect(reply.trimEnd().endsWith(widget)).toBe(true);
+  checkPreference(preference);
+
+  await page.setViewportSize({ width: 360, height: 750 });
+  const articles = page.locator('#rows > article');
+  await page.setContent('<meta http-equiv="Content-Security-Policy" content="img-src \'none\'">' + widget);
+  await expect(articles).toHaveCount(3);
+  await expect(articles.locator('img:visible')).toHaveCount(0);
+  for (const [i, option] of input.options.entries()) {
+    const article = articles.nth(i);
+    const content = await article.innerText();
+    for (const name of option) expect(content).toContain(name);
+    await expect(article.getByRole('button', { name: '选第' + (i + 1) + '组' })).toBeEnabled();
+  }
+
+  await page.goto('/');
+  await page.setContent(widget);
+  await expect(page.locator('#title')).toBeVisible();
+  await expect(page.locator('#title')).toContainText(heading);
+  const visible = await page.locator('#yw').innerText();
+  checkReply(visible, result);
+  expect(visible).not.toMatch(/选牌比较|最优|预排三队|【内部/);
+  await expect(articles).toHaveCount(3);
+  await expect(page.locator('#rows > article.best')).toHaveCount(1);
+  await expect(articles.nth(recommendedIndex)).toHaveClass(/\bbest\b/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const assets = input.kind === 'hero' ? manifest.heroes : manifest.tactics;
+  for (const [i, option] of input.options.entries()) {
+    const article = articles.nth(i);
+    const content = await article.innerText();
+    expect(content).toContain('第' + (i + 1) + '组');
+    expect(content.includes('推荐')).toBe(i === recommendedIndex);
+    const share = preference.percentages ? preference.percentages[i] + '%' : '暂无可用数据';
+    expect(content).toMatch(new RegExp('玩家选择\\s*' + share));
+    if (!preference.percentages) expect(content).not.toContain('%');
+    for (const name of option) {
+      expect(content).toContain(name);
+      const image = article.getByAltText(name, { exact: true });
+      await expect(image).toBeVisible();
+      const thumbnail = await sharp(resolve(__dirname, '../public' + assets[name].path))
+        .resize(40, 62).webp({ quality: 20 }).toBuffer();
+      await expect(image).toHaveAttribute('src', 'data:image/webp;base64,' + thumbnail.toString('base64'));
+      expect(await image.evaluate(img => [img.naturalWidth, img.naturalHeight])).toEqual([40, 62]);
+    }
+    await checkTeams(article, lineups[i], input, option);
+  }
+  return result;
 }
 
 const completeTeams = teams => teams.flatMap(({ heroes, skills }, i) =>
@@ -128,21 +224,10 @@ test('simulation requires explicit confirmation and a valid formation for every 
   checkSimulation({ teams: confirmed.teams });
 });
 
-test('the reply pairs each hero with their tactics and continues from the actual pick below the table', async ({ page }) => {
-  const result = JSON.parse(run(opening, '--round'));
-  const reply = run(opening, '--round', '--chat');
-  const widget = reply.match(/<style>[\s\S]*<\/script>/)[0];
-  const text = reply.split('【内部')[0];
-  expect(text).toMatch(/^\*\*推荐第/);
-  expect(text).toMatch(new RegExp('推荐第\\s*' + (result.recommendedIndex + 1) + '\\s*组'));
-  for (const hero of opening.options[result.recommendedIndex]) expect(text).toContain(hero);
-  checkTable(reply.slice(0, reply.indexOf(widget)), result.teams);
-  expect(result.preference).toBeDefined();
-  checkEvidence(text, result);
-
+test('three hero options show their own teams and continue from the actual pick', async ({ page }) => {
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
-  await page.setContent(widget);
+  const result = await showRound(page, opening);
   const button = name => page.getByRole('button', { name, exact: true });
   const request = { teams: completeTeams(result.teams) };
   expect(request.teams).toHaveLength(2);
@@ -187,7 +272,7 @@ test('the reply pairs each hero with their tactics and continues from the actual
   });
 });
 
-test('the last choice submits the actual roster once and the final table has no more controls', async ({ page, request }) => {
+test('three tactic options show their own teams and the last choice submits the actual roster once', async ({ page, request }) => {
   const db = await (await request.get('/game-data/database.json')).json();
   const signature = new Set(Object.values(db.heroes).map(hero => hero.skill));
   const normal = Object.keys(db.skills).filter(name =>
@@ -197,10 +282,9 @@ test('the last choice submits the actual roster once and the final table has no 
   const options = [normal.slice(23, 26), normal.slice(26, 29), normal.slice(29, 32)];
   const support = { hero: '', skills: [] };
   const locks = [[], [], []];
-  const last = run({ season: 18, round: 10, kind: 'skill', heroes, skills, options, support, locks }, '--round', '--chat');
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
-  await page.setContent(last.match(/<style>[\s\S]*<\/script>/)[0]);
+  await showRound(page, { season: 18, round: 10, kind: 'skill', heroes, skills, options, support, locks });
   await page.getByRole('button', { name: '选第3组', exact: true }).click();
   await expect(page.getByText('十轮选牌完成')).toBeVisible();
   await expect.poll(() => messages.length).toBe(1);
@@ -210,8 +294,7 @@ test('the last choice submits the actual roster once and the final table has no 
   const reply = run(pool, '--lineup', '--chat');
   const result = JSON.parse(run(pool, '--lineup'));
   const text = reply.split('【内部')[0];
-  checkTable(reply, result.teams);
-  checkEvidence(text, result);
+  checkTable(text, result);
   const teams = completeTeams(result.teams);
   expect(teams).toHaveLength(3);
   checkSimulation({ teams });
@@ -224,8 +307,7 @@ test('no battle record is shown when all three teams are short of heroes', () =>
   const text = run(pool, '--lineup', '--chat').split('【内部')[0];
   expect(completeTeams(result.teams)).toEqual([]);
   expect(text).not.toContain('模拟');
-  checkTable(text, result.teams);
-  checkEvidence(text, result);
+  checkTable(text, result);
 });
 
 test('a carried restriction and the innate active tactics on its team reach the private review only', () => {

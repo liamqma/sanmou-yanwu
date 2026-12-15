@@ -15,16 +15,10 @@ function table(teams, support) {
   return ['| 队伍 | 武将一 | 武将二 | 武将三 |', '| --- | --- | --- | --- |', ...rows].join('\n');
 }
 
-function ratings(teams, scores) {
+function ratings(teams) {
   const strengths = teams.map(({ strength }, i) =>
     '第' + (i + 1) + '队 ' + (strength == null ? '—' : Math.round(strength * 100) + '分'));
-  const lines = ['**算法**　队伍强度（满分100）' + strengths.join('，')];
-  if (scores) {
-    const best = Math.max(...scores);
-    lines.push('选牌比较　' + scores.map((score, i) =>
-      '第' + (i + 1) + '组' + (best - score < 0.05 ? '最优' : '低' + (best - score).toFixed(1) + '分')).join('，'));
-  }
-  return lines.join('  \n');
+  return '**算法**　队伍强度（满分100）' + strengths.join('，');
 }
 
 function review(teams) {
@@ -62,27 +56,28 @@ function continuation(state) {
 export function chatReply(result, state) {
   const { recommendedIndex, teams, unknown, descriptions } = result;
   const picking = recommendedIndex !== undefined;
-  const parts = picking
-    ? ['**推荐第 ' + (recommendedIndex + 1) + ' 组 · ' + state.options[recommendedIndex].join('、') + '**', '**预排三队**']
-    : ['**最终三队**'];
-  parts.push(table(teams, state.support));
-  parts.push(ratings(teams, result.scores));
-  if (picking) {
-    const shares = result.preference.percentages;
-    parts.push(shares
-      ? '**玩家选择**　' + shares.map((value, i) => '第' + (i + 1) + '组 ' + value + '%').join('，')
-      : '**玩家选择**　暂无可用数据。');
-  }
   const unseen = unknown.heroes.concat(unknown.skills);
-  if (unseen.length) parts.push('模型对' + unseen.join('、') + '了解有限，本次搭配仅供参考。');
-  parts.push('【内部核对，不展示】\n' + review(teams));
+  const note = unseen.length ? '模型对' + unseen.join('、') + '了解有限，本次搭配仅供参考。' : '';
+  const parts = picking ? [] : ['**最终三队**', table(teams, state.support), ratings(teams)];
+  if (!picking && note) parts.push(note);
+  parts.push('【内部核对，不展示】');
   const ready = teams.flatMap(({ heroes, skills }, i) =>
     heroes.length === 3 && heroes.every(Boolean) ? [{ team: i + 1, heroes, skills }] : []);
   if (picking) {
+    state.best = recommendedIndex;
+    state.heading = '推荐第 ' + (recommendedIndex + 1) + ' 组 · ' + state.options[recommendedIndex].join('、');
+    state.note = note;
+    state.shares = result.preference.percentages;
+    state.lineups = result.lineups.map(group => group.map(({ strength, heroes, skills }) =>
+      [strength == null ? null : Math.round(strength * 100), heroes, skills]));
+    state.images = state.options.map(group => group.map(name => YANWU_THUMBNAILS[name]));
     state.teams = ready;
-    const panel = '【回复末尾用 show_widget 展示】\n' + continuation(state);
-    if (descriptions && [...parts, descriptions, panel].join('\n\n').length < 9800) parts.push(descriptions);
-    parts.push(panel);
+    parts.push('**' + state.heading + '**');
+  }
+  parts.push(review(teams));
+  if (picking) {
+    if (descriptions && descriptions.length < 1600) parts.push(descriptions);
+    parts.push('【仅用一次 show_widget 展示以下面板】\n' + continuation(state));
   } else if (ready.length) {
     parts.push('【按需模拟数据，不展示】\n' + JSON.stringify({ teams: ready }));
   }

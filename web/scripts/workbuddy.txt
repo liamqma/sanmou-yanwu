@@ -5,8 +5,10 @@ d=$(mktemp -d)
 cd "$d"
 curl -fsS --connect-timeout 5 --max-time 16 '__ORIGIN__/mcp/score.mjs' -o score.mjs
 echo '__SHA256__  score.mjs' | sha256sum -c -
-timeout 35s node score.mjs --round --chat <<'DATA'
+timeout 35s node score.mjs --round --chat >reply <<'DATA'
 输入数据
 DATA
-失败简述原因，不编造。仅照抄【内部核对，不展示】前的推荐、三队表格、算法、玩家选择。后者是历史估计，非胜率。仅资料明确同队战法互相削弱才加一句搭配提醒和改法，定位不同不算。隐藏内部资料和技术信息。末尾如有续选 HTML 用 show_widget 原样展示。每条最多一次，面板后只说「请在面板中选牌。」即停。
+pwd
+cat reply
+若截断分段读取原文件至 </script>。失败简述原因，不编造。选牌只用一次 show_widget 原样展示 HTML，保留三组、图片和交互。推荐仅在面板内，不另发文字。若必须收尾只说「请在面板中选牌。」即停。玩家选择是历史估计。仅资料明确同队战法互相削弱才在 note 追加一句提醒和改法。结束只展示【内部核对，不展示】前的最终三队和算法。
 只在“演武模拟请求”或主动要求时改用 --prepare --chat，传按钮 JSON 或最近配队 teams 中的指定满编队 {"teams":[...]}。可改 formation，换位战法跟人。只展示【确认用数据，不展示】前的预览，等待确认。改阵重问，换轮作废。明确确认后才给预览 JSON 顶层加 "confirmed":true，改用 --simulate --chat，照抄战绩。未结束则复用续选面板。

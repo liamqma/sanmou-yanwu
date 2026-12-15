@@ -5,3 +5,39 @@ heroes=current.heroes;skills=current.skills;round=current.round;g=current.option
 sh=current.support.hero?[current.support.hero]:[];ss=current.support.skills;locks=current.locks;sent=true;
 receipt=current.receipt;
 teams=current.teams;
+function column(cards,i){
+ const article=document.createElement('article'),best=i===current.best;
+ if(best)article.className='best';
+ function add(parent,tag,text=''){
+  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node
+ }
+ function name(parent,n){
+  if(cards.includes(n))add(parent,'mark',n);
+  else parent.append(n+([...sh,...ss].includes(n)?'〔援〕':''))
+ }
+ const head=add(article,'header');
+ add(head,'strong','第'+(i+1)+'组');
+ if(best)add(head,'em','推荐');
+ const art=add(article,'main');
+ cards.forEach((n,j)=>{
+  const box=add(art,'figure'),image=current.images[i][j];
+  if(image){
+   const pic=add(box,'img');pic.alt=n;pic.onerror=()=>pic.remove();pic.src='data:image/webp;base64,'+image
+  }
+  add(box,'figcaption',n)
+ });
+ add(article,'small','玩家选择 '+(current.shares?current.shares[i]+'%':'暂无可用数据'));
+ current.lineups[i].forEach(([score,players,tactics],k)=>{
+  const team=add(article,'section'),row=add(team,'header','第'+(k+1)+'队');
+  add(row,'strong',score==null?'—':score+'分');
+  players.forEach((n,j)=>{
+   const cell=add(team,'div');
+   name(cell,n||'—');
+   const slots=add(cell,'span');
+   tactics.slice(2*j,2*j+2).filter(Boolean).forEach((t,p)=>{
+    if(p)slots.append('、');name(slots,t)
+   })
+  })
+ });
+ return article
+}

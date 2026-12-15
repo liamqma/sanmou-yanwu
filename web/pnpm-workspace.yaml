@@ -1,3 +1,6 @@
+allowBuilds:
+  sharp: false
+
 enableGlobalVirtualStore: true
 
 pmOnFail: ignore

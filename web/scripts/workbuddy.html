@@ -16,6 +16,7 @@ small{display:block;font-size:13px;margin:6px 3px}
 footer{border-top:1px solid #e7dfcc;padding-top:8px}
 footer .on{flex:1;font-weight:600}
 #pool{max-height:150px;overflow:auto;margin:6px 0}
+__COMPARISON__
 </style>
 <div id="yw">
 <header><b id="title"></b><span><button id="prev" aria-label="上一赛季">‹</button><select id="season" aria-label="当前赛季"></select><button id="next" aria-label="下一赛季">›</button></span></header>
@@ -61,14 +62,19 @@ function draw(query=''){
  hint.textContent=team?'选队号后点武将，空位自动补齐。':support?'可提前规划，第六轮后开放支援。':start?(hero?'选赛季和四将。续局请粘贴上次「演武选牌」消息。':'选八战法，武将技最多一个。'):sent?'点游戏里实际选的组继续。':'建议尽早预选支援或固定队友，空位自动配队。每组 '+size+' 张。';
  const later=[...heroes,...skills,...sh,...ss,...g.flat()].filter(n=>!allowed(n));
  if(later.length)hint.textContent+=' 已选的后续赛季卡仍保留：'+later.join('、');
- if(!opening&&sent&&receipt)hint.textContent+=' 正式版匿名统计赛季和选牌。';
+ const comparing=!opening&&sent&&receipt;
+ rows.className=comparing?'compare':'';
+ if(comparing){
+  el('title').textContent=current.heading;
+  hint.textContent='第 '+round+' 轮 · 算法评分满分 100，红字为本组新牌。'+hint.textContent+' 正式版匿名统计赛季和选牌。'+current.note
+ }
  if(!start&&!mode&&!sent){
   btn(plan,'支援武将 '+(sh[0]||'0/1'),()=>change(1));
   btn(plan,'支援战法 '+(ss.join('、')||'0/2'),()=>change(2));
   btn(plan,locks.flat().length?'预排阵容 · 已固定 '+locks.flat().length+' 将':'预排阵容 · 自动配队',()=>change(3))
  }
  groups.forEach((r,i)=>{
-  const line=document.createElement('div');rows.append(line);
+  const line=comparing?column(r,i):document.createElement('div');rows.append(line);
   if(groups.length===3)btn(line,(sent?'选第':'第')+(i+1)+(team?'队':'组'),()=>{
    if(!sent){a=i;draw();return}
    if(!opening)previous=receipt&&{...receipt,round,season:+season.value,options:g,support:data().support,choice:i,at:Date.now()};
@@ -76,7 +82,8 @@ function draw(query=''){
    if(round<=10){draw();return}
    el('title').textContent='十轮选牌完成';hint.textContent='';
    rows.replaceChildren();actions.replaceChildren();season.parentElement.hidden=true;sendPrompt('演武结束 '+JSON.stringify(data()))
-  },sent||i===a?'on':'');
+  },comparing?(i===current.best?'on':''):sent||i===a?'on':'');
+  if(comparing)return;
   r.forEach((n,j)=>btn(line,sent?n:n+' ×',()=>{
    r.splice(j,1);if(mode===1)locks=locks.map(z=>z.filter(c=>c!==n));a=i;draw()
   },'chip',sent));

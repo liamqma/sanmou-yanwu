@@ -151,9 +151,12 @@ if (lineup) {
   const output = { version, unknown, scores, recommendedIndex };
   if (direct) {
     const winner = options[recommendedIndex];
-    const best = deepened[recommendedIndex];
-    const orphaned = best.teams.some(team => team.skills.some((skill, i) => skill && !team.heroes[Math.floor(i / 2)]));
-    const { teams } = playable(orphaned ? arrange(winner) : best);
+    const lineups = deepened.map((result, index) => {
+      if (constrained) return result.teams;
+      const orphaned = result.teams.some(team => team.skills.some((skill, i) => skill && !team.heroes[Math.floor(i / 2)]));
+      return playable(orphaned ? arrange(options[index]) : result).teams;
+    });
+    const teams = lineups[recommendedIndex];
     const scored = performance.now();
     const warnings = [];
     const preference = await playerPreference({ heroes: poolHeroes, skills: poolSkills, kind, options }, warnings);
@@ -165,7 +168,7 @@ if (lineup) {
       scoreMs: Math.round(scored - started),
       lookupMs: Math.round(performance.now() - scored),
     };
-    Object.assign(output, { teams, preference, descriptions, timing, warnings });
+    Object.assign(output, { teams, lineups, preference, descriptions, timing, warnings });
   }
   reply(output);
 }
