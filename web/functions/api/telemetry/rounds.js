@@ -1,4 +1,4 @@
-import catalog from '../../../public/game-data/database.json' with { type: 'json' };
+import catalog from '../../../public/game-data/database.json';
 import { latestSeason } from '../../../src/season.js';
 
 const MAX_SEASON = latestSeason(catalog);

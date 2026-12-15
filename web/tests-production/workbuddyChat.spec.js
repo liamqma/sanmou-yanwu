@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { resolve } = require('node:path');
 
 const scorer = resolve(__dirname, '../build/mcp/score.mjs');
@@ -34,12 +34,15 @@ function checkTable(text, teams) {
   });
 }
 
-function checkEvidence(text, { teams, scores, preference, simulation }) {
-  const neural = text.indexOf('神经网络');
-  const choices = text.indexOf('玩家选择');
-  const battles = text.indexOf('模拟');
+function checkEvidence(text, result) {
+  const { teams, scores, preference } = result;
+  const neural = text.indexOf('**算法**');
+  const choices = text.indexOf('**玩家选择**');
   expect(neural).toBeGreaterThan(text.lastIndexOf('|'));
-  expect(text).not.toMatch(/[-−]\d/);
+  expect(text).not.toMatch(/[-−]\d|神经网络|历史预估|\d+胜|\d+平|\d+负|simulationMs/);
+  expect(result).not.toHaveProperty('simulation');
+  expect(result).not.toHaveProperty('simulationMs');
+  expect(result).not.toHaveProperty('timing.simulationMs');
   teams.forEach(({ strength }, i) => {
     const rating = strength == null ? '—' : Math.round(strength * 100) + '分';
     expect(text.slice(neural).split('\n')[0]).toContain('第' + (i + 1) + '队 ' + rating);
@@ -66,20 +69,64 @@ function checkEvidence(text, { teams, scores, preference, simulation }) {
   } else {
     expect(choices).toBe(-1);
   }
-  const complete = teams.flatMap(({ heroes }, i) => heroes.filter(Boolean).length === 3 ? [i + 1] : []);
-  expect(simulation.rows.map(row => row.team)).toEqual(complete);
-  if (!complete.length) return expect(battles).toBe(-1);
-  expect(battles).toBeGreaterThan(scores ? choices : neural);
+}
+
+const completeTeams = teams => teams.flatMap(({ heroes, skills }, i) =>
+  heroes.filter(Boolean).length === 3 ? [{ team: i + 1, heroes, skills }] : []);
+
+function checkSimulation(request) {
+  const [confirmation, data] = run(request, '--prepare', '--chat').split('【确认用数据，不展示】\n');
+  expect(confirmation).toContain('确认');
+  expect(confirmation).not.toMatch(/\d+胜|\d+平|\d+负/);
+  const prepared = JSON.parse(data);
+  expect(prepared.teams).toMatchObject(request.teams);
+  for (const { team, heroes, skills, formation } of prepared.teams) {
+    const line = confirmation.split('\n').find(row => row.startsWith('第' + team + '队'));
+    expect(line).toContain(formation);
+    for (const [i, name] of heroes.entries()) {
+      const tactics = skills.slice(i * 2, i * 2 + 2).map(value => value || '空位');
+      expect(line).toContain(name + '（' + tactics.join('、') + '）');
+    }
+  }
+  const confirmed = { ...prepared, confirmed: true };
+  const simulation = JSON.parse(run(confirmed, '--simulate'));
+  const text = run(confirmed, '--simulate', '--chat');
+  expect(simulation.rows.map(row => row.team)).toEqual(request.teams.map(row => row.team));
   expect(simulation.opponents).toHaveLength(3);
-  expect(text.slice(battles)).toContain(simulation.formation);
-  expect(text.slice(battles).match(/第\d队 \d+胜\d+平\d+负/g)).toEqual(
-    simulation.rows.map(({ team, wins, draws, losses, battles, emptySlots }) => {
+  for (const opponent of simulation.opponents) {
+    expect(confirmation).toContain(opponent);
+    expect(text).toContain(opponent);
+  }
+  expect(text.match(/第\d队 \d+胜\d+平\d+负/g)).toEqual(
+    simulation.rows.map(({ team, formation, wins, draws, losses, battles, emptySlots }, i) => {
+      expect(formation).toBe(prepared.teams[i].formation);
+      expect(text).toContain(formation);
       expect(battles).toBe(60);
       expect(wins + draws + losses).toBe(battles);
-      expect(emptySlots).toBe(6 - teams[team - 1].skills.filter(Boolean).length);
+      expect(emptySlots).toBe(6 - request.teams[i].skills.filter(Boolean).length);
       return '第' + team + '队 ' + wins + '胜' + draws + '平' + losses + '负';
     }));
 }
+
+test('simulation requires explicit confirmation and a valid formation for every team', () => {
+  const teams = completeTeams([{
+    heroes: opening.heroes.slice(0, 3), skills: opening.skills.slice(0, 6),
+  }]);
+  const confirmed = { confirmed: true, teams: [{ ...teams[0], formation: '锥形阵' }] };
+  for (const invalid of [
+    { teams: confirmed.teams },
+    { ...confirmed, confirmed: false },
+    { confirmed: true, teams },
+    { confirmed: true, teams: [{ ...teams[0], formation: '不存在的阵' }] },
+  ]) {
+    const outcome = spawnSync(process.execPath, [scorer, '--simulate'], {
+      input: JSON.stringify(invalid), encoding: 'utf8',
+    });
+    expect(outcome.status).toBe(1);
+    expect(outcome.stdout).toBe('');
+  }
+  checkSimulation({ teams: confirmed.teams });
+});
 
 test('the reply pairs each hero with their tactics and continues from the actual pick below the table', async ({ page }) => {
   const result = JSON.parse(run(opening, '--round'));
@@ -91,13 +138,18 @@ test('the reply pairs each hero with their tactics and continues from the actual
   for (const hero of opening.options[result.recommendedIndex]) expect(text).toContain(hero);
   checkTable(reply.slice(0, reply.indexOf(widget)), result.teams);
   expect(result.preference).toBeDefined();
-  expect(result.simulation.rows).toHaveLength(2);
   checkEvidence(text, result);
 
   const messages = [];
   await page.exposeFunction('sendPrompt', message => { messages.push(message); });
   await page.setContent(widget);
   const button = name => page.getByRole('button', { name, exact: true });
+  const request = { teams: completeTeams(result.teams) };
+  expect(request.teams).toHaveLength(2);
+  await button('模拟').click();
+  await expect.poll(() => messages.slice()).toEqual(['演武模拟请求 ' + JSON.stringify(request)]);
+  checkSimulation(request);
+  messages.length = 0;
   const actual = (result.recommendedIndex + 1) % 3;
   const season = page.getByRole('combobox', { name: '当前赛季' });
   await expect(season).toBeEnabled();
@@ -152,8 +204,10 @@ test('the last choice submits the actual roster once and the final table has no 
   const result = JSON.parse(run(pool, '--lineup'));
   const text = reply.split('【内部')[0];
   checkTable(reply, result.teams);
-  expect(result.simulation.rows).toHaveLength(3);
   checkEvidence(text, result);
+  const teams = completeTeams(result.teams);
+  expect(teams).toHaveLength(3);
+  checkSimulation({ teams });
   expect(reply).not.toMatch(/<script|show_widget|sendPrompt|选第\s*\d+\s*组/);
 });
 
@@ -161,7 +215,8 @@ test('no battle record is shown when all three teams are short of heroes', () =>
   const pool = { heroes: opening.heroes, skills: [], locks: [['赵云', '马超'], ['黄忠'], ['诸葛亮']] };
   const result = JSON.parse(run(pool, '--lineup'));
   const text = run(pool, '--lineup', '--chat').split('【内部')[0];
-  expect(result.simulation.rows).toEqual([]);
+  expect(completeTeams(result.teams)).toEqual([]);
+  expect(text).not.toContain('模拟');
   checkTable(text, result.teams);
   checkEvidence(text, result);
 });

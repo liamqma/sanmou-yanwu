@@ -18,23 +18,13 @@ function table(teams, support) {
 function ratings(teams, scores) {
   const strengths = teams.map(({ strength }, i) =>
     '第' + (i + 1) + '队 ' + (strength == null ? '—' : Math.round(strength * 100) + '分'));
-  const lines = ['**神经网络**　队伍强度（满分100）' + strengths.join('，')];
+  const lines = ['**算法**　队伍强度（满分100）' + strengths.join('，')];
   if (scores) {
     const best = Math.max(...scores);
     lines.push('选牌比较　' + scores.map((score, i) =>
       '第' + (i + 1) + '组' + (best - score < 0.05 ? '最优' : '低' + (best - score).toFixed(1) + '分')).join('，'));
   }
   return lines.join('  \n');
-}
-
-function battles(simulation) {
-  if (!simulation) return '**模拟**　暂时无法完成模拟。';
-  const { formation, opponents, rows } = simulation;
-  if (!rows.length) return '';
-  const records = rows.map(({ team, wins, draws, losses, emptySlots }) =>
-    '第' + team + '队 ' + wins + '胜' + draws + '平' + losses + '负' + (emptySlots ? '（缺' + emptySlots + '个战法）' : ''));
-  return '**模拟**　' + records.join('，') + '  \n我方零红' + formation + '，每队攻守互换共' + rows[0].battles +
-    '场。对手为常见成型队（' + opponents.join('、') + '）。';
 }
 
 function review(teams) {
@@ -78,17 +68,21 @@ export function chatReply(result, state) {
   if (picking) {
     const shares = result.preference.percentages;
     parts.push(shares
-      ? '**玩家选择（历史预估）**　' + shares.map((value, i) => '第' + (i + 1) + '组 ' + value + '%').join('，')
+      ? '**玩家选择**　' + shares.map((value, i) => '第' + (i + 1) + '组 ' + value + '%').join('，')
       : '**玩家选择**　暂无可用数据。');
   }
-  const simulation = battles(result.simulation);
-  if (simulation) parts.push(simulation);
   const unseen = unknown.heroes.concat(unknown.skills);
   if (unseen.length) parts.push('模型对' + unseen.join('、') + '了解有限，本次搭配仅供参考。');
   parts.push('【内部核对，不展示】\n' + review(teams));
+  const ready = teams.flatMap(({ heroes, skills }, i) =>
+    heroes.length === 3 && heroes.every(Boolean) ? [{ team: i + 1, heroes, skills }] : []);
   if (picking) {
-    if (descriptions) parts.push(descriptions);
-    parts.push('【回复末尾用 show_widget 展示】\n' + continuation(state));
+    state.teams = ready;
+    const panel = '【回复末尾用 show_widget 展示】\n' + continuation(state);
+    if (descriptions && [...parts, descriptions, panel].join('\n\n').length < 9800) parts.push(descriptions);
+    parts.push(panel);
+  } else if (ready.length) {
+    parts.push('【按需模拟数据，不展示】\n' + JSON.stringify({ teams: ready }));
   }
   return parts.join('\n\n');
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { preferenceData } from './draftData.mjs';
-import { simulateTeams } from './draftSim.mjs';
+import { battleReply } from './draftSim.mjs';
 import { receipt, recordChoice } from './draftTelemetry.mjs';
 import { chatReply } from './workbuddyReply.mjs';
 import { choicePercentages } from '../src/services/preferenceModel';
@@ -54,20 +54,17 @@ async function describe(queries, warnings) {
   }
 }
 
-function simulate(teams, warnings) {
-  try {
-    return simulateTeams(teams);
-  } catch (error) {
-    warnings.push('模拟失败（' + error.message + '），已保留评分和配队。');
-    return null;
-  }
-}
-
 const direct = process.argv[2] === '--round';
 const lineup = process.argv[2] === '--lineup';
-const chat = (direct || lineup) && process.argv[3] === '--chat';
-if ((direct || lineup) && process.stdin.isTTY) throw new Error('请通过标准输入传入完整的卡池 JSON。');
+const battle = ['--prepare', '--simulate'].includes(process.argv[2]);
+const chat = (direct || lineup || battle) && process.argv[3] === '--chat';
+if ((direct || lineup || battle) && process.stdin.isTTY) throw new Error('请通过标准输入传入完整的 JSON。');
 const payload = JSON.parse(readFileSync(0, 'utf8'));
+if (battle) {
+  const result = battleReply(payload, process.argv[2] === '--simulate', chat);
+  console.log(chat ? result : JSON.stringify(result));
+  process.exit(0);
+}
 const job = payload.result?.structuredContent;
 if (!direct && !lineup && (payload.result?.isError || job?.requiresLocalScoring !== true)) {
   throw new Error('请提供 pick_set 校验通过且需要本地评分的完整 MCP 响应。');
@@ -143,7 +140,7 @@ function playable(result) {
 if (lineup) {
   const result = playable(arrange());
   const warnings = [];
-  reply({ version, unknown, ...result, warnings, simulation: simulate(result.teams, warnings) });
+  reply({ version, unknown, ...result, warnings });
   if (chat) await recordChoice(payload, true);
 } else {
   const deepened = constrained
@@ -160,19 +157,15 @@ if (lineup) {
     const scored = performance.now();
     const warnings = [];
     const preference = await playerPreference({ heroes: poolHeroes, skills: poolSkills, kind, options }, warnings);
-    const simulatedAt = performance.now();
-    const simulation = simulate(teams, warnings);
-    const simulationMs = performance.now() - simulatedAt;
     const [descriptions] = await Promise.all([
       describe(winner, warnings),
       chat && recordChoice(payload, false),
     ]);
     const timing = {
       scoreMs: Math.round(scored - started),
-      lookupMs: Math.round(performance.now() - scored - simulationMs),
-      simulationMs: Math.round(simulationMs),
+      lookupMs: Math.round(performance.now() - scored),
     };
-    Object.assign(output, { teams, preference, simulation, descriptions, timing, warnings });
+    Object.assign(output, { teams, preference, descriptions, timing, warnings });
   }
   reply(output);
 }
