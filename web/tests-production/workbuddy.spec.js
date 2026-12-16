@@ -1,17 +1,52 @@
 const { test, expect } = require('@playwright/test');
 const { execFileSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
+const { runInNewContext } = require('node:vm');
 
-test('the player prompt pins a standalone model that scores a real second round and builds teams', async ({ request }) => {
-  const prompt = await (await request.get('/mcp/workbuddy.txt')).text();
+test('the existing prompt URL leads to a local simulation using only published site files', async ({ request }) => {
+  const get = async (path) => (await request.get(path, { failOnStatusCode: true })).text();
+  const prompt = await get('/mcp/workbuddy.txt');
+  expect(prompt.match(/https?:\/\/\S+/g)).toEqual(['https://sanmouyanwu.com']);
+  expect(prompt).not.toMatch(/sendPrompt|__ORIGIN__|\/api\/mcp/);
+  const load = (path) => {
+    expect(prompt).toContain(path);
+    return get(path);
+  };
+  let source = await load('/simulate');
+  for (const name of ['index', 'Simulator', 'simulator.worker']) {
+    expect(prompt).toContain(name + '-*.js');
+    const pattern = new RegExp(name.replace('.', '\\.') + '-[\\w-]+\\.js');
+    expect(source).toMatch(pattern);
+    source = await get('/assets/' + source.match(pattern)[0]);
+  }
+  const database = await load('/game-data/database.json');
+  const { teams } = JSON.parse(await load('/game-data/common_teams.json'));
+  const { promise, resolve, reject } = Promise.withResolvers();
+  let dispatch;
+  runInNewContext(source, {
+    self: {
+      addEventListener(type, handler) {
+        if (type === 'message') dispatch = handler;
+      },
+      postMessage({ output, error }) {
+        if (error) reject(new Error(error));
+        if (output) resolve(output);
+      },
+    },
+    fetch(path) {
+      expect(path).toBe('/game-data/database.json');
+      return new Response(database);
+    },
+  });
+  const input = { mine: teams[0].builds[0], theirs: teams[1].builds[0] };
+  dispatch({ data: { id: 1, task: 'pair', input } });
+  const { battles, wins, losses, winRate } = await promise;
+  expect(battles).toBeGreaterThan(0);
+  expect(winRate).toBeCloseTo((wins + (battles - wins - losses) / 2) / battles);
+});
+
+test('the standalone model scores a real second round and builds teams', () => {
   const script = resolve(__dirname, '../build/mcp/score.mjs');
-  expect(prompt).toContain(createHash('sha256').update(readFileSync(script)).digest('hex'));
-  expect(prompt).toContain('sendPrompt');
-  expect(prompt).toContain('刘备');
-  expect(prompt).toContain('久砺成锋');
-  expect(prompt).not.toContain('__ORIGIN__');
   const input = {
     kind: 'skill',
     heroes: ['赵云', '马超', '黄忠', '诸葛亮', '刘备', '关羽', '张飞'],
