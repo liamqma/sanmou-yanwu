@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "貂蝉",
+      "skills": [
+        "闭月",
+        "避其锐气",
+        "践墨随敌"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "吴国太",
+      "skills": [
+        "凤仪淑慎",
+        "同舟共济",
+        "指点乾坤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "祝融",
+      "skills": [
+        "南疆烈刃",
+        "洗筋伐髓",
+        "锐不可当"
+      ],
+      "red": 5,
+      "skillRed": [
+        1,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "轻装驰援",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "糜夫人",
+      "skills": [
+        "托孤赴义",
+        "御敌临前",
+        "上兵伐谋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "吕布",
+      "skills": [
+        "骁勇无前",
+        "攻其不备",
+        "势如破竹"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/8决赛",
+    "series": "甲组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/8决赛|甲组|1797595800",
+    "game": 2,
+    "gameId": "1797595804",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10007059338",
+        "name": "孤舟乄晚风",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10029063575",
+        "name": "柠檬",
+        "union": ""
+      }
+    },
+    "battleIds": [
+      "10507222760016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

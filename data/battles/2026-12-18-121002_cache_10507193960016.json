@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "神略制变",
+        "算无遗策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "运筹帷幄",
+        "知人善任"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "皇甫嵩2",
+      "skills": [
+        "兵动若神",
+        "坚如磐石",
+        "践墨随敌"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "张辽",
+      "skills": [
+        "风袭逍遥",
+        "骁勇之姿",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "田丰",
+      "skills": [
+        "荐计阻敌",
+        "无难之志",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        3,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "无难之志"
+      ]
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "乐不思蜀",
+        "轻装驰援"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "偃月阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "会稽赛区",
+    "round": "1/8决赛",
+    "series": "丁组",
+    "seriesId": "州内淘汰赛|会稽赛区|1/8决赛|丁组|1797595800",
+    "game": 1,
+    "gameId": "1797595800",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10039064243",
+        "name": "影子鱼",
+        "union": ""
+      },
+      "2": {
+        "id": "10064060920",
+        "name": "逍遥丨非常道",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10507193960016",
+      "10507198960016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

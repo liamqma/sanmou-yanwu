@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "于禁",
+      "skills": [
+        "持军毅重",
+        "避其锐气",
+        "随机应变"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "算无遗策",
+        "未雨绸缪"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "贾诩",
+      "skills": [
+        "诡道玄机",
+        "上智为间",
+        "风助火势"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "算无遗策",
+        "未雨绸缪"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "运筹帷幄",
+        "固若金汤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "固若金汤"
+      ]
+    },
+    {
+      "name": "周泰",
+      "skills": [
+        "不屈意志",
+        "横征暴敛",
+        "蹈锋饮血"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "会稽赛区",
+    "round": "1/8决赛",
+    "series": "己组",
+    "seriesId": "州内淘汰赛|会稽赛区|1/8决赛|己组|1797595800",
+    "game": 3,
+    "gameId": "1797595808",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "10077066902",
+        "name": "喵丨嘉慧",
+        "union": "仗剑御长风"
+      },
+      "2": {
+        "id": "10315057530",
+        "name": "丐丨十二易",
+        "union": "仗剑御长风"
+      }
+    },
+    "battleIds": [
+      "10507235160016",
+      "10507239660016"
+    ],
+    "mergedDrawCount": 1
+  }
+}

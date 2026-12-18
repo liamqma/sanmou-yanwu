@@ -1,0 +1,140 @@
+{
+  "1": [
+    {
+      "name": "左慈",
+      "skills": [
+        "云行雨施",
+        "挫锐折锋",
+        "调和阴阳"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "乐进",
+      "skills": [
+        "每战先登",
+        "无难之志",
+        "十面埋伏"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙坚2",
+      "skills": [
+        "诛凶殄逆",
+        "斩将夺旗",
+        "洗筋伐髓"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "马云禄",
+      "skills": [
+        "红妆缭乱",
+        "铁骑横冲",
+        "锐不可当"
+      ],
+      "red": 3,
+      "skillRed": [
+        2,
+        2,
+        0
+      ],
+      "support": true,
+      "supportSkills": [
+        "铁骑横冲"
+      ]
+    },
+    {
+      "name": "马腾",
+      "skills": [
+        "雄踞西凉",
+        "披坚执锐",
+        "久砺成锋"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "糜夫人",
+      "skills": [
+        "托孤赴义",
+        "空城计",
+        "乘间投隙"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/8决赛",
+    "series": "丙组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/8决赛|丙组|1797595800",
+    "game": 1,
+    "gameId": "1797595800",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "10037062090",
+        "name": "茶丨箜篌引",
+        "union": "天地大爱盟"
+      },
+      "2": {
+        "id": "10044060650",
+        "name": "戊巳丨解烦军",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10507195460016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

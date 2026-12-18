@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "挫锐折锋",
+        "知人善任"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "同舟共济",
+        "蓄势待发"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "算无遗策",
+        "神略制变"
+      ],
+      "red": 2,
+      "skillRed": [
+        0,
+        0,
+        2
+      ],
+      "support": true,
+      "supportSkills": [
+        "神略制变"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "避其锐气",
+        "巧利天灾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙权",
+      "skills": [
+        "虎踞江东",
+        "风助火势",
+        "清风驱疾"
+      ],
+      "red": 1,
+      "skillRed": [
+        1,
+        3,
+        0
+      ],
+      "support": true,
+      "supportSkills": [
+        "风助火势"
+      ]
+    },
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "算无遗策",
+        "出其不意"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "丹阳赛区",
+    "round": "1/4决赛",
+    "series": "甲乙组",
+    "seriesId": "州内淘汰赛|丹阳赛区|1/4决赛|甲乙组|1797596700",
+    "game": 1,
+    "gameId": "1797596700",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10029063575",
+        "name": "柠檬",
+        "union": ""
+      },
+      "2": {
+        "id": "10071062144",
+        "name": "孤舟丨小布",
+        "union": "天地大爱盟"
+      }
+    },
+    "battleIds": [
+      "10507287560016"
+    ],
+    "mergedDrawCount": 0
+  }
+}

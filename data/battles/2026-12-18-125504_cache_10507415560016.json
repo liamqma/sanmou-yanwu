@@ -1,0 +1,145 @@
+{
+  "1": [
+    {
+      "name": "曹仁",
+      "skills": [
+        "固镇襄樊",
+        "同舟共济",
+        "狂风大作"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "烈火焚营",
+        "巧利天灾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "贾诩",
+      "skills": [
+        "诡道玄机",
+        "筹策夺锋",
+        "上智为间"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "陆逊",
+      "skills": [
+        "火烧连营",
+        "青囊急救",
+        "算无遗策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "横征暴敛",
+        "风助火势"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "风助火势"
+      ]
+    },
+    {
+      "name": "郝昭",
+      "skills": [
+        "千机重城",
+        "岿然不动",
+        "铸甲销戈"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        5
+      ],
+      "support": false,
+      "supportSkills": [
+        "铸甲销戈"
+      ]
+    }
+  ],
+  "winner": "2",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "庐陵赛区",
+    "round": "决赛",
+    "series": "总决赛",
+    "seriesId": "州内淘汰赛|庐陵赛区|决赛|总决赛|1797598500",
+    "game": 2,
+    "gameId": "1797598503",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10027062784",
+        "name": "吉丨大蓝趴",
+        "union": "璀璨星河"
+      },
+      "2": {
+        "id": "10155057180",
+        "name": "青曜丨行川",
+        "union": "璀璨星河"
+      }
+    },
+    "battleIds": [
+      "10507415560016",
+      "10507416960016",
+      "10507417360016",
+      "10507417460016"
+    ],
+    "mergedDrawCount": 3
+  }
+}
