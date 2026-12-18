@@ -66,7 +66,8 @@ test('a battle report adds up: troops follow its lines and dead troops are what 
       dealt.filter((line) => line.actor.side === s).reduce((total, line) => total + line.amount, 0),
       side.heroes.reduce((total, hero) => total + hero.damage, 0),
     ));
-    assert.ok(report.log.slice(1).every((round) => round.turns.some((turn) => turn.actor)));
+    const wiped = report.sides.some((side) => side.heroes.every((hero) => hero.troops === 0));
+    assert.ok(report.log.slice(1).every((round) => round.turns.some((turn) => turn.actor) || (wiped && round.round === report.rounds)));
     const known = new Set(lineup.sides.flatMap((side) => side.heroes.flatMap((hero) => hero.skills.map((skill) => skill.name))));
     for (const turn of report.log.flatMap((round) => round.turns)) {
       let cause = null;

@@ -2,11 +2,11 @@
 
 Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
 
-Corpus: 1,919 reports. 234 own battles (185 train / 49 held-out, sha1(battleID) % 5 == 0) and 1,685 of other players:
-27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛, all 714 of the 2026-12-11 州内淘汰赛
-and all 128 of the 2026-12-12 跨州淘汰赛 (844 train / 841 held-out "others", sha1 % 2 == 0). A sample folder not in
-`MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-12-18 (five skills at their 2026-12-09 text).
+Corpus: 2,002 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) % 5 == 0) and 1,719 of other players:
+27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛, all 714 of the 2026-12-11 州内淘汰赛,
+all 128 of the 2026-12-12 跨州淘汰赛 and 34 of the 2026-12-18 州内淘汰赛 (860 train / 859 held-out "others", sha1 % 2 == 0).
+A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
+Last update: 2026-12-19 (refit with the week's 83 new reports).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -49,19 +49,19 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 ## Scoreboard (`cli.mjs --summary`, 200 seeds; * = target met)
 
-| check | target | train (1,029) | held-out (49) | others (841) |
+| check | target | train (1,083) | held-out (60) | others (859) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 77.8% | 83.0% | 76.9% |
-| 2. heal events ±5% | >= 95% | 90.3% | 90.5% | 89.5% |
-| 3. end troops within 500 | >= 95% | 88.1% | 89.1% | 87.2% |
-| 4. side damage in band | >= 85% | 82.4% | 76.0% | 79.9% |
-| 5. rounds in band | >= 90% | 95.4% * | 98.0% * | 93.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.495 * | 0.450 * | 0.513 * |
-| 6. ECE | <= 0.08 | 0.033 * | 0.031 * | 0.022 * |
-| winner right in decisive battles | | 86.2% | 94.6% | 84.9% |
+| 1. damage events ±5% | >= 95% | 77.4% | 80.8% | 77.0% |
+| 2. heal events ±5% | >= 95% | 89.7% | 85.5% | 89.2% |
+| 3. end troops within 500 | >= 95% | 87.8% | 86.6% | 87.2% |
+| 4. side damage in band | >= 85% | 81.6% | 77.1% | 80.0% |
+| 5. rounds in band | >= 90% | 94.8% * | 98.3% * | 94.1% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.493 * | 0.416 * | 0.513 * |
+| 6. ECE | <= 0.08 | 0.032 * | 0.042 * | 0.021 * |
+| winner right in decisive battles | | 86.2% | 87.5% | 85.1% |
 
-- Scoring units, train / held-out / others: damage events 132,768 / 6,904 / 110,422, heal events 60,264 / 3,363 / 49,240, heroes 5,866 / 285 / 4,841, sides 2,008 / 96 / 1,655.
-- Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042. Eight seed sets after rounds 29-30: log-loss gain 0.501 / 0.482 / 0.515, ECE 0.030 / 0.030 / 0.022, winner 86.5 / 94.6 / 84.6%.
+- Scoring units, train / held-out / others: damage events 139,898 / 8,471 / 112,567, heal events 63,100 / 4,018 / 49,979, heroes 6,185 / 351 / 4,943, sides 2,115 / 118 / 1,690.
+- Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Not met: 1-4; 5 and 6 are met in every column since rounds 29-30. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
 - Skill definitions: of the 206 skills carried in the corpus 153 are hand-written, the rest parsed from the description (a parsed entry keeps only damage or one heal: suspect it when its carriers are misjudged). Without any on train: 谈笑诛心 (24 battles), 龙吟四海 2, 智令从计 1, 弦无虛发 1 (`cli.mjs` names them in a lineup).
