@@ -238,7 +238,7 @@ export class Battle {
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
     const ls = att.p(type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG);
     if (ls > 0 && att.alive) this.recover(att, Math.round(dmg * ls), att, null, tab, 11);
-    const info = { type, cat, skill };
+    const info = { type, cat, skill, crit };
     for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
     this.fire('anyEachDealt', att, vic, dmg, info);
     this.depth++;

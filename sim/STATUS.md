@@ -6,7 +6,7 @@ Corpus: 1,919 reports. 234 own battles (185 train / 49 held-out, sha1(battleID) 
 27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛, all 714 of the 2026-12-11 州内淘汰赛
 and all 128 of the 2026-12-12 跨州淘汰赛 (844 train / 841 held-out "others", sha1 % 2 == 0). A sample folder not in
 `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-12-18 (潜师袭远 at its 2026-12-09 text).
+Last update: 2026-12-18 (five skills at their 2026-12-09 text).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -14,8 +14,7 @@ hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at mo
 ## Commands (run in `sim/`, no dependencies; prefix each with `OPENSSL_CONF=/dev/null`)
 
 The reports live outside the repository: `$SGMDTX_RESEARCH`, else a directory named `sgmdtx-research` next to the
-checkout or to one of its parent directories. Lineups typed by name and the smoke test's first three checks need
-only `fitted.json` and `web/public/game-data/database.json`.
+checkout or to one of its parent directories.
 
     node cli.mjs --summary [--seeds 200]             # match rates of the corpus against the criteria
     node cli.mjs --battle <id> [--seeds 200] [--log] # a report: simulated distribution next to the real totals
@@ -30,8 +29,7 @@ only `fitted.json` and `web/public/game-data/database.json`.
     node load.mjs --dump <id>  # readable event log of a report
 
 Hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2` (the innate skill is automatic, at 红度 = 品级; "孙坚2" / "皇甫嵩2" /
-"诸葛亮2" / "周瑜2" are the second versions). `versus.mjs` runs configurations against the other players' teams in
-the reports (`--keep-own` adds the owner's).
+"诸葛亮2" / "周瑜2" are the second versions).
 
 Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
 columns improve. Refitting unchanged code returns `fitted.json` byte for byte. A weekly sample: `cli.mjs --summary`
@@ -56,17 +54,17 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 77.8% | 83.0% | 76.9% |
 | 2. heal events ±5% | >= 95% | 90.3% | 90.5% | 89.5% |
 | 3. end troops within 500 | >= 95% | 88.1% | 89.1% | 87.2% |
-| 4. side damage in band | >= 85% | 81.8% | 77.1% | 79.9% |
-| 5. rounds in band | >= 90% | 95.2% * | 98.0% * | 93.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.495 * | 0.461 * | 0.514 * |
-| 6. ECE | <= 0.08 | 0.032 * | 0.032 * | 0.023 * |
-| winner right in decisive battles | | 86.6% | 94.6% | 84.8% |
+| 4. side damage in band | >= 85% | 82.4% | 76.0% | 79.9% |
+| 5. rounds in band | >= 90% | 95.4% * | 98.0% * | 93.9% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.495 * | 0.450 * | 0.513 * |
+| 6. ECE | <= 0.08 | 0.033 * | 0.031 * | 0.022 * |
+| winner right in decisive battles | | 86.2% | 94.6% | 84.9% |
 
 - Scoring units, train / held-out / others: damage events 132,768 / 6,904 / 110,422, heal events 60,264 / 3,363 / 49,240, heroes 5,866 / 285 / 4,841, sides 2,008 / 96 / 1,655.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042. Eight seed sets after rounds 29-30: log-loss gain 0.501 / 0.482 / 0.515, ECE 0.030 / 0.030 / 0.022, winner 86.5 / 94.6 / 84.6%.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Not met: 1-4; 5 and 6 are met in every column since rounds 29-30. More train reports alone no longer move the replay: 15 / 29 / 58 / 87 / 116 train reports give 72.4 / 71.6 / 74.6 / 76.0 / 75.8% of held-out damage events within ±5%; what is left is missing or wrong rules.
-- Skill definitions: of the 206 skills carried in the corpus 151 are hand-written, the rest parsed from the description (a parsed entry keeps only damage or one heal: suspect it when its carriers are misjudged). Without any on train: 谈笑诛心 (24 battles), 任人择势 7, 龙吟四海 2, 智令从计 1, 弦无虛发 1 (`cli.mjs` names them in a lineup).
+- Skill definitions: of the 206 skills carried in the corpus 153 are hand-written, the rest parsed from the description (a parsed entry keeps only damage or one heal: suspect it when its carriers are misjudged). Without any on train: 谈笑诛心 (24 battles), 龙吟四海 2, 智令从计 1, 弦无虛发 1 (`cli.mjs` names them in a lineup).
 - Residuals: `compare.mjs --residuals train` ranks them by state, skill and victim (excess error above ±2% in events, 421 over all train damage events). Largest on heals: 同舟共济 24, 攻心 23, 倒戈 21, 披坚执锐 19, 横征暴敛 9.5, 御敌临前 8.0.
 
 ## Confirmed (formula, error, sample)
@@ -138,7 +136,6 @@ Battle flow:
 - 横征暴敛 (engine, `negative()` in `engine.mjs`): its -10% layers (max 4) all renew on a new one. Heals per carrier-round 2.87 -> 3.81 (reports 4.25, unscaled); forward train healing 227,061 -> 633,919 for 626,862, heal scale 1.7 -> 1.13.
 - Engine, `timed`: a state applied again renews its duration, no property change (刚烈: 1,424 adds, 2,783 refreshes in 4,258 triggers); stackable ones add a layer up to `max`.
 - 15 more entries follow it (知人善任: 391 of 606 launches refresh). Log-loss gain 0.349 -> 0.392 / 0.289 -> 0.350 / 0.351 -> 0.403.
-- Engine calibration (`calibrate.mjs`, train only): per skill a trigger-rate, a damage and a heal scale so that hits per round, damage per hit and healing per round match the reports; scales within 2% of 1 are dropped.
 - A scale far from 1 marks a definition still wrong: rates 机变无穷 x1.72, 谋而后动 x1.74, 誓死无退 x1.55, 巧策引锋 x1.44 (x1.90 before round 15); damage 誓死无退 x1.64, 鹰视狼顾 x1.34, 纵马横枪 x0.66; five heal scales at the 1.7 limit (保境安民 x1.70 -> x1.07).
 
 Code facts:
@@ -156,9 +153,9 @@ Code facts:
 - Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
 - Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
-- 潜师袭远 since its 2026-12-09 text: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 train carrier-rounds, held-out 135 of 136; a count kept across rounds 146).
-- Its four-layer bonus ends when the ally's own action starts next round, a round later if it had acted (29 of 37, held-out 27 of 33); heals at 0-4 layers 27 / 73 / 78 / 73 / 87%.
-- The 57 carrier battles since: winner 45 -> 46 of 51, log-loss 0.352 -> 0.349; older reports stay out of its fit. Four layers in 25% of simulated carrier-rounds, 42% real.
+- Rewritten on 2026-12-09 (`REWRITTEN`, `load.mjs`: older reports stay out of the skill's fit and calibration); counts: train; held-out. 潜师袭远: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 carrier-rounds; 135 of 136); the four-layer bonus ends at the ally's own action start next round, a round later if it had acted (29 of 37; 27 of 33).
+- 百里疑城: round 4 gives every living ally 统率 +40 (21 of 21; 24 of 24). 睹事知机: a launch adds a layer, each non-normal hit the holder survives spends one (287 of 287; 478 of 478). 任人择势: both team-mates 会心 and 奇谋 +80%, -10% a critical hit, eight times (193 of 193; 109 of 109).
+- 旋略勇进: taken -5% x (1 + 0.8 x the ally's 连击率) a layer, dealt +20% x the same past four, ended at the holder's own action start two rounds on, one for the bonus (86 of 86; 243 of 243). Carrier battles since, log-loss: 潜师袭远 0.352 -> 0.349, 旋略勇进 0.849 -> 0.561, 任人择势 0.454 -> 0.401, the other two level.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
