@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { loadAll, loadStatic, LOSS_EVENTS } from './load.mjs';
+import { loadAll, loadStatic, LOSS_EVENTS, playsOldText } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
 import * as F from './engine/formulas.mjs';
 import { FITTED_PATH } from './model.mjs';
@@ -18,7 +18,7 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
     walk(b, (t, e, i) => {
       if (!LOSS_EVENTS.has(e.name) || e.name === 'SoldierNumLossNormal') return;
       const inp = damageInputs(t, e, i);
-      if (!inp) return;
+      if (!inp || playsOldText(b, inp.skillName)) return;
       if (!acc.has(inp.key)) acc.set(inp.key, { name: inp.skillName, skillType: inp.skillType, skillId: inp.skillId, buffId: inp.buffId, phys: [], mag: [], physAll: [], magAll: [], crit: { 1: 0, 2: 0 }, n: 0, byRed: { phys: {}, mag: {} } });
       const a = acc.get(inp.key);
       a.n++;
@@ -98,7 +98,7 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
     walk(b, (t, e, i) => {
       if (e.name !== 'RecoverHeroSoldierNum') return;
       const inp = healInputs(t, e, i);
-      if (!inp || inp.lifesteal) return;
+      if (!inp || inp.lifesteal || playsOldText(b, inp.skillName)) return;
       if (!acc.has(inp.key)) {
         const specs = F.parseHealSpecs(inp.desc);
         const share = !specs.length && /伤害的\d+%[^。；]*恢复/.test(inp.desc ?? '');
@@ -136,7 +136,7 @@ export function fitProps({ minN = 4 } = {}) {
     walk(b, (t, e) => {
       if (!/^HeroPorperty(Set)?(Increase|Decrease)$/.test(e.name)) return;
       const inp = propEventInputs(t, e);
-      if (!inp) return;
+      if (!inp || playsOldText(b, st.skillName(inp.skillId))) return;
       if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [] });
       acc.get(inp.key).rows.push({ v: inp.value, stats: inp.stats });
     }, { statLookup });

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { loadAll, loadStatic } from './load.mjs';
+import { loadAll, loadStatic, playsOldText } from './load.mjs';
 import { loadModel, FITTED_PATH } from './model.mjs';
 import { simulate, lineupFromBattle } from './lineup.mjs';
 import { simulateBattle, fitCalibration } from './forward.mjs';
@@ -39,6 +39,7 @@ function tally(battles, model, seeds) {
       }
     }
     for (const k of names) {
+      if (playsOldText(b, k)) continue;
       const o = get(k), r = real.get(k), s = sim.get(k);
       o.battles++; o.rRounds += b.endRound; o.sRounds += sRounds;
       o.rHits += r?.hits ?? 0; o.rDmg += r?.dmg ?? 0; o.rHeal += r?.heal ?? 0; o.sHits += s?.hits ?? 0; o.sDmg += s?.dmg ?? 0; o.sHeal += s?.heal ?? 0;

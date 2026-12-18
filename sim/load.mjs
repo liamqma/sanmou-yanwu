@@ -30,6 +30,8 @@ export function hasReports() {
   try { return fs.existsSync(reportsDir()); } catch { return false; }
 }
 export const MERGED_SAMPLES = new Set(['2026-11-29-yanwu-cross-knockout', '2026-12-05-yanwu-knockout', '2026-12-12-yanwu-knockout', '2026-12-13-yanwu-cross-knockout']);
+export const REWRITTEN = new Map([['潜师袭远', Date.parse('2026-12-09T00:00:00+08:00') / 1000]]);
+export const playsOldText = (battle, skillName) => battle.timeStamp < (REWRITTEN.get(skillName) ?? 0);
 
 export const PROP = { 1: '武力', 2: '智力', 3: '统率', 4: '先攻' };
 export const TROOP = { 1: '盾', 2: '弓', 3: '枪', 4: '骑' };
