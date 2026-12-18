@@ -6,7 +6,7 @@ Corpus: 1,919 reports. 234 own battles (185 train / 49 held-out, sha1(battleID) 
 27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛, all 714 of the 2026-12-11 州内淘汰赛
 and all 128 of the 2026-12-12 跨州淘汰赛 (844 train / 841 held-out "others", sha1 % 2 == 0). A sample folder not in
 `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update: 2026-12-13 (rounds 29 and 30, refitted with the 128 reports of the 2026-12-12 跨州淘汰赛).
+Last update: 2026-12-18 (潜师袭远 at its 2026-12-09 text).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -54,13 +54,13 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | check | target | train (1,029) | held-out (49) | others (841) |
 |---|---|---|---|---|
 | 1. damage events ±5% | >= 95% | 77.8% | 83.0% | 76.9% |
-| 2. heal events ±5% | >= 95% | 90.2% | 90.4% | 89.5% |
+| 2. heal events ±5% | >= 95% | 90.3% | 90.5% | 89.5% |
 | 3. end troops within 500 | >= 95% | 88.1% | 89.1% | 87.2% |
-| 4. side damage in band | >= 85% | 82.1% | 78.1% | 79.5% |
-| 5. rounds in band | >= 90% | 95.3% * | 98.0% * | 93.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.497 * | 0.456 * | 0.513 * |
-| 6. ECE | <= 0.08 | 0.031 * | 0.041 * | 0.022 * |
-| winner right in decisive battles | | 86.7% | 94.6% | 84.9% |
+| 4. side damage in band | >= 85% | 81.8% | 77.1% | 79.9% |
+| 5. rounds in band | >= 90% | 95.2% * | 98.0% * | 93.9% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.495 * | 0.461 * | 0.514 * |
+| 6. ECE | <= 0.08 | 0.032 * | 0.032 * | 0.023 * |
+| winner right in decisive battles | | 86.6% | 94.6% | 84.8% |
 
 - Scoring units, train / held-out / others: damage events 132,768 / 6,904 / 110,422, heal events 60,264 / 3,363 / 49,240, heroes 5,866 / 285 / 4,841, sides 2,008 / 96 / 1,655.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042. Eight seed sets after rounds 29-30: log-loss gain 0.501 / 0.482 / 0.515, ECE 0.030 / 0.030 / 0.022, winner 86.5 / 94.6 / 84.6%.
@@ -143,8 +143,7 @@ Battle flow:
 
 Code facts:
 - Nothing leaks from outcomes: a replay prediction never reads the value it predicts, and lineups, base stats and id tables come from setup data alone.
-- The catalogue and the database disagree on some heroes (孙坚 / 孙坚2; 祝融夫人 is 祝融): a hero's version is identified by its innate skill. The fitted tables are keyed by the skill id the reports use; `fitted.json` stores it for every database skill.
-- `fitted.json` has two writers: `fit.mjs` (replay tables; it carries over the engine and calibration blocks) and `calibrate.mjs`. `tune.mjs` fits the global constants on normal attacks and on skills whose coefficient is the description's.
+- The catalogue and the database disagree on some heroes (孙坚 / 孙坚2; 祝融夫人 is 祝融): a hero's version is identified by its innate skill.
 - Assumptions in constants: the front row is grid cells 2, 5 and 8 (confirmed from formation events); a hero with no logged stats gets all allocation points on its top stat (136 of 183 observed pairs do).
 - Round 19 (2026-12-03 reports): 王佐之才's 奇谋 is the logged property, 0.305 for every carrier (n=9, 智力 300-340); its 智力 stacks are 4 held and refreshed, not expiring (3.2 held at hit time over 7 battles, full by round 1-3). In those battles the skill was 21.0% of its carrier's damage (criticals 13.8%, 智力 8.4%); the engine gave 14.5% before, 22.0% now.
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
@@ -157,6 +156,9 @@ Code facts:
 - Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
 - Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
+- 潜师袭远 since its 2026-12-09 text: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 train carrier-rounds, held-out 135 of 136; a count kept across rounds 146).
+- Its four-layer bonus ends when the ally's own action starts next round, a round later if it had acted (29 of 37, held-out 27 of 33); heals at 0-4 layers 27 / 73 / 78 / 73 / 87%.
+- The 57 carrier battles since: winner 45 -> 46 of 51, log-loss 0.352 -> 0.349; older reports stay out of its fit. Four layers in 25% of simulated carrier-rounds, 42% real.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -198,7 +200,7 @@ Code facts:
 - 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
 - 调和阴阳 off its law (measured): 袁绍 and low-智力 carriers (智力 140-175) read 10-40% high, so the 智力 heal base is off there; #209301 / #209302 seem to pair with the -3% stacks 209303 / 209304 (one battle read). Engine: 建计举人's double heal not modelled.
 - Timed effects end at the holder's own action N rounds after the last application, N+1 if it had already acted (2,056 and 477 train events on 畏惧 and control states); the engine ends them at round end. In a copy train ties (log-loss gain 0.453 against 0.456); not kept.
-- 恩威并行 applies 畏惧 327 times in the train reports and never in the engine; 威震华夏 lacks its 逃兵 (171 hits) and rate boost; 瞋目横矛's chance scales with 武力; 潜师袭远 plays its pre-patch text.
+- 恩威并行 applies 畏惧 327 times in the train reports and never in the engine; 威震华夏 lacks its 逃兵 (171 hits) and rate boost; 瞋目横矛's chance scales with 武力.
 - The lords' bond (fate 50 / 51 / 52: +5% or +2.5% of every base stat for the team; 曹操 39 of 39 train sides, 刘备 35 of 35, 孙权 25 of 28) is not applied. 混乱 redirects skills in the reports (about 330 events for 511 normal attacks), only normal attacks in the engine.
 
 ## Tried, no gain

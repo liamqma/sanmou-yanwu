@@ -503,8 +503,22 @@ const opposite = (bt, h) => bt.enemies(h).filter((x) => isFemale(x.name) !== isF
 Object.assign(HAND, {
   伏兵四起: { onLaunch(bt, h, sk) { const undo = bt.addProp(h, P.CRIT_RATE, 0.25); for (let i = 0; i < 4 && h.alive; i++) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 1.0 + 0.4 * bt.rand(), type: 'phys', cat: '主动', skill: sk, tab: 3 }); } undo(); } },
   潜师袭远: {
-    onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.side !== h.side || !info.skill || info.skill !== att.skills[0]) return; const c = sk.counters; c.n = (c.n ?? 0) + 1; if (c.n % 2) return; const k = `l@${bt.round}`; if ((c[k] ?? 0) >= 6) return; c[k] = (c[k] ?? 0) + 1; timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.03 * sc(h, 2))]], 1, 6); if (c[k] === 6) timed(bt, h, sk.name, [[P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.1 * sc(h, 2))]], 1); },
-    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length && bt.chance(0.5)) healBy(bt, h, minBy(al, (x) => x.troops), sk, 1.6); },
+    onAnyDealt(bt, h, sk, att, vic, dmg, info) {
+      if (att.side !== h.side || !info.skill || info.skill !== att.skills[0]) return;
+      const c = sk.counters, n = `n@${bt.round}`, l = `l@${bt.round}`;
+      c[n] = (c[n] ?? 0) + 1; if (c[n] % 2) return;
+      c[l] = (c[l] ?? 0) + 1;
+      if (c[l] <= 4) timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.05 * sc(h, 2))]], 1, 4);
+      if (c[l] < 4) return;
+      for (const t of bt.allies(h)) {
+        let b = t.buffs.find((x) => x.tag === sk.name);
+        if (!b) { bt.addBuff(t, { name: sk.name, tag: sk.name, undo: bt.addProp(t, P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.1 * sc(h, 2))) }); b = t.buffs[t.buffs.length - 1]; }
+        b.until = bt.round + (c[`d:${t.key}`] === bt.round ? 2 : 1);
+      }
+    },
+    onAnyAct(bt, h, sk, actor) { if (actor.side !== h.side) return; const i = actor.buffs.findIndex((x) => x.tag === sk.name && bt.round >= x.until); if (i >= 0) { actor.buffs[i].undo?.(); actor.buffs.splice(i, 1); } },
+    onAnyActEnd(bt, h, sk, actor) { if (actor.side === h.side) sk.counters[`d:${actor.key}`] = bt.round; },
+    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length && bt.chance(0.5 + 0.1 * Math.min(4, sk.counters[`l@${bt.round}`] ?? 0))) healBy(bt, h, minBy(al, (x) => x.troops), sk, 1.6); },
   },
   雄踞西凉: {
     onSetup(bt, h, sk) { const mates = bt.sample(others(bt, h), 2); sk.counters.mates = mates.map((x) => x.key); for (const t of mates) timed(bt, t, sk.name, [[P.PURSUIT_DMG, V(bt, sk, 64, 1, 'ally', h, 0.2 * sc(h, 3))]], 3); },
