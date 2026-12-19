@@ -6,6 +6,8 @@ export const yinyangRate = (names) => 0.25 + 0.1 * names.filter(isFemale).length
 const ambushHolder = (x) => { const p = x.t.parent(); return p ? x.t.hero(p.f.teamId, p.f.heroId) : x.credited; };
 export const NEGATIVE_BUFFS = new Set([1000, 1002, 1003, 1004, 1005, 1006, 1022, 1026, 90000, 90001, 90002, 90003, 90004, 90008]);
 const hasNegative = (h) => [...h.buffs.keys()].some((b) => NEGATIVE_BUFFS.has(b));
+const STATE_KIND = { 1000: 1, 1012: 1, 1002: 2, 1013: 2, 1003: 3, 1014: 3, 1004: 4, 1015: 4, 1005: 5, 1016: 5, 1006: 6, 1017: 6, 1029: 6, 1022: 7, 1026: 7, 90000: 8, 90001: 9, 90008: 9, 90002: 10, 90003: 11, 90010: 11, 90004: 12, 90011: 12 };
+const stateKinds = (h) => new Set([...h.buffs.keys()].map((b) => STATE_KIND[b]).filter(Boolean)).size;
 const layoutCount = (h) => { let n = 0; for (const b of h.buffs.keys()) if (b >= 1050 && b <= 1057) n++; if (h.buffs.has(1021)) n++; return n; };
 const lin = (text, k, X) => (x) => { const v = X(x); return v == null ? null : text * Math.max(0.1, 1 + k * v); };
 const diff = (a, b) => (a == null || b == null ? null : a - b);
@@ -44,6 +46,7 @@ export const DAMAGE_RULES = {
   '300801|3008011': { coef: (x) => 0.6 * Math.max(1, x.t.prop(x.defender, 129) / 10000) },
   '505501|5055010': { coef: (x) => 2.8 * (x.victim.buffs.has(90000) ? 1.35 : 1) },
   '20150|201500': { coef: (x) => 3.5 * (hasNegative(x.victim) ? 1.25 : 1) },
+  '20170|201700': { coef: (x) => 2.5 + 0.25 * Math.min(5, stateKinds(x.victim)) },
   '70160|701600': { coef: (x) => 1.296 + 0.105 * (x.round - 1) },
   '100901|1009012': { coef: (x) => 0.5 + 0.2 * layoutCount(x.attacker) },
   '402701|4027015': { attack: (x) => x.a.ts },
@@ -158,6 +161,7 @@ const stack = (sk, key, max) => { sk.counters[key] = sk.counters[key] ?? 0; if (
 const perRound = (bt, sk, key, max) => { const k = `${key}@${bt.round}`; sk.counters[k] = (sk.counters[k] ?? 0) + 1; return sk.counters[k] <= max; };
 const roll = (bt, sk, key, max, p) => { const k = `${key}@${bt.round}`; if ((sk.counters[k] ?? 0) >= max || !bt.chance(p)) return false; sk.counters[k] = (sk.counters[k] ?? 0) + 1; return true; };
 const byHigher = (h) => (h.stat[1] >= h.stat[2] ? 'phys' : 'mag');
+const stateCount = (v) => { let n = 0; for (const k of v.states.keys()) if (k !== '清醒') n++; return n; };
 const mag = (bt) => bt.C.MAG_SCALE;
 const resist = (t) => t.prop.set(P.RESIST_LAYERS, Math.min(2, t.p(P.RESIST_LAYERS) + 1));
 const dispel = (bt, t, n) => {
@@ -210,6 +214,9 @@ export const HAND = {
   威名显赫: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
   经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
   十面埋伏: { onLaunch(bt, h, sk) { for (const v of bt.enemies(h)) { bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (bt.chance(0.75)) bt.control(v, '断粮', 1); } } },
+  斩将夺旗: { onLaunch(bt, h, sk) { const [v] = bt.targets(h, 'enemy_stat_3_min'); if (!v) return; const had = v.states.has('断粮'); bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (had) bt.hit(h, v, { coef: 0.8, type: 'phys', cat: '主动', skill: sk, tab: 3 }); bt.control(v, '断粮', 2); } },
+  奇门遁甲: { prepare: true, onLaunch(bt, h, sk) { const tg = bt.enemies(h).map((v) => [v, Math.min(5, stateCount(v))]); for (const [v, n] of tg) bt.hit(h, v, { coef: (2.5 + 0.25 * n) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); for (const [v, n] of tg) if (bt.chance(0.25 + 0.08 * n)) bt.control(v, '震慑', 1); } },
+  穷追不舍: { onAct(bt, h, sk) { for (const v of bt.enemies(h)) if (bt.hasNegative(v) && bt.chance(0.6)) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '被动', skill: sk }); } },
   运筹帷幄: { onLaunch(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) for (const k of [1, 2, 3, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 25)]], 2, 2); } },
   无难之志: { onLaunch(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.targets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
