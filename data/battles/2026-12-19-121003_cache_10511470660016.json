@@ -1,0 +1,142 @@
+{
+  "1": [
+    {
+      "name": "司马懿",
+      "skills": [
+        "鹰视狼顾",
+        "算无遗策",
+        "五雷轰顶"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "郝昭",
+      "skills": [
+        "千机重城",
+        "步步为营",
+        "金城汤池"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "曹丕",
+      "skills": [
+        "权御九锡",
+        "横征暴敛",
+        "践墨随敌"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        2,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "横征暴敛"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "董卓",
+      "skills": [
+        "权倾朝野",
+        "避其锐气",
+        "横征暴敛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张宁",
+      "skills": [
+        "太平余响",
+        "黄天惑心",
+        "未雨绸缪"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙坚2",
+      "skills": [
+        "诛凶殄逆",
+        "斩将夺旗",
+        "算无遗策"
+      ],
+      "red": 5,
+      "skillRed": [
+        2,
+        4,
+        0
+      ],
+      "support": true,
+      "supportSkills": [
+        "斩将夺旗"
+      ]
+    }
+  ],
+  "winner": "1",
+  "season": 18,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "跨州淘汰赛",
+    "region": "跨州",
+    "round": "1/8决赛",
+    "series": "甲组",
+    "seriesId": "跨州淘汰赛|跨州|1/8决赛|甲组|1797682200",
+    "game": 2,
+    "gameId": "1797682202",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "10028064678",
+        "name": "无极丨小白兔",
+        "union": "糖心传媒"
+      },
+      "2": {
+        "id": "10560060528",
+        "name": "天际丨幼",
+        "union": "破阵子"
+      }
+    },
+    "battleIds": [
+      "10511470660016"
+    ],
+    "mergedDrawCount": 0
+  }
+}
