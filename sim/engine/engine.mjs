@@ -111,9 +111,24 @@ export class Battle {
     if (o && o !== h && !this.inDebuff) o.given.push(undo);
     return undo;
   }
+  statUp(h, id, delta) {
+    if (h.alive && h.skills) for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta);
+  }
   addProp(h, id, delta, takenBase) {
     if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
-    if (id >= 1 && id <= 4) { const undo = this.owned(h, () => { h.stat[id] -= delta; if (delta < 0) h.statDowns--; }); h.stat[id] += delta; if (delta < 0) h.statDowns++; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return undo; }
+    if (id >= 1 && id <= 4) {
+      const undo = this.owned(h, () => {
+        h.stat[id] -= delta;
+        if (delta < 0) { h.statDowns--; this.statUp(h, id, -delta); }
+      });
+      h.stat[id] += delta;
+      if (delta < 0) h.statDowns++;
+      if (delta > 0 && h.skills) {
+        this.statUp(h, id, delta);
+        if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; }
+      }
+      return undo;
+    }
     const cur = h.p(id);
     const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + (takenBase ?? cur)) : delta;
     const reduction = id === P.DMG_TAKEN && d < 0;
@@ -274,6 +289,7 @@ export class Battle {
       for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onDealt', vic, dmg, info);
       for (const o of this.heroes) if (o.alive) for (const sk of o.skills) { this.call(o, sk, 'onAnyDealt', att, vic, dmg, info); this.call(o, sk, 'onAnyDamaged', vic, att, dmg, info); }
     }
+    if (dmg > 0 && vic.alive) for (const sk of vic.skills) if (sk.def.onEachDamaged) this.call(vic, sk, 'onEachDamaged', att, dmg, info);
     this.depth--;
     if (opened) vic.sharing = null;
     return dmg;
