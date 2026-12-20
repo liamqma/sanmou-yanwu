@@ -1,6 +1,6 @@
 import * as F from './formulas.mjs';
 import { FORMATIONS, FRONT_POS } from './formations.mjs';
-import { skillDef, PROB_FIX } from './skills.mjs';
+import { skillDef, PROB_FIX, statusBondRate, hasActiveStatus } from './skills.mjs';
 
 export { FORMATIONS, FRONT_POS };
 const P = F.PROP;
@@ -29,7 +29,11 @@ const BOND_PROPS = [
 ];
 export function parseBond(content) {
   const text = String(content).replace(/\s/g, '');
-  if (/概率|首次|对持有|驱散/.test(text)) return null;
+  if (text.includes('对持有')) {
+    const v = statusBondRate(text);
+    return v ? { effects: [{ kind: 'vsStatus', v }], from: 0, rounds: 0, perMember: false } : null;
+  }
+  if (/概率|首次|驱散/.test(text)) return null;
   const effects = []; let m;
   for (const re of [/((?:武力|智力|统率|先攻)(?:和(?:武力|智力|统率|先攻))*)提升(\d+)(%|点)/g]) for (const x of text.matchAll(re)) for (const n of x[1].split('和')) effects.push({ kind: x[3] === '%' ? 'statPct' : 'stat', stat: STAT_ID[n], v: Number(x[2]) / (x[3] === '%' ? 100 : 1) });
   if ((m = text.match(/最高属性提升(\d+)点/))) effects.push({ kind: 'topStat', v: Number(m[1]) });
@@ -217,6 +221,7 @@ export class Battle {
           let undo;
           if (ef.kind === 'statPct') undo = this.addProp(h, ef.stat, h.stat[ef.stat] * v);
           else if (ef.kind === 'stat') undo = this.addProp(h, ef.stat, v);
+          else if (ef.kind === 'vsStatus') h.vsStatus = v;
           else if (ef.kind === 'topStat') undo = this.addProp(h, [1, 2, 3, 4].reduce((a, k) => (h.stat[k] > h.stat[a] ? k : a), 1), v);
           else undo = this.addProp(h, ef.id, v);
           if (spec.rounds) this.addBuff(h, { name, rounds: spec.rounds, undo });
@@ -244,6 +249,7 @@ export class Battle {
       levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);
     let hitMul = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
+    if (att.vsStatus && hasActiveStatus(vic)) hitMul *= 1 + att.vsStatus;
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
     for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill) ?? 1;
     let crit = false, forced = null;
