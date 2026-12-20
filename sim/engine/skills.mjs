@@ -1,4 +1,4 @@
-import { PROP as P, C, redScale } from './formulas.mjs';
+import { PROP as P, C, healMode, redScale } from './formulas.mjs';
 
 const FEMALE = new Set(['甘夫人', '小乔', '大乔', '张春华', '步练师', '祝融夫人', '祝融', '貂蝉', '甄洛', '张宁', '黄月英', '王异', '马云禄', '糜夫人', '关银屏', '吴国太', '蔡文姬', '卞夫人', '孙尚香', '邹氏']);
 export const isFemale = (name) => FEMALE.has(name);
@@ -96,7 +96,6 @@ export const SHARE_BUFF_RULES = [
 
 export const HEAL_RULES = {
   '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
-  '20290|202900': { rate: 0.5, mode: 'zlts2' },
   '20930|209301': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
   '20930|209302': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
   '200001|2000011': { mode: 'zl', rateOf: (x) => (x.trigIndex ? 0.9 : 1) },
@@ -136,7 +135,7 @@ export function generic(skill) {
   while ((m = reH.exec(d))) {
     const t = m[1];
     const target = /全体/.test(t) ? 'ally_all' : /随机两人|两名/.test(t) ? 'ally_2' : /自身和/.test(t) ? 'self_and_ally' : /自身/.test(t) ? 'self' : /最低|其/.test(t) ? 'ally_lowest' : 'ally_1';
-    push(m.index, { kind: 'heal', target, rate: Number(m[2]) / 100, mode: /统率/.test(m[3]) ? 'zlts' : /最高属性/.test(m[3]) ? 'max' : 'zl' });
+    push(m.index, { kind: 'heal', target, rate: Number(m[2]) / 100, mode: healMode(m[3]) });
   }
   const reC = new RegExp(`(?:有?(\\d+)%概率)?[^，。；]{0,10}?(?:施加|使[^，。；]{0,10}?)(${CONTROL.join('|')})[^。；]{0,14}?持续(\\d)回合`, 'g');
   while ((m = reC.exec(d))) {
@@ -286,7 +285,7 @@ export const HAND = {
   如有神助: { onSetup(bt, h, sk) { bt.addProp(h, P.ACTIVE_RATE, V(bt, sk, 52, 1, 'self', h, 0.08)); bt.addProp(h, P.ACTIVE_DMG, V(bt, sk, 63, 1, 'self', h, 0.15)); } },
   金城汤池: { onRoundStart(bt, h) { const p = Math.max(0, 0.8 - 0.12 * (bt.round - 1)); for (const t of bt.allies(h)) if (bt.chance(p)) resist(t); } },
   铸甲销戈: { onRoundStart(bt, h) { if (bt.round <= 3) for (const t of bt.allies(h)) if (bt.chance(0.65)) resist(t); } },
-  忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) bt.heal(h, t, 0.5, 'zlts2', sk); } },
+  忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) healBy(bt, h, t, sk, 0.5, 'zlts'); } },
   运智铺谋: {
     afterNormal(bt, h, sk) { if (stack(sk, 'm', 5)) bt.addProp(h, P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.07)); },
     onDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && bt.depth <= 2 && perRound(bt, sk, 'n', 1) && bt.chance(0.5)) bt.normalAttack(h, true); },

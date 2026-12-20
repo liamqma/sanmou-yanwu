@@ -406,6 +406,7 @@ export function healInputs(t, e, i) {
   const lifesteal = f.sourceReason === 11;
   const st = t.st;
   const info = lifesteal ? { name: func?.propId === 57 ? '攻心' : '倒戈', desc: null } : st.skillInfo(f.skillId);
+  const statHero = /治疗率[^）)。；]*受目标/.test(info.desc) ? tgt : src;
   const key = lifesteal ? 'lifesteal' : skillKey(f.skillId, f.buffId);
   const bk = `heal|${src.key}|${key}`, parIdx = t.parent()?.i ?? 0;
   if (!t.roundBlocks.has(bk)) t.roundBlocks.set(bk, []);
@@ -413,8 +414,8 @@ export function healInputs(t, e, i) {
   if (!blocks.includes(parIdx)) blocks.push(parIdx);
   return {
     t, tgt, src, forbid, func, double, lifesteal, key, trigIndex: blocks.indexOf(parIdx), skillName: info.name, desc: info.desc, buffId: f.buffId,
-    actual: f.changeSoldierNum, wounded: tgt.wounded, troops: src.troops, red: lifesteal ? 0 : skillRed(src, f.skillId),
-    stats: { wl: t.stat(src, 1), zl: t.stat(src, 2), ts: t.stat(src, 3), xg: t.stat(src, 4) },
+    actual: f.changeSoldierNum, wounded: tgt.wounded, statHero, troops: statHero.troops, red: lifesteal ? 0 : skillRed(src, f.skillId),
+    stats: { wl: t.stat(statHero, 1), zl: t.stat(statHero, 2), ts: t.stat(statHero, 3), xg: t.stat(statHero, 4) },
     healTaken: t.prop(tgt, F.PROP.HEAL_TAKEN) / 10000,
   };
 }
@@ -438,6 +439,7 @@ export function predictHeal(inp, model) {
     else {
       if (Object.values(inp.stats).some((x) => x == null)) return null;
       v = F.heal({ rate, stats: inp.stats, mode: def.mode, healTaken: inp.healTaken, troops: inp.troops }, model.C);
+      return Math.ceil(v * (inp.forbid ? inp.forbid.badlyHurtRatio / 100 : 1) * (inp.double ? 2 : 1));
     }
   }
   if (inp.forbid) v *= inp.forbid.badlyHurtRatio / 100;
@@ -545,7 +547,7 @@ export function chainedReplay(b, model) {
       if (!inp) return;
       events++;
       const ts = S(inp.tgt);
-      inp.troops = S(inp.src).troops;
+      inp.troops = S(inp.statHero).troops;
       let v = predictHeal(inp, model);
       if (v == null) { unpredicted++; v = inp.actual; }
       v = Math.max(0, Math.min(ts.wounded, Math.round(v)));

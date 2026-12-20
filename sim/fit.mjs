@@ -89,6 +89,19 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
   return skills;
 }
 
+function healMix(rows, spec, constants) {
+  let xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+  for (const row of rows) {
+    const part = (mode) => F.heal({ ...row, mode, rate: spec.rate * row.redScale }, constants);
+    const x = part('zl'), y = part(spec.second), z = (row.actual - 0.5) / row.times;
+    xx += x * x; xy += x * y; yy += y * y; xz += x * z; yz += y * z;
+  }
+  const det = xx * yy - xy * xy;
+  if (det <= 0) return null;
+  const a = +((xz * yy - yz * xy) / det).toFixed(2), b = +((yz * xx - xz * xy) / det).toFixed(2);
+  return a > 0 && b > 0 ? { zl: a, [spec.second]: b } : null;
+}
+
 export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   const { battles } = loadAll();
   const train = battles.filter((b) => b.split === 'train');
@@ -102,7 +115,7 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
       if (!acc.has(inp.key)) {
         const specs = F.parseHealSpecs(inp.desc);
         const share = !specs.length && /伤害的\d+%[^。；]*恢复/.test(inp.desc ?? '');
-        acc.set(inp.key, { name: inp.skillName, specs, mode: share ? 'share' : specs[0]?.mode ?? 'zl', xs: [], n: 0 });
+        acc.set(inp.key, { name: inp.skillName, specs, mode: share ? 'share' : specs[0]?.mode ?? 'zl', xs: [], rows: [], n: 0 });
       }
       const a = acc.get(inp.key); a.n++;
       if (inp.forbid || inp.actual <= 0 || inp.actual >= inp.wounded) return;
@@ -110,15 +123,26 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
       const actual = inp.actual / (inp.double ? 2 : 1);
       if (a.mode === 'share') { const last = t.lastLossBy.get(inp.src.key); if (last > 0) a.xs.push(actual / last / red); return; }
       if (Object.values(inp.stats).some((x) => x == null)) return;
-      const H = (F.healBase(inp.stats, a.mode, constants) + constants.HEAL_TROOPS * inp.troops / 1000) * (1 + inp.healTaken);
+      const H = F.healBase(inp.stats, a.mode, inp.troops, constants) * (1 + inp.healTaken);
       if (!(H > 0)) return;
       a.xs.push(actual / H / red);
+      a.rows.push({ stats: inp.stats, troops: inp.troops, healTaken: inp.healTaken, redScale: red, actual: inp.actual, times: inp.double ? 2 : 1 });
     }, { statLookup });
   }
   const heals = {};
   for (const [key, a] of acc) {
     if (a.xs.length < minN) { heals[key] = { name: a.name, rate: null, mode: a.mode, n: a.xs.length, nEvents: a.n }; continue; }
     const med = quant(a.xs, 0.5);
+    for (const spec of a.specs) {
+      const mode = spec.second ? healMix(a.rows, spec, constants) : spec.mode;
+      if (!mode) continue;
+      const exact = a.rows.filter((row) => Math.ceil(row.times * F.heal({ ...row, mode, rate: spec.rate * row.redScale }, constants)) === row.actual).length;
+      if (exact > a.rows.length / 2) {
+        heals[key] = { name: a.name, rate: spec.rate, mode, n: a.rows.length, nEvents: a.n, exact, descRate: spec.rate };
+        break;
+      }
+    }
+    if (heals[key]) continue;
     let descRate = null;
     for (const d of a.specs) if (descRate == null || Math.abs(Math.log(d.rate / med)) < Math.abs(Math.log(descRate / med))) descRate = d.rate;
     heals[key] = { name: a.name, rate: +med.toFixed(4), mode: a.mode, n: a.xs.length, nEvents: a.n, disp: +quant(a.xs.map((c) => Math.abs(Math.log(Math.max(1e-6, c) / med))), 0.5).toFixed(4), descRate };
@@ -177,6 +201,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
   const rows = Object.entries(skills).sort((a, b) => b[1].nEvents - a[1].nEvents);
   console.log(`fitted ${rows.length} (skill, buff) damage sources -> ${FITTED_PATH}`);
-  if (process.argv.includes('--heals')) for (const [k, v] of Object.entries(heals).sort((a, b) => b[1].nEvents - a[1].nEvents)) console.log(`${(v.name + ' ' + k).padEnd(30)} n=${String(v.nEvents).padStart(4)} mode=${v.mode} rate=${v.rate} ±${v.disp != null ? (v.disp * 100).toFixed(1) + '%' : '-'} desc=${v.descRate ?? '-'}`);
+  if (process.argv.includes('--heals')) for (const [k, v] of Object.entries(heals).sort((a, b) => b[1].nEvents - a[1].nEvents)) console.log(`${(v.name + ' ' + k).padEnd(30)} n=${String(v.nEvents).padStart(4)} mode=${typeof v.mode === 'string' ? v.mode : JSON.stringify(v.mode)} rate=${v.rate} ${v.exact != null ? 'exact=' + v.exact + '/' + v.n : '±' + (v.disp != null ? (v.disp * 100).toFixed(1) + '%' : '-')} desc=${v.descRate ?? '-'}`);
   else for (const [k, v] of rows.slice(0, 60)) console.log(`${(v.name + ' ' + k).padEnd(30)} ${String(v.skillType).padEnd(3)} n=${String(v.nEvents).padStart(4)} type=${String(v.type).padEnd(4)}(${v.typeSrc}) coef=${v.coef} ±${v.disp != null ? (v.disp * 100).toFixed(1) + '%' : '-'} desc=${v.descCoef ?? '-'}`);
 }
