@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-20 (round 33, 鹰视狼顾 layouts).
+Last update on 2026-12-20 (round 34, status expiry).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 77.5% | 80.8% | 77.0% |
 | 2. heal events ±5% | >= 95% | 96.3% * | 94.8% | 95.8% * |
 | 3. end troops within 500 | >= 95% | 88.1% | 87.2% | 87.6% |
-| 4. side damage in band | >= 85% | 81.5% | 77.1% | 81.2% |
-| 5. rounds in band | >= 90% | 94.5% * | 98.3% * | 94.4% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.497 * | 0.405 * | 0.512 * |
-| 6. ECE | <= 0.08 | 0.030 * | 0.038 * | 0.022 * |
-| winner right in decisive battles | | 86.3% | 87.5% | 85.3% |
+| 4. side damage in band | >= 85% | 82.8% | 78.0% | 82.2% |
+| 5. rounds in band | >= 90% | 95.3% * | 98.3% * | 95.2% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.509 * | 0.410 * | 0.525 * |
+| 6. ECE | <= 0.08 | 0.020 * | 0.033 * | 0.020 * |
+| winner right in decisive battles | | 86.4% | 87.5% | 85.3% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -107,7 +107,7 @@ Skill laws:
 - 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
 - 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
 - 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
-- 火烧连营 (engine): second layer 0.4 x (1 + 0.0011 智力) (536 of 922). 风助火势 by hand: 风暴 and 火攻 on every enemy (1,283 of 1,291). Forward train 68 -> 85%; 1.80 hits a launch for 2.39, the engine's 火攻 ends at round end.
+- 火烧连营 has a second layer at 0.4 × (1 + 0.0011 智力) (536 of 922). 风助火势 applies 风暴 and 火攻 to every enemy (1,283 of 1,291).
 - A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
@@ -127,7 +127,7 @@ Battle flow:
 - Action order: inside a side strictly by 先攻 (2,896 of 2,905 pairs); the engine draws one factor per side per round. Targets: the back row gets 40% of single-target picks with one front-row enemy, 22% with two (n=2,600; skills agree, n=506); a 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
-- A hero's death ends at once what it put on others (train: 6,401 of 6,555 buffs, layers and states, 调和阴阳's stacks too); a shared state is its last applier's; 庇佑's -20% stays (`lasting`). Engine `release`: train log-loss gain 0.392 -> 0.400.
+- On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
 - 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
 - 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
@@ -160,6 +160,8 @@ Code facts:
 - The same weights recur in five folds by battle. With both stats observed, 12,344/12,344 uncapped dual-stat heals are exact. Train attribute heals within ±5% rose from 29,065 to 33,375 of 33,586. 淑懿之德 matches 300% on 430/430 uncapped heals (text 166.6%). 建计举人 doubling is replay-only.
 - Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
+- Round 34. Seven controls and five abnormal states expired at the holder’s action start in 4,141/4,141 cases. Applied for N rounds at R, they end at R+N, or R+N+1 if the holder already finished acting (828 cases). 潜龙在渊 and 以静制动 keep their round limits.
+- Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -192,7 +194,6 @@ Code facts:
 - Engine, launches (measured): 谋而后动's carriers make 328 normal attacks for 389 (李儒 129 / 151, 姜维 104 / 135); 运智铺谋 grants 141 in their 159 acts, the engine at most 0.5 a round (a failed roll spends the round's trigger). 孙坚 acts 76 times for 85.
 - Engine, repeats: 谋而后动 launches 238 first + 205 repeats for 293 + 158: its calibrated rate (x1.76) makes the repeat 88% (reports 54%). No train side pairs 诛凶殄逆 with a 主动-launch reactor; 算无遗策's re-launch triggers 决堰倾涛 (10 of 11), not in the engine.
 - 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
-- Timed effects end at the holder's own action N rounds after the last application, N+1 if it had already acted (2,056 and 477 train events on 畏惧 and control states); the engine ends them at round end. In a copy train ties (log-loss gain 0.453 against 0.456); not kept. 斩将夺旗's 断粮 is still held two rounds on in 30 of 113 launches, which keeps its forward total at 87%.
 - 恩威并行 applies 畏惧 327 times in the train reports and never in the engine; 威震华夏 lacks its 逃兵 (171 hits) and rate boost; 瞋目横矛's chance scales with 武力.
 - The lords' bond (fate 50 / 51 / 52: +5% or +2.5% of every base stat for the team; 曹操 39 of 39 train sides, 刘备 35 of 35, 孙权 25 of 28) is not applied. 混乱 redirects skills in the reports (about 330 events for 511 normal attacks), only normal attacks in the engine.
 
