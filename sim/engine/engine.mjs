@@ -261,10 +261,10 @@ export class Battle {
     if (vic.troops <= 0) { this.emit('BattleHeroSolderNumToZero', { teamId: vic.teamId, heroId: vic.heroId }, tab); vic.deadRound = this.round; for (const sk of vic.skills) this.call(vic, sk, 'onDeath'); this.release(vic); }
   }
 
-  recover(tgt, amount, src, skill, tab = 2, reason = 6) {
+  recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round) {
     if (!tgt.alive) return 0;
     if (tgt.states.has('断粮')) amount *= this.C.FORBID_HEAL;
-    const amt = Math.max(0, Math.min(tgt.wounded, Math.round(amount)));
+    const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
     if (src) { src.totals.healing += amt; const k = reason === 11 ? '倒戈/攻心' : skill?.name ?? '?'; src.totals.healBySkill[k] = (src.totals.healBySkill[k] ?? 0) + amt; }
     this.emit('RecoverHeroSoldierNum', { teamId: tgt.teamId, heroId: tgt.heroId, changeSoldierNum: amt, resultSoldierNum: tgt.troops, srcTeamId: src?.teamId, woundSoldierNum: tgt.wounded, srcHeroId: src?.heroId, sourceReason: reason, skillId: skill?.id ?? 0, skillName: reason === 11 ? '倒戈/攻心' : skill?.name, buffId: 0 }, tab);
@@ -273,7 +273,7 @@ export class Battle {
 
   heal(src, tgt, rate, mode = 'zl', skill = null, tab = 2) {
     const amount = F.heal({ rate: rate * F.redScale(skill?.red, this.C) * (skill ? this.model?.engine?.heal?.[skill.name] ?? 1 : 1), stats: { wl: src.stat[1], zl: src.stat[2], ts: src.stat[3], xg: src.stat[4] }, mode, healTaken: tgt.p(P.HEAL_TAKEN), troops: src.troops }, this.C);
-    return this.recover(tgt, amount, src, skill, tab);
+    return this.recover(tgt, amount, src, skill, tab, 6, Math.ceil);
   }
 
   control(tgt, state, rounds) {

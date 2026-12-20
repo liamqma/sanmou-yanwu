@@ -15,9 +15,7 @@ export const C = {
   DEALT_MODE: 'catmul',
   DEALT_FLOOR: 0.05,
   TAKEN_MODE: 'typeadd',
-  HEAL_A: 1.41, HEAL_B: -71,
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
-  HEAL3_ZL: 0.001846, HEAL3_TS: 0.001049, HEAL3_B: 124.2,
   HEAL_TROOPS: 1.28,
   FORBID_HEAL: 0.3,
   RESIST_ROUND: 0.75,
@@ -126,22 +124,29 @@ export function parseDamageSpecs(desc) {
   return out;
 }
 
-export function healBase(stats, mode, c = C) {
-  if (mode === 'zlts') return c.HEAL2_ZL * stats.zl + c.HEAL2_TS * stats.ts + c.HEAL2_B;
-  if (mode === 'zlts2') return c.HEAL3_ZL * stats.zl ** 2 + c.HEAL3_TS * stats.ts ** 2 + c.HEAL3_B;
-  const x = mode === 'max' ? Math.max(stats.wl, stats.zl, stats.ts, stats.xg) : stats.zl;
-  return c.HEAL_A * x + c.HEAL_B;
+export function healBase(stats, mode, troops, c = C) {
+  if (mode === 'zlts') return Math.max(0, c.HEAL2_ZL * stats.zl + c.HEAL2_TS * stats.ts + c.HEAL2_B + c.HEAL_TROOPS * troops / 1000);
+  const x = mode === 'max' ? Math.max(stats.wl, stats.zl, stats.ts, stats.xg) : stats[mode];
+  return 90 + 0.0025704 * (Math.max(20, x) + 10) ** 2 + 1.8 * troops ** 0.3;
 }
 
 export function heal({ rate, stats, mode, healTaken = 0, troops }, c = C) {
-  return rate * Math.max(0, healBase(stats, mode, c) + c.HEAL_TROOPS * troops / 1000) * (1 + healTaken);
+  const part = (stat) => Math.ceil(rate * healBase(stats, stat, troops, c) * (1 + healTaken));
+  if (typeof mode === 'object') return Object.entries(mode).reduce((sum, [stat, weight]) => sum + weight * part(stat), 0);
+  return part(mode);
 }
+
+export const healMode = (text) => /统率/.test(text) && /智力/.test(text) ? 'zlts' : /最高属性/.test(text) ? 'max' : /武力/.test(text) ? 'wl' : 'zl';
 
 export function parseHealSpecs(desc) {
   const out = [];
   if (!desc) return out;
   const re = /治疗率(?:为)?[:：]?(\d+(?:\.\d+)?)%[，,]?\s*受?([^）)。；]*)/g;
   let m;
-  while ((m = re.exec(desc))) out.push({ rate: Number(m[1]) / 100, mode: /统率/.test(m[2]) && /智力/.test(m[2]) ? 'zlts' : /最高属性/.test(m[2]) ? 'max' : 'zl' });
+  while ((m = re.exec(desc))) {
+    const mode = healMode(m[2]);
+    const second = mode === 'zlts' ? 'ts' : /智力.*先攻/.test(m[2]) ? 'xg' : null;
+    out.push({ rate: Number(m[1]) / 100, mode, second });
+  }
   return out;
 }
