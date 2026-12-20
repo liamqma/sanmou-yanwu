@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-20 (round 34, status expiry).
+Last update on 2026-12-20 (round 35, 畏惧 interactions).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,20 +52,20 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 77.5% | 80.8% | 77.0% |
+| 1. damage events ±5% | >= 95% | 77.7% | 81.0% | 77.2% |
 | 2. heal events ±5% | >= 95% | 96.3% * | 94.8% | 95.8% * |
-| 3. end troops within 500 | >= 95% | 88.1% | 87.2% | 87.6% |
-| 4. side damage in band | >= 85% | 82.8% | 78.0% | 82.2% |
-| 5. rounds in band | >= 90% | 95.3% * | 98.3% * | 95.2% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.509 * | 0.410 * | 0.525 * |
-| 6. ECE | <= 0.08 | 0.020 * | 0.033 * | 0.020 * |
-| winner right in decisive battles | | 86.4% | 87.5% | 85.3% |
+| 3. end troops within 500 | >= 95% | 88.4% | 87.2% | 88.0% |
+| 4. side damage in band | >= 85% | 83.3% | 78.8% | 83.1% |
+| 5. rounds in band | >= 90% | 95.1% * | 98.3% * | 94.8% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.508 * | 0.403 * | 0.532 * |
+| 6. ECE | <= 0.08 | 0.020 * | 0.048 * | 0.012 * |
+| winner right in decisive battles | | 86.1% | 87.5% | 85.1% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Damage, end troops and side damage are below target in all columns. Healing meets 95% on train and others. Rounds, log-loss gain and ECE meet their targets in all three.
-- Skill definitions: of the 206 skills carried in the corpus 156 are hand-written, the rest parsed from the description (a parsed entry keeps only damage or one heal: suspect it when its carriers are misjudged). Without any on train: 谈笑诛心 (24 battles), 勇冠三军 3, 龙吟四海 2, 来好息师 2, 智令从计 1, 弦无虛发 1 (`cli.mjs` names them in a lineup).
+- Train carried 204 skills. 157 have hand-written rules, 41 use description parsing, 6 have no definition (谈笑诛心 24 battles, 勇冠三军 3, 龙吟四海 2, 来好息师 2, 智令从计 1, 弦无虛发 1).
 
 ## Confirmed (formula, error, sample)
 
@@ -162,6 +162,8 @@ Code facts:
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
 - Round 34. Seven controls and five abnormal states expired at the holder’s action start in 4,141/4,141 cases. Applied for N rounds at R, they end at R+N, or R+N+1 if the holder already finished acting (828 cases). 潜龙在渊 and 以静制动 keep their round limits.
 - Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
+- Round 35. 恩威并行 reduced damage after 323/323 innate heals in rounds 1–3, including 70 zeroes. Starting in round 3 (text 4), up to two hits use 50% × (1 + 1.93 H / (8251 + H)), with team healing dealt H updated per hit. 畏惧 followed in 339/339 surviving pairs for one round.
+- 威震华夏 gave +8% active rate on 152/152 launches and +3% per enemy with 畏惧 (up to 3 layers, independent two-round timers). 逃兵 followed 171/171 unmasked controlled hits and 0/240 others. At observed 武力 W, ceil(203 + 0.3204 W + 0.001625 W²) capped by troops matched 168/168. 万人之敌 rolled 震慑 per target with 畏惧 (153/534, text 30%), then applied or renewed 畏惧 for two rounds on 815/815 surviving targets, including 15 evades. All three skills had only 红度 0 in train.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -194,7 +196,7 @@ Code facts:
 - Engine, launches (measured): 谋而后动's carriers make 328 normal attacks for 389 (李儒 129 / 151, 姜维 104 / 135); 运智铺谋 grants 141 in their 159 acts, the engine at most 0.5 a round (a failed roll spends the round's trigger). 孙坚 acts 76 times for 85.
 - Engine, repeats: 谋而后动 launches 238 first + 205 repeats for 293 + 158: its calibrated rate (x1.76) makes the repeat 88% (reports 54%). No train side pairs 诛凶殄逆 with a 主动-launch reactor; 算无遗策's re-launch triggers 决堰倾涛 (10 of 11), not in the engine.
 - 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
-- 恩威并行 applies 畏惧 327 times in the train reports and never in the engine; 威震华夏 lacks its 逃兵 (171 hits) and rate boost; 瞋目横矛's chance scales with 武力.
+- 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力. 威震华夏’s listed 160% missed all 311 clean main hits at ±5%, while the fitted 184.61% matched 259. The cause is unresolved.
 - The lords' bond (fate 50 / 51 / 52: +5% or +2.5% of every base stat for the team; 曹操 39 of 39 train sides, 刘备 35 of 35, 孙权 25 of 28) is not applied. 混乱 redirects skills in the reports (about 330 events for 511 normal attacks), only normal attacks in the engine.
 
 ## Tried, no gain

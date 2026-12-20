@@ -60,7 +60,7 @@ class Hero {
     this.slot = m.slot; this.position = m.position; this.front = FRONT_POS.has(m.position); this.troopType = m.troopType; this.camp = m.camp; this.red = m.red ?? 0; this.grade = m.grade ?? 0;
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
-    this.prop = new Map();
+    this.prop = new Map(); this.damageReduction = 0;
     this.buffs = []; this.states = new Map(); this.given = []; this.statDowns = 0;
     this.ambush = 0;
     this.skills = m.skills.map((s) => ({ ...s, prob: PROB_FIX[s.name] ?? s.prob, def: skillDef(s), prepared: false, counters: {} }));
@@ -111,13 +111,18 @@ export class Battle {
     if (o && o !== h && !this.inDebuff) o.given.push(undo);
     return undo;
   }
-  addProp(h, id, delta) {
+  addProp(h, id, delta, takenBase) {
     if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
     if (id >= 1 && id <= 4) { const undo = this.owned(h, () => { h.stat[id] -= delta; if (delta < 0) h.statDowns--; }); h.stat[id] += delta; if (delta < 0) h.statDowns++; if (delta > 0 && h.skills) { for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta); if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; } } return undo; }
     const cur = h.p(id);
-    const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + cur) : delta;
+    const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + (takenBase ?? cur)) : delta;
+    const reduction = id === P.DMG_TAKEN && d < 0;
+    if (reduction) h.damageReduction += d;
     h.prop.set(id, cur + d);
-    return this.owned(h, () => { h.prop.set(id, h.p(id) - d); });
+    return this.owned(h, () => {
+      if (reduction) h.damageReduction -= d;
+      h.prop.set(id, h.p(id) - d);
+    });
   }
   release(d) {
     for (const h of this.heroes) {
@@ -290,6 +295,9 @@ export class Battle {
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
     if (src) { src.totals.healing += amt; const k = reason === 11 ? '倒戈/攻心' : skill?.name ?? '?'; src.totals.healBySkill[k] = (src.totals.healBySkill[k] ?? 0) + amt; }
     this.emit('RecoverHeroSoldierNum', { teamId: tgt.teamId, heroId: tgt.heroId, changeSoldierNum: amt, resultSoldierNum: tgt.troops, srcTeamId: src?.teamId, woundSoldierNum: tgt.wounded, srcHeroId: src?.heroId, sourceReason: reason, skillId: skill?.id ?? 0, skillName: reason === 11 ? '倒戈/攻心' : skill?.name, buffId: 0 }, tab);
+    if (reason !== 11 && skill && src?.alive && skill === src.skills[0]) {
+      for (const sk of src.skills) this.call(src, sk, 'onInnateHeal', tgt);
+    }
     return amt;
   }
 
