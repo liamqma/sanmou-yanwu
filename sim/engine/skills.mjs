@@ -8,6 +8,12 @@ export const NEGATIVE_BUFFS = new Set([1000, 1002, 1003, 1004, 1005, 1006, 1022,
 const hasNegative = (h) => [...h.buffs.keys()].some((b) => NEGATIVE_BUFFS.has(b));
 const STATE_KIND = { 1000: 1, 1012: 1, 1002: 2, 1013: 2, 1003: 3, 1014: 3, 1004: 4, 1015: 4, 1005: 5, 1016: 5, 1006: 6, 1017: 6, 1029: 6, 1022: 7, 1026: 7, 90000: 8, 90001: 9, 90008: 9, 90002: 10, 90003: 11, 90010: 11, 90004: 12, 90011: 12 };
 const stateKinds = (h) => new Set([...h.buffs.keys()].map((b) => STATE_KIND[b]).filter(Boolean)).size;
+export const statusBondRate = (content) => Number(String(content).replace(/\s/g, '').match(/^部队中缘分武将对持有异常状态的目标造成的伤害提升(\d+)%$/)?.[1] ?? 0) / 100;
+export function hasStatusBuff(h) {
+  const clear = h.buffs.has(1007) || h.buffs.has(1018) || h.buffs.has(1050);
+  for (const id of h.buffs.keys()) if (STATE_KIND[id] > (clear ? 7 : 0)) return true;
+  return false;
+}
 const layoutCount = (h) => { let n = 0; for (const b of h.buffs.keys()) if (b >= 1050 && b <= 1057) n++; if (h.buffs.has(1021)) n++; return n; };
 const lin = (text, k, X) => (x) => { const v = X(x); return v == null ? null : text * Math.max(0.1, 1 + k * v); };
 const diff = (a, b) => (a == null || b == null ? null : a - b);
@@ -449,6 +455,7 @@ Object.assign(HAND, {
 });
 
 const ABNORMAL = new Set(['畏惧', '洪水', '火攻', '风暴', '妖术']);
+export const hasActiveStatus = (h) => CONTROL.some((name) => ABNORMAL.has(name) ? h.states.has(name) : h.controlled(name));
 const taunt = (bt, h, rounds) => { for (const v of bt.castTargets(h, 'enemy_all')) if (bt.control(v, '嘲讽', rounds)) v.taunter = h; };
 const hiType = (h) => (h.stat[1] >= h.stat[2] ? 'phys' : 'mag');
 const hiHit = (bt, a, v, coef, sk, cat, credit) => { const type = hiType(a); return bt.hit(a, v, { coef: coef * (type === 'mag' ? mag(bt) : 1), type, cat, skill: sk, credit }); };

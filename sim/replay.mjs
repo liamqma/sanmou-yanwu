@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -321,6 +321,7 @@ export function propInputs(inp, type, cat, c = F.C) {
 export function hitMultiplier(inp, c = F.C) {
   const ctx = inp.ctx;
   let hit = 1;
+  if (inp.attacker.buffs.has(91910) && hasStatusBuff(inp.defender)) hit *= 1 + statusBondRate(inp.t.st.db.bonds.柱石之臣?.content);
   if (ctx.crit) hit *= ctx.crit.fatal / 1000;
   if (ctx.resist) hit *= 1 - (ctx.resist.resistRate - c.RESIST_ROUND) / 100;
   if (ctx.forbidDamage) hit *= 1 - ctx.forbidDamage.weakRatio / 100;

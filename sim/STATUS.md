@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-20 (round 38, 文武双全 hit order).
+Last update on 2026-12-20 (round 39, 柱石之臣).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,14 +52,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 78.1% | 81.1% | 77.6% |
+| 1. damage events ±5% | >= 95% | 79.1% | 82.5% | 78.6% |
 | 2. heal events ±5% | >= 95% | 96.3% * | 94.8% | 95.8% * |
-| 3. end troops within 500 | >= 95% | 90.2% | 88.0% | 90.0% |
-| 4. side damage in band | >= 85% | 83.5% | 78.8% | 83.3% |
-| 5. rounds in band | >= 90% | 95.8% * | 98.3% * | 94.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.516 * | 0.395 * | 0.531 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.049 * | 0.012 * |
-| winner right in decisive battles | | 86.0% | 87.5% | 85.1% |
+| 3. end troops within 500 | >= 95% | 90.8% | 88.6% | 90.4% |
+| 4. side damage in band | >= 85% | 83.6% | 78.0% | 83.5% |
+| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 94.9% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.517 * | 0.398 * | 0.530 * |
+| 6. ECE | <= 0.08 | 0.020 * | 0.043 * | 0.012 * |
+| winner right in decisive battles | | 85.7% | 87.5% | 85.2% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -123,7 +123,7 @@ Battle flow:
 - A repeat creates a nested SkillLaunch. 谋而后动 repeated on 158/290 rolls (207800, failures logged), 诛凶殄逆 on 41/63 (4032011). None repeated again (0/199) or after a deciding hit (0/3).
 - 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
 - Formation, camp, troop pairs and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
-- Bonds (缘分) act (111 sides, 13 ids): the engine applies the database text to the members present (50 of 58 parsed, the 8 triggered ones not modelled); values match the 10 non-triggered bonds seen. The troop-type pair bonus applies to all three heroes (枪 pair +2.1% dealt, -1.4% taken, added). A depleted team keeps the full lineup's camp bonus (read from the report for `--battle`).
+- Bonds apply to members only (51/58 parsed). All 10 static bonuses seen across 111 sides with 13 bond IDs matched the text. Troop pairs affect all three heroes (枪 +2.1% dealt, −1.4% taken). Depleted teams keep their full camp bonus in reports.
 - Within each side, 先攻 ordered 2,896/2,905 pairs. Speed varies per side per round. Back-row picks were 40% with one front, 22% with two (n=2,600, also 506 skill picks). A 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
@@ -131,7 +131,7 @@ Battle flow:
 - 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
 - 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
-- 横征暴敛 (engine, `negative()` in `engine.mjs`): its -10% layers (max 4) all renew on a new one. Heals per carrier-round 2.87 -> 3.81 (reports 4.25, unscaled); forward train healing 227,061 -> 633,919 for 626,862, heal scale 1.7 -> 1.13.
+- 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
 - Engine, `timed`: a state applied again renews its duration, no property change (刚烈: 1,424 adds, 2,783 refreshes in 4,258 triggers); stackable ones add a layer up to `max`.
 - 15 more entries follow it (知人善任: 391 of 606 launches refresh). Log-loss gain 0.349 -> 0.392 / 0.289 -> 0.350 / 0.351 -> 0.403.
 
@@ -168,6 +168,7 @@ Code facts:
 - All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
 - Round 38. 文武双全 deals 220% 谋略 then 220% 兵刃 per launch (7/7 奇谋 first, 39/39 会心 second). The order resets on 45 nested casts, advances on 18 opening evades followed by a hit and counts a shared hit once. Train ±5% 560 → 1,051 of 1,301.
+- Round 39. 柱石之臣 (91910) boosts the executor’s whole hit by 8% once if the target has active control or any of the five other abnormal states. 清醒 masks controls only. The reported-to-predicted damage ratio was higher against affected targets in all 27 normal-attack pairs (median ×1.084). Train ±5% 646 → 1,953 of 2,327.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
