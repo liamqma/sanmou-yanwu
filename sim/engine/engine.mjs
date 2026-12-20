@@ -67,6 +67,7 @@ class Hero {
     this.totals = { damage: 0, healing: 0, healRecv: 0, launches: {}, normalAttacks: 0, bySkill: {}, hitsBySkill: {}, healBySkill: {} };
   }
   get alive() { return this.troops > 0; }
+  controlled(state) { return this.states.has(state) && !this.layouts?.has('清醒'); }
   p(id) { return this.prop.get(id) ?? 0; }
 }
 
@@ -209,7 +210,7 @@ export class Battle {
     if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
     if (!noCrit && (forced || (critRate > 0 && this.chance(critRate)))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
     if (vic.p(P.RESIST_LAYERS) >= 1) { const r = E.RESIST_MIN + this.rand() * (E.RESIST_MAX - E.RESIST_MIN); hitMul *= 1 - r; vic.prop.set(P.RESIST_LAYERS, vic.p(P.RESIST_LAYERS) - 1); this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.round(r * 100) }, tab); this.fire('resistUsed', vic); }
-    if (att.states.has('虚弱')) hitMul *= 1 - E.WEAK;
+    if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
     const raw = F.damage({ troops: att.troops, A, D, coef, mult, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) }, this.C);
     let dmg = Math.max(1, Math.ceil(raw));
     const orig = vic;
@@ -263,7 +264,7 @@ export class Battle {
 
   recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round) {
     if (!tgt.alive) return 0;
-    if (tgt.states.has('断粮')) amount *= this.C.FORBID_HEAL;
+    if (tgt.controlled('断粮')) amount *= this.C.FORBID_HEAL;
     const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
     if (src) { src.totals.healing += amt; const k = reason === 11 ? '倒戈/攻心' : skill?.name ?? '?'; src.totals.healBySkill[k] = (src.totals.healBySkill[k] ?? 0) + amt; }
@@ -311,10 +312,10 @@ export class Battle {
   sampleByRow(en, n) { const left = [...en]; const out = []; while (left.length && out.length < n) { const v = this.pickByRow(left); out.push(v); left.splice(left.indexOf(v), 1); } return out; }
 
   normalTarget(h) {
-    if (h.states.has('混乱')) { const all = this.heroes.filter((x) => x.alive && x !== h); return all.length ? this.pick(all) : null; }
+    if (h.controlled('混乱')) { const all = this.heroes.filter((x) => x.alive && x !== h); return all.length ? this.pick(all) : null; }
     const en = this.enemies(h);
     if (!en.length) return null;
-    if (h.taunter && h.states.has('嘲讽') && h.taunter.alive) return h.taunter;
+    if (h.taunter && h.controlled('嘲讽') && h.taunter.alive) return h.taunter;
     return this.pickByRow(en);
   }
 
@@ -388,8 +389,8 @@ export class Battle {
     for (const sk of h.skills) this.call(h, sk, 'onAct');
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyAct', h);
     if (!h.alive || this.over()) return;
-    if (h.states.has('震慑')) return;
-    if (!h.states.has('技穷')) {
+    if (h.controlled('震慑')) return;
+    if (!h.controlled('技穷')) {
       for (const sk of h.skills) {
         if (sk.type !== '主动' || !h.alive) continue;
         if (sk.prepared) { sk.prepared = false; this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); continue; }
@@ -405,7 +406,7 @@ export class Battle {
         if (this.over()) return;
       }
     }
-    if (!h.alive || h.states.has('缴械')) return;
+    if (!h.alive || h.controlled('缴械')) return;
     this.normalAttack(h);
     if (h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
   }
