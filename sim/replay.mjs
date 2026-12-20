@@ -79,6 +79,7 @@ export class Tracker {
     this.roundBlocks = new Map();
     this.blockHits = new Map();
     this.teamHeal = [0, 0];
+    this.teamHealingDone = [0, 0];
     this.lastLossBy = new Map();
     this.lastLossOf = new Map();
   }
@@ -138,6 +139,8 @@ export class Tracker {
         if (h.troops + f.changeSoldierNum !== f.resultSoldierNum) this.issues.push({ i: e.i, kind: 'troop-chain', hero: h.name, prev: h.troops, change: f.changeSoldierNum, result: f.resultSoldierNum });
         h.troops = f.resultSoldierNum; h.wounded = f.woundSoldierNum;
         this.teamHeal[h.side] += f.changeSoldierNum;
+        const src = this.hero(f.srcTeamId, f.srcHeroId);
+        if (src) this.teamHealingDone[src.side] += f.changeSoldierNum;
         break;
       }
       case 'TroopNumAdd': case 'TroopNumReduce': { const h = this.hero(f.teamId, f.heroId); if (h) h.troops = f.resultNum; break; }

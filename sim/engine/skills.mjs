@@ -21,7 +21,11 @@ const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second)
 export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
+const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
+const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
+  '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
+  '200101|2001015|逃兵': { direct: (x) => (x.a.wl == null ? null : weizhenDeserters(x.a.wl)) },
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
   '800118|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
   '201201|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
@@ -102,7 +106,8 @@ export const HEAL_RULES = {
 };
 
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3 };
-const CONTROL = ['震慑', '缴械', '技穷', '混乱', '虚弱', '断粮', '嘲讽', '畏惧', '妖术', '洪水', '风暴', '火攻'];
+const CONTROL_STATES = ['震慑', '缴械', '技穷', '混乱', '虚弱', '断粮', '嘲讽'];
+const CONTROL = [...CONTROL_STATES, '畏惧', '妖术', '洪水', '风暴', '火攻'];
 
 function targetSpec(s) {
   if (/全体/.test(s)) return 'enemy_all';
@@ -497,7 +502,59 @@ Object.assign(HAND, {
   },
   每战先登: { onSetup(bt, h, sk) { const same = others(bt, h).filter((x) => x.front === h.front); const mate = bt.pick(same.length ? same : others(bt, h)); for (const t of [h, mate].filter(Boolean)) { bt.addProp(t, 4, 30); bt.addProp(t, P.DMG_DEALT, 0.14); bt.addProp(t, P.DMG_TAKEN, -0.14); if (h.front) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.042], [P.DMG_TAKEN, -0.042]], 2); } } },
   建计举人: { onSetup(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.15)); bt.addProp(t, P.MAG_PEN, V(bt, sk, 49, 1, t === h ? 'self' : 'ally', h, 0.15)); } } },
-  恩威并行: { onAct(bt, h, sk) { if (bt.round < 4) return; const heal = bt.heroes.filter((x) => x.side === h.side).reduce((a, x) => a + x.totals.healRecv, 0); for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 0.5 * (1 + Math.min(0.667, 0.085 * heal / 1000)) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
+  恩威并行: {
+    onInnateHeal(bt, h, sk, t) {
+      if (bt.round < 1 || bt.round > 3 || !stack(sk, t.key, 6)) return;
+      const rate = (187.439 + 4.451 * Math.max(0, h.stat[2]) ** (2 / 3) + 5.919 * Math.max(0, h.stat[3]) ** (2 / 3)) / 10000;
+      bt.addProp(t, P.DMG_TAKEN, -rate * redScale(sk.red), t.damageReduction);
+    },
+    onAct(bt, h, sk) {
+      if (bt.round < 3 || !h.alive) return;
+      for (const v of bt.targets(h, 'enemy_2')) {
+        const healing = bt.sides[h.side].heroes.reduce((sum, x) => sum + x.totals.healing, 0);
+        bt.hit(h, v, { coef: enweiRate(healing) * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+        if (!h.alive) break;
+        if (v.alive) bt.debuff(v, '畏惧', 1);
+      }
+    },
+  },
+  威震华夏: {
+    onAct(bt, h, sk) {
+      for (const group of ['base', 'extra']) {
+        const held = sk.counters[group];
+        if (held && bt.round >= held.until) {
+          for (const undo of held.layers) undo();
+          delete sk.counters[group];
+        }
+      }
+    },
+    onLaunch(bt, h, sk) {
+      const add = (group, rate, cap) => {
+        const held = sk.counters[group] ??= { layers: [] };
+        held.until = bt.round + 2;
+        if (held.layers.length < cap) held.layers.push(bt.addProp(h, P.ACTIVE_RATE, rate));
+      };
+      const enemies = bt.enemies(h);
+      add('base', 0.08, 1);
+      for (const v of enemies) if (v.states.has('畏惧')) add('extra', 0.03, 3);
+      for (const v of enemies) {
+        bt.hit(h, v, { coef: 1.6, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (!h.alive) break;
+        if (v.alive && CONTROL_STATES.some((state) => v.controlled(state))) bt.lose(v, weizhenDeserters(h.stat[1]), h, sk, '主动', 3);
+      }
+    },
+  },
+  万人之敌: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.enemies(h)) {
+        bt.hit(h, v, { coef: 1.4, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (!h.alive) break;
+        if (!v.alive) continue;
+        if (v.states.has('畏惧') && bt.chance(0.3)) bt.control(v, '震慑', 1);
+        bt.debuff(v, '畏惧', 2);
+      }
+    },
+  },
   随机应变: { onRoundStart(bt, h, sk) { if (bt.round < 2) return; const en = bt.enemies(h); if (!en.length) return; const f = 1 + 0.08 * (bt.round - 2); for (const v of new Set([maxBy(en, (x) => x.stat[1]), maxBy(en, (x) => x.stat[2])])) if (bt.chance(0.4)) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -20 * f) }); timed(bt, v, sk.name, [[P.DMG_DEALT, -0.1 * f]], 1); } } },
   蓄势待发: { onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) bt.addProp(t, P.DMG_DEALT, 0.07); } },
   舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
