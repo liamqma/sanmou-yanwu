@@ -2483,20 +2483,20 @@
    "skillType": "主动",
    "type": "phys",
    "typeSrc": "dispersion",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": 2.2,
-   "ratio": 1.0149,
+   "expect": 1,
+   "ratio": 1.0046,
    "useText": true,
-   "coef": 2.2327,
-   "n": 1084,
+   "coef": 1.0046,
+   "n": 529,
    "nEvents": 1301,
-   "disp": 0.1015,
+   "disp": 0.0177,
    "descCoef": 2.2,
    "skillId": 20010,
    "altType": {
-    "coef": 2.6102,
-    "disp": 0.1052
+    "coef": 1.0061,
+    "disp": 0.018
    }
   },
   "301901|3019015": {
