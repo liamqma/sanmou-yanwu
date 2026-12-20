@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-20 (round 35, 畏惧 interactions).
+Last update on 2026-12-20 (round 36, 兵动若神 orders).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 77.7% | 81.0% | 77.2% |
 | 2. heal events ±5% | >= 95% | 96.3% * | 94.8% | 95.8% * |
 | 3. end troops within 500 | >= 95% | 88.4% | 87.2% | 88.0% |
-| 4. side damage in band | >= 85% | 83.3% | 78.8% | 83.1% |
-| 5. rounds in band | >= 90% | 95.1% * | 98.3% * | 94.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.508 * | 0.403 * | 0.532 * |
-| 6. ECE | <= 0.08 | 0.020 * | 0.048 * | 0.012 * |
-| winner right in decisive battles | | 86.1% | 87.5% | 85.1% |
+| 4. side damage in band | >= 85% | 83.4% | 78.0% | 83.1% |
+| 5. rounds in band | >= 90% | 95.8% * | 98.3% * | 95.1% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.513 * | 0.397 * | 0.534 * |
+| 6. ECE | <= 0.08 | 0.019 * | 0.058 * | 0.009 * |
+| winner right in decisive battles | | 85.6% | 87.5% | 85.2% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -122,7 +122,7 @@ Battle flow:
 - Launch chance = database % + p52 (主动) or p65 (追击): 74 skills, 2,435 launched of 3,802 attempts vs 2,385 expected; only 旋略勇进 is off (database 100%, launched 49 of 71; the engine uses 70%). Every normal attack is followed by a pursuit roll, also 连击 and granted attacks (366 rolls for 364 attacks).
 - A repeat ("额外再发动 / 再释放一次") is a SkillLaunch of its own inside the first: 谋而后动 158 of 290 rolls (buff 207800, a failed roll is logged), 诛凶殄逆 41 of 63 (buff 4032011). It never rolls again (0 of 199), nor after a hit that ends the battle (3 of 3).
 - 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
-- Setup order: formation, camp, troop-type pair, bonds, then setup skills hero by hero in 先攻 order; a skill reacting to stat gains (兵动若神 军令) sees slower heroes' gains and its own (18 of 18 train sides). Stats after setup: 98.6% of 2,125 / 556 logged values within 1 point.
+- Formation, camp, troop pairs and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
 - Bonds (缘分) act (111 sides, 13 ids): the engine applies the database text to the members present (50 of 58 parsed, the 8 triggered ones not modelled); values match the 10 non-triggered bonds seen. The troop-type pair bonus applies to all three heroes (枪 pair +2.1% dealt, -1.4% taken, added). A depleted team keeps the full lineup's camp bonus (read from the report for `--battle`).
 - Action order: inside a side strictly by 先攻 (2,896 of 2,905 pairs); the engine draws one factor per side per round. Targets: the back row gets 40% of single-target picks with one front-row enemy, 22% with two (n=2,600; skills agree, n=506); a 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
@@ -164,6 +164,8 @@ Code facts:
 - Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
 - Round 35. 恩威并行 reduced damage after 323/323 innate heals in rounds 1–3, including 70 zeroes. Starting in round 3 (text 4), up to two hits use 50% × (1 + 1.93 H / (8251 + H)), with team healing dealt H updated per hit. 畏惧 followed in 339/339 surviving pairs for one round.
 - 威震华夏 gave +8% active rate on 152/152 launches and +3% per enemy with 畏惧 (up to 3 layers, independent two-round timers). 逃兵 followed 171/171 unmasked controlled hits and 0/240 others. At observed 武力 W, ceil(203 + 0.3204 W + 0.001625 W²) capped by troops matched 168/168. 万人之敌 rolled 震慑 per target with 畏惧 (153/534, text 30%), then applied or renewed 畏惧 for two rounds on 815/815 surviving targets, including 15 evades. All three skills had only 红度 0 in train.
+- Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
+- All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
