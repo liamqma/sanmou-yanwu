@@ -354,12 +354,42 @@ export class Battle {
   }
   sampleByRow(en, n) { const left = [...en]; const out = []; while (left.length && out.length < n) { const v = this.pickByRow(left); out.push(v); left.splice(left.indexOf(v), 1); } return out; }
 
+  randomTarget(h, allowSelf = false) {
+    const pool = this.heroes.filter((x) => x.alive && (allowSelf || x !== h));
+    return pool.length ? this.pick(pool) : null;
+  }
+
   normalTarget(h) {
-    if (h.controlled('混乱')) { const all = this.heroes.filter((x) => x.alive && x !== h); return all.length ? this.pick(all) : null; }
+    if (h.controlled('混乱')) return this.randomTarget(h);
     const en = this.enemies(h);
     if (!en.length) return null;
     if (h.taunter && h.controlled('嘲讽') && h.taunter.alive) return h.taunter;
     return this.pickByRow(en);
+  }
+
+  castTarget(h, original, allowSelf = false) {
+    return original?.alive && h.controlled('混乱') ? this.randomTarget(h, allowSelf) : original;
+  }
+
+  castTargets(h, spec) {
+    const original = Array.isArray(spec) ? spec : this.targets(h, spec);
+    if (spec === 'self' || !h.controlled('混乱')) return original;
+    return this.confusedTargets(h, original, spec);
+  }
+
+  *confusedTargets(h, original, spec) {
+    const allowSelf = typeof spec === 'string' && spec.startsWith('ally_');
+    for (const v of original) {
+      if (!h.alive || this.over()) return;
+      if (spec === 'self_and_ally' && v === h) yield h;
+      else if (h.controlled('混乱')) yield this.randomTarget(h, allowSelf);
+      else if (v.alive) yield v;
+      else {
+        const candidates = this.targets(h, Array.isArray(spec) ? 'enemy_1' : spec);
+        const replacement = candidates.find((x) => spec !== 'self_and_ally' || x !== h);
+        if (replacement) yield replacement;
+      }
+    }
   }
 
   targets(h, spec) {
@@ -385,18 +415,26 @@ export class Battle {
   }
 
   runEffects(h, sk, effects, cat) {
-    let last = null;
+    let last = null, leadingControl = null;
     const had = new Map(this.heroes.map((x) => [x, new Set(x.states.keys())]));
     for (const ef of effects) {
       if (!h.alive) return;
       if (ef.chance != null && !this.chance(ef.chance)) continue;
-      const tg = ef.sameTargets && last ? last.filter((x) => x.alive) : this.targets(h, ef.target);
-      last = tg;
-      if (ef.kind === 'damage') for (const v of tg) this.hit(h, v, { coef: ef.coef * (ef.type === 'mag' ? this.C.MAG_SCALE : 1), type: ef.type, cat, skill: sk, tab: 3 });
-      else if (ef.kind === 'heal') for (const v of tg) this.heal(h, v, ef.rate, ef.mode, sk, 3);
-      else if (ef.kind === 'control') for (const v of tg) { if (ef.requires && !had.get(v)?.has(ef.requires)) continue; if (ef.each != null && !this.chance(ef.each)) continue; if (this.control(v, ef.state, ef.rounds) && ef.state === '嘲讽') v.taunter = h; }
-      else if (ef.kind === 'prop') for (const v of tg) { const undo = this.addProp(v, ef.prop, ef.value); this.addBuff(v, { name: sk.name, rounds: ef.rounds ?? 0, undo }); }
-      else if (ef.kind === 'custom') ef.run(this, h, sk, tg);
+      const reuse = last && (ef.sameTargets || (ef.kind === 'damage' && ef.target === leadingControl));
+      const tg = reuse ? last.filter((x) => x.alive) : this.castTargets(h, ef.target);
+      leadingControl = !reuse && ef.kind === 'control' && ef.sameTargets && h.controlled('混乱') ? ef.target : null;
+      if (ef.kind === 'custom') { last = [...tg]; ef.run(this, h, sk, last); continue; }
+      last = [];
+      for (const v of tg) {
+        last.push(v);
+        if (ef.kind === 'damage') this.hit(h, v, { coef: ef.coef * (ef.type === 'mag' ? this.C.MAG_SCALE : 1), type: ef.type, cat, skill: sk, tab: 3 });
+        else if (ef.kind === 'heal') this.heal(h, v, ef.rate, ef.mode, sk, 3);
+        else if (ef.kind === 'control') {
+          if (ef.requires && !had.get(v)?.has(ef.requires)) continue;
+          if (ef.each != null && !this.chance(ef.each)) continue;
+          if (this.control(v, ef.state, ef.rounds) && ef.state === '嘲讽') v.taunter = h;
+        } else if (ef.kind === 'prop') { const undo = this.addProp(v, ef.prop, ef.value); this.addBuff(v, { name: sk.name, rounds: ef.rounds ?? 0, undo }); }
+      }
     }
   }
 
