@@ -28,6 +28,7 @@ export const DAMAGE_RULES = {
   '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
   '200101|2001015|逃兵': { direct: (x) => (x.a.wl == null ? null : weizhenDeserters(x.a.wl)) },
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
+  文武双全: { type: (x) => (x.attemptIndex === 0 ? 'mag' : 'phys'), coef: () => 2.2 },
   '800118|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
   '201201|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
   '20910|209102': { type: higher, coef: (x) => 0.5 + 0.1 * Math.min(5, x.t.prop(x.attacker, 506) / 10000) },
