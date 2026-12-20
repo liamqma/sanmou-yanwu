@@ -61,13 +61,25 @@ class Hero {
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
     this.prop = new Map();
-    this.buffs = []; this.states = new Map(); this.stateUndo = new Map(); this.stateOwner = new Map(); this.given = []; this.statDowns = 0;
+    this.buffs = []; this.states = new Map(); this.given = []; this.statDowns = 0;
     this.ambush = 0;
     this.skills = m.skills.map((s) => ({ ...s, prob: PROB_FIX[s.name] ?? s.prob, def: skillDef(s), prepared: false, counters: {} }));
     this.totals = { damage: 0, healing: 0, healRecv: 0, launches: {}, normalAttacks: 0, bySkill: {}, hitsBySkill: {}, healBySkill: {} };
   }
   get alive() { return this.troops > 0; }
-  controlled(state) { return this.states.has(state) && !this.layouts?.has('清醒'); }
+  controlled(state) { return this.states.has(state) && !this.states.has('清醒') && !this.layouts?.has('清醒'); }
+  disarmed() { return this.states.has('无法普攻') || this.controlled('缴械'); }
+  lockForRounds(name, rounds) {
+    this.states.set(name, { rounds: Math.max(rounds, this.states.get(name)?.rounds ?? 0) });
+  }
+  removeState(name) {
+    const state = this.states.get(name);
+    this.states.delete(name);
+    state?.undo?.();
+  }
+  tickStates(clock) {
+    for (const [name, state] of this.states) if (state[clock] && --state[clock] === 0) this.removeState(name);
+  }
   p(id) { return this.prop.get(id) ?? 0; }
 }
 
@@ -112,7 +124,7 @@ export class Battle {
       if (h === d) continue;
       const gone = h.buffs.filter((b) => b.owner === d);
       if (gone.length) { h.buffs = h.buffs.filter((b) => b.owner !== d); for (const b of gone) b.undo?.(); }
-      for (const [k, o] of h.stateOwner) if (o === d) { h.stateOwner.delete(k); if (h.states.delete(k)) { h.stateUndo.get(k)?.(); h.stateUndo.delete(k); } }
+      for (const [name, state] of h.states) if (state.owner === d) h.removeState(name);
     }
     for (const undo of d.given.splice(0)) undo();
   }
@@ -128,15 +140,24 @@ export class Battle {
     if (this.model?.heals) for (const [k, v] of this.model.heals) if (k.startsWith(`${sk.id}|`) && v.rate != null && v.mode !== 'share') return { rate: v.rate, mode: v.mode };
     return { rate, mode };
   }
+  applyState(h, name, rounds) {
+    const state = h.states.get(name) ?? {};
+    if (state.actions > rounds + 1) return false;
+    state.actions = rounds + Number(h !== this.actor);
+    state.owner = this.owner();
+    h.states.set(name, state);
+    return true;
+  }
   debuff(v, name, rounds) {
     if (!v.alive) return false;
     this.negative(v);
-    v.stateOwner.set(name, this.owner());
-    if (v.states.has(name)) v.states.set(name, Math.max(v.states.get(name), rounds));
-    else {
-      v.states.set(name, rounds);
-      const eff = STATUS_EFFECT[name];
-      if (eff) { this.inDebuff = true; const undo = this.addProp(v, eff[0], eff[1]); this.inDebuff = false; v.stateUndo.set(name, undo); }
+    const fresh = !v.states.has(name);
+    this.applyState(v, name, rounds);
+    const eff = STATUS_EFFECT[name];
+    if (fresh && eff) {
+      this.inDebuff = true;
+      v.states.get(name).undo = this.addProp(v, eff[0], eff[1]);
+      this.inDebuff = false;
     }
     this.fire('stateApplied', v, name);
     return true;
@@ -278,12 +299,10 @@ export class Battle {
   }
 
   control(tgt, state, rounds) {
-    if (!tgt.alive || tgt.states.has('清醒')) return false;
+    if (!tgt.alive) return false;
     if (STATUS_EFFECT[state]) return this.debuff(tgt, state, rounds);
     this.negative(tgt);
-    tgt.stateOwner.set(state, this.owner());
-    tgt.states.set(state, Math.max(tgt.states.get(state) ?? 0, rounds));
-    return true;
+    return this.applyState(tgt, state, rounds);
   }
 
   grantSkill(h, name) {
@@ -386,11 +405,12 @@ export class Battle {
 
   act(h) {
     this.emit('BattleStartAct', { teamId: h.teamId, heroId: h.heroId }, 1);
+    h.tickStates('actions');
     for (const sk of h.skills) this.call(h, sk, 'onAct');
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyAct', h);
     if (!h.alive || this.over()) return;
     if (h.controlled('震慑')) return;
-    if (!h.controlled('技穷')) {
+    if (!h.states.has('无法主动') && !h.controlled('技穷')) {
       for (const sk of h.skills) {
         if (sk.type !== '主动' || !h.alive) continue;
         if (sk.prepared) { sk.prepared = false; this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); continue; }
@@ -406,15 +426,16 @@ export class Battle {
         if (this.over()) return;
       }
     }
-    if (!h.alive || h.controlled('缴械')) return;
+    if (!h.alive || h.disarmed()) return;
     this.normalAttack(h);
     if (h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
   }
 
   turn(h) {
+    this.actor = h;
     this.act(h);
-    if (this.over()) return;
-    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyActEnd', h);
+    if (!this.over()) for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyActEnd', h);
+    this.actor = null;
   }
 
   over() { return this.sides.some((s) => s.heroes.every((h) => !h.alive)); }
@@ -423,7 +444,7 @@ export class Battle {
     for (const h of this.heroes) for (const sk of h.skills) if (h.alive) this.call(h, sk, 'onRoundEnd');
     for (const h of this.heroes) {
       h.buffs = h.buffs.filter((b) => { if (b.rounds > 0 && --b.rounds === 0) { b.undo?.(); return false; } return true; });
-      for (const [k, v] of h.states) { if (v <= 1) { h.states.delete(k); h.stateUndo.get(k)?.(); h.stateUndo.delete(k); } else h.states.set(k, v - 1); }
+      h.tickStates('rounds');
       h.ambush = h.ambushNext ?? 0; h.ambushNext = 0;
     }
   }
