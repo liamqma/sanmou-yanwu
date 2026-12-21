@@ -203,6 +203,10 @@ const dispel = (bt, t, n) => {
 };
 const RANDOM_CONTROL = ['断粮', '断粮', '断粮', '混乱', '混乱', '混乱', '缴械', '缴械', '技穷', '技穷', '嘲讽', '嘲讽', '震慑', '虚弱'];
 const V = (bt, sk, prop, sign, rel, src, text) => bt.pval(sk, prop, sign, rel, src, text);
+const sampleEnemies = (bt, h, n) => {
+  const enemies = bt.enemies(h);
+  return bt.sampleFormation(h, enemies, n) ?? bt.sample(enemies, n);
+};
 const others = (bt, h) => bt.allies(h).filter((x) => x !== h);
 const healBy = (bt, src, tgt, sk, rate, mode = 'zl') => { const s = bt.healSpec(sk, rate, mode); return bt.heal(src, tgt, s.rate, s.mode, sk); };
 const BLEED_CHANCE = 0.33;
@@ -375,7 +379,7 @@ export const HAND = {
     onSetup(bt, h, sk) { for (const t of bt.heroes) timed(bt, t, sk.name, [[P.DMG_DEALT, -0.35]], 3); },
     onRoundStart(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.HEAL_TAKEN, 0.1); healBy(bt, h, t, sk, 1.0); } },
   },
-  驱兽御象: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !roll(bt, sk, 'n', 2, 0.5)) return; for (const v of bt.sample(bt.enemies(h), 1 + (bt.chance(0.5) ? 1 : 0))) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) }); bt.fire('statDown', v, h, sk); bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } } },
+  驱兽御象: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !roll(bt, sk, 'n', 2, 0.5)) return; for (const v of sampleEnemies(bt, h, 1 + (bt.chance(0.5) ? 1 : 0))) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) }); bt.fire('statDown', v, h, sk); bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } } },
   掠阵破军: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.15)); },
     onEvade(bt, h, sk) { const k = `e@${bt.round}`; sk.counters[k] = Math.min(5, (sk.counters[k] ?? 0) + 1); },
@@ -517,7 +521,7 @@ Object.assign(HAND, {
     },
     formationBoost(bt, h) { return 0.577 + 0.00183 * h.stat[2]; },
     dealtBonus(bt, h, sk, att, vic) { return att.key === sk.counters.chess && vic.front ? 0.24 : 0; },
-    onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.chess) for (const v of bt.sample(bt.enemies(actor), 1 + (bt.chance(0.5) ? 1 : 0))) hiHit(bt, actor, v, 1.6, sk, '指挥', h); },
+    onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.chess) for (const v of sampleEnemies(bt, actor, 1 + (bt.chance(0.5) ? 1 : 0))) hiHit(bt, actor, v, 1.6, sk, '指挥', h); },
     onRoundEnd(bt, h, sk) { if (sk.counters.nf === 3) { const a = maxBy(bt.allies(h), (x) => x.stat[2]); for (const v of bt.enemies(h)) bt.hit(a, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } },
   },
   太平授道: {
@@ -700,7 +704,7 @@ Object.assign(HAND, {
       }
     },
   },
-  临机制胜: { onStateApplied(bt, h, sk, who, name) { if (!ABNORMAL.has(name) || !roll(bt, sk, 'n', 4, 0.7)) return; for (const v of bt.sample(bt.enemies(h), 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4); } },
+  临机制胜: { onStateApplied(bt, h, sk, who, name) { if (!ABNORMAL.has(name) || !roll(bt, sk, 'n', 4, 0.7)) return; for (const v of sampleEnemies(bt, h, 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4); } },
   子午奇谋: {
     onStateApplied(bt, h, sk, who, name) { if (name !== '畏惧' || who.side === h.side || !who.alive) return; bt.hit(h, who, { coef: 0.6, type: 'phys', cat: '指挥', skill: sk }); if (who.alive && bt.chance(BLEED_CHANCE)) { bt.negative(who); const m = (sk.counters.bleed ??= new Map()); const b = m.get(who.key); m.set(who.key, { n: Math.min(5, (b && bt.round < b.last + 2 ? b.n : 0) + 1), last: bt.round }); } },
     onAnyAct(bt, h, sk, actor) { const b = sk.counters.bleed?.get(actor.key); if (!b || !h.alive) return; if (bt.round >= b.last + 2) { sk.counters.bleed.delete(actor.key); return; } bleedTick(bt, h, sk, actor, b); },
