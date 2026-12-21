@@ -491,7 +491,7 @@ export function predictHeal(inp, model) {
     else if (rule) def = rule.rateOf ? { rate: rule.rateOf(inp), mode: rule.mode } : rule;
     else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
-    const rate = def.rate * F.redScale(inp.red, model.C);
+    const rate = def.rate * (rule?.ownRed ? 1 : F.redScale(inp.red, model.C));
     if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
     else {
       if (Object.values(inp.stats).some((x) => x == null)) return null;
