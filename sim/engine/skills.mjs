@@ -95,7 +95,7 @@ export const DEALT_BUFF_RULES = [
 ];
 
 export const TAKEN_BUFF_RULES = [
-  { buff: 1025010, when: () => true, factor: 0.9 },
+  { buff: 1025010, when: (x) => x.kind !== 'normal' && x.credited?.skills[0]?.id === x.skillId, factor: (x) => 1 - (x.defender.shiceReduction ?? 0) },
 ];
 
 export const UNDER_RULES = {
@@ -526,8 +526,16 @@ Object.assign(HAND, {
   摧坚克难: { onSetup(bt, h) { bt.addProp(h, P.CRIT_RATE, 0.2); }, onAnyActEnd(bt, h, sk, actor) { if (actor === h) for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.1, type: 'phys', cat: '被动', skill: sk }); } },
   百里疑城: { onAnyDamaged(bt, h, sk, vic) { if (bt.round <= 4 && vic.side === h.side && bt.chance(0.25)) resist(vic); }, onRoundStart(bt, h, sk) { if (bt.round === 4) { for (const t of bt.allies(h)) bt.addProp(t, 3, V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 40)); for (const v of bt.enemies(h)) bt.debuff(v, '洪水', 2); } } },
   怀锋献策: {
-    onSetup(bt, h, sk) { const al = others(bt, h); if (!al.length) return; const bk = al.filter((x) => !x.front); const t = bt.pick(bk.length ? bk : al); sk.counters.to = t.key; const r = 0.131 + 0.000266 * h.stat[3]; bt.addProp(t, 1, r * h.stat[1]); bt.addProp(t, 2, r * h.stat[2]); },
-    takenFactorFor(bt, h, sk, vic, att, skill) { return vic.key === sk.counters.to && skill && skill === att.skills[0] ? 0.9 : 1; },
+    onSetup(bt, h, sk) {
+      const al = others(bt, h); if (!al.length) return;
+      const bk = al.filter((x) => !x.front);
+      const t = bt.pick(bk.length ? bk : al);
+      sk.counters.to = t.key;
+      sk.counters.reduction = V(bt, sk, 42, -1, 'ally', h, 0.1 * sc(h, 3));
+      const r = 0.131 + 0.000266 * h.stat[3];
+      bt.addProp(t, 1, r * h.stat[1]); bt.addProp(t, 2, r * h.stat[2]);
+    },
+    takenFactorFor(bt, h, sk, vic, att, skill, owner) { return vic.key === sk.counters.to && skill && skill === owner.skills[0] ? 1 - sk.counters.reduction : 1; },
     onBeforeHit(bt, h, sk, att, vic, type) {
       if (att.key !== sk.counters.to) return;
       const c = sk.counters;

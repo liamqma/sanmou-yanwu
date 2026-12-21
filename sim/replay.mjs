@@ -123,6 +123,7 @@ export class Tracker {
         const exp = prev + sign(e.name) * f.changePropertyValue;
         if (Math.abs(exp - f.resultPropertyValue) > 1) this.issues.push({ i: e.i, kind: 'prop-chain', hero: h.name, prop: f.propertyId, prev, change: sign(e.name) * f.changePropertyValue, result: f.resultPropertyValue });
         h.prop.set(f.propertyId, f.resultPropertyValue);
+        if (e.name === 'HeroPorpertySetDecrease' && f.propertyId === 42 && this.parent()?.f.skillId === 102501) h.shiceReduction = f.changePropertyValue / 10000;
         if (f.propertyId <= 4 && sign(e.name) > 0) h.lastStatUp = f.propertyId;
         if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
         break;
@@ -343,7 +344,7 @@ export function hitMultiplier(inp, c = F.C) {
   const opp = inp.vp(F.PROP.OPP_SEX_TAKEN);
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
   for (const sk of inp.defender.skills) { const r = TAKEN_RULES[sk.name]; if (r) hit *= r(inp); }
-  for (const r of TAKEN_BUFF_RULES) if (inp.defender.buffs.has(r.buff) && r.when(inp)) hit *= r.factor;
+  for (const r of TAKEN_BUFF_RULES) if (inp.defender.buffs.has(r.buff) && r.when(inp)) hit *= r.factor(inp);
   return hit;
 }
 
