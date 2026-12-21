@@ -79,6 +79,10 @@ export function flat(troops, c = C) {
   return c.F0 + c.F1 * troops / 1000;
 }
 
+export function ambushAbsorption(damage, pool, c = C) {
+  return Math.min(pool, Math.floor(damage * c.AMBUSH_SHARE));
+}
+
 export function counter(attType, vicType, c = C) {
   const d = ((vicType - attType) % 4 + 4) % 4;
   return d === 1 ? c.COUNTER_ADV : d === 3 ? c.COUNTER_DIS : 1;

@@ -23,7 +23,7 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
       const a = acc.get(inp.key);
       a.n++;
       if (inp.ctx.crit) a.crit[inp.ctx.crit.damageType] = (a.crit[inp.ctx.crit.damageType] ?? 0) + 1;
-      const actual = inp.preChange ?? inp.actual;
+      const actual = inp.preChange ?? inp.actual + (inp.ambush > 0 ? inp.ambush - inp.victim.ambush : 0);
       if (inp.flags.includes('capped') && inp.preChange == null) return;
       if (inp.flags.some((f) => f === 'under' || f === 'share' || f === 'friendly')) return;
       const clean = !inp.flags.some((f) => f === 'crit' || f === 'resist' || f === 'weak');
