@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 53, 以静制动).
+Last update on 2026-12-21 (round 54, 荼蘼心计).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.2% | 79.7% | 83.0% |
-| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.0% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.414 * | 0.542 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.063 * | 0.009 * |
-| winner right in decisive battles | | 86.8% | 87.5% | 86.6% |
+| 4. side damage in band | >= 85% | 84.1% | 79.7% | 83.4% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 94.8% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.418 * | 0.542 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.060 * | 0.008 * |
+| winner right in decisive battles | | 86.9% | 87.5% | 86.8% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -142,7 +142,7 @@ Code facts:
 - Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
 - 焰燎江天 fires only from the partner's innate skill (804 of 804 trigger events: 草船借箭 783, 风急雨晦 21; none from 199 carried 惩前毖后 hits), at 41.9% of the checks with a trigger left (247 of 590), flat in the owner's 智力 from 300 to 480. It can be a critical hit (8 of 48 at 奇谋 0.30).
-- 南疆烈刃: the heal follows its own 40% roll, never another critical hit (with a 会心 bonus: 187 hits, 103 criticals, 74 heals; without: 785 criticals and 785 heals in 2,117 hits), and any attribute reduction on the target counts, not only its own steal. Criticals per hit of its owner: 35.1% in the reports, engine 29.1% -> 35.4%; heals per hit: 39.4%, engine 34.9% -> 39.7%.
+- 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
 - Round 29: six parsed entries kept only damage or one heal. Train: 明其虚实 takes about 31 智力 and 统率 per target (517 new, 264 renewed); 未雨绸缪 gives 1 抵御, 2 at most (515 of 611); 威名显赫 30% 倒戈 (216 new).
 - Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).
 - Round 29: 云行雨施 re-rolls a teammate's failed active launch in 512 of 859 while 云身 is left. Others, eight seed sets: log-loss gain 0.435 -> 0.472, ECE 0.047 -> 0.036. The 畏惧 kits agree with the events (7,144 applications for 8,025).
@@ -179,6 +179,7 @@ Code facts:
 - 烈火焚营 (round 50). Both 风暴 IDs give ×1.3 once on the three random strikes (452, median 1.314), absent on the initial volley (442, median 1.013).
 - 千机重城 (round 52). Full 抵御 grants led to 198/198 volleys, others 0/1,345. The holder executed all 475 hits. Uses granted or refreshed a two-layer buff 1,225/1,227 times.
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
+- 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
