@@ -526,9 +526,9 @@ Object.assign(HAND, {
   纵马横枪: { onSetup(bt, h, sk) { bt.addProp(h, P.CRIT_RATE, 0.45); }, onCrit(bt, h, sk, vic, dmg, info) { if (info.skill === sk || !vic.alive || !perRound(bt, sk, 'n', 5)) return; bt.hit(h, vic, { coef: 0.6 * (bt.hasNegative(vic) ? 1.2 : 1), type: 'phys', cat: '被动', skill: sk, ignoreDef: true, noCrit: true }); } },
   皇思淑仁: { onRoundStart(bt, h, sk) { if (bt.chance(0.6)) for (const t of bt.sample(bt.allies(h), 2)) timed(bt, t, sk.name, [[P.EVADE, V(bt, sk, 42, 1, t === h ? 'self' : 'ally', h, 0.18)]], 2); }, onRoundEnd(bt, h, sk) { for (const t of bt.targets(h, 'ally_2')) healBy(bt, h, t, sk, 1.2); } },
   荼蘼心计: {
-    who(bt, h) { const al = bt.allies(h); return al.length ? maxBy(al, (x) => x.stat[2]) : null; },
-    onAnyNormal(bt, h, sk, att, vic) { if (att !== HAND.荼蘼心计.who(bt, h) || !vic.alive) return; const n = sk.counters.n ?? 0; bt.hit(att, vic, { coef: 0.7 * (1 + 0.03 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); if (n < 10 && bt.chance(0.2)) { sk.counters.n = n + 1; bt.addProp(att, P.MAG_DEALT, 0.03); } },
-    onAnyActEnd(bt, h, sk, actor) { if (actor === HAND.荼蘼心计.who(bt, h) && actor.alive && !actor.disarmed()) bt.normalAttack(actor, (sk.counters.n ?? 0) >= 6); },
+    onSetup(bt, h, sk) { if (h.alive) sk.counters.target = maxBy(bt.allies(h), (x) => x.stat[2]).key; },
+    onAnyNormal(bt, h, sk, att, vic) { if (att.key !== sk.counters.target || !att.alive || !vic.alive) return; const n = sk.counters.n ?? 0; bt.hit(att, vic, { coef: 0.7 * (1 + 0.03 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); if (n < 10 && bt.chance(0.2)) { sk.counters.n = n + 1; bt.addProp(att, P.MAG_DEALT, 0.03); } },
+    onAnyActEnd(bt, h, sk, actor) { if (actor.key === sk.counters.target && actor.alive && !actor.disarmed()) bt.normalAttack(actor, (sk.counters.n ?? 0) >= 6); },
   },
   睿虑合图: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !vic.front) return; for (const t of bt.targets(h, 'ally_2')) if (stack(sk, `s:${t.key}`, 15)) bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.02)); } },
   摧坚克难: { onSetup(bt, h) { bt.addProp(h, P.CRIT_RATE, 0.2); }, onAnyActEnd(bt, h, sk, actor) { if (actor === h) for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.1, type: 'phys', cat: '被动', skill: sk }); } },
