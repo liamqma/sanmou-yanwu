@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 51, 连环计).
+Last update on 2026-12-21 (round 52, 千机重城).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.2% | 78.8% | 83.3% |
-| 5. rounds in band | >= 90% | 95.6% * | 98.3% * | 95.2% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.527 * | 0.418 * | 0.538 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.049 * | 0.008 * |
-| winner right in decisive battles | | 86.8% | 87.5% | 86.8% |
+| 4. side damage in band | >= 85% | 84.3% | 79.7% | 83.2% |
+| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.4% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.531 * | 0.420 * | 0.540 * |
+| 6. ECE | <= 0.08 | 0.013 * | 0.048 * | 0.008 * |
+| winner right in decisive battles | | 87.0% | 87.5% | 87.2% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -177,6 +177,7 @@ Code facts:
 - Lord bonds 50/51/52 (round 48). A lord and matching camp grant the whole team 5% of pre-formation stats with three of that camp, 2.5% with two or a depleted side. All 1,208 gains matched across 103 sides.
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
 - 烈火焚营 (round 50). Both 风暴 IDs give ×1.3 once on the three random strikes (452, median 1.314), absent on the initial volley (442, median 1.013).
+- 千机重城 (round 52). Full 抵御 grants led to 198/198 volleys, others 0/1,345. The holder executed all 475 hits. Uses granted or refreshed a two-layer buff 1,225/1,227 times.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -184,7 +185,7 @@ Code facts:
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
-- 千机重城 grants 抵御 at an ally's action with chance 0.8 (3 battles). 闭月's round-end strike is made by the ally with the highest 武力 (n=34).
+- 闭月's round-end strike uses the highest 武力 ally (34).
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3 (see "Tried, no gain").
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
