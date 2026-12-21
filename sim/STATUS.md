@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 52, 千机重城).
+Last update on 2026-12-21 (round 53, 以静制动).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.3% | 79.7% | 83.2% |
-| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.4% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.531 * | 0.420 * | 0.540 * |
-| 6. ECE | <= 0.08 | 0.013 * | 0.048 * | 0.008 * |
-| winner right in decisive battles | | 87.0% | 87.5% | 87.2% |
+| 4. side damage in band | >= 85% | 84.2% | 79.7% | 83.0% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.0% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.414 * | 0.542 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.063 * | 0.009 * |
+| winner right in decisive battles | | 86.8% | 87.5% | 86.6% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -152,7 +152,7 @@ Code facts:
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
 - Rewritten on 2026-12-09 (`REWRITTEN`, `load.mjs`: older reports stay out of the skill's fit and calibration); counts: train; held-out. 潜师袭远: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 carrier-rounds; 135 of 136); the four-layer bonus ends at the ally's own action start next round, a round later if it had acted (29 of 37; 27 of 33).
 - 百里疑城: round 4 gives every living ally 统率 +40 (21 of 21; 24 of 24). 睹事知机: a launch adds a layer, each non-normal hit the holder survives spends one (287 of 287; 478 of 478). 任人择势: both team-mates 会心 and 奇谋 +80%, -10% a critical hit, eight times (193 of 193; 109 of 109).
-- 旋略勇进: taken -5% x (1 + 0.8 x the ally's 连击率) a layer, dealt +20% x the same past four, ended at the holder's own action start two rounds on, one for the bonus (86 of 86; 243 of 243). Carrier battles since, log-loss: 潜师袭远 0.352 -> 0.349, 旋略勇进 0.849 -> 0.561, 任人择势 0.454 -> 0.401, the other two level.
+- 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives -5% × K taken, then +20% × K dealt past four. They expire at the holder’s action after two rounds and one round respectively (86/86 train, 243/243 held-out).
 - Round 31, 穷追不舍 (9 train sides): first in its holder's act, each enemy holding a control or 火攻-type state is rolled alone at 60% (48 of 81; 0 of 38 without one), 120% 兵刃. Forward damage 0 -> 1.02万 (reports 1.01万).
 - Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
 - Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
@@ -178,6 +178,7 @@ Code facts:
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
 - 烈火焚营 (round 50). Both 风暴 IDs give ×1.3 once on the three random strikes (452, median 1.314), absent on the initial volley (442, median 1.013).
 - 千机重城 (round 52). Full 抵御 grants led to 198/198 volleys, others 0/1,345. The holder executed all 475 hits. Uses granted or refreshed a two-layer buff 1,225/1,227 times.
+- 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
