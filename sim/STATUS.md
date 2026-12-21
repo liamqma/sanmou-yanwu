@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 59, 谈笑诛心).
+Last update on 2026-12-22 (round 60, 神速奔袭).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.2% | 79.7% | 83.2% |
-| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.1% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.420 * | 0.543 * |
-| 6. ECE | <= 0.08 | 0.014 * | 0.059 * | 0.008 * |
-| winner right in decisive battles | | 87.0% | 89.6% | 86.7% |
+| 4. side damage in band | >= 85% | 84.6% | 81.4% | 83.1% |
+| 5. rounds in band | >= 90% | 96.0% * | 96.7% * | 95.2% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.534 * | 0.444 * | 0.543 * |
+| 6. ECE | <= 0.08 | 0.014 * | 0.045 * | 0.011 * |
+| winner right in decisive battles | | 86.9% | 89.6% | 86.6% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -99,7 +99,7 @@ Skill laws:
 - 合聚群雄 rolls 武力, 智力, 先攻. Each pair deals 75% 兵刃 then 75% 谋略 by loss order within the trigger, including 援护. All 8 会心 came first and all 6 奇谋 second. Train ±5% 295/316.
 - "X%兵刃和谋略伤害" (文治武功, 威震塞外, 权倾朝野): each target takes a 兵刃 hit, then a 谋略 hit, both at the text or the skill's law; "谋略和兵刃" (烈火张天): 谋略 first. A hit taken over by 援护 counts for the protected hero, an evaded hit counts (`targetHit`).
 - Train: 177 hits, 12 battles, 89 -> 146 within ±5%; 兵刃 / 谋略 hits 0.997 ±0.8% / 0.997 ±1.4%, 0.976 ±0.7% / 0.991 ±1.2%, 0.924 ±1.7% / 1.025 ±3.8%, 烈火张天 1.010 ±1.3% / 1.006 ±1.6%. Held-out 38 -> 76 of 84 hits, others 5 -> 10 of 11.
-- 庇佑 (凤仪淑慎): a shared hit is computed once against the holder; each living teammate loses `ceil(0.33 * hit)`, the holder the rest; teammates' reductions do not enter, a teammate's 伏兵 absorbs half of its part. Exact on 27 of 27 shared hits (6 train battles); 1 -> 59 of 81 losses within ±5%, held-out 18 of 18.
+- 庇佑 (凤仪淑慎) uses only the holder’s defence. Each living teammate gets `ceil(0.33 * hit)`, the holder the rest. A teammate's 伏兵 absorbs half its share. Exact on 27/27 splits.
 - 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
 - 庇佑 trigger (engine): armed at the start of rounds 1-3, used by the first enemy hit above 8% of the holder's current troops, once per round (24 triggers among 266 hits and no other; 8.03% triggers, 7.93% does not).
 - 诛凶殄逆's 逃兵: `min(1000, ceil(125.2 + 0.405 * 武力 + 0.001193 * 武力^2 + 0.11 * lost))`, the caster's current 武力, lost = the target's troops at the start of the battle minus those after the 150% hit (`xiongniDeserters`, `engine/skills.mjs`): train 48 of 48 to the soldier, held-out 14 of 14, others 3 of 3.
@@ -183,6 +183,7 @@ Code facts:
 - 水淹七军 (round 57). Apply 洪水 first. Survivors rolled 技穷 and 缴械 separately (137 both, 84 and 76 single, 36 neither).
 - A caster killed mid-launch added no further hits or controls from the same skill in 42/42 cases. Stop 水淹七军, 十面埋伏 and 经天纬地 after the fatal response.
 - 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
+- 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
