@@ -241,11 +241,12 @@ export class Battle {
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
     let extraDealt = 0;
     for (const o of this.sides[att.side].heroes) if (o.alive) for (const sk of o.skills) extraDealt += this.call(o, sk, 'dealtBonus', att, vic, type) ?? 0;
+    const takenCat = F.takenCategory(cat, (id) => vic.p(id));
     const mult = F.propMultiplier({
       dealt: att.p(P.DMG_DEALT) + extraDealt, dealtType: att.p(type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT),
       dealtCat: F.dealtCategory(cat, (id) => att.p(id), (id) => (credit ?? att).p(id)),
       taken: vic.p(P.DMG_TAKEN), takenType: vic.p(type === 'phys' ? P.PHYS_TAKEN : P.MAG_TAKEN),
-      takenCat: cat === 'normal' ? vic.p(P.NORMAL_TAKEN) : cat === '主动' ? vic.p(P.ACTIVE_TAKEN) : cat === '追击' ? vic.p(P.PURSUIT_TAKEN) : 0,
+      takenCat,
       levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);
     let hitMul = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
@@ -258,7 +259,7 @@ export class Battle {
     if (!noCrit && (forced || (critRate > 0 && this.chance(critRate)))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
     if (vic.p(P.RESIST_LAYERS) >= 1) { const r = E.RESIST_MIN + this.rand() * (E.RESIST_MAX - E.RESIST_MIN); hitMul *= 1 - r; vic.prop.set(P.RESIST_LAYERS, vic.p(P.RESIST_LAYERS) - 1); this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.round(r * 100) }, tab); this.fire('resistUsed', vic); }
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
-    const raw = F.damage({ troops: att.troops, A, D, coef, mult, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) }, this.C);
+    const raw = F.damage({ troops: att.troops, A, D, coef, mult, takenCat, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) }, this.C);
     let dmg = Math.max(1, Math.ceil(raw));
     const orig = vic;
     let prot = null;

@@ -331,7 +331,7 @@ export function propInputs(inp, type, cat, c = F.C) {
     dealt, dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
     dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
-    takenCat: cat === 'normal' ? vp(PR.NORMAL_TAKEN) : cat === '主动' ? vp(PR.ACTIVE_TAKEN) : cat === '追击' ? vp(PR.PURSUIT_TAKEN) : 0,
+    takenCat: F.takenCategory(cat, vp),
     levelDealt: F.levelDealt(inp.attacker.meta, c), levelTaken: F.levelTaken(inp.defender.meta, c),
   };
 }
@@ -360,7 +360,7 @@ export function damageMultiplier(inp, type, cat, c = F.C, rule = null) {
   if (rule?.takenScale != null) { if (pi.taken < 0) pi.taken *= rule.takenScale; if (pi.takenType < 0) pi.takenType *= rule.takenScale; if (pi.takenCat < 0) pi.takenCat *= rule.takenScale; }
   let props = F.propMultiplier(pi, c);
   if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { props *= r(inp); break; } }
-  return { props, hit: hitMultiplier(inp, c) };
+  return { props, takenCat: pi.takenCat, hit: hitMultiplier(inp, c) };
 }
 
 export function attackDefence(inp, type, c = F.C, rule = null) {
@@ -430,8 +430,9 @@ function predictHit(inp, model) {
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;
   const m = damageMultiplier(inp, type, cat, model.C, rule);
-  let pred = F.damage({ troops: inp.troops, A: ad.A, D: ad.D, coef, mult: m.props, hit: m.hit, counter: inp.counter }, model.C);
-  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ troops: inp.troops, A: A2, D: ad.D, coef: coef * rule.also.share, mult: m.props, hit: m.hit, counter: inp.counter }, model.C); }
+  const hit = { troops: inp.troops, A: ad.A, D: ad.D, coef, mult: m.props, takenCat: m.takenCat, hit: m.hit, counter: inp.counter };
+  let pred = F.damage(hit, model.C);
+  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
 }
 

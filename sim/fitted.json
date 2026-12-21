@@ -43,12 +43,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9564,
+   "ratio": 0.9488,
    "useText": false,
-   "coef": 0.9564,
+   "coef": 0.9488,
    "n": 512,
    "nEvents": 605,
-   "disp": 0.0783,
+   "disp": 0.072,
    "descCoef": 0.6,
    "skillId": 201501,
    "altType": {
@@ -64,17 +64,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.004,
+   "ratio": 1.0011,
    "useText": true,
-   "coef": 1.004,
+   "coef": 1.0011,
    "n": 443,
    "nEvents": 785,
-   "disp": 0.0192,
+   "disp": 0.0185,
    "descCoef": 0.9,
    "skillId": 800118,
    "altType": {
     "coef": 1.8287,
-    "disp": 0.2908
+    "disp": 0.291
    }
   },
   "201701|2023012": {
@@ -85,17 +85,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.6,
-   "ratio": 1.0261,
+   "ratio": 1.026,
    "useText": true,
-   "coef": 0.6157,
+   "coef": 0.6156,
    "n": 3972,
    "nEvents": 4265,
-   "disp": 0.0203,
+   "disp": 0.0198,
    "descCoef": 0.6,
    "skillId": 201701,
    "altType": {
-    "coef": 1.1682,
-    "disp": 0.2718
+    "coef": 1.1679,
+    "disp": 0.2717
    }
   },
   "20780|": {
@@ -106,17 +106,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0282,
+   "ratio": 1.0268,
    "useText": true,
-   "coef": 1.0282,
+   "coef": 1.0268,
    "n": 3537,
    "nEvents": 4087,
-   "disp": 0.029,
+   "disp": 0.0269,
    "descCoef": 0.4,
    "skillId": 20780,
    "altType": {
-    "coef": 3.3414,
-    "disp": 0.2166
+    "coef": 3.3345,
+    "disp": 0.2161
    }
   },
   "201701|2023013": {
@@ -127,17 +127,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0245,
+   "ratio": 1.0246,
    "useText": true,
-   "coef": 1.0245,
+   "coef": 1.0246,
    "n": 1064,
    "nEvents": 1192,
-   "disp": 0.0216,
+   "disp": 0.0211,
    "descCoef": 0.6,
    "skillId": 201701,
    "altType": {
-    "coef": 1.6857,
-    "disp": 0.2666
+    "coef": 1.6797,
+    "disp": 0.2651
    }
   },
   "401001|4010010": {
@@ -153,7 +153,7 @@
    "coef": 1.0108,
    "n": 90,
    "nEvents": 103,
-   "disp": 0.0187,
+   "disp": 0.019,
    "descCoef": null,
    "skillId": 401001,
    "altType": {
@@ -169,17 +169,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.3101,
-   "ratio": 1.0086,
+   "ratio": 1.0084,
    "useText": true,
-   "coef": 1.3214,
+   "coef": 1.3211,
    "n": 620,
    "nEvents": 679,
-   "disp": 0.0133,
+   "disp": 0.0132,
    "descCoef": 1.1,
    "skillId": 20040,
    "altType": {
-    "coef": 2.2611,
-    "disp": 0.2859
+    "coef": 2.2561,
+    "disp": 0.2813
    }
   },
   "20660|": {
@@ -232,22 +232,22 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0327,
+   "ratio": 1.0323,
    "useText": false,
-   "coef": 0.984,
+   "coef": 0.9836,
    "n": 805,
    "nEvents": 987,
-   "disp": 0.0198,
+   "disp": 0.0184,
    "descCoef": 0.8,
    "skillId": 200301,
    "altType": {
-    "coef": 2.3609,
-    "disp": 0.1833
+    "coef": 2.357,
+    "disp": 0.1799
    },
    "red": {
-    "1": 1.0211,
-    "2": 1.0428,
-    "3": 1.0792
+    "1": 1.0217,
+    "2": 1.0439,
+    "3": 1.0757
    }
   },
   "200301|2003011": {
@@ -258,22 +258,22 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0318,
+   "ratio": 1.0307,
    "useText": false,
-   "coef": 0.9831,
+   "coef": 0.982,
    "n": 1154,
    "nEvents": 1318,
-   "disp": 0.0183,
+   "disp": 0.0177,
    "descCoef": 0.8,
    "skillId": 200301,
    "altType": {
-    "coef": 2.3851,
-    "disp": 0.1737
+    "coef": 2.3838,
+    "disp": 0.1719
    },
    "red": {
-    "1": 1.0211,
-    "2": 1.0428,
-    "3": 1.0792
+    "1": 1.0217,
+    "2": 1.0439,
+    "3": 1.0757
    }
   },
   "20790|": {
@@ -284,23 +284,23 @@
    "rule": false,
    "direct": false,
    "expect": 1.6674,
-   "ratio": 1.0119,
+   "ratio": 1.0117,
    "useText": true,
-   "coef": 1.6872,
+   "coef": 1.6869,
    "n": 1740,
    "nEvents": 2034,
-   "disp": 0.0157,
+   "disp": 0.0155,
    "descCoef": 1.4,
    "skillId": 20790,
    "altType": {
-    "coef": 3.3523,
-    "disp": 0.2208
+    "coef": 3.3542,
+    "disp": 0.2195
    },
    "red": {
-    "2": 1.071,
-    "3": 1.0785,
-    "4": 1.1177,
-    "5": 1.1572
+    "2": 1.0712,
+    "3": 1.0787,
+    "4": 1.1206,
+    "5": 1.1574
    }
   },
   "400801|4008014": {
@@ -311,17 +311,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4292,
-   "ratio": 1.0098,
+   "ratio": 1.0104,
    "useText": true,
-   "coef": 1.4432,
+   "coef": 1.4441,
    "n": 274,
    "nEvents": 375,
-   "disp": 0.015,
+   "disp": 0.0153,
    "descCoef": 1.2,
    "skillId": 400801,
    "altType": {
     "coef": 3.2857,
-    "disp": 0.1608
+    "disp": 0.1593
    }
   },
   "403401|4034013": {
@@ -332,12 +332,12 @@
    "rule": true,
    "direct": false,
    "expect": 1.191,
-   "ratio": 1.0164,
+   "ratio": 1.0155,
    "useText": true,
-   "coef": 1.2105,
+   "coef": 1.2095,
    "n": 922,
    "nEvents": 1026,
-   "disp": 0.0211,
+   "disp": 0.0198,
    "descCoef": 1,
    "skillId": 403401,
    "altType": null
@@ -350,22 +350,22 @@
    "rule": false,
    "direct": false,
    "expect": 1.6674,
-   "ratio": 1.0105,
+   "ratio": 1.0098,
    "useText": true,
-   "coef": 1.6848,
+   "coef": 1.6838,
    "n": 739,
    "nEvents": 925,
    "disp": 0.0219,
    "descCoef": 1.4,
    "skillId": 20640,
    "altType": {
-    "coef": 4.392,
-    "disp": 0.2369
+    "coef": 4.3734,
+    "disp": 0.2353
    },
    "red": {
-    "2": 1.0597,
-    "3": 1.0904,
-    "5": 1.1518
+    "2": 1.0604,
+    "3": 1.091,
+    "5": 1.1525
    }
   },
   "21070|210703": {
@@ -376,17 +376,17 @@
    "rule": false,
    "direct": false,
    "expect": 3.573,
-   "ratio": 1.0173,
+   "ratio": 1.0178,
    "useText": true,
-   "coef": 3.6348,
+   "coef": 3.6367,
    "n": 293,
    "nEvents": 431,
-   "disp": 0.0197,
+   "disp": 0.0193,
    "descCoef": 3,
    "skillId": 21070,
    "altType": {
-    "coef": 9.2514,
-    "disp": 0.1985
+    "coef": 9.1612,
+    "disp": 0.1908
    }
   },
   "70020|": {
@@ -397,17 +397,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.191,
-   "ratio": 1.0044,
+   "ratio": 1.0046,
    "useText": true,
-   "coef": 1.1963,
+   "coef": 1.1965,
    "n": 313,
    "nEvents": 341,
-   "disp": 0.0143,
+   "disp": 0.014,
    "descCoef": 1,
    "skillId": 70020,
    "altType": {
-    "coef": 2.1646,
-    "disp": 0.2449
+    "coef": 2.1557,
+    "disp": 0.2371
    }
   },
   "70020|700200": {
@@ -427,8 +427,8 @@
    "descCoef": 0.6,
    "skillId": 70020,
    "altType": {
-    "coef": 1.344,
-    "disp": 0.2149
+    "coef": 1.3369,
+    "disp": 0.2022
    }
   },
   "402101|4021011": {
@@ -460,17 +460,17 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 0.998,
+   "ratio": 0.9968,
    "useText": true,
-   "coef": 0.998,
+   "coef": 0.9968,
    "n": 378,
    "nEvents": 423,
-   "disp": 0.0125,
+   "disp": 0.0121,
    "descCoef": 1,
    "skillId": 302001,
    "altType": {
     "coef": 0.8041,
-    "disp": 0.1548
+    "disp": 0.1534
    }
   },
   "20770|207702": {
@@ -486,12 +486,12 @@
    "coef": 2.6169,
    "n": 17,
    "nEvents": 27,
-   "disp": 0.0222,
+   "disp": 0.0212,
    "descCoef": 1.8,
    "skillId": 20770,
    "altType": {
     "coef": 8.8905,
-    "disp": 0.1766
+    "disp": 0.1612
    }
   },
   "20770|207701": {
@@ -511,8 +511,8 @@
    "descCoef": 1.8,
    "skillId": 20770,
    "altType": {
-    "coef": 7.7285,
-    "disp": 0.1933
+    "coef": 7.7219,
+    "disp": 0.188
    }
   },
   "20650|206500": {
@@ -523,17 +523,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0048,
+   "ratio": 1.0049,
    "useText": true,
-   "coef": 1.0048,
+   "coef": 1.0049,
    "n": 435,
    "nEvents": 956,
-   "disp": 0.0144,
+   "disp": 0.0141,
    "descCoef": null,
    "skillId": 20650,
    "altType": {
-    "coef": 1.0064,
-    "disp": 0.0129
+    "coef": 1.0047,
+    "disp": 0.0099
    },
    "red": {
     "4": 1.0962
@@ -547,23 +547,23 @@
    "rule": true,
    "direct": false,
    "expect": 1.6,
-   "ratio": 0.8068,
+   "ratio": 0.8016,
    "useText": false,
-   "coef": 1.2909,
+   "coef": 1.2826,
    "n": 1422,
    "nEvents": 1671,
-   "disp": 0.0337,
+   "disp": 0.0309,
    "descCoef": 1.6,
    "skillId": 402701,
    "altType": {
     "coef": 1.1411,
-    "disp": 0.2079
+    "disp": 0.2073
    },
    "red": {
-    "1": 1.0423,
-    "2": 1.0774,
-    "3": 1.1383,
-    "4": 1.1109
+    "1": 1.0431,
+    "2": 1.0843,
+    "3": 1.1264,
+    "4": 1.1181
    }
   },
   "403301|4033010": {
@@ -574,17 +574,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 0.9998,
+   "ratio": 0.9995,
    "useText": true,
-   "coef": 0.9526,
+   "coef": 0.9523,
    "n": 915,
    "nEvents": 1002,
-   "disp": 0.0156,
+   "disp": 0.0152,
    "descCoef": 0.8,
    "skillId": 403301,
    "altType": {
-    "coef": 1.4011,
-    "disp": 0.1755
+    "coef": 1.3999,
+    "disp": 0.173
    }
   },
   "400601|4006010": {
@@ -595,23 +595,23 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0092,
+   "ratio": 1.0043,
    "useText": true,
-   "coef": 1.0092,
+   "coef": 1.0043,
    "n": 3572,
    "nEvents": 5848,
-   "disp": 0.0326,
+   "disp": 0.029,
    "descCoef": 0.9,
    "skillId": 400601,
    "altType": {
-    "coef": 2.1636,
-    "disp": 0.2242
+    "coef": 2.1631,
+    "disp": 0.2228
    },
    "red": {
-    "1": 1.0238,
-    "2": 1.0461,
-    "3": 1.0686,
-    "4": 1.0984
+    "1": 1.022,
+    "2": 1.0423,
+    "3": 1.0677,
+    "4": 1.1037
    }
   },
   "301201|3012011": {
@@ -622,17 +622,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.6202,
-   "ratio": 1.0102,
+   "ratio": 1.0114,
    "useText": true,
-   "coef": 2.6468,
+   "coef": 2.6501,
    "n": 117,
    "nEvents": 224,
-   "disp": 0.0166,
+   "disp": 0.0168,
    "descCoef": 2.2,
    "skillId": 301201,
    "altType": {
-    "coef": 6.4517,
-    "disp": 0.2103
+    "coef": 6.2978,
+    "disp": 0.2046
    }
   },
   "20960|209601": {
@@ -648,12 +648,12 @@
    "coef": 0.5524,
    "n": 253,
    "nEvents": 279,
-   "disp": 0.59,
+   "disp": 0.5924,
    "descCoef": 0.5,
    "skillId": 20960,
    "altType": {
-    "coef": 0.5363,
-    "disp": 0.7427
+    "coef": 0.5333,
+    "disp": 0.7453
    }
   },
   "20910|209102": {
@@ -664,17 +664,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0019,
+   "ratio": 0.996,
    "useText": true,
-   "coef": 1.0019,
+   "coef": 0.996,
    "n": 394,
    "nEvents": 564,
-   "disp": 0.0264,
+   "disp": 0.0241,
    "descCoef": 0.5,
    "skillId": 20910,
    "altType": null,
    "red": {
-    "4": 1.0866
+    "4": 1.0931
    }
   },
   "505501|5055010": {
@@ -685,17 +685,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0046,
+   "ratio": 1.0048,
    "useText": true,
-   "coef": 1.0046,
+   "coef": 1.0048,
    "n": 450,
    "nEvents": 564,
-   "disp": 0.015,
+   "disp": 0.0147,
    "descCoef": 2.8,
    "skillId": 505501,
    "altType": {
-    "coef": 2.1114,
-    "disp": 0.1566
+    "coef": 2.1085,
+    "disp": 0.1548
    }
   },
   "20180|201801": {
@@ -711,12 +711,12 @@
    "coef": 2.692,
    "n": 80,
    "nEvents": 89,
-   "disp": 0.0145,
+   "disp": 0.0143,
    "descCoef": 1.6,
    "skillId": 20180,
    "altType": {
-    "coef": 6.0812,
-    "disp": 0.1879
+    "coef": 6.0403,
+    "disp": 0.182
    }
   },
   "20180|201800": {
@@ -727,12 +727,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.9056,
-   "ratio": 1.0087,
+   "ratio": 1.0086,
    "useText": true,
-   "coef": 1.9222,
+   "coef": 1.922,
    "n": 112,
    "nEvents": 131,
-   "disp": 0.0183,
+   "disp": 0.0178,
    "descCoef": 1.6,
    "skillId": 20180,
    "altType": {
@@ -748,17 +748,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.9056,
-   "ratio": 1.018,
+   "ratio": 1.0167,
    "useText": true,
-   "coef": 1.9398,
+   "coef": 1.9374,
    "n": 361,
    "nEvents": 421,
-   "disp": 0.014,
+   "disp": 0.0137,
    "descCoef": 1.6,
    "skillId": 20520,
    "altType": {
-    "coef": 3.7466,
-    "disp": 0.1776
+    "coef": 3.6933,
+    "disp": 0.1787
    }
   },
   "400101|4001011": {
@@ -771,15 +771,15 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.3894,
+   "coef": 0.3874,
    "n": 1338,
    "nEvents": 1352,
-   "disp": 0.3709,
+   "disp": 0.3732,
    "descCoef": null,
    "skillId": 400101,
    "altType": {
     "coef": 0.6916,
-    "disp": 0.4108
+    "disp": 0.4122
    }
   },
   "20530|205301": {
@@ -790,12 +790,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.1,
-   "ratio": 1.0139,
+   "ratio": 1.0096,
    "useText": true,
-   "coef": 1.1153,
+   "coef": 1.1106,
    "n": 490,
    "nEvents": 995,
-   "disp": 0.0288,
+   "disp": 0.0251,
    "descCoef": 1.1,
    "skillId": 20530,
    "altType": {
@@ -803,8 +803,8 @@
     "disp": 0.2483
    },
    "red": {
-    "4": 1.1216,
-    "5": 1.151
+    "4": 1.1264,
+    "5": 1.1558
    }
   },
   "102301|1023010": {
@@ -815,17 +815,17 @@
    "rule": true,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.0022,
+   "ratio": 1.0005,
    "useText": true,
-   "coef": 0.8017,
+   "coef": 0.8004,
    "n": 1174,
    "nEvents": 1345,
-   "disp": 0.0145,
+   "disp": 0.0127,
    "descCoef": 0.8,
    "skillId": 102301,
    "altType": {
     "coef": 0.898,
-    "disp": 0.2021
+    "disp": 0.2016
    }
   },
   "20050|": {
@@ -836,17 +836,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.1438,
-   "ratio": 1.0055,
+   "ratio": 1.0053,
    "useText": true,
-   "coef": 2.1556,
+   "coef": 2.1551,
    "n": 815,
    "nEvents": 950,
-   "disp": 0.0133,
+   "disp": 0.0127,
    "descCoef": 1.8,
    "skillId": 20050,
    "altType": {
-    "coef": 3.9832,
-    "disp": 0.2287
+    "coef": 3.9791,
+    "disp": 0.2277
    }
   },
   "20700|": {
@@ -857,17 +857,17 @@
    "rule": false,
    "direct": false,
    "expect": 3.0966,
-   "ratio": 1.0156,
+   "ratio": 1.0134,
    "useText": true,
-   "coef": 3.145,
+   "coef": 3.138,
    "n": 273,
    "nEvents": 350,
-   "disp": 0.0191,
+   "disp": 0.0188,
    "descCoef": 2.6,
    "skillId": 20700,
    "altType": {
-    "coef": 7.4527,
-    "disp": 0.2736
+    "coef": 7.4357,
+    "disp": 0.2714
    }
   },
   "20350|203501": {
@@ -878,17 +878,17 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0104,
+   "ratio": 1.0081,
    "useText": true,
-   "coef": 1.0104,
+   "coef": 1.0081,
    "n": 255,
    "nEvents": 318,
-   "disp": 0.0196,
+   "disp": 0.0164,
    "descCoef": 1,
    "skillId": 20350,
    "altType": {
-    "coef": 1.6117,
-    "disp": 0.328
+    "coef": 1.6087,
+    "disp": 0.3298
    }
   },
   "20920|209203": {
@@ -899,21 +899,21 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0139,
+   "ratio": 1.0088,
    "useText": true,
-   "coef": 1.0139,
+   "coef": 1.0088,
    "n": 95,
    "nEvents": 102,
-   "disp": 0.0264,
+   "disp": 0.0241,
    "descCoef": 1.6,
    "skillId": 20920,
    "altType": {
     "coef": 2.2332,
-    "disp": 0.257
+    "disp": 0.2759
    },
    "red": {
-    "4": 1.0778,
-    "5": 1.1097
+    "4": 1.0699,
+    "5": 1.1153
    }
   },
   "400401|4004011": {
@@ -924,17 +924,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0061,
+   "ratio": 1.0054,
    "useText": true,
-   "coef": 1.0061,
+   "coef": 1.0054,
    "n": 566,
    "nEvents": 1271,
-   "disp": 0.013,
+   "disp": 0.0125,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 0.9995,
-    "disp": 0.0227
+    "coef": 0.9971,
+    "disp": 0.0204
    }
   },
   "400401|4004012": {
@@ -945,17 +945,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0046,
+   "ratio": 1.0032,
    "useText": true,
-   "coef": 1.0046,
+   "coef": 1.0032,
    "n": 590,
    "nEvents": 1259,
-   "disp": 0.0161,
+   "disp": 0.0139,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 1.0027,
-    "disp": 0.0165
+    "coef": 1.0024,
+    "disp": 0.0161
    }
   },
   "400401|4004014": {
@@ -966,17 +966,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0051,
+   "ratio": 1.0043,
    "useText": true,
-   "coef": 1.0051,
+   "coef": 1.0043,
    "n": 557,
    "nEvents": 1234,
-   "disp": 0.0124,
+   "disp": 0.0122,
    "descCoef": 0.75,
    "skillId": 400401,
    "altType": {
-    "coef": 1.0056,
-    "disp": 0.0226
+    "coef": 1.0031,
+    "disp": 0.0186
    }
   },
   "70010|": {
@@ -987,17 +987,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.5,
-   "ratio": 1.0086,
+   "ratio": 1.0082,
    "useText": true,
-   "coef": 1.5128,
+   "coef": 1.5123,
    "n": 908,
    "nEvents": 1002,
-   "disp": 0.0149,
+   "disp": 0.0136,
    "descCoef": 1.5,
    "skillId": 70010,
    "altType": {
     "coef": 2.004,
-    "disp": 0.2869
+    "disp": 0.2864
    }
   },
   "20800|": {
@@ -1008,17 +1008,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0048,
+   "ratio": 1.0041,
    "useText": true,
-   "coef": 2.2105,
+   "coef": 2.209,
    "n": 127,
    "nEvents": 181,
-   "disp": 0.0167,
+   "disp": 0.0173,
    "descCoef": 2.2,
    "skillId": 20800,
    "altType": {
-    "coef": 3.4643,
-    "disp": 0.259
+    "coef": 3.4565,
+    "disp": 0.2568
    }
   },
   "100901|1009012": {
@@ -1029,21 +1029,21 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0222,
+   "ratio": 1.0215,
    "useText": true,
-   "coef": 1.0222,
+   "coef": 1.0215,
    "n": 2020,
    "nEvents": 3134,
-   "disp": 0.0222,
+   "disp": 0.0209,
    "descCoef": 0.5,
    "skillId": 100901,
    "altType": {
-    "coef": 3.3315,
-    "disp": 0.2041
+    "coef": 3.3239,
+    "disp": 0.2003
    },
    "red": {
-    "1": 1.0152,
-    "2": 1.0597
+    "1": 1.0159,
+    "2": 1.0575
    }
   },
   "20970|209700": {
@@ -1054,22 +1054,22 @@
    "rule": false,
    "direct": false,
    "expect": 1.6674,
-   "ratio": 1.0147,
+   "ratio": 1.0148,
    "useText": true,
    "coef": 1.692,
    "n": 694,
    "nEvents": 1160,
-   "disp": 0.019,
+   "disp": 0.0189,
    "descCoef": 1.4,
    "skillId": 20970,
    "altType": {
-    "coef": 4.1513,
-    "disp": 0.2261
+    "coef": 4.1505,
+    "disp": 0.2245
    },
    "red": {
-    "3": 1.1055,
+    "3": 1.1074,
     "4": 1.1763,
-    "5": 1.1682
+    "5": 1.1619
    }
   },
   "20370|": {
@@ -1080,12 +1080,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.8,
-   "ratio": 1.0104,
+   "ratio": 1.0083,
    "useText": true,
-   "coef": 2.8292,
+   "coef": 2.8232,
    "n": 62,
    "nEvents": 72,
-   "disp": 0.0165,
+   "disp": 0.0174,
    "descCoef": 2.8,
    "skillId": 20370,
    "altType": {
@@ -1101,21 +1101,21 @@
    "rule": false,
    "direct": false,
    "expect": 1.6674,
-   "ratio": 1.0104,
+   "ratio": 1.01,
    "useText": true,
-   "coef": 1.6848,
+   "coef": 1.6841,
    "n": 2268,
    "nEvents": 2586,
-   "disp": 0.017,
+   "disp": 0.0163,
    "descCoef": 1.4,
    "skillId": 402401,
    "altType": {
-    "coef": 3.4288,
-    "disp": 0.1904
+    "coef": 3.426,
+    "disp": 0.1891
    },
    "red": {
-    "2": 1.056,
-    "4": 1.1277
+    "2": 1.0562,
+    "4": 1.1281
    }
   },
   "402601|4026011": {
@@ -1147,21 +1147,21 @@
    "rule": false,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.0107,
+   "ratio": 1.0079,
    "useText": true,
-   "coef": 0.8085,
+   "coef": 0.8063,
    "n": 596,
    "nEvents": 803,
-   "disp": 0.0254,
+   "disp": 0.0215,
    "descCoef": 0.8,
    "skillId": 20130,
    "altType": {
     "coef": 1.0525,
-    "disp": 0.4361
+    "disp": 0.4403
    },
    "red": {
-    "3": 1.1091,
-    "4": 1.1143
+    "3": 1.1095,
+    "4": 1.1164
    }
   },
   "20130|201301": {
@@ -1172,21 +1172,21 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0126,
+   "ratio": 1.0122,
    "useText": true,
-   "coef": 0.9648,
+   "coef": 0.9644,
    "n": 728,
    "nEvents": 784,
-   "disp": 0.0207,
+   "disp": 0.0198,
    "descCoef": 0.8,
    "skillId": 20130,
    "altType": {
-    "coef": 1.5687,
-    "disp": 0.3016
+    "coef": 1.557,
+    "disp": 0.3042
    },
    "red": {
-    "3": 1.1091,
-    "4": 1.1143
+    "3": 1.1095,
+    "4": 1.1164
    }
   },
   "202201|2022032": {
@@ -1199,19 +1199,19 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 2.0061,
+   "coef": 1.9973,
    "n": 330,
    "nEvents": 509,
-   "disp": 0.0545,
+   "disp": 0.0525,
    "descCoef": null,
    "skillId": 202201,
    "altType": {
-    "coef": 2.3731,
-    "disp": 0.3433
+    "coef": 2.3653,
+    "disp": 0.3428
    },
    "red": {
-    "1": 1.0344,
-    "2": 1.0428
+    "1": 1.0389,
+    "2": 1.0473
    }
   },
   "20850|208501": {
@@ -1222,23 +1222,23 @@
    "rule": false,
    "direct": false,
    "expect": 5.0022,
-   "ratio": 0.8672,
+   "ratio": 0.8664,
    "useText": false,
-   "coef": 4.3378,
+   "coef": 4.3339,
    "n": 382,
    "nEvents": 676,
-   "disp": 0.0596,
+   "disp": 0.0579,
    "descCoef": 4.2,
    "skillId": 20850,
    "altType": {
-    "coef": 12.286,
-    "disp": 0.2417
+    "coef": 12.2801,
+    "disp": 0.2391
    },
    "red": {
-    "2": 1.1179,
-    "3": 1.163,
-    "4": 1.094,
-    "5": 1.106
+    "2": 1.1188,
+    "3": 1.1641,
+    "4": 1.095,
+    "5": 1.1064
    }
   },
   "400701|4007011": {
@@ -1249,17 +1249,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0056,
+   "ratio": 1.0055,
    "useText": true,
-   "coef": 1.0056,
+   "coef": 1.0055,
    "n": 1100,
    "nEvents": 1264,
    "disp": 0.0151,
    "descCoef": 1.8,
    "skillId": 400701,
    "altType": {
-    "coef": 1.6705,
-    "disp": 0.2264
+    "coef": 1.665,
+    "disp": 0.2181
    }
   },
   "21040|210400": {
@@ -1288,22 +1288,22 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0204,
+   "ratio": 1.0174,
    "useText": true,
-   "coef": 1.0204,
+   "coef": 1.0174,
    "n": 1579,
    "nEvents": 3323,
-   "disp": 0.0301,
+   "disp": 0.0278,
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0352,
-    "disp": 0.0362
+    "coef": 1.0328,
+    "disp": 0.0351
    },
    "red": {
-    "1": 1.0346,
-    "2": 1.0638,
-    "3": 1.0918
+    "1": 1.0356,
+    "2": 1.0676,
+    "3": 1.096
    }
   },
   "21040|209601": {
@@ -1319,12 +1319,12 @@
    "coef": 0.5962,
    "n": 1639,
    "nEvents": 1765,
-   "disp": 0.7097,
+   "disp": 0.7087,
    "descCoef": null,
    "skillId": 21040,
    "altType": {
-    "coef": 0.7424,
-    "disp": 0.7105
+    "coef": 0.7373,
+    "disp": 0.7115
    }
   },
   "202101|2021012": {
@@ -1335,22 +1335,22 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0154,
+   "ratio": 1.0113,
    "useText": true,
-   "coef": 1.0154,
+   "coef": 1.0113,
    "n": 285,
    "nEvents": 613,
-   "disp": 0.0241,
+   "disp": 0.0225,
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0451,
-    "disp": 0.042
+    "coef": 1.0418,
+    "disp": 0.04
    },
    "red": {
-    "1": 1.0346,
-    "2": 1.0638,
-    "3": 1.0918
+    "1": 1.0356,
+    "2": 1.0676,
+    "3": 1.096
    }
   },
   "202101|2021016": {
@@ -1366,17 +1366,17 @@
    "coef": 3.3652,
    "n": 364,
    "nEvents": 430,
-   "disp": 0.3003,
+   "disp": 0.2957,
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 4.1064,
-    "disp": 0.3598
+    "coef": 4.0418,
+    "disp": 0.3619
    },
    "red": {
-    "1": 1.0346,
-    "2": 1.0638,
-    "3": 1.0918
+    "1": 1.0356,
+    "2": 1.0676,
+    "3": 1.096
    }
   },
   "20580|205801": {
@@ -1387,17 +1387,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.7865,
-   "ratio": 1.0192,
+   "ratio": 1.0191,
    "useText": true,
-   "coef": 1.8207,
+   "coef": 1.8206,
    "n": 334,
    "nEvents": 414,
-   "disp": 0.021,
+   "disp": 0.0197,
    "descCoef": 1.5,
    "skillId": 20580,
    "altType": {
     "coef": 3.1627,
-    "disp": 0.2621
+    "disp": 0.2624
    }
   },
   "403001|4030014": {
@@ -1408,12 +1408,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9838,
+   "ratio": 0.9805,
    "useText": true,
-   "coef": 0.9838,
+   "coef": 0.9805,
    "n": 401,
    "nEvents": 451,
-   "disp": 0.0153,
+   "disp": 0.0164,
    "descCoef": 2.6,
    "skillId": 403001,
    "altType": {
@@ -1421,9 +1421,9 @@
     "disp": 0.1853
    },
    "red": {
-    "1": 1.0156,
-    "2": 1.0107,
-    "3": 1.0348
+    "1": 1.0166,
+    "2": 1.0067,
+    "3": 1.0321
    }
   },
   "202101|2021014": {
@@ -1434,22 +1434,22 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0198,
+   "ratio": 1.0158,
    "useText": true,
-   "coef": 1.0198,
+   "coef": 1.0158,
    "n": 770,
    "nEvents": 1586,
-   "disp": 0.0292,
+   "disp": 0.0262,
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0338,
-    "disp": 0.0322
+    "coef": 1.0322,
+    "disp": 0.0335
    },
    "red": {
-    "1": 1.0346,
-    "2": 1.0638,
-    "3": 1.0918
+    "1": 1.0356,
+    "2": 1.0676,
+    "3": 1.096
    }
   },
   "20320|203200": {
@@ -1465,12 +1465,12 @@
    "coef": 1.2014,
    "n": 256,
    "nEvents": 270,
-   "disp": 0.0131,
+   "disp": 0.0134,
    "descCoef": 1,
    "skillId": 20320,
    "altType": {
     "coef": 2.0989,
-    "disp": 0.1758
+    "disp": 0.177
    }
   },
   "300801|3008010": {
@@ -1481,22 +1481,22 @@
    "rule": false,
    "direct": false,
    "expect": 2.6202,
-   "ratio": 1.0157,
+   "ratio": 1.0156,
    "useText": true,
-   "coef": 2.6613,
+   "coef": 2.6611,
    "n": 1040,
    "nEvents": 1202,
-   "disp": 0.0185,
+   "disp": 0.018,
    "descCoef": 2.2,
    "skillId": 300801,
    "altType": {
-    "coef": 6.5306,
-    "disp": 0.1836
+    "coef": 6.5138,
+    "disp": 0.1823
    },
    "red": {
-    "1": 1.0302,
-    "2": 1.0361,
-    "4": 1.0769
+    "1": 1.0303,
+    "2": 1.0363,
+    "4": 1.0755
    }
   },
   "20150|201500": {
@@ -1512,12 +1512,12 @@
    "coef": 1.0102,
    "n": 160,
    "nEvents": 209,
-   "disp": 0.0175,
+   "disp": 0.0171,
    "descCoef": 3.5,
    "skillId": 20150,
    "altType": {
-    "coef": 2.4953,
-    "disp": 0.2228
+    "coef": 2.4763,
+    "disp": 0.226
    }
   },
   "300801|3008011": {
@@ -1528,22 +1528,22 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.018,
+   "ratio": 1.0178,
    "useText": true,
-   "coef": 1.018,
+   "coef": 1.0178,
    "n": 1031,
    "nEvents": 1225,
    "disp": 0.0193,
    "descCoef": 2.2,
    "skillId": 300801,
    "altType": {
-    "coef": 3.1308,
-    "disp": 0.1931
+    "coef": 3.1258,
+    "disp": 0.1933
    },
    "red": {
-    "1": 1.0302,
-    "2": 1.0361,
-    "4": 1.0769
+    "1": 1.0303,
+    "2": 1.0363,
+    "4": 1.0755
    }
   },
   "20320|203201": {
@@ -1559,7 +1559,7 @@
    "coef": 3.3655,
    "n": 88,
    "nEvents": 92,
-   "disp": 0.0163,
+   "disp": 0.0157,
    "descCoef": 2.8,
    "skillId": 20320,
    "altType": {
@@ -1580,15 +1580,15 @@
    "coef": 0.9608,
    "n": 1509,
    "nEvents": 1635,
-   "disp": 0.0165,
+   "disp": 0.0161,
    "descCoef": 0.8,
    "skillId": 20260,
    "altType": {
-    "coef": 1.906,
-    "disp": 0.2181
+    "coef": 1.9016,
+    "disp": 0.2114
    },
    "red": {
-    "4": 1.1141
+    "4": 1.1155
    }
   },
   "20260|202601": {
@@ -1599,20 +1599,20 @@
    "rule": false,
    "direct": false,
    "expect": 0.9528,
-   "ratio": 1.0189,
+   "ratio": 1.0176,
    "useText": true,
-   "coef": 0.9708,
+   "coef": 0.9696,
    "n": 1620,
    "nEvents": 1707,
-   "disp": 0.0282,
+   "disp": 0.0265,
    "descCoef": 0.8,
    "skillId": 20260,
    "altType": {
-    "coef": 2.0769,
-    "disp": 0.2423
+    "coef": 2.0747,
+    "disp": 0.2395
    },
    "red": {
-    "4": 1.1141
+    "4": 1.1155
    }
   },
   "102501|1025014": {
@@ -1623,17 +1623,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9444,
+   "ratio": 0.9385,
    "useText": false,
-   "coef": 0.9444,
+   "coef": 0.9385,
    "n": 623,
    "nEvents": 1449,
-   "disp": 0.0395,
+   "disp": 0.0359,
    "descCoef": 0.5,
    "skillId": 102501,
    "altType": {
     "coef": 1.0067,
-    "disp": 0.0688
+    "disp": 0.0663
    }
   },
   "20390|203900": {
@@ -1644,12 +1644,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9578,
+   "ratio": 0.9617,
    "useText": false,
-   "coef": 0.9578,
+   "coef": 0.9617,
    "n": 34,
    "nEvents": 40,
-   "disp": 0.0317,
+   "disp": 0.0316,
    "descCoef": 1,
    "skillId": 20390,
    "altType": {
@@ -1665,17 +1665,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.0019,
+   "ratio": 1.0018,
    "useText": true,
-   "coef": 1.4027,
+   "coef": 1.4025,
    "n": 228,
    "nEvents": 402,
-   "disp": 0.0194,
+   "disp": 0.0175,
    "descCoef": 1.4,
    "skillId": 20230,
    "altType": {
     "coef": 2.5506,
-    "disp": 0.3567
+    "disp": 0.3483
    }
   },
   "20900|209001": {
@@ -1686,20 +1686,20 @@
    "rule": false,
    "direct": false,
    "expect": 0.7146,
-   "ratio": 1.0179,
+   "ratio": 1.0172,
    "useText": true,
-   "coef": 0.7274,
+   "coef": 0.7269,
    "n": 678,
    "nEvents": 718,
-   "disp": 0.0186,
+   "disp": 0.0182,
    "descCoef": 0.6,
    "skillId": 20900,
    "altType": {
-    "coef": 1.8844,
-    "disp": 0.1736
+    "coef": 1.8824,
+    "disp": 0.1707
    },
    "red": {
-    "5": 1.1496
+    "5": 1.1504
    }
   },
   "402301|4023014": {
@@ -1710,20 +1710,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.2083,
+   "ratio": 1.2043,
    "useText": false,
-   "coef": 1.2083,
+   "coef": 1.2043,
    "n": 681,
    "nEvents": 797,
-   "disp": 0.0182,
+   "disp": 0.0164,
    "descCoef": 0.45,
    "skillId": 402301,
    "altType": {
-    "coef": 2.7803,
-    "disp": 0.2377
+    "coef": 2.7789,
+    "disp": 0.2382
    },
    "red": {
-    "2": 1.0729
+    "2": 1.0765
    }
   },
   "400501|4005012": {
@@ -1734,20 +1734,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0129,
+   "ratio": 1.007,
    "useText": true,
-   "coef": 1.0129,
+   "coef": 1.007,
    "n": 1870,
    "nEvents": 3361,
-   "disp": 0.0312,
+   "disp": 0.0276,
    "descCoef": 0.9,
    "skillId": 400501,
    "altType": {
-    "coef": 1.8241,
-    "disp": 0.2324
+    "coef": 1.8218,
+    "disp": 0.2322
    },
    "red": {
-    "2": 1.0429
+    "2": 1.049
    }
   },
   "20170|201700": {
@@ -1758,17 +1758,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0062,
+   "ratio": 1.0056,
    "useText": true,
-   "coef": 1.0062,
+   "coef": 1.0056,
    "n": 110,
    "nEvents": 125,
-   "disp": 0.018,
+   "disp": 0.0169,
    "descCoef": 2.5,
    "skillId": 20170,
    "altType": {
-    "coef": 2.0566,
-    "disp": 0.2756
+    "coef": 2.0335,
+    "disp": 0.2768
    }
   },
   "20810|208100": {
@@ -1779,20 +1779,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0214,
+   "ratio": 1.021,
    "useText": true,
-   "coef": 1.0214,
+   "coef": 1.021,
    "n": 1096,
    "nEvents": 1267,
-   "disp": 0.0257,
+   "disp": 0.0245,
    "descCoef": 0.9,
    "skillId": 20810,
    "altType": {
-    "coef": 2.3302,
-    "disp": 0.238
+    "coef": 2.3281,
+    "disp": 0.2371
    },
    "red": {
-    "5": 1.1154
+    "5": 1.1159
    }
   },
   "403201|4032013": {
@@ -1803,21 +1803,21 @@
    "rule": false,
    "direct": false,
    "expect": 1.5,
-   "ratio": 1.014,
+   "ratio": 1.0131,
    "useText": true,
-   "coef": 1.521,
+   "coef": 1.5196,
    "n": 1034,
    "nEvents": 1199,
-   "disp": 0.0181,
+   "disp": 0.0176,
    "descCoef": 1.5,
    "skillId": 403201,
    "altType": {
-    "coef": 2.574,
-    "disp": 0.1669
+    "coef": 2.5745,
+    "disp": 0.166
    },
    "red": {
-    "1": 1.0338,
-    "2": 1.0508
+    "1": 1.0347,
+    "2": 1.0518
    }
   },
   "403201|4032013|逃兵": {
@@ -1833,7 +1833,7 @@
    "coef": 2.465,
    "n": 212,
    "nEvents": 238,
-   "disp": 0.3593,
+   "disp": 0.3617,
    "descCoef": 1.5,
    "skillId": 403201,
    "altType": {
@@ -1841,8 +1841,8 @@
     "disp": 0.3385
    },
    "red": {
-    "1": 1.0338,
-    "2": 1.0508
+    "1": 1.0347,
+    "2": 1.0518
    }
   },
   "300701|3007010": {
@@ -1862,8 +1862,8 @@
    "descCoef": 0.6,
    "skillId": 300701,
    "altType": {
-    "coef": 1.4676,
-    "disp": 0.1822
+    "coef": 1.4655,
+    "disp": 0.1732
    }
   },
   "300701|3007011": {
@@ -1874,17 +1874,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.7146,
-   "ratio": 1.0256,
+   "ratio": 1.0246,
    "useText": true,
-   "coef": 0.7329,
+   "coef": 0.7322,
    "n": 372,
    "nEvents": 413,
-   "disp": 0.0186,
+   "disp": 0.0181,
    "descCoef": 0.6,
    "skillId": 300701,
    "altType": {
-    "coef": 1.3393,
-    "disp": 0.1585
+    "coef": 1.3367,
+    "disp": 0.1564
    }
   },
   "20440|204401": {
@@ -1895,12 +1895,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9815,
+   "ratio": 0.9738,
    "useText": true,
-   "coef": 0.9815,
+   "coef": 0.9738,
    "n": 43,
    "nEvents": 57,
-   "disp": 0.0272,
+   "disp": 0.0242,
    "descCoef": 1.8,
    "skillId": 20440,
    "altType": {
@@ -1916,20 +1916,20 @@
    "rule": false,
    "direct": false,
    "expect": 1.3,
-   "ratio": 1.0038,
+   "ratio": 1.0026,
    "useText": true,
-   "coef": 1.3049,
+   "coef": 1.3034,
    "n": 938,
    "nEvents": 1065,
-   "disp": 0.0152,
+   "disp": 0.0134,
    "descCoef": 1.3,
    "skillId": 20330,
    "altType": {
-    "coef": 1.5232,
-    "disp": 0.3538
+    "coef": 1.5228,
+    "disp": 0.3539
    },
    "red": {
-    "3": 1.0805
+    "3": 1.0836
    }
   },
   "102001|1020010": {
@@ -1945,12 +1945,12 @@
    "coef": 1.2122,
    "n": 430,
    "nEvents": 524,
-   "disp": 0.0238,
+   "disp": 0.0232,
    "descCoef": 1,
    "skillId": 102001,
    "altType": {
-    "coef": 3.3733,
-    "disp": 0.1975
+    "coef": 3.3745,
+    "disp": 0.1931
    },
    "red": {
     "2": 1.0207
@@ -1974,7 +1974,7 @@
    "skillId": 102001,
    "altType": {
     "coef": 3.3963,
-    "disp": 0.186
+    "disp": 0.1857
    },
    "red": {
     "2": 1.0207
@@ -1988,12 +1988,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0097,
+   "ratio": 1.0072,
    "useText": true,
-   "coef": 2.2213,
+   "coef": 2.2158,
    "n": 190,
    "nEvents": 242,
-   "disp": 0.0157,
+   "disp": 0.0144,
    "descCoef": 2.2,
    "skillId": 201301,
    "altType": {
@@ -2018,8 +2018,8 @@
    "descCoef": 1,
    "skillId": 70200,
    "altType": {
-    "coef": 1.009,
-    "disp": 0.0231
+    "coef": 1.0079,
+    "disp": 0.023
    }
   },
   "800127|1015011": {
@@ -2030,17 +2030,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 0.997,
+   "ratio": 0.9959,
    "useText": true,
-   "coef": 1.3958,
+   "coef": 1.3942,
    "n": 156,
    "nEvents": 189,
-   "disp": 0.0106,
+   "disp": 0.0112,
    "descCoef": 1.4,
    "skillId": 800127,
    "altType": {
     "coef": 1.9829,
-    "disp": 0.2757
+    "disp": 0.2763
    }
   },
   "201301|2013011": {
@@ -2051,17 +2051,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0068,
+   "ratio": 1.0053,
    "useText": true,
-   "coef": 2.2149,
+   "coef": 2.2116,
    "n": 145,
    "nEvents": 172,
-   "disp": 0.0135,
+   "disp": 0.0122,
    "descCoef": 2.2,
    "skillId": 201301,
    "altType": {
     "coef": 3.765,
-    "disp": 0.174
+    "disp": 0.1825
    }
   },
   "20870|": {
@@ -2072,17 +2072,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.1,
-   "ratio": 1.0016,
+   "ratio": 0.9998,
    "useText": true,
-   "coef": 1.1017,
+   "coef": 1.0998,
    "n": 209,
    "nEvents": 266,
-   "disp": 0.0121,
+   "disp": 0.0111,
    "descCoef": 1.1,
    "skillId": 20870,
    "altType": {
-    "coef": 1.8005,
-    "disp": 0.1874
+    "coef": 1.7973,
+    "disp": 0.1865
    }
   },
   "403101|4031012": {
@@ -2114,20 +2114,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.035,
+   "ratio": 1.0349,
    "useText": false,
-   "coef": 1.035,
+   "coef": 1.0349,
    "n": 1088,
    "nEvents": 1259,
-   "disp": 0.0247,
+   "disp": 0.0248,
    "descCoef": 0.52,
    "skillId": 301801,
    "altType": {
-    "coef": 2.8604,
-    "disp": 0.161
+    "coef": 2.8578,
+    "disp": 0.1623
    },
    "red": {
-    "2": 1.0441
+    "2": 1.0442
    }
   },
   "70160|701600": {
@@ -2164,12 +2164,12 @@
    "coef": 3.581,
    "n": 86,
    "nEvents": 96,
-   "disp": 0.0108,
+   "disp": 0.0099,
    "descCoef": 3,
    "skillId": 20240,
    "altType": {
-    "coef": 7.0406,
-    "disp": 0.2643
+    "coef": 7.0471,
+    "disp": 0.2587
    }
   },
   "201201|2012011": {
@@ -2180,20 +2180,20 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0002,
+   "ratio": 0.9993,
    "useText": true,
-   "coef": 1.0002,
+   "coef": 0.9993,
    "n": 725,
    "nEvents": 824,
-   "disp": 0.0226,
+   "disp": 0.023,
    "descCoef": 0.9,
    "skillId": 201201,
    "altType": {
-    "coef": 1.8265,
-    "disp": 0.1982
+    "coef": 1.8272,
+    "disp": 0.1978
    },
    "red": {
-    "4": 1.056
+    "4": 1.0569
    }
   },
   "20740|": {
@@ -2204,17 +2204,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.5,
-   "ratio": 1.0064,
+   "ratio": 1.003,
    "useText": true,
-   "coef": 1.5096,
+   "coef": 1.5046,
    "n": 1141,
    "nEvents": 1334,
-   "disp": 0.0174,
+   "disp": 0.015,
    "descCoef": 1.5,
    "skillId": 20740,
    "altType": {
     "coef": 1.8659,
-    "disp": 0.3791
+    "disp": 0.3807
    }
   },
   "20240|202400": {
@@ -2246,12 +2246,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.8,
-   "ratio": 1.0119,
+   "ratio": 1.0052,
    "useText": true,
-   "coef": 1.8214,
+   "coef": 1.8094,
    "n": 12,
    "nEvents": 12,
-   "disp": 0.0127,
+   "disp": 0.0065,
    "descCoef": 1.8,
    "skillId": 200701,
    "altType": {
@@ -2267,17 +2267,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0034,
+   "ratio": 1.003,
    "useText": true,
-   "coef": 1.0034,
+   "coef": 1.003,
    "n": 301,
    "nEvents": 335,
-   "disp": 0.0145,
+   "disp": 0.0138,
    "descCoef": 0.5,
    "skillId": 20980,
    "altType": {
-    "coef": 2.2593,
-    "disp": 0.1851
+    "coef": 2.2568,
+    "disp": 0.1862
    }
   },
   "402801|4028010": {
@@ -2288,17 +2288,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9996,
+   "ratio": 0.9991,
    "useText": true,
-   "coef": 0.9996,
+   "coef": 0.9991,
    "n": 515,
    "nEvents": 1105,
    "disp": 0.0235,
    "descCoef": 0.6,
    "skillId": 402801,
    "altType": {
-    "coef": 0.9209,
-    "disp": 0.0342
+    "coef": 0.9192,
+    "disp": 0.0311
    }
   },
   "101301|1013010": {
@@ -2330,12 +2330,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.6,
-   "ratio": 1.0119,
+   "ratio": 1.0101,
    "useText": true,
-   "coef": 2.6309,
+   "coef": 2.6262,
    "n": 281,
    "nEvents": 336,
-   "disp": 0.0186,
+   "disp": 0.0192,
    "descCoef": 2.6,
    "skillId": 20140,
    "altType": {
@@ -2343,7 +2343,7 @@
     "disp": 0.2481
    },
    "red": {
-    "2": 1.08
+    "2": 1.082
    }
   },
   "101901|1019010": {
@@ -2363,8 +2363,8 @@
    "descCoef": 3.6,
    "skillId": 101901,
    "altType": {
-    "coef": 4.5977,
-    "disp": 0.2447
+    "coef": 4.6701,
+    "disp": 0.2396
    }
   },
   "101901|1019013": {
@@ -2375,17 +2375,17 @@
    "rule": false,
    "direct": false,
    "expect": 4.2876,
-   "ratio": 1.238,
+   "ratio": 1.2448,
    "useText": false,
-   "coef": 5.3082,
+   "coef": 5.3371,
    "n": 31,
    "nEvents": 33,
-   "disp": 0.0125,
+   "disp": 0.0126,
    "descCoef": 3.6,
    "skillId": 101901,
    "altType": {
-    "coef": 11.0581,
-    "disp": 0.0932
+    "coef": 11.025,
+    "disp": 0.0902
    }
   },
   "102201|1022012": {
@@ -2398,18 +2398,18 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.8709,
+   "coef": 0.8669,
    "n": 338,
    "nEvents": 475,
-   "disp": 0.1516,
+   "disp": 0.152,
    "descCoef": null,
    "skillId": 102201,
    "altType": {
-    "coef": 0.9665,
-    "disp": 0.265
+    "coef": 0.9597,
+    "disp": 0.2676
    },
    "red": {
-    "1": 0.836
+    "1": 0.8398
    }
   },
   "200201|": {
@@ -2420,17 +2420,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.0125,
+   "ratio": 1.0118,
    "useText": true,
-   "coef": 1.4175,
+   "coef": 1.4165,
    "n": 723,
    "nEvents": 807,
-   "disp": 0.0147,
+   "disp": 0.0138,
    "descCoef": 1.4,
    "skillId": 200201,
    "altType": {
     "coef": 2.261,
-    "disp": 0.1888
+    "disp": 0.1868
    }
   },
   "20110|201100": {
@@ -2441,12 +2441,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.2,
-   "ratio": 1.0274,
+   "ratio": 1.0228,
    "useText": true,
-   "coef": 1.2329,
+   "coef": 1.2274,
    "n": 170,
    "nEvents": 201,
-   "disp": 0.0237,
+   "disp": 0.0205,
    "descCoef": 1.2,
    "skillId": 20110,
    "altType": {
@@ -2454,7 +2454,7 @@
     "disp": 0.1835
    },
    "red": {
-    "4": 1.1153
+    "4": 1.1204
    }
   },
   "20220|": {
@@ -2465,38 +2465,38 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0061,
+   "ratio": 1.0035,
    "useText": true,
-   "coef": 2.2134,
+   "coef": 2.2077,
    "n": 231,
    "nEvents": 353,
-   "disp": 0.02,
+   "disp": 0.0187,
    "descCoef": 2.2,
    "skillId": 20220,
    "altType": {
     "coef": 4.1507,
-    "disp": 0.253
+    "disp": 0.2512
    }
   },
   "20010|": {
    "name": "文武双全",
    "skillType": "主动",
-   "type": "mag",
+   "type": "phys",
    "typeSrc": "dispersion",
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0045,
+   "ratio": 1.0009,
    "useText": true,
-   "coef": 1.0045,
-   "n": 555,
+   "coef": 1.0009,
+   "n": 529,
    "nEvents": 1301,
-   "disp": 0.0158,
+   "disp": 0.0146,
    "descCoef": 2.2,
    "skillId": 20010,
    "altType": {
-    "coef": 1.0037,
-    "disp": 0.0168
+    "coef": 1.0045,
+    "disp": 0.0153
    }
   },
   "301901|3019015": {
@@ -2516,8 +2516,8 @@
    "descCoef": 1.2,
    "skillId": 301901,
    "altType": {
-    "coef": 1.4488,
-    "disp": 0.0208
+    "coef": 1.448,
+    "disp": 0.0202
    }
   },
   "101701|1017010": {
@@ -2528,17 +2528,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.8337,
-   "ratio": 1.1001,
+   "ratio": 1.0964,
    "useText": false,
-   "coef": 0.9172,
+   "coef": 0.9141,
    "n": 499,
    "nEvents": 611,
-   "disp": 0.0584,
+   "disp": 0.0582,
    "descCoef": 0.7,
    "skillId": 101701,
    "altType": {
-    "coef": 2.9307,
-    "disp": 0.2273
+    "coef": 2.9204,
+    "disp": 0.2265
    }
   },
   "100401|1004011": {
@@ -2572,15 +2572,15 @@
    "expect": null,
    "ratio": null,
    "useText": false,
-   "coef": 0.31,
+   "coef": 0.3099,
    "n": 269,
    "nEvents": 414,
-   "disp": 0.0205,
+   "disp": 0.0202,
    "descCoef": null,
    "skillId": 101601,
    "altType": {
-    "coef": 0.6395,
-    "disp": 0.1755
+    "coef": 0.6378,
+    "disp": 0.1765
    }
   },
   "20310|": {
@@ -2633,12 +2633,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.5264,
+   "ratio": 1.5153,
    "useText": false,
-   "coef": 2.137,
+   "coef": 2.1214,
    "n": 41,
    "nEvents": 59,
-   "disp": 0.0154,
+   "disp": 0.0112,
    "descCoef": 1.4,
    "skillId": 20820,
    "altType": {
@@ -2654,12 +2654,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.0935,
+   "ratio": 1.071,
    "useText": false,
-   "coef": 1.531,
+   "coef": 1.4994,
    "n": 10,
    "nEvents": 15,
-   "disp": 0.0063,
+   "disp": 0.0145,
    "descCoef": 1.4,
    "skillId": 20820,
    "altType": {
@@ -2675,17 +2675,17 @@
    "rule": false,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.0067,
+   "ratio": 1.0064,
    "useText": true,
-   "coef": 0.8054,
+   "coef": 0.8052,
    "n": 96,
    "nEvents": 125,
-   "disp": 0.0181,
+   "disp": 0.0178,
    "descCoef": 0.8,
    "skillId": 20220,
    "altType": {
-    "coef": 1.6089,
-    "disp": 0.2353
+    "coef": 1.5865,
+    "disp": 0.2309
    }
   },
   "200501|2005010": {
@@ -2717,12 +2717,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.5,
-   "ratio": 1.0149,
+   "ratio": 1.0106,
    "useText": true,
-   "coef": 2.5373,
+   "coef": 2.5265,
    "n": 62,
    "nEvents": 98,
-   "disp": 0.0147,
+   "disp": 0.0139,
    "descCoef": 2.5,
    "skillId": 102801,
    "altType": {
@@ -2738,12 +2738,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.5,
-   "ratio": 1.0115,
+   "ratio": 1.0086,
    "useText": true,
-   "coef": 2.5288,
+   "coef": 2.5216,
    "n": 36,
    "nEvents": 46,
-   "disp": 0.0132,
+   "disp": 0.0148,
    "descCoef": 2.5,
    "skillId": 102801,
    "altType": {
@@ -2759,21 +2759,21 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9337,
+   "ratio": 0.9247,
    "useText": false,
-   "coef": 0.9337,
+   "coef": 0.9247,
    "n": 240,
    "nEvents": 421,
-   "disp": 0.0525,
+   "disp": 0.0491,
    "descCoef": 1.6,
    "skillId": 20920,
    "altType": {
     "coef": 2.1993,
-    "disp": 0.2622
+    "disp": 0.2637
    },
    "red": {
-    "4": 1.0778,
-    "5": 1.1097
+    "4": 1.0699,
+    "5": 1.1153
    }
   },
   "20030|200301": {
@@ -2784,17 +2784,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9128,
+   "ratio": 0.9117,
    "useText": false,
-   "coef": 0.9128,
+   "coef": 0.9117,
    "n": 209,
    "nEvents": 374,
-   "disp": 0.0237,
+   "disp": 0.0221,
    "descCoef": 1.4,
    "skillId": 20030,
    "altType": {
-    "coef": 1.8055,
-    "disp": 0.3105
+    "coef": 1.83,
+    "disp": 0.297
    }
   },
   "201401|2014012": {
@@ -2805,12 +2805,12 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 2.3119,
+   "ratio": 2.3043,
    "useText": false,
-   "coef": 2.3119,
+   "coef": 2.3043,
    "n": 173,
    "nEvents": 187,
-   "disp": 0.1323,
+   "disp": 0.1356,
    "descCoef": 1,
    "skillId": 201401,
    "altType": {
@@ -2826,12 +2826,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.8294,
+   "ratio": 0.8206,
    "useText": false,
-   "coef": 0.8294,
+   "coef": 0.8206,
    "n": 25,
    "nEvents": 30,
-   "disp": 0.0391,
+   "disp": 0.0298,
    "descCoef": 3.2,
    "skillId": 300201,
    "altType": {
@@ -2847,20 +2847,20 @@
    "rule": false,
    "direct": false,
    "expect": 2.2,
-   "ratio": 1.0241,
+   "ratio": 1.0179,
    "useText": true,
-   "coef": 2.2531,
+   "coef": 2.2393,
    "n": 489,
    "nEvents": 717,
-   "disp": 0.0273,
+   "disp": 0.0244,
    "descCoef": 2.2,
    "skillId": 20280,
    "altType": {
     "coef": 3.885,
-    "disp": 0.2605
+    "disp": 0.2625
    },
    "red": {
-    "4": 1.111
+    "4": 1.1178
    }
   },
   "800126|1023010": {
@@ -2871,17 +2871,17 @@
    "rule": true,
    "direct": false,
    "expect": 0.8,
-   "ratio": 0.9998,
+   "ratio": 0.9983,
    "useText": true,
-   "coef": 0.7999,
+   "coef": 0.7987,
    "n": 2746,
    "nEvents": 3172,
-   "disp": 0.016,
+   "disp": 0.0151,
    "descCoef": 0.8,
    "skillId": 800126,
    "altType": {
-    "coef": 0.8088,
-    "disp": 0.2459
+    "coef": 0.8059,
+    "disp": 0.2463
    }
   },
   "200401|2004012": {
@@ -2901,8 +2901,8 @@
    "descCoef": null,
    "skillId": 200401,
    "altType": {
-    "coef": 0.7106,
-    "disp": 0.602
+    "coef": 0.7078,
+    "disp": 0.5993
    }
   },
   "70000|": {
@@ -2931,12 +2931,12 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0301,
+   "ratio": 1.0337,
    "useText": false,
-   "coef": 1.0301,
+   "coef": 1.0337,
    "n": 149,
    "nEvents": 192,
-   "disp": 0.0252,
+   "disp": 0.0271,
    "descCoef": 0.6,
    "skillId": 201701,
    "altType": {
@@ -2970,17 +2970,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.6,
-   "ratio": 1.1561,
+   "ratio": 1.1544,
    "useText": false,
-   "coef": 1.8498,
+   "coef": 1.847,
    "n": 352,
    "nEvents": 411,
-   "disp": 0.0202,
+   "disp": 0.0183,
    "descCoef": 1.6,
    "skillId": 200101,
    "altType": {
     "coef": 3.0325,
-    "disp": 0.1887
+    "disp": 0.1862
    }
   },
   "100301|1003010": {
@@ -3012,12 +3012,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.3101,
-   "ratio": 1.0121,
+   "ratio": 1.0105,
    "useText": true,
-   "coef": 1.3259,
+   "coef": 1.3238,
    "n": 169,
    "nEvents": 188,
-   "disp": 0.0147,
+   "disp": 0.0141,
    "descCoef": 1.1,
    "skillId": 70130,
    "altType": {
@@ -3033,12 +3033,12 @@
    "rule": false,
    "direct": false,
    "expect": 2.6,
-   "ratio": 1.002,
+   "ratio": 1.0003,
    "useText": true,
-   "coef": 2.6051,
+   "coef": 2.6009,
    "n": 95,
    "nEvents": 101,
-   "disp": 0.0132,
+   "disp": 0.0133,
    "descCoef": 2.6,
    "skillId": 201101,
    "altType": {
@@ -3059,7 +3059,7 @@
    "coef": 2.1709,
    "n": 57,
    "nEvents": 60,
-   "disp": 0.0204,
+   "disp": 0.0175,
    "descCoef": 1.6,
    "skillId": 301001,
    "altType": {
@@ -3080,12 +3080,12 @@
    "coef": 0.9624,
    "n": 30,
    "nEvents": 31,
-   "disp": 0.0149,
+   "disp": 0.0121,
    "descCoef": 0.8,
    "skillId": 301001,
    "altType": {
-    "coef": 1.2674,
-    "disp": 0.2238
+    "coef": 1.2643,
+    "disp": 0.2263
    }
   },
   "20340|203400": {
@@ -3117,12 +3117,12 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.0051,
+   "ratio": 1.003,
    "useText": true,
-   "coef": 1.4071,
+   "coef": 1.4042,
    "n": 101,
    "nEvents": 127,
-   "disp": 0.0154,
+   "disp": 0.0139,
    "descCoef": 1.4,
    "skillId": 101501,
    "altType": {
@@ -3159,17 +3159,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4,
-   "ratio": 1.0192,
+   "ratio": 1.0109,
    "useText": true,
-   "coef": 1.4268,
+   "coef": 1.4152,
    "n": 75,
    "nEvents": 89,
-   "disp": 0.0212,
+   "disp": 0.0174,
    "descCoef": 1.4,
    "skillId": 20820,
    "altType": {
-    "coef": 2.9297,
-    "disp": 0.2665
+    "coef": 2.9181,
+    "disp": 0.274
    }
   },
   "20820|208204": {
@@ -3180,17 +3180,17 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0088,
+   "ratio": 1.0078,
    "useText": true,
-   "coef": 1.0088,
+   "coef": 1.0078,
    "n": 9,
    "nEvents": 12,
-   "disp": 0.0134,
+   "disp": 0.0105,
    "descCoef": 1,
    "skillId": 20820,
    "altType": {
     "coef": 2.6948,
-    "disp": 0.1128
+    "disp": 0.1479
    }
   },
   "20070|": {
@@ -3201,12 +3201,12 @@
    "rule": false,
    "direct": false,
    "expect": 4.4,
-   "ratio": 1.0245,
+   "ratio": 1.0221,
    "useText": true,
-   "coef": 4.5077,
+   "coef": 4.4974,
    "n": 19,
    "nEvents": 31,
-   "disp": 0.0125,
+   "disp": 0.0115,
    "descCoef": 4.4,
    "skillId": 20070,
    "altType": {
@@ -3227,7 +3227,7 @@
    "coef": 1.9209,
    "n": 160,
    "nEvents": 171,
-   "disp": 0.4098,
+   "disp": 0.4145,
    "descCoef": 1.6,
    "skillId": 200101,
    "altType": {
@@ -3285,17 +3285,17 @@
    "rule": false,
    "direct": false,
    "expect": 2.8,
-   "ratio": 1.0288,
+   "ratio": 1.0034,
    "useText": true,
-   "coef": 2.8807,
+   "coef": 2.8095,
    "n": 9,
    "nEvents": 10,
-   "disp": 0.0322,
+   "disp": 0.025,
    "descCoef": 2.8,
    "skillId": 20430,
    "altType": {
     "coef": 5.5335,
-    "disp": 0.2293
+    "disp": 0.2806
    }
   },
   "400001|4000011": {
@@ -3306,12 +3306,12 @@
    "rule": false,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0581,
+   "ratio": 1.0341,
    "useText": false,
-   "coef": 1.0581,
+   "coef": 1.0341,
    "n": 36,
    "nEvents": 42,
-   "disp": 0.0289,
+   "disp": 0.0229,
    "descCoef": 1,
    "skillId": 400001,
    "altType": {
@@ -3369,12 +3369,12 @@
    "rule": false,
    "direct": false,
    "expect": 3.573,
-   "ratio": 1.2966,
+   "ratio": 1.2962,
    "useText": false,
-   "coef": 4.6328,
+   "coef": 4.6313,
    "n": 89,
    "nEvents": 99,
-   "disp": 0.036,
+   "disp": 0.0344,
    "descCoef": 3,
    "skillId": 401101,
    "altType": {
@@ -3434,7 +3434,7 @@
    "coef": 1.0426,
    "n": 21,
    "nEvents": 29,
-   "disp": 0.0441,
+   "disp": 0.0328,
    "descCoef": 1,
    "skillId": 501601,
    "altType": {
@@ -3460,7 +3460,7 @@
    "skillId": 101901,
    "altType": {
     "coef": 10.3215,
-    "disp": 0.1251
+    "disp": 0.1236
    }
   },
   "800100|4004011": {
@@ -3471,17 +3471,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0095,
+   "ratio": 1.0007,
    "useText": true,
-   "coef": 1.0095,
+   "coef": 1.0007,
    "n": 850,
    "nEvents": 2547,
-   "disp": 0.0289,
+   "disp": 0.0256,
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.007,
-    "disp": 0.0148
+    "coef": 1.0061,
+    "disp": 0.0139
    }
   },
   "800100|4004012": {
@@ -3492,17 +3492,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0089,
+   "ratio": 1.0048,
    "useText": true,
-   "coef": 1.0089,
+   "coef": 1.0048,
    "n": 1201,
    "nEvents": 2549,
-   "disp": 0.0162,
+   "disp": 0.0127,
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.0026,
-    "disp": 0.0164
+    "coef": 1.0018,
+    "disp": 0.016
    }
   },
   "800100|4004014": {
@@ -3513,17 +3513,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0156,
+   "ratio": 1.0071,
    "useText": true,
-   "coef": 1.0156,
+   "coef": 1.0071,
    "n": 925,
    "nEvents": 2476,
-   "disp": 0.0293,
+   "disp": 0.0235,
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.0062,
-    "disp": 0.0154
+    "coef": 1.0052,
+    "disp": 0.0146
    }
   },
   "20400|": {
@@ -3534,20 +3534,20 @@
    "rule": false,
    "direct": false,
    "expect": 2,
-   "ratio": 1.177,
+   "ratio": 1.1217,
    "useText": false,
-   "coef": 2.354,
+   "coef": 2.2435,
    "n": 35,
    "nEvents": 43,
-   "disp": 0.0625,
+   "disp": 0.0363,
    "descCoef": 2,
    "skillId": 20400,
    "altType": {
     "coef": 3.2443,
-    "disp": 0.3637
+    "disp": 0.3623
    },
    "red": {
-    "2": 1.0974
+    "2": 1.0977
    }
   },
   "70310|703100": {
@@ -3558,9 +3558,9 @@
    "rule": false,
    "direct": false,
    "expect": 1.2,
-   "ratio": 1.0131,
+   "ratio": 1.0128,
    "useText": true,
-   "coef": 1.2157,
+   "coef": 1.2154,
    "n": 46,
    "nEvents": 48,
    "disp": 0.0133,
@@ -3579,12 +3579,12 @@
    "rule": false,
    "direct": false,
    "expect": 0.8,
-   "ratio": 1.0118,
+   "ratio": 0.9937,
    "useText": true,
-   "coef": 0.8095,
+   "coef": 0.795,
    "n": 75,
    "nEvents": 81,
-   "disp": 0.014,
+   "disp": 0.0083,
    "descCoef": 0.8,
    "skillId": 301501,
    "altType": {
@@ -3600,17 +3600,17 @@
    "rule": false,
    "direct": false,
    "expect": 1.4292,
-   "ratio": 1.0131,
+   "ratio": 1.0124,
    "useText": true,
-   "coef": 1.4479,
+   "coef": 1.447,
    "n": 278,
    "nEvents": 289,
-   "disp": 0.0146,
+   "disp": 0.0136,
    "descCoef": 1.2,
    "skillId": 201801,
    "altType": {
     "coef": 2.6078,
-    "disp": 0.1462
+    "disp": 0.1459
    }
   },
   "503301|5033015": {
@@ -3631,7 +3631,7 @@
    "skillId": 503301,
    "altType": {
     "coef": 1.0179,
-    "disp": 0.0187
+    "disp": 0.0185
    }
   },
   "20470|204703": {
@@ -17955,153 +17955,153 @@
  },
  "engine": {
   "rate": {
-   "七进七出": 1.026,
+   "七进七出": 1.036,
    "临机制胜": 2.5,
-   "刚烈": 1.027,
+   "刚烈": 1.028,
    "千机重城": 2.5,
-   "千里突袭": 1.13,
-   "太平余响": 0.887,
-   "太平授道": 0.931,
+   "千里突袭": 1.124,
+   "太平余响": 0.885,
+   "太平授道": 0.935,
    "子午奇谋": 1.385,
-   "巧策引锋": 1.349,
-   "恃勇克敌": 1.342,
-   "慎思笃行": 1.226,
-   "攻其不备": 1.133,
-   "文治武功": 1.049,
+   "巧策引锋": 1.354,
+   "恃勇克敌": 1.335,
+   "慎思笃行": 1.229,
+   "攻其不备": 1.129,
+   "文治武功": 1.04,
    "无当飞军": 1.32,
-   "星罗棋布": 0.977,
-   "机变无穷": 1.467,
-   "焰燎江天": 1.508,
-   "狂风大作": 1.048,
-   "穷追不舍": 0.941,
-   "纵马横枪": 1.081,
-   "草船借箭": 1.1,
-   "虎啸生威": 1.382,
-   "誓死无退": 1.687,
-   "诛凶殄逆": 1.307,
-   "诡道玄机": 0.97,
-   "谋而后动": 1.218,
-   "雄护南疆": 2,
+   "星罗棋布": 0.971,
+   "机变无穷": 1.478,
+   "焰燎江天": 1.513,
+   "狂风大作": 1.046,
+   "穷追不舍": 0.935,
+   "纵马横枪": 1.082,
+   "草船借箭": 1.103,
+   "虎啸生威": 1.39,
+   "誓死无退": 1.702,
+   "诛凶殄逆": 1.309,
+   "诡道玄机": 0.966,
+   "谋而后动": 1.219,
+   "雄护南疆": 2.005,
    "驱兽御象": 1.386
   },
   "dmg": {
-   "七进七出": 1.036,
-   "万军辟易": 1.164,
-   "上兵伐谋": 1.061,
-   "上智为间": 1.057,
-   "临机制胜": 0.902,
-   "乘间投隙": 1.343,
-   "五雷轰顶": 1.076,
-   "伏兵四起": 0.863,
-   "僭号天子": 1.031,
-   "冲锐巧变": 0.827,
+   "七进七出": 1.032,
+   "万军辟易": 1.165,
+   "上兵伐谋": 1.065,
+   "上智为间": 1.052,
+   "临机制胜": 0.9,
+   "乘间投隙": 1.354,
+   "五雷轰顶": 1.071,
+   "伏兵四起": 0.86,
+   "僭号天子": 1.025,
+   "冲锐巧变": 0.823,
    "决水破敌": 0.828,
-   "出其不意": 1.082,
-   "刚烈": 1.136,
-   "势如破竹": 1.025,
+   "出其不意": 1.08,
+   "刚烈": 1.134,
+   "势如破竹": 1.021,
    "勇冠贲育": 0.797,
-   "十二奇策": 1.072,
-   "十面埋伏": 0.97,
-   "千机重城": 1.504,
-   "千里突袭": 0.817,
-   "及锋而试": 1.295,
-   "围师必阙": 0.877,
-   "天下骁锐": 0.969,
-   "太平授道": 0.926,
-   "奇正相生": 0.969,
-   "奇门遁甲": 1.044,
-   "威名显赫": 1.042,
-   "威震华夏": 1.142,
-   "子午奇谋": 0.953,
-   "怀锋献策": 0.946,
-   "恃勇克敌": 1.126,
-   "恩威并行": 0.92,
-   "惩前毖后": 1.047,
-   "战八方": 0.979,
-   "披坚执锐": 0.963,
-   "掠阵破军": 1.032,
-   "攻其不备": 0.829,
-   "料事如神": 0.966,
-   "斩将夺旗": 1.057,
-   "断戈夺锋": 1.042,
-   "旋略勇进": 1.061,
-   "无当飞军": 1.111,
-   "星罗棋布": 0.958,
-   "暗渡阴平": 0.904,
-   "未雨绸缪": 1.066,
-   "权倾朝野": 0.945,
-   "横扫千军": 1.079,
-   "横江破阵": 0.885,
-   "潜龙在渊": 1.197,
+   "十二奇策": 1.073,
+   "十面埋伏": 0.966,
+   "千机重城": 1.502,
+   "千里突袭": 0.815,
+   "及锋而试": 1.283,
+   "围师必阙": 0.876,
+   "天下骁锐": 0.967,
+   "太平授道": 0.925,
+   "奇正相生": 0.971,
+   "奇门遁甲": 1.045,
+   "威名显赫": 1.04,
+   "威震华夏": 1.139,
+   "子午奇谋": 0.952,
+   "怀锋献策": 0.941,
+   "恃勇克敌": 1.127,
+   "恩威并行": 0.919,
+   "惩前毖后": 1.046,
+   "战八方": 0.977,
+   "披坚执锐": 0.958,
+   "掠阵破军": 1.024,
+   "攻其不备": 0.831,
+   "料事如神": 0.965,
+   "斩将夺旗": 1.056,
+   "断戈夺锋": 1.04,
+   "旋略勇进": 1.065,
+   "无当飞军": 1.106,
+   "星罗棋布": 0.957,
+   "暗渡阴平": 0.906,
+   "未雨绸缪": 1.064,
+   "权倾朝野": 0.944,
+   "横扫千军": 1.075,
+   "横江破阵": 0.887,
+   "潜龙在渊": 1.195,
    "火烧连营": 1.034,
-   "烈火张天": 0.97,
-   "烈火焚营": 0.972,
-   "狂风大作": 1.034,
-   "疾行侧击": 0.976,
-   "白衣渡江": 0.848,
+   "烈火张天": 0.971,
+   "烈火焚营": 0.97,
+   "狂风大作": 1.035,
+   "疾行侧击": 0.977,
+   "白衣渡江": 0.844,
    "睹事知机": 0.952,
-   "破军袭敌": 0.889,
+   "破军袭敌": 0.887,
    "神略制变": 0.945,
-   "穷追不舍": 0.877,
-   "筹策夺锋": 0.967,
-   "红妆缭乱": 0.925,
-   "纵马横枪": 0.953,
-   "经天纬地": 1.09,
-   "苦肉计": 1.099,
-   "荼蘼心计": 1.12,
-   "虎啸生威": 0.965,
-   "虎步连环": 0.98,
-   "誓死无退": 1.748,
-   "诡道玄机": 1.076,
+   "穷追不舍": 0.872,
+   "筹策夺锋": 0.97,
+   "红妆缭乱": 0.924,
+   "纵马横枪": 0.95,
+   "经天纬地": 1.085,
+   "苦肉计": 1.094,
+   "荼蘼心计": 1.117,
+   "虎啸生威": 0.963,
+   "虎步连环": 0.976,
+   "誓死无退": 1.743,
+   "诡道玄机": 1.075,
    "诱敌深入": 1.253,
-   "谋而后动": 1.07,
-   "辕门射戟": 0.963,
+   "谋而后动": 1.068,
+   "辕门射戟": 0.944,
    "连环计": 2,
-   "闭月": 1.066,
-   "雄护南疆": 0.838,
-   "风急雨晦": 0.966,
-   "风袭逍遥": 1.09,
+   "闭月": 1.06,
+   "雄护南疆": 0.834,
+   "风急雨晦": 0.963,
+   "风袭逍遥": 1.095,
    "驱兽御象": 1.06,
-   "骁勇无前": 0.934,
-   "鸩饮毒弑": 1.022,
-   "鹰视狼顾": 1.124,
-   "黄天当立": 1.344,
-   "黄天惑心": 0.965
+   "骁勇无前": 0.921,
+   "鸩饮毒弑": 1.025,
+   "鹰视狼顾": 1.123,
+   "黄天当立": 1.347,
+   "黄天惑心": 0.963
   },
   "heal": {
    "临机制胜": 1.7,
-   "乱世奸雄": 1.15,
-   "保境安民": 1.098,
-   "制霸江东": 0.922,
-   "南疆烈刃": 1.213,
+   "乱世奸雄": 1.149,
+   "保境安民": 1.097,
+   "制霸江东": 0.923,
+   "南疆烈刃": 1.2,
    "国色": 1.034,
-   "天香": 1.276,
-   "太平余响": 0.967,
-   "奇正相生": 1.033,
+   "天香": 1.284,
+   "太平余响": 0.964,
+   "奇正相生": 1.029,
    "如沐春风": 1.143,
    "岿然不动": 1.522,
-   "御敌临前": 1.107,
+   "御敌临前": 1.108,
    "忘私相助": 1.118,
-   "悲愤诗": 1.064,
-   "惩前毖后": 1.095,
-   "折冲御侮": 1.106,
-   "披坚执锐": 1.03,
-   "木牛流马": 1.109,
-   "横征暴敛": 1.12,
+   "悲愤诗": 1.065,
+   "惩前毖后": 1.094,
+   "折冲御侮": 1.103,
+   "披坚执锐": 1.026,
+   "木牛流马": 1.11,
+   "横征暴敛": 1.119,
    "洗筋伐髓": 1.045,
-   "洞若观火": 0.899,
-   "流风回雪": 0.95,
+   "洞若观火": 0.895,
+   "流风回雪": 0.951,
    "淑懿之德": 1.225,
-   "清风驱疾": 1.033,
-   "潜师袭远": 1.219,
-   "皇思淑仁": 1.033,
-   "直谏固政": 1.128,
-   "睹事知机": 1.062,
-   "神略制变": 1.067,
-   "诡道玄机": 0.936,
-   "调和阴阳": 1.053,
-   "青囊急救": 1.02,
-   "风急雨晦": 1.086
+   "清风驱疾": 1.032,
+   "潜师袭远": 1.214,
+   "皇思淑仁": 1.031,
+   "直谏固政": 1.122,
+   "睹事知机": 1.063,
+   "神略制变": 1.066,
+   "诡道玄机": 0.935,
+   "调和阴阳": 1.054,
+   "青囊急救": 1.022,
+   "风急雨晦": 1.089
   },
   "seeds": 30,
   "iters": 6
