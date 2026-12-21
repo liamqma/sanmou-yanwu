@@ -307,6 +307,17 @@ export const HAND = {
   神略制变: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) healBy(bt, h, t, sk, 0.9); sk.counters.n = (sk.counters.n ?? 0) + 1; if (sk.counters.n > 4) for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   谋而后动: { repeat: (bt) => bt.chance(0.5), onLaunch(bt, h, sk) { const coef = mouStep(sk.red ?? 0, bt.round) * mag(bt); for (const v of bt.castTargets(h, 'enemy_all')) bt.hit(h, v, { coef, type: 'mag', cat: '追击', skill: sk, tab: 3, noRed: true }); } },
   三军夺气: { onLaunch(bt, h, sk) { const v = bt.castTarget(h, h.lastTarget); if (!v?.alive) return; sk.counters[v.key] = sk.counters[v.key] ?? 0; if (sk.counters[v.key] >= 5) return; sk.counters[v.key]++; for (const k of [1, 2, 3]) bt.addBuff(v, { name: sk.name, rounds: 3, undo: bt.addProp(v, k, -30) }); } },
+  悲愤诗: {
+    onLaunch(bt, h, sk) {
+      for (const t of bt.castTargets(h, 'ally_all')) {
+        if (!h.alive) return;
+        if (!t.alive) continue;
+        bt.heal(h, t, 1.2, 'zl', sk, 3);
+        if (t.front) bt.heal(h, t, 0.5, 'zl', sk, 3);
+        resist(bt, t);
+      }
+    },
+  },
   轻装驰援: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { resist(bt, t); timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 2); } } },
   避其锐气: { onSetup(bt, h, sk) { for (const t of [h, ...bt.sampleAllies(h, 1, true)]) timed(bt, t, sk.name, [[P.DMG_TAKEN, -0.26]], 4); } },
   折冲御侮: {
