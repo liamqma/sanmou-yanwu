@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-22 (round 61, 悲愤诗).
+Last update on 2026-12-22 (round 62, 临机制胜, 驱兽御象, 星罗棋布).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.6% | 81.4% | 83.0% |
-| 5. rounds in band | >= 90% | 96.2% * | 98.3% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.533 * | 0.440 * | 0.541 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.069 * | 0.010 * |
-| winner right in decisive battles | | 86.8% | 89.6% | 86.7% |
+| 4. side damage in band | >= 85% | 84.4% | 81.4% | 82.7% |
+| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.8% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.533 * | 0.433 * | 0.541 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.059 * | 0.010 * |
+| winner right in decisive battles | | 86.9% | 89.6% | 86.3% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -168,7 +168,7 @@ Code facts:
 - All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
 - Round 38. 文武双全 deals 220% 谋略 then 220% 兵刃 per launch (7/7 奇谋 first, 39/39 会心 second). The order resets on 45 nested casts, advances on 18 opening evades followed by a hit and counts a shared hit once. Train ±5% 560 → 1,051 of 1,301.
-- Round 39. 柱石之臣 (91910) boosts the executor’s whole hit by 8% once if the target has active control or any of the five other abnormal states. 清醒 masks controls only. The reported-to-predicted damage ratio was higher against affected targets in all 27 normal-attack pairs (median ×1.084). Train ±5% 646 → 1,953 of 2,327.
+- 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
 - Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
@@ -185,6 +185,7 @@ Code facts:
 - 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
 - 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
 - 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
+- 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
