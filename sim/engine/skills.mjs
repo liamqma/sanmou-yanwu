@@ -27,6 +27,7 @@ const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second);
 export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
+const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
@@ -107,6 +108,7 @@ export const SHARE_BUFF_RULES = [
 ];
 
 export const HEAL_RULES = {
+  '402401|4024012': { ownRed: true, share: (x) => (x.stats.zl == null ? null : taipingHealShare(x.stats.zl)) },
   '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
   '20930|209301': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
   '20930|209302': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
@@ -408,7 +410,7 @@ export const HAND = {
     onSetup(bt, h, sk) { for (const t of bt.allies(h)) bt.addProp(t, P.PHYS_TAKEN, -V(bt, sk, 14, -1, t === h ? 'self' : 'ally', h, 0.12)); },
     onStatDown(bt, h, sk, vic, src, srcSkill) { if (src.side !== h.side || srcSkill !== src.skills[0] || !vic.alive || !bt.chance(0.45)) return; const a = maxBy(bt.allies(h), (x) => x.stat[1]); bt.hit(a, vic, { coef: 0.9, type: 'phys', cat: '指挥', skill: sk, credit: h }); },
   },
-  太平余响: { onActiveLaunched(bt, h, sk, actor) { if (actor.side !== h.side) return; const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) { const d = bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); if (d && v.states.has('妖术')) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), 0.53 * d, h, sk); } } } },
+  太平余响: { onActiveLaunched(bt, h, sk, actor) { if (actor.side !== h.side) return; const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) { const d = bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); if (d && v.states.has('妖术')) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), taipingHealShare(h.stat[2]) * d, h, sk, 2, 6, Math.ceil); } } } },
   暗渡阴平: { onRoundEnd(bt, h, sk) { if (bt.round % 2 !== 1) return; const loss = Math.ceil(0.1 * h.troops); bt.lose(h, loss, h, sk, '被动'); if (!h.alive) return; const pool = Math.ceil(0.1 * h.troops); const al = bt.allies(h).filter((x) => x !== h); for (const t of al.length ? [h, minBy(al, (x) => x.troops)] : [h]) { t.ambushNext = pool; t.ambushSkill = sk; } } },
   流风回雪: { onRoundStart(bt, h, sk) { healBy(bt, h, h, sk, 1.4); const al = others(bt, h); if (!al.length) return; const bk = al.filter((x) => !x.front); const t = bt.pick(bk.length ? bk : al); healBy(bt, t, t, sk, 1.4); timed(bt, t, sk.name, [[P.DMG_DEALT, 0.25]], 1); } },
   国色: { onRoundStart(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) timed(bt, v, sk.name, [[P.DMG_TAKEN, 0.2]], 1); for (const t of bt.targets(h, 'ally_2')) healBy(bt, h, t, sk, 1.8); } },
