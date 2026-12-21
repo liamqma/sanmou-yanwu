@@ -359,6 +359,23 @@ export class Battle {
   }
   sampleByRow(en, n) { const left = [...en]; const out = []; while (left.length && out.length < n) { const v = this.pickByRow(left); out.push(v); left.splice(left.indexOf(v), 1); } return out; }
 
+  sampleAllies(h, n, skipSelf = false) {
+    const team = this.allies(h);
+    const pool = skipSelf ? team.filter((v) => v !== h) : team;
+    const front = team.filter((v) => v.front).length, back = team.length - front;
+    if (team.length !== 3 || !front || !back || pool.length <= n || h.controlled('混乱') || team.some((v) => v.p(P.HIT_RATE) !== 0)) return this.sample(pool, n);
+    const backShare = this.E.BACK_SHARE[front];
+    const weight = (v) => v.front ? (1 - backShare) / front : backShare / back;
+    const out = [];
+    while (out.length < n) {
+      let pick = this.rand() * pool.reduce((sum, v) => sum + weight(v), 0);
+      let i = 0;
+      while (i + 1 < pool.length && pick >= weight(pool[i])) { pick -= weight(pool[i]); i++; }
+      out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
+  }
+
   randomTarget(h, allowSelf = false) {
     const pool = this.heroes.filter((x) => x.alive && (allowSelf || x !== h));
     return pool.length ? this.pick(pool) : null;
@@ -411,9 +428,9 @@ export class Battle {
       case 'attack_target': return h.lastTarget?.alive ? [h.lastTarget] : this.sampleByRow(en, 1);
       case 'ally_all': return al;
       case 'ally_1': return this.sample(al, 1);
-      case 'ally_2': return this.sample(al, 2);
+      case 'ally_2': return this.sampleAllies(h, 2);
       case 'ally_lowest': return al.length ? [al.reduce((a, b) => (b.troops < a.troops ? b : a))] : [];
-      case 'self_and_ally': return [h, ...this.sample(al.filter((x) => x !== h), 1)];
+      case 'self_and_ally': return [h, ...(this.cur?.def.generic ? this.sample(al.filter((x) => x !== h), 1) : this.sampleAllies(h, 1, true))];
       case 'allies_2_other': return this.sample(al.filter((x) => x !== h), 2);
       default: return [];
     }
