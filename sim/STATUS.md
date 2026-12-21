@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 50, 烈火焚营).
+Last update on 2026-12-21 (round 51, 连环计).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,14 +52,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.1% | 84.1% | 83.0% |
+| 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.2% | 78.8% | 83.2% |
-| 5. rounds in band | >= 90% | 95.7% * | 98.3% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.527 * | 0.420 * | 0.538 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.044 * | 0.011 * |
-| winner right in decisive battles | | 86.7% | 87.5% | 86.6% |
+| 4. side damage in band | >= 85% | 84.2% | 78.8% | 83.3% |
+| 5. rounds in band | >= 90% | 95.6% * | 98.3% * | 95.2% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.527 * | 0.418 * | 0.538 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.049 * | 0.008 * |
+| winner right in decisive battles | | 86.8% | 87.5% | 86.8% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -114,7 +114,7 @@ Skill laws:
 - This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
 - 保境安民 (engine): rounds 3-4 heal the carrier and the teammate lowest in 统率 at round 1, each on its own losses, 4 a round (124 train heals, 11 sides: 61 / 63, third hero 0). Train 24,906 -> 31,786 for 32,025, held-out 6,292 -> 10,173 for 10,898.
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
-- 连环计: the two teammates of a hit hero lose 0.25 * (1 + 0.0011 * 智力) of the hit (0.328 at 286, 0.333 at 300). 太平授道: attack stat = the stat just raised on the executor. 千机重城: attack stat 统率.
+- 连环计 (round 51). Freeze the parent hit and caster 智力 for both transfers, ceil(0.25 × (1 + 0.0011 × 智力) × loss). All 1,548 triggers had a matching hit. Of 2,982 targets, 33 evaded. 太平授道 uses the raised stat, 千机重城 uses 统率.
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
 - Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
 
