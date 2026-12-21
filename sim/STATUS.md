@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 43, 随机友军选人).
+Last update on 2026-12-21 (round 44, 运智铺谋).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 80.4% | 83.2% | 79.9% |
 | 2. heal events ±5% | >= 95% | 98.5% * | 98.3% * | 98.2% * |
 | 3. end troops within 500 | >= 95% | 91.4% | 89.7% | 91.6% |
-| 4. side damage in band | >= 85% | 84.0% | 78.0% | 83.0% |
-| 5. rounds in band | >= 90% | 96.2% * | 98.3% * | 95.2% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.516 * | 0.394 * | 0.527 * |
+| 4. side damage in band | >= 85% | 83.8% | 78.0% | 82.6% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.2% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.518 * | 0.402 * | 0.527 * |
 | 6. ECE | <= 0.08 | 0.018 * | 0.041 * | 0.012 * |
-| winner right in decisive battles | | 86.5% | 87.5% | 85.5% |
+| winner right in decisive battles | | 86.4% | 87.5% | 85.3% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -173,6 +173,7 @@ Code facts:
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
 - Round 43. Random allies on full teams without 混乱 or marks share each row's weight equally. Draw without replacement. Train front picks 6,949/11,022 across 16 skills vs 5,706 uniform and 6,983 expected.
+- 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -199,8 +200,7 @@ Code facts:
 - Engine, 凶逆: a trigger on a full stack still adds a layer's +taken, which the reports never log (0 of 26 / 6 / 1); stopped at 5 layers in a copy, the log-loss of its 17 train reports goes from 0.905 to 0.885. The table holds 432 per layer where the log falls from 474 to 393.
 - 南疆烈刃 healing uses three fitted constants. Its 12 train outliers were all kills (249 healed for a loss of 21), suggesting uncapped damage. The replay uses the logged loss. This skill and 太平余响 bypass the healing scale via `recover`.
 - 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
-- Engine, launches (measured): 谋而后动's carriers make 328 normal attacks for 389 (李儒 129 / 151, 姜维 104 / 135); 运智铺谋 grants 141 in their 159 acts, the engine at most 0.5 a round (a failed roll spends the round's trigger). 孙坚 acts 76 times for 85.
-- Engine, repeats: 谋而后动 launches 238 first + 205 repeats for 293 + 158: its calibrated rate (x1.76) makes the repeat 88% (reports 54%). No train side pairs 诛凶殄逆 with a 主动-launch reactor; 算无遗策's re-launch triggers 决堰倾涛 (10 of 11), not in the engine.
+- 谋而后动 had 527 repeats in 947 chances after 964 first launches. No train side pairs 诛凶殄逆 with an active-launch reactor. 算无遗策 repeats trigger 决堰倾涛 (10 of 11), absent in the engine.
 - 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
 - 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力. 威震华夏’s listed 160% missed all 311 clean main hits at ±5%, while the fitted 184.61% matched 259. The cause is unresolved.
 - Lords’ bonds 50/51/52 (+5% or +2.5% to all base stats) remain unmodelled. Train activations were 曹操 39/39, 刘备 35/35 and 孙权 25/28.
