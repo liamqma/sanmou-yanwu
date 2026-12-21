@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 58, interrupted area attacks).
+Last update on 2026-12-21 (round 59, 谈笑诛心).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,17 +55,17 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.0% | 79.7% | 82.8% |
-| 5. rounds in band | >= 90% | 95.9% * | 98.3% * | 95.1% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.417 * | 0.543 * |
-| 6. ECE | <= 0.08 | 0.014 * | 0.064 * | 0.008 * |
-| winner right in decisive battles | | 86.9% | 89.6% | 87.1% |
+| 4. side damage in band | >= 85% | 84.2% | 79.7% | 83.2% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.1% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.420 * | 0.543 * |
+| 6. ECE | <= 0.08 | 0.014 * | 0.059 * | 0.008 * |
+| winner right in decisive battles | | 87.0% | 89.6% | 86.7% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Healing, rounds, log-loss gain and ECE meet their targets on all three sets.
-- Train carried 204 skills. 158 hand-written, 40 parsed, 6 undefined (谈笑诛心 24, 勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
+- Train carried 204 skills. 159 hand-written, 40 parsed, 5 undefined (勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
 
@@ -141,7 +141,7 @@ Code facts:
 - Assumptions in constants: the front row is grid cells 2, 5 and 8 (confirmed from formation events); a hero with no logged stats gets all allocation points on its top stat (136 of 183 observed pairs do).
 - Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
-- 焰燎江天 fires only from the partner's innate skill (804 of 804 trigger events: 草船借箭 783, 风急雨晦 21; none from 199 carried 惩前毖后 hits), at 41.9% of the checks with a trigger left (247 of 590), flat in the owner's 智力 from 300 to 480. It can be a critical hit (8 of 48 at 奇谋 0.30).
+- 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
 - 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
 - Round 29: six parsed entries kept only damage or one heal. Train: 明其虚实 takes about 31 智力 and 统率 per target (517 new, 264 renewed); 未雨绸缪 gives 1 抵御, 2 at most (515 of 611); 威名显赫 30% 倒戈 (216 new).
 - Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).
@@ -182,6 +182,7 @@ Code facts:
 - 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
 - 水淹七军 (round 57). Apply 洪水 first. Survivors rolled 技穷 and 缴械 separately (137 both, 84 and 76 single, 36 neither).
 - A caster killed mid-launch added no further hits or controls from the same skill in 42/42 cases. Stop 水淹七军, 十面埋伏 and 经天纬地 after the fatal response.
+- 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
