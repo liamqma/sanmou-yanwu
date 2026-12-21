@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 49, 太平余响).
+Last update on 2026-12-21 (round 50, 烈火焚营).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,9 +52,9 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 82.8% | 84.1% | 82.5% |
+| 1. damage events ±5% | >= 95% | 83.1% | 84.1% | 83.0% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
-| 3. end troops within 500 | >= 95% | 91.6% | 90.0% | 92.2% |
+| 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
 | 4. side damage in band | >= 85% | 84.2% | 78.8% | 83.2% |
 | 5. rounds in band | >= 90% | 95.7% * | 98.3% * | 95.6% * |
 | 6. log-loss gain over base rates | >= 0.15 | 0.527 * | 0.420 * | 0.538 * |
@@ -107,7 +107,7 @@ Skill laws:
 - 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
 - 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
 - 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
-- 火烧连营 has a second layer at 0.4 × (1 + 0.0011 智力) (536 of 922). 风助火势 applies 风暴 and 火攻 to every enemy (1,283 of 1,291).
+- 火烧连营 extra layer at 0.4 × (1 + 0.0011 智力), 536/922. 风助火势 gives both states to all enemies, 1,283/1,291.
 - A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
@@ -176,6 +176,7 @@ Code facts:
 - 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
 - Lord bonds 50/51/52 (round 48). A lord and matching camp grant the whole team 5% of pre-formation stats with three of that camp, 2.5% with two or a depleted side. All 1,208 gains matched across 103 sides.
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
+- 烈火焚营 (round 50). Both 风暴 IDs give ×1.3 once on the three random strikes (452, median 1.314), absent on the initial volley (442, median 1.013).
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
@@ -202,7 +203,6 @@ Code facts:
 - 南疆烈刃 and 太平余响 use actual loss. All 12 南疆烈刃 outliers were kills, suggesting uncapped damage (249 healed on a loss of 21).
 - 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
 - 谋而后动 had 527 repeats in 947 chances after 964 first launches. No train side pairs 诛凶殄逆 with an active-launch reactor. 算无遗策 repeats trigger 决堰倾涛 (10 of 11), absent in the engine.
-- 横征暴敛 after round 24 (others, per battle with a carrier): draws gain 0.30 log p each (n=34), decided battles lose 0.07 / 0.24 (attacker / defender wins, n=56 / 62); others' log-loss gain 0.365 -> 0.347.
 - 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力. 威震华夏’s listed 160% missed all 311 clean main hits at ±5%, while the fitted 184.61% matched 259. The cause is unresolved.
 
 ## Tried, no gain
