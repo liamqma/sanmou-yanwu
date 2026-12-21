@@ -1588,31 +1588,28 @@
     "disp": 0.2114
    },
    "red": {
-    "4": 1.1155
+    "4": 1.1267
    }
   },
   "20260|202601": {
    "name": "烈火焚营",
    "skillType": "主动",
    "type": "mag",
-   "typeSrc": "crit-event",
-   "rule": false,
+   "typeSrc": "rule",
+   "rule": true,
    "direct": false,
-   "expect": 0.9528,
-   "ratio": 1.0176,
+   "expect": 1,
+   "ratio": 1.0075,
    "useText": true,
-   "coef": 0.9696,
+   "coef": 1.0075,
    "n": 1620,
    "nEvents": 1707,
-   "disp": 0.0265,
+   "disp": 0.0152,
    "descCoef": 0.8,
    "skillId": 20260,
-   "altType": {
-    "coef": 2.0747,
-    "disp": 0.2395
-   },
+   "altType": null,
    "red": {
-    "4": 1.1155
+    "4": 1.1267
    }
   },
   "102501|1025014": {

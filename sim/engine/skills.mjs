@@ -32,6 +32,7 @@ export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
+  '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
   '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
   '200101|2001015|逃兵': { direct: (x) => (x.a.wl == null ? null : weizhenDeserters(x.a.wl)) },
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
