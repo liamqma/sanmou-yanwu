@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 54, 荼蘼心计).
+Last update on 2026-12-21 (round 57, 水淹七军).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,17 +55,17 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.1% | 79.7% | 83.4% |
-| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 94.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.418 * | 0.542 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.060 * | 0.008 * |
-| winner right in decisive battles | | 86.9% | 87.5% | 86.8% |
+| 4. side damage in band | >= 85% | 84.0% | 79.7% | 82.9% |
+| 5. rounds in band | >= 90% | 95.9% * | 98.3% * | 95.1% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.415 * | 0.543 * |
+| 6. ECE | <= 0.08 | 0.014 * | 0.059 * | 0.008 * |
+| winner right in decisive battles | | 86.9% | 89.6% | 87.1% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
 - Healing, rounds, log-loss gain and ECE meet their targets on all three sets.
-- Train carried 204 skills. 157 have hand-written rules, 41 use description parsing, 6 have no definition (谈笑诛心 24 battles, 勇冠三军 3, 龙吟四海 2, 来好息师 2, 智令从计 1, 弦无虛发 1).
+- Train carried 204 skills. 158 hand-written, 40 parsed, 6 undefined (谈笑诛心 24, 勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
 
@@ -180,6 +180,7 @@ Code facts:
 - 千机重城 (round 52). Full 抵御 grants led to 198/198 volleys, others 0/1,345. The holder executed all 475 hits. Uses granted or refreshed a two-layer buff 1,225/1,227 times.
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
 - 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
+- 水淹七军 (round 57). Apply 洪水 first. Survivors rolled 技穷 and 缴械 separately (137 both, 84 and 76 single, 36 neither).
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 

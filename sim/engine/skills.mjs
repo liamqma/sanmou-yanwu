@@ -229,6 +229,17 @@ const slow = (bt, src, sk, v) => {
 };
 
 export const HAND = {
+  水淹七军: {
+    prepare: true,
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        bt.debuff(v, '洪水', 2);
+        bt.hit(h, v, { coef: 2.6, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (v.alive && bt.chance(0.65)) bt.control(v, '技穷', 1);
+        if (v.alive && bt.chance(0.65)) bt.control(v, '缴械', 1);
+      }
+    },
+  },
   知人善任: { onLaunch(bt, h, sk) { const al = bt.allies(h); if (!al.length) return; const t = bt.castTarget(h, maxBy(al, (x) => x.stat[2]), true); timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.25)]], 2); resist(bt, t); } },
   御敌临前: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'self_and_ally')) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 1); if (h.front) healBy(bt, h, h, sk, 1.2); } },
   青囊急救: { onLaunch(bt, h, sk) { const [t] = bt.castTargets(h, 'ally_lowest'); if (!t) return; dispel(bt, t, 3); healBy(bt, h, t, sk, 2.6); } },
