@@ -30,6 +30,7 @@ export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0
 const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
+const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
   '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
@@ -68,7 +69,7 @@ export const DAMAGE_RULES = {
   '21040|209601': { direct: (x) => ambushHolder(x)?.lastAbsorb ?? null },
   '20960|209601': { direct: (x) => ambushHolder(x)?.lastAbsorb ?? null },
   '21040|210400': { direct: (x) => Math.ceil(0.1 * x.victimTroops) },
-  '200401|2004012': { direct: (x) => { const p = x.t.parent(); const holder = p && x.t.hero(p.f.teamId, p.f.heroId); const L = holder && x.t.lastLossOf.get(holder.key); const zl = x.t.stat(x.credited, 2); return L == null || zl == null ? null : Math.ceil(0.25 * (1 + C.STAT_K * zl) * L); } },
+  '200401|2004012': { direct: (x) => { const hit = x.t.chainTransfers.get(x.t.parent()?.i); return hit?.zl == null ? null : chainDamage(hit.loss, hit.zl); } },
   '403401|4034013': { type: () => 'mag', attack: (x) => x.t.stat(x.attacker, x.attacker.lastStatUp ?? 2) },
   伏兵四起: { coef: () => 1.2 },
   铁骑横冲: { coef: (x) => 4.0 * Math.max(0, 1 - 0.25 * (x.round - 1)) },
@@ -629,7 +630,17 @@ Object.assign(HAND, {
   缮甲厉兵: { afterNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) timed(bt, h, sk.name, [[P.PHYS_TAKEN, -0.05]], 2, 4); } },
   持军毅重: { onSetup(bt, h) { bt.addProp(h, 3, 30); }, onDamaged(bt, h, sk, att) { if (!perRound(bt, sk, 'n', 1)) return; for (const v of bt.targets(h, 'enemy_2')) timed(bt, v, sk.name, [[P.DMG_TAKEN, 0.08]], 2); if (att.alive && att.side !== h.side && bt.chance(0.6)) bt.control(att, '缴械', 2); } },
   神速奔袭: { onAct(bt, h, sk) { bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, 1, 0.4 * h.stat[4]) }); } },
-  连环计: { onSetup(bt, h, sk) { bt.addProp(h, P.MAG_PEN, 0.2); }, onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if (bt.round % 2 !== 1 || vic.side === h.side || info.skill === sk || dmg <= 0) return; for (const t of bt.allies(vic).filter((x) => x !== vic).slice(0, 2)) bt.lose(t, Math.ceil(0.25 * dmg), h, sk, '指挥'); } },
+  连环计: {
+    onSetup(bt, h, sk) { bt.addProp(h, P.MAG_PEN, 0.2); },
+    onAnyDamaged(bt, h, sk, vic, att, dmg, info) {
+      if (bt.round % 2 !== 1 || !vic.alive || vic.side === h.side || info.skill === sk || dmg <= 0) return;
+      const amount = chainDamage(dmg, h.stat[2]);
+      for (const t of others(bt, vic)) {
+        if (!h.alive) break;
+        if (t.alive && !bt.evade(h, t)) bt.lose(t, amount, h, sk, '指挥');
+      }
+    },
+  },
   临机制胜: { onStateApplied(bt, h, sk, who, name) { if (!ABNORMAL.has(name) || !roll(bt, sk, 'n', 4, 0.7)) return; for (const v of bt.sample(bt.enemies(h), 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4); } },
   子午奇谋: {
     onStateApplied(bt, h, sk, who, name) { if (name !== '畏惧' || who.side === h.side || !who.alive) return; bt.hit(h, who, { coef: 0.6, type: 'phys', cat: '指挥', skill: sk }); if (who.alive && bt.chance(BLEED_CHANCE)) { bt.negative(who); const m = (sk.counters.bleed ??= new Map()); const b = m.get(who.key); m.set(who.key, { n: Math.min(5, (b && bt.round < b.last + 2 ? b.n : 0) + 1), last: bt.round }); } },

@@ -81,7 +81,8 @@ export class Tracker {
     this.teamHeal = [0, 0];
     this.teamHealingDone = [0, 0];
     this.lastLossBy = new Map();
-    this.lastLossOf = new Map();
+    this.lossByTarget = new Map();
+    this.chainTransfers = new Map();
     this.drainHits = new Map();
   }
 
@@ -117,7 +118,7 @@ export class Tracker {
     const f = e.f;
     this.ambushDebit = null;
     switch (e.name) {
-      case 'BattleRound': this.round = f.round; this.actor = null; this.roundBlocks.clear(); this.blockHits.clear(); break;
+      case 'BattleRound': this.round = f.round; this.actor = null; this.roundBlocks.clear(); this.blockHits.clear(); this.lossByTarget.clear(); this.chainTransfers.clear(); break;
       case 'BattleStartAct': { this.actor = this.hero(f.teamId, f.heroId); if (this.actor) this.actor.acted++; break; }
       case 'BattleRoundActionEnd': this.actor = null; break;
       case 'HeroPorpertyIncrease': case 'HeroPorpertyDecrease': case 'HeroPorpertySetIncrease': case 'HeroPorpertySetDecrease': {
@@ -131,12 +132,20 @@ export class Tracker {
         if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
         break;
       }
+      case 'DoTargetSkillTargetBuff': {
+        if (f.skillId !== 200401 || f.buffId !== 2004012) break;
+        const holder = this.hero(f.teamId, f.heroId), caster = this.hero(f.srcTeamId, f.srcHeroId);
+        const loss = holder && this.lossByTarget.get(this.drainKey(holder));
+        if (loss != null && caster) this.chainTransfers.set(e.i, { loss, zl: this.stat(caster, 2) });
+        break;
+      }
       case 'HeroPropertyUnChanged': { const h = this.hero(f.teamId, f.heroId); if (h) h.prop.set(f.propertyId, f.resultPropertyValue); break; }
       case 'SoldierNumLossNormal': case 'SoldierNumLossByHeroSkill': case 'SoldierNumLossByBuff': {
         const h = this.hero(f.teamId, e.name === 'SoldierNumLossNormal' ? f.heroId : f.targetHeroId); if (!h) break;
         if (h.troops - f.changeSoldierNum !== f.resultSoldierNum) this.issues.push({ i: e.i, kind: 'troop-chain', hero: h.name, prev: h.troops, change: -f.changeSoldierNum, result: f.resultSoldierNum });
         h.troops = f.resultSoldierNum; h.wounded = f.woundSoldierNum;
-        { const src = e.name === 'SoldierNumLossNormal' ? hkey(f.srcTeamId, f.srcHeroId) : e.name === 'SoldierNumLossByHeroSkill' ? hkey(f.team2Id, f.heroId) : hkey(f.damageSourceTeamId, f.damageSourceHeroId); this.lastLossBy.set(src, f.changeSoldierNum); this.lastLossOf.set(h.key, f.changeSoldierNum); }
+        { const src = e.name === 'SoldierNumLossNormal' ? hkey(f.srcTeamId, f.srcHeroId) : e.name === 'SoldierNumLossByHeroSkill' ? hkey(f.team2Id, f.heroId) : hkey(f.damageSourceTeamId, f.damageSourceHeroId); this.lastLossBy.set(src, f.changeSoldierNum); }
+        this.lossByTarget.set(this.drainKey(h), f.changeSoldierNum);
         break;
       }
       case 'RecoverHeroSoldierNum': {
