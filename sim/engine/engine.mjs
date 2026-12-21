@@ -63,6 +63,7 @@ class Hero {
     this.side = sideIdx; this.teamId = side.teamId; this.heroId = m.heroId; this.name = m.name; this.dbName = m.dbName ?? m.name; this.key = `${side.teamId}_${m.heroId}`;
     this.slot = m.slot; this.position = m.position; this.front = FRONT_POS.has(m.position); this.troopType = m.troopType; this.camp = m.camp; this.red = m.red ?? 0; this.grade = m.grade ?? 0;
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
+    this.baseStats = m.stats;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
     this.prop = new Map(); this.damageReduction = 0;
     this.buffs = []; this.states = new Map(); this.given = []; this.statDowns = 0;
@@ -198,6 +199,8 @@ export class Battle {
       const best = Math.max(0, ...Object.values(camps));
       const pct = s.countryPct ?? (best >= 3 ? 0.1 : best === 2 ? 0.05 : 0);
       if (pct) for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] *= 1 + pct;
+      const lord = s.heroes.find((h) => this.data.bonds?.三分天下?.members.includes(h.dbName) && (camps[h.camp] >= 2 || s.heroes.length === 2));
+      s.lordBonus = lord && pct ? (camps[lord.camp] === 3 ? 0.05 : 0.025) : 0;
       const types = {}; for (const h of s.heroes) types[h.troopType] = (types[h.troopType] ?? 0) + 1;
       for (const [t, n] of Object.entries(types)) if (n >= 2 && TROOP_PAIR[t]) for (const h of s.heroes) for (const [id, v] of TROOP_PAIR[t]) this.addProp(h, id, v);
     }
@@ -228,6 +231,10 @@ export class Battle {
         }
       };
       if (spec.from) this.pending.push({ round: spec.from, run: apply }); else apply();
+    }
+    if (s.lordBonus) {
+      for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] += h.baseStats[k - 1] * s.lordBonus;
+      this.bonds.push({ side: s.idx, name: '主公缘分', members: s.heroes.map((h) => h.dbName), text: `全队基础属性提升${s.lordBonus * 100}%`, modelled: true });
     }
   }
 
