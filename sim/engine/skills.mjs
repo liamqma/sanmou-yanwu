@@ -661,7 +661,23 @@ Object.assign(HAND, {
   锦帆渠魁: { onSetup(bt, h, sk) { bt.addProp(h, P.NORMAL_DMG, V(bt, sk, 70, 1, 'self', h, 1.4)); }, beforeNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) bt.addBuff(h, { name: sk.name, rounds: 2, undo: bt.addProp(h, 1, 10) }); } },
   缮甲厉兵: { afterNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) timed(bt, h, sk.name, [[P.PHYS_TAKEN, -0.05]], 2, 4); } },
   持军毅重: { onSetup(bt, h) { bt.addProp(h, 3, 30); }, onDamaged(bt, h, sk, att) { if (!perRound(bt, sk, 'n', 1)) return; for (const v of bt.targets(h, 'enemy_2')) timed(bt, v, sk.name, [[P.DMG_TAKEN, 0.08]], 2); if (att.alive && att.side !== h.side && bt.chance(0.6)) bt.control(att, '缴械', 2); } },
-  神速奔袭: { onAct(bt, h, sk) { bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, 1, 0.4 * h.stat[4]) }); } },
+  神速奔袭: {
+    onAct(bt, h, sk) {
+      const old = h.buffs.filter((b) => b.name === sk.name);
+      h.buffs = h.buffs.filter((b) => b.name !== sk.name);
+      for (const b of old) b.undo();
+      bt.addBuff(h, { name: sk.name, undo: bt.addProp(h, 1, 0.4 * h.stat[4]) });
+      for (const v of bt.enemies(h)) {
+        if (!h.alive) break;
+        if (!v.alive) continue;
+        const rate = V(bt, sk, P.DMG_DEALT, 1, 'self', h, 0.0384 + 0.00009 * h.stat[4]);
+        const damage = bt.addProp(h, P.DMG_DEALT, rate);
+        const crit = bt.addProp(h, P.CRIT_RATE, rate);
+        bt.addBuff(h, { name: sk.name, undo() { crit(); damage(); } });
+        bt.hit(h, v, { coef: 0.31, type: 'phys', cat: '被动', skill: sk });
+      }
+    },
+  },
   连环计: {
     onSetup(bt, h, sk) { bt.addProp(h, P.MAG_PEN, 0.2); },
     onAnyDamaged(bt, h, sk, vic, att, dmg, info) {
