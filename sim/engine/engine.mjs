@@ -363,8 +363,12 @@ export class Battle {
   sampleAllies(h, n, skipSelf = false) {
     const team = this.allies(h);
     const pool = skipSelf ? team.filter((v) => v !== h) : team;
+    return this.sampleFormation(h, team, n, pool) ?? this.sample(pool, n);
+  }
+
+  sampleFormation(h, team, n, pool = team) {
     const front = team.filter((v) => v.front).length, back = team.length - front;
-    if (team.length !== 3 || !front || !back || pool.length <= n || h.controlled('混乱') || team.some((v) => v.p(P.HIT_RATE) !== 0)) return this.sample(pool, n);
+    if (team.length !== 3 || !front || !back || pool.length <= n || h.controlled('混乱') || team.some((v) => v.p(P.HIT_RATE) !== 0)) return null;
     const backShare = this.E.BACK_SHARE[front];
     const weight = (v) => v.front ? (1 - backShare) / front : backShare / back;
     const out = [];
@@ -420,7 +424,7 @@ export class Battle {
     switch (spec) {
       case 'enemy_all': return en;
       case 'enemy_1': return this.sampleByRow(en, 1);
-      case 'enemy_2': return this.sampleByRow(en, 2);
+      case 'enemy_2': return this.sampleFormation(h, en, 2) ?? this.sampleByRow(en, 2);
       case 'enemy_3': return this.sampleByRow(en, 3);
       case 'enemy_lowest': return en.length ? [en.reduce((a, b) => (b.troops < a.troops ? b : a))] : [];
       case 'enemy_stat_1_min': case 'enemy_stat_2_min': case 'enemy_stat_3_min': case 'enemy_stat_4_min': { const k = Number(spec[11]); return en.length ? [en.reduce((a, b) => (b.stat[k] < a.stat[k] ? b : a))] : []; }

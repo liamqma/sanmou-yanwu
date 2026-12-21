@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 45, stacked damage reductions).
+Last update on 2026-12-21 (round 46, enemy pairs).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -55,11 +55,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 82.8% | 84.1% | 82.5% |
 | 2. heal events ±5% | >= 95% | 98.5% * | 98.3% * | 98.2% * |
 | 3. end troops within 500 | >= 95% | 91.5% | 90.0% | 92.0% |
-| 4. side damage in band | >= 85% | 84.0% | 78.8% | 82.7% |
-| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.0% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.519 * | 0.391 * | 0.530 * |
-| 6. ECE | <= 0.08 | 0.018 * | 0.047 * | 0.011 * |
-| winner right in decisive battles | | 86.5% | 87.5% | 84.9% |
+| 4. side damage in band | >= 85% | 84.1% | 79.7% | 83.2% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.2% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.525 * | 0.419 * | 0.534 * |
+| 6. ECE | <= 0.08 | 0.016 * | 0.055 * | 0.008 * |
+| winner right in decisive battles | | 87.0% | 87.5% | 85.9% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -172,7 +172,7 @@ Code facts:
 - Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
-- Round 43. Random allies on full teams without 混乱 or marks share each row's weight equally. Draw without replacement. Train front picks 6,949/11,022 across 16 skills vs 5,706 uniform and 6,983 expected.
+- In a full mixed formation without confusion or marks, random allies and pairs of enemies keep their individual row weights after the first draw. Front picks on allies (round 43) 6,949/11,022 vs 6,983 expected. Enemy pairs (round 46) 4,607/7,962 across 11 skills vs 4,437 if rows are recomputed and 4,625 if weights stay fixed.
 - 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
