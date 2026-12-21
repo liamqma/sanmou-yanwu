@@ -235,6 +235,7 @@ export const HAND = {
       for (const v of bt.castTargets(h, 'enemy_all')) {
         bt.debuff(v, '洪水', 2);
         bt.hit(h, v, { coef: 2.6, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (!h.alive) return;
         if (v.alive && bt.chance(0.65)) bt.control(v, '技穷', 1);
         if (v.alive && bt.chance(0.65)) bt.control(v, '缴械', 1);
       }
@@ -248,8 +249,8 @@ export const HAND = {
   明其虚实: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) { timed(bt, v, sk.name, [[2, -V(bt, sk, 2, -1, 'enemy', h, 20)], [3, -V(bt, sk, 3, -1, 'enemy', h, 20)]], 2); timed(bt, h, sk.name, [[2, V(bt, sk, 2, 1, 'self', h, 20)], [3, V(bt, sk, 3, 1, 'self', h, 20)]], 2, 2); bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
   未雨绸缪: { onLaunch(bt, h, sk) { resist(bt, h); timed(bt, h, sk.name, [[P.MAGCRIT_RATE, V(bt, sk, 36, 1, 'self', h, 0.08)], [P.MAGCRIT_DMG, V(bt, sk, 38, 1, 'self', h, 0.08)]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   威名显赫: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
-  经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
-  十面埋伏: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (bt.chance(0.75)) bt.control(v, '断粮', 1); } } },
+  经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
+  十面埋伏: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (bt.chance(0.75)) bt.control(v, '断粮', 1); } } },
   斩将夺旗: { onLaunch(bt, h, sk) { const [v] = bt.castTargets(h, 'enemy_stat_3_min'); if (!v) return; const had = v.states.has('断粮'); bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (had) bt.hit(h, v, { coef: 0.8, type: 'phys', cat: '主动', skill: sk, tab: 3 }); bt.control(v, '断粮', 2); } },
   奇门遁甲: { prepare: true, onLaunch(bt, h, sk) {
       const counts = new Map(bt.heroes.map((v) => [v, Math.min(5, stateCount(v))])), tg = [];
