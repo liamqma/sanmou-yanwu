@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-20 (round 39, 柱石之臣).
+Last update on 2026-12-21 (round 40, 伤害结算与伏兵).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,14 +52,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 79.1% | 82.5% | 78.6% |
+| 1. damage events ±5% | >= 95% | 79.7% | 83.0% | 79.3% |
 | 2. heal events ±5% | >= 95% | 96.3% * | 94.8% | 95.8% * |
-| 3. end troops within 500 | >= 95% | 90.8% | 88.6% | 90.4% |
-| 4. side damage in band | >= 85% | 83.6% | 78.0% | 83.5% |
+| 3. end troops within 500 | >= 95% | 91.3% | 88.9% | 91.5% |
+| 4. side damage in band | >= 85% | 83.7% | 78.0% | 83.3% |
 | 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 94.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.517 * | 0.398 * | 0.530 * |
-| 6. ECE | <= 0.08 | 0.020 * | 0.043 * | 0.012 * |
-| winner right in decisive battles | | 85.7% | 87.5% | 85.2% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.517 * | 0.396 * | 0.530 * |
+| 6. ECE | <= 0.08 | 0.020 * | 0.042 * | 0.013 * |
+| winner right in decisive battles | | 85.9% | 87.5% | 85.1% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -169,12 +169,12 @@ Code facts:
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
 - Round 38. 文武双全 deals 220% 谋略 then 220% 兵刃 per launch (7/7 奇谋 first, 39/39 会心 second). The order resets on 45 nested casts, advances on 18 opening evades followed by a hit and counts a shared hit once. Train ±5% 560 → 1,051 of 1,301.
 - Round 39. 柱石之臣 (91910) boosts the executor’s whole hit by 8% once if the target has active control or any of the five other abnormal states. 清醒 masks controls only. The reported-to-predicted damage ratio was higher against affected targets in all 27 normal-attack pairs (median ×1.084). Train ±5% 646 → 1,953 of 2,327.
+- Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
 - Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
-- DamageChange is logged before crit and 抵御 (measured): 40 hits in 11 train reports, 0 within ±5% now, 32 with the two factors left out of the prediction; the chained replay counts the crit twice on them.
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
@@ -183,7 +183,6 @@ Code facts:
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3 (see "Tried, no gain").
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
-- 伏兵 (measured): the replay reads the pool after the hit's own absorption; with the pool before it the 395 enemy hits on a 伏兵 holder (19 battles) go from 232 to 255 within ±5%.
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
 - 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
 - 草船借箭 against the text by side, 红度 0: 1.007 (n=20), 1.015 (n=5), 1.034 (n=14), 1.043 (n=15) at 4,000+ troops, 1.005-1.152 under 1,500 (n=25); 红度 1: 1.058-1.094 (13 sides). The text gives 195 held-out hits within ±5% for 193, 329 train for 359.

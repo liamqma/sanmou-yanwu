@@ -265,20 +265,18 @@ export class Battle {
     for (const sk of vic.skills) if (!prot) prot = this.call(vic, sk, 'redirect', att, dmg) ?? null;
     if (!prot) for (const o of this.allies(vic)) { if (o === vic || prot) continue; for (const sk of o.skills) if (!prot) prot = this.call(o, sk, 'redirectAlly', vic, att, dmg) ?? null; }
     if (prot && prot.to.alive) { vic = prot.to; dmg = Math.max(1, Math.ceil(dmg * prot.factor)); this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab); }
-    dmg = Math.min(vic.troops, dmg);
     const land = (to, n) => {
-      n = Math.min(to.troops, n);
-      if (to.ambush > 0 && att.side !== to.side) {
-        const absorbed = Math.min(to.ambush, Math.floor(n * this.C.AMBUSH_SHARE));
-        to.ambush -= absorbed; n -= absorbed;
-        if (absorbed > 0) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
-      }
+      const absorbed = F.ambushAbsorption(n, to.ambush, this.C);
+      to.ambush -= absorbed;
+      n = Math.min(to.troops, n - absorbed);
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
+      if (absorbed > 0 && to.alive && att.alive) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
       return n;
     };
     let opened = null;
     if (!vic.sharing && att.side !== vic.side) for (const o of this.allies(vic)) for (const sk of o.skills) if (!opened) { const rate = this.call(o, sk, 'shareRate', vic, dmg); if (rate) opened = vic.sharing = { rate }; }
     if (vic.sharing && att.side !== vic.side) {
+      dmg = Math.min(vic.troops, dmg);
       const part = Math.ceil(vic.sharing.rate * dmg);
       for (const o of this.allies(vic)) if (o !== vic && dmg > part) { dmg -= part; this.emit('DoShareDamage', { applyTeamId: o.teamId, applyHeroId: o.heroId }, tab); land(o, part); }
     }

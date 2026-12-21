@@ -112,6 +112,7 @@ export class Tracker {
 
   apply(e) {
     const f = e.f;
+    this.ambushDebit = null;
     switch (e.name) {
       case 'BattleRound': this.round = f.round; this.actor = null; this.roundBlocks.clear(); this.blockHits.clear(); break;
       case 'BattleStartAct': { this.actor = this.hero(f.teamId, f.heroId); if (this.actor) this.actor.acted++; break; }
@@ -159,7 +160,17 @@ export class Tracker {
         }
         break;
       }
-      case 'BuffAttrChange': { const h = this.hero(f.teamId, f.heroId); if (h && f.fightPropId === 6) { h.ambush = f.resultValue / 10000; h.ambushBuff = f.buffId; if (f.changeValue < 0) h.lastAbsorb = -f.changeValue / 10000; } break; }
+      case 'BuffAttrChange': {
+        const h = this.hero(f.teamId, f.heroId);
+        if (!h || f.fightPropId !== 6) break;
+        if (f.changeValue < 0) {
+          this.ambushDebit = { hero: h, pool: h.ambush };
+          h.lastAbsorb = -f.changeValue / 10000;
+        }
+        h.ambush = f.resultValue / 10000;
+        h.ambushBuff = f.buffId;
+        break;
+      }
       default: break;
     }
   }
@@ -267,7 +278,9 @@ export function damageInputs(t, e, i) {
   if (ctx.damageChange.length) flags.push('dmgchange');
   if (attacker.side === victim.side) flags.push('friendly');
   if (attacker !== credited) flags.push('proxy');
-  if ((victim.ambush ?? 0) > 0 && attacker.side !== victim.side) flags.push('ambush');
+  const pool = t.ambushDebit?.hero === victim ? t.ambushDebit.pool : victim.ambush;
+  const ambush = e.f.damageSourceHeroId === -1 ? 0 : pool ?? 0;
+  if (ambush > 0) flags.push('ambush');
   const actual = e.f.changeSoldierNum;
   if (actual >= victim.troops) flags.push('capped');
   const owner = ctx.split && !ctx.damageChange.length ? damageParties(t, ctx.split.owner).victim : null;
@@ -293,7 +306,7 @@ export function damageInputs(t, e, i) {
   return {
     t, trigIndex: blocks.indexOf(parIdx), hitIndex, seq, targetHit, attemptIndex, red: skillRed(credited, skillId),
     kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
-    attacker, credited, victim, ctx, flags, actual, preChange, share,
+    attacker, credited, victim, ctx, flags, actual, preChange, share, ambush,
     troops: attacker.troops, victimTroops: victim.troops,
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },
     defender,
@@ -322,9 +335,11 @@ export function hitMultiplier(inp, c = F.C) {
   const ctx = inp.ctx;
   let hit = 1;
   if (inp.attacker.buffs.has(91910) && hasStatusBuff(inp.defender)) hit *= 1 + statusBondRate(inp.t.st.db.bonds.柱石之臣?.content);
-  if (ctx.crit) hit *= ctx.crit.fatal / 1000;
-  if (ctx.resist) hit *= 1 - (ctx.resist.resistRate - c.RESIST_ROUND) / 100;
-  if (ctx.forbidDamage) hit *= 1 - ctx.forbidDamage.weakRatio / 100;
+  if (inp.preChange == null) {
+    if (ctx.crit) hit *= ctx.crit.fatal / 1000;
+    if (ctx.resist) hit *= 1 - (ctx.resist.resistRate - c.RESIST_ROUND) / 100;
+    if (ctx.forbidDamage) hit *= 1 - ctx.forbidDamage.weakRatio / 100;
+  }
   const opp = inp.vp(F.PROP.OPP_SEX_TAKEN);
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
   for (const sk of inp.defender.skills) { const r = TAKEN_RULES[sk.name]; if (r) hit *= r(inp); }
@@ -376,13 +391,17 @@ export function textDef(inp, model) {
 
 export function predictDamage(inp, model) {
   const sh = inp.share;
-  if (!sh) return predictHit(inp, model);
-  const p = predictHit({ ...inp, share: null, victim: sh.owner, victimTroops: sh.troops, flags: inp.flags.filter((f) => f !== 'ambush') }, model);
+  const p = predictHit(sh ? { ...inp, share: null, victim: sh.owner, victimTroops: sh.troops } : inp, model);
   if (!p) return null;
-  const total = Math.ceil(p.pred), part = Math.ceil(sh.rate * total);
-  let pred = sh.rest ? Math.max(0, total - sh.before * part) : part;
-  if (inp.flags.includes('ambush')) pred -= Math.min(inp.victim.ambush, model.C.AMBUSH_SHARE * pred);
-  return { ...p, pred };
+  if (sh) {
+    const total = Math.ceil(p.pred), part = Math.ceil(sh.rate * total);
+    p.pred = sh.rest ? Math.max(0, total - sh.before * part) : part;
+  }
+  if (inp.ambush > 0 && inp.preChange == null && !p.direct) {
+    const damage = Math.ceil(p.pred);
+    p.pred = damage - F.ambushAbsorption(damage, inp.ambush, model.C);
+  }
+  return p;
 }
 
 function predictHit(inp, model) {
@@ -404,7 +423,6 @@ function predictHit(inp, model) {
   const m = damageMultiplier(inp, type, cat, model.C, rule);
   let pred = F.damage({ troops: inp.troops, A: ad.A, D: ad.D, coef, mult: m.props, hit: m.hit, counter: inp.counter }, model.C);
   if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ troops: inp.troops, A: A2, D: ad.D, coef: coef * rule.also.share, mult: m.props, hit: m.hit, counter: inp.counter }, model.C); }
-  if (inp.flags.includes('ambush')) pred -= Math.min(inp.victim.ambush, model.C.AMBUSH_SHARE * pred);
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
 }
 
