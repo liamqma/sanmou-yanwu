@@ -63,6 +63,13 @@ export function dealtCategory(cat, executor, owner) {
   return 0;
 }
 
+export function takenCategory(cat, victim) {
+  if (cat === 'normal') return victim(PROP.NORMAL_TAKEN);
+  if (cat === '主动') return victim(PROP.ACTIVE_TAKEN);
+  if (cat === '追击') return victim(PROP.PURSUIT_TAKEN);
+  return 0;
+}
+
 export function statRatio(A, D, c = C) {
   return c.K0 * (A + c.C) / (D + c.C);
 }
@@ -75,8 +82,8 @@ export function scaledBase(A, D, troops, c = C) {
   return statRatio(A, D, c) * troopTerm(A, D, troops, c);
 }
 
-export function flat(troops, c = C) {
-  return c.F0 + c.F1 * troops / 1000;
+export function flat(troops, c = C, takenCat = 0) {
+  return (c.F0 + c.F1 * troops / 1000) * (1 + takenCat);
 }
 
 export function ambushAbsorption(damage, pool, c = C) {
@@ -90,7 +97,7 @@ export function counter(attType, vicType, c = C) {
 
 export function damage(o, c = C) {
   const scaled = scaledBase(o.A, o.D, o.troops, c) * o.coef * o.mult * (o.counter ?? 1);
-  const fl = flat(o.troops, c) * (c.FLAT_COEF ? o.coef : 1) * (c.FLAT_COUNTER ? (o.counter ?? 1) : 1);
+  const fl = flat(o.troops, c, o.takenCat) * (c.FLAT_COEF ? o.coef : 1) * (c.FLAT_COUNTER ? (o.counter ?? 1) : 1);
   return (scaled + fl) * (o.hit ?? 1);
 }
 
@@ -99,8 +106,9 @@ export function propMultiplier(m, c = C) {
   const lvD = m.levelDealt ?? 0, lvT = m.levelTaken ?? 0;
   if (c.LEVEL_MODE === 'add') m = { ...m, dealt: m.dealt + lvD, taken: m.taken - lvT };
   const dealt = c.DEALT_MODE === 'mul' ? floor((1 + m.dealt) * (1 + m.dealtType)) * (1 + m.dealtCat) : c.DEALT_MODE === 'catmul' ? floor(1 + m.dealt + m.dealtType) * (1 + m.dealtCat) : floor(1 + m.dealt + m.dealtType + m.dealtCat);
+  const combined = 1 + m.taken + m.takenType + 0.4 * m.taken * m.takenType;
   const taken = c.TAKEN_MODE === 'mul' ? (1 + m.taken) * (1 + m.takenType) * (1 + m.takenCat) : c.TAKEN_MODE === 'add' ? 1 + m.taken + m.takenType + m.takenCat
-    : c.TAKEN_MODE === 'semi' ? (1 + m.taken) * (1 + m.takenType + m.takenCat) : (1 + m.taken + m.takenType) * (1 + m.takenCat);
+    : c.TAKEN_MODE === 'semi' ? (1 + m.taken) * (1 + m.takenType + m.takenCat) : combined * (1 + m.takenCat);
   const lv = c.LEVEL_MODE === 'add' ? 1 : (1 + lvD) * (1 - lvT);
   return Math.max(0, dealt) * Math.max(0, taken) * lv;
 }

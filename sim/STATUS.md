@@ -7,7 +7,7 @@ Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) 
 all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
 (869 train / 863 held-out "others", sha1 % 2 == 0).
 A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-21 (round 44, 运智铺谋).
+Last update on 2026-12-21 (round 45, stacked damage reductions).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -52,14 +52,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,092) | held-out (60) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 80.4% | 83.2% | 79.9% |
+| 1. damage events ±5% | >= 95% | 82.8% | 84.1% | 82.5% |
 | 2. heal events ±5% | >= 95% | 98.5% * | 98.3% * | 98.2% * |
-| 3. end troops within 500 | >= 95% | 91.4% | 89.7% | 91.6% |
-| 4. side damage in band | >= 85% | 83.8% | 78.0% | 82.6% |
-| 5. rounds in band | >= 90% | 96.0% * | 98.3% * | 95.2% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.518 * | 0.402 * | 0.527 * |
-| 6. ECE | <= 0.08 | 0.018 * | 0.041 * | 0.012 * |
-| winner right in decisive battles | | 86.4% | 87.5% | 85.3% |
+| 3. end troops within 500 | >= 95% | 91.5% | 90.0% | 92.0% |
+| 4. side damage in band | >= 85% | 84.0% | 78.8% | 82.7% |
+| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.0% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.519 * | 0.391 * | 0.530 * |
+| 6. ECE | <= 0.08 | 0.018 * | 0.047 * | 0.011 * |
+| winner right in decisive battles | | 86.5% | 87.5% | 84.9% |
 
 - Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
 - Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
@@ -70,10 +70,10 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 ## Confirmed (formula, error, sample)
 
 Core formula:
-- `dmg = ceil((R * [sqrt(min(troops, 9100)) + 0.1242 * max(0, A - D)] * coef * M * counter + coef * FLAT) * hit)`, `R = 2.66 * (A + 167.4) / (D + 167.4)`, `FLAT = 9.06 + 1.415 * troops / 1000` (not scaled by M; median error 3.5% without it). Normal attacks: median error 1.4% / 1.2%, ±5% 89.1% / 92.8% (n=2844 / 811).
+- `dmg = ceil((R * [sqrt(min(troops, 9100)) + 0.1242 * max(0, A - D)] * coef * M * counter + coef * FLAT) * hit)`, `R = 2.66 * (A + 167.4) / (D + 167.4)`. FLAT is (9.06 + 1.415 * troops / 1000) times the received category multiplier.
 - Dealt: `max(0.05, 1 + p10 + p11|p12) * (1 + category)`, category = p70 普攻 / p63 主动 / p64 追击 / p184|p190 指挥、被动. Additive sum: loss 0.54 vs 1.07-1.11 for the alternatives (n=992); category: 主动 73% -> 82% within ±5% (n=228), 追击 82% -> 94% (n=33).
 - Dealt floor 0.05 (`DEALT_FLOOR`, `propMultiplier` in `engine/formulas.mjs`): 101 train hits in 3 reports of one chain, 0 -> 81 within ±5%, real / predicted 1.51 -> 1.028; least squares 0.0514 with FLAT unscaled. Sums of 0.30-0.58 need no floor (57 clean hits, all within ±5%).
-- Taken: `(1 + p13 + p14|p15) * (1 + p27|p28|p29)` (n=295); p13 is stored as a sum (a reduction r is logged as r * (1 + current p13)).
+- Taken (round 45). With t = p13, u = p14 or p15 and v = p27, p28 or p29, M includes (1 + t + u + 0.4tu)(1 + v). On 1,778 clean normals the median interaction was 0.402 and 822 → 1,687 were within 5%. Applying 1 + v to FLAT too gave 436/472, up from 268. A reduction r adds r × (1 + current p13) to p13.
 - Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
 - Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±0.8%, n=24; 纵马横枪 ±1.8%, n=23; levels still off, x1.27 and x0.92).
 - Skill coefficients equal the text or a text law within 2% for 67 of 104 sources (48 within 1%); `fit.mjs` keeps the text value when the fit agrees within 3% and treats a larger gap as a gap in the formula.
@@ -178,7 +178,6 @@ Code facts:
 ## Open hypotheses ("measured" = measured on train, nothing implemented)
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
-- Taken side (measured): no hit has `1 + p13 + p14|p15` under 0.10; low sums read above the model, 1.22 at 0.1-0.2 (n=4), 1.14 at 0.2-0.3 (n=77), 1.04 at 0.3-0.4 (n=118).
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.

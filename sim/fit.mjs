@@ -39,7 +39,7 @@ export function fitSkills(constants = F.C, { minN = 4 } = {}) {
         if (rule?.also && A2 == null) continue;
         const sh = rule?.also ? rule.also.share : 0;
         const S1 = (F.scaledBase(ad.A, ad.D, inp.troops, constants) + (sh ? sh * F.scaledBase(A2, ad.D, inp.troops, constants) : 0)) * m.props * inp.counter;
-        const fl = F.flat(inp.troops, constants) * (constants.FLAT_COUNTER ? inp.counter : 1) * (1 + sh);
+        const fl = F.flat(inp.troops, constants, m.takenCat) * (constants.FLAT_COUNTER ? inp.counter : 1) * (1 + sh);
         const y = actual / m.hit;
         const raw = (constants.FLAT_COEF ? y / (S1 + fl) : (y - fl) / S1) / base;
         const c = raw / (rule?.ownRed ? 1 : F.redScale(inp.red, constants));
