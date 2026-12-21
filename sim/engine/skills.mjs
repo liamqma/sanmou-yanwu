@@ -247,6 +247,13 @@ export const HAND = {
   清风驱疾: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { dispel(bt, t, 1); healBy(bt, h, t, sk, 1.8); } } },
   直谏固政: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { dispel(bt, t, 2); healBy(bt, h, t, sk, 1.8); } for (const v of bt.castTargets(h, 'enemy_all')) timed(bt, v, sk.name, [[P.DMG_DEALT, -V(bt, sk, 10, -1, 'enemy', h, 0.24)]], 2); } },
   明其虚实: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) { timed(bt, v, sk.name, [[2, -V(bt, sk, 2, -1, 'enemy', h, 20)], [3, -V(bt, sk, 3, -1, 'enemy', h, 20)]], 2); timed(bt, h, sk.name, [[2, V(bt, sk, 2, 1, 'self', h, 20)], [3, V(bt, sk, 3, 1, 'self', h, 20)]], 2, 2); bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
+  谈笑诛心: {
+    onNegativeApplied(bt, h, sk, src, target) {
+      if (target.side === h.side || !roll(bt, sk, 'n', 2, 0.6)) return;
+      const [v] = bt.targets(h, 'enemy_1');
+      if (v) bt.hit(h, v, { coef: 1.1 * mag(bt), type: 'mag', cat: '被动', skill: sk });
+    },
+  },
   未雨绸缪: { onLaunch(bt, h, sk) { resist(bt, h); timed(bt, h, sk.name, [[P.MAGCRIT_RATE, V(bt, sk, 36, 1, 'self', h, 0.08)], [P.MAGCRIT_DMG, V(bt, sk, 38, 1, 'self', h, 0.08)]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   威名显赫: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
   经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
