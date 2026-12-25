@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 84).
+Last update on 2026-12-26 (round 85).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
 | 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
-| 4. side damage in band | >= 85% | 85.4% * | 80.3% | 84.1% |
-| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.540 * | 0.440 * | 0.550 * |
-| 6. ECE | <= 0.08 | 0.014 * | 0.045 * | 0.010 * |
-| winner right in decisive battles | | 87.0% | 90.9% | 86.3% |
+| 4. side damage in band | >= 85% | 85.3% * | 79.5% | 84.0% |
+| 5. rounds in band | >= 90% | 96.9% * | 98.5% * | 95.8% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.541 * | 0.434 * | 0.548 * |
+| 6. ECE | <= 0.08 | 0.013 * | 0.052 * | 0.012 * |
+| winner right in decisive battles | | 87.2% | 90.9% | 86.2% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -117,7 +117,7 @@ Battle flow:
 - A repeat creates a nested SkillLaunch. 谋而后动 repeated on 158/290 rolls (207800, failures logged), 诛凶殄逆 on 41/63 (4032011). None repeated again (0/199) or after a deciding hit (0/3).
 - 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
-- Bonds apply to members only (51/58 parsed). All 10 static bonuses seen across 111 sides with 13 bond IDs matched the text. Troop pairs affect all three heroes (枪 +2.1% dealt, −1.4% taken). Depleted teams keep their full camp bonus in reports.
+- Bonds affect members. Of 61 texts, 52 have parsed effects and 3 modify camp bonuses. Troop pairs affect the whole team (枪 +2.1% dealt, −1.4% taken).
 - Within each side, 先攻 ordered 2,896/2,905 pairs. Speed varies per side per round. Back-row picks were 40% with one front, 22% with two (n=2,600, also 506 skill picks). A 受击率 mark takes 85%.
 - 天下骁锐 strikes from round 2. A new 鸩毒 layer renews duration. Count triggers toward per-round limits. 苦肉计 uses the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
@@ -198,6 +198,7 @@ Battle flow:
 - 洞若观火 heals a front ally and grants 清醒 (13/13 with one living front). 淑懿之德 heals on the next two actions (552/552) and stops after (49/49). 来好息师 heals all surviving front allies at round end (28 targets in 15 rounds).
 - Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
+- 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 
 ## Open hypotheses
 

@@ -28,7 +28,9 @@ const BOND_PROPS = [
   [/受到伤害降低(\d+)%/, [P.DMG_TAKEN], -1], [/受到谋略伤害降低(\d+)%/, [P.MAG_TAKEN], -1], [/受到兵刃伤害降低(\d+)%/, [P.PHYS_TAKEN], -1],
   [/受到普通攻击伤害降低(\d+)%/, [P.NORMAL_TAKEN], -1], [/受到主动战法伤害降低(\d+)%/, [P.ACTIVE_TAKEN], -1],
   [/造成伤害提升(\d+)%/, [P.DMG_DEALT], 1], [/谋略伤害提升(\d+)%/, [P.MAG_DEALT], 1], [/兵刃伤害提升(\d+)%/, [P.PHYS_DEALT], 1],
-  [/普通攻击伤害提升(\d+)%/, [P.NORMAL_DMG], 1], [/追击战法伤害提升(\d+)%/, [P.PURSUIT_DMG], 1], [/规避率提升(\d+)%/, [P.EVADE], 1],
+  [/普通攻击伤害提升(\d+)%/, [P.NORMAL_DMG], 1], [/追击战法伤害提升(\d+)%/, [P.PURSUIT_DMG], 1], [/规避率?提升(\d+)%/, [P.EVADE], 1],
+  [/普通攻击伤害和追击战法伤害降低(\d+)%/, [P.NORMAL_TAKEN, P.PURSUIT_TAKEN], -1],
+  [/倒戈和攻心提升(\d+)%/, [P.LIFESTEAL_PHYS, P.LIFESTEAL_MAG], 1],
   [/会心几率提升(\d+)%/, [P.CRIT_RATE], 1], [/主动战法发动率提升(\d+)%/, [P.ACTIVE_RATE], 1], [/获得(\d+)%攻心/, [P.LIFESTEAL_MAG], 1],
   [/治疗效果提升(\d+)%/, [P.HEAL_TAKEN], 1], [/破甲和看破提升(\d+)%/, [P.ARMOR_PEN, P.MAG_PEN], 1], [/(?<!和)看破提升(\d+)%/, [P.MAG_PEN], 1], [/破甲提升(\d+)%/, [P.ARMOR_PEN], 1],
 ];
