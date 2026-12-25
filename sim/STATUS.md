@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 86).
+Last update on 2026-12-26 (round 87).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
 | 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
-| 4. side damage in band | >= 85% | 85.3% * | 79.5% | 84.0% |
-| 5. rounds in band | >= 90% | 96.9% * | 98.5% * | 95.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.541 * | 0.434 * | 0.548 * |
-| 6. ECE | <= 0.08 | 0.013 * | 0.052 * | 0.012 * |
-| winner right in decisive battles | | 87.2% | 90.9% | 86.2% |
+| 4. side damage in band | >= 85% | 85.4% * | 80.3% | 83.6% |
+| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.6% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.538 * | 0.438 * | 0.548 * |
+| 6. ECE | <= 0.08 | 0.013 * | 0.050 * | 0.012 * |
+| winner right in decisive battles | | 87.1% | 90.9% | 86.4% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -200,6 +200,7 @@ Battle flow:
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Carry the original lineup into draw continuations for camp and bond eligibility. With full openers, camp tiers matched 183/183 and active bonds 86/86. Troop-type bonuses use survivors.
+- 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
 
 ## Open hypotheses
 

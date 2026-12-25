@@ -987,7 +987,15 @@ Object.assign(HAND, {
     onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) { const rel = t === h ? 'self' : 'ally'; bt.addProp(t, P.DMG_TAKEN, -V(bt, sk, 13, -1, rel, h, 0.14 * sc(h, 2))); const ls = V(bt, sk, 56, 1, rel, h, 0.06 * sc(h, 2)); bt.addProp(t, P.LIFESTEAL_PHYS, ls); bt.addProp(t, P.LIFESTEAL_MAG, ls); } if (al.length) sk.counters.holder = maxBy(al, (x) => x.stat[3]).key; },
     onAnyDamaged(bt, h, sk, vic) { if (vic.key === sk.counters.holder && vic.alive && bt.chance(0.3)) healBy(bt, h, vic, sk, 0.4, 'zlts'); },
   },
-  固若金汤: { onSetup(bt, h) { bt.addProp(h, 3, 0.15 * h.stat[3]); }, onRoundStart(bt, h, sk) { if (bt.round >= 2 && bt.chance(Math.min(1, 0.6 * sc(h, 3)))) for (const v of bt.targets(h, 'enemy_2')) if (bt.control(v, '嘲讽', 2)) v.taunter = h; } },
+  固若金汤: {
+    onSetup(bt, h, sk) { bt.addProp(h, P.TS, 0.2 * h.stat[P.TS] * redScale(sk.red)); },
+    onRoundStart(bt, h) {
+      if (bt.round < 2 || !bt.chance(Math.min(1, 0.6 * sc(h, P.TS)))) return;
+      for (const v of sampleEnemies(bt, h, 2 + Number(bt.roll(0.5)))) {
+        if (bt.control(v, '嘲讽', 2)) v.taunter = h;
+      }
+    },
+  },
   划湘分荆: { onLaunch(bt, h, sk) { const r = 0.2 * sc(h, 2); for (const t of bt.sample(bt.heroes.filter((x) => x.alive), 4)) { bt.control(t, '缴械', 1); untilAction(bt, t, sk.name, [[P.DMG_TAKEN, t.side === h.side ? -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, r) : V(bt, sk, 13, 1, 'enemy', h, r)]], 1); } } },
   弓腰姬: { onLaunch(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const bk = en.filter((x) => !x.front); const v = bt.castTarget(h, bk.length && bt.chance(0.75) ? bt.pick(bk) : bt.pick(en)); bt.hit(h, v, { coef: 3.2 * (1 + 0.3 * opposite(bt, h)), type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   睹事知机: {
