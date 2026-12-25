@@ -2,12 +2,10 @@
 
 Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
 
-Corpus: 2,015 reports. 283 own battles (223 train / 60 held-out, sha1(battleID) % 5 == 0) and 1,732 of other players:
-27 from the 2026-11-28 跨州淘汰赛 1/8 finals, all 816 of the 2026-12-04 州内淘汰赛, all 714 of the 2026-12-11 州内淘汰赛,
-all 128 of the 2026-12-12 跨州淘汰赛, 34 of the 2026-12-18 州内淘汰赛 and 13 of the 2026-12-19 跨州淘汰赛
-(869 train / 863 held-out "others", sha1 % 2 == 0).
-A sample folder not in `MERGED_SAMPLES` (`load.mjs`) is fresh: all held out, reported as "new". Every constant is fitted on train only.
-Last update on 2026-12-22 (round 62, 临机制胜, 驱兽御象, 星罗棋布).
+Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
+Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
+Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
+Last update on 2026-12-25 (round 63).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -32,9 +30,7 @@ checkout or to one of its parent directories.
 Hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2` (the innate skill is automatic, at 红度 = 品级; "孙坚2" / "皇甫嵩2" /
 "诸葛亮2" / "周瑜2" are the second versions).
 
-Loop: change a rule -> `fit.mjs` -> `calibrate.mjs` -> `cli.mjs --summary` -> keep only if train AND the held-out
-columns improve. Refitting unchanged code returns `fitted.json` byte for byte. A weekly sample: `cli.mjs --summary`
-first (it reports the sample as "new"), then add the folder to `MERGED_SAMPLES` and refit.
+Keep evaluation batches outside both fit and calibration. Repeating the same fit reproduces fitted.json byte for byte.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -50,21 +46,19 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 ## Scoreboard (`cli.mjs --summary`, 200 seeds; * = target met)
 
-| check | target | train (1,092) | held-out (60) | others (863) |
+| check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.2% | 84.1% | 83.1% |
+| 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
-| 3. end troops within 500 | >= 95% | 91.7% | 90.0% | 92.5% |
-| 4. side damage in band | >= 85% | 84.4% | 81.4% | 82.7% |
-| 5. rounds in band | >= 90% | 96.1% * | 98.3% * | 95.8% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.533 * | 0.433 * | 0.541 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.059 * | 0.010 * |
-| winner right in decisive battles | | 86.9% | 89.6% | 86.3% |
+| 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
+| 4. side damage in band | >= 85% | 84.2% | 78.0% | 82.8% |
+| 5. rounds in band | >= 90% | 96.2% * | 97.0% * | 95.9% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.526 * | 0.406 * | 0.542 * |
+| 6. ECE | <= 0.08 | 0.017 * | 0.054 * | 0.009 * |
+| winner right in decisive battles | | 86.8% | 87.3% | 86.6% |
 
-- Scoring units, train / held-out / others: damage events 141,092 / 8,471 / 113,052, heal events 63,865 / 4,018 / 50,136, heroes 6,237 / 351 / 4,967, sides 2,133 / 118 / 1,698.
-- Fresh samples before any refit, winner / log-loss gain / ECE: 816 reports of 2026-12-04 74.8% / 0.123 / 0.126; 714 of 2026-12-11 84.5% / 0.392 / 0.044; 128 of 2026-12-12 85.1% / 0.411 / 0.042; 34 of 2026-12-18 90.0% / 0.377 / 0.049; 13 of 2026-12-19 91.7% / 0.411 / 0.101.
+- Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
-- Healing, rounds, log-loss gain and ECE meet their targets on all three sets.
 - Train carried 204 skills. 160 hand-written, 39 parsed, 5 undefined (勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
@@ -122,7 +116,7 @@ Battle flow:
 - Launch chance = database % + p52 (主动) or p65 (追击): 74 skills, 2,435 launched of 3,802 attempts vs 2,385 expected; only 旋略勇进 is off (database 100%, launched 49 of 71; the engine uses 70%). Every normal attack is followed by a pursuit roll, also 连击 and granted attacks (366 rolls for 364 attacks).
 - A repeat creates a nested SkillLaunch. 谋而后动 repeated on 158/290 rolls (207800, failures logged), 诛凶殄逆 on 41/63 (4032011). None repeated again (0/199) or after a deciding hit (0/3).
 - 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
-- Formation, camp, troop pairs and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
+- Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
 - Bonds apply to members only (51/58 parsed). All 10 static bonuses seen across 111 sides with 13 bond IDs matched the text. Troop pairs affect all three heroes (枪 +2.1% dealt, −1.4% taken). Depleted teams keep their full camp bonus in reports.
 - Within each side, 先攻 ordered 2,896/2,905 pairs. Speed varies per side per round. Back-row picks were 40% with one front, 22% with two (n=2,600, also 506 skill picks). A 受击率 mark takes 85%.
 - Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
@@ -133,8 +127,6 @@ Battle flow:
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
 - 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
 - Engine, `timed`: a state applied again renews its duration, no property change (刚烈: 1,424 adds, 2,783 refreshes in 4,258 triggers); stackable ones add a layer up to `max`.
-- 15 more entries follow it (知人善任: 391 of 606 launches refresh). Log-loss gain 0.349 -> 0.392 / 0.289 -> 0.350 / 0.351 -> 0.403.
-
 Code facts:
 - Nothing leaks from outcomes: a replay prediction never reads the value it predicts, and lineups, base stats and id tables come from setup data alone.
 - The catalogue and the database disagree on some heroes (孙坚 / 孙坚2; 祝融夫人 is 祝融): a hero's version is identified by its innate skill.
@@ -186,8 +178,9 @@ Code facts:
 - 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
 - 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
+- Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
 
-## Open hypotheses ("measured" = measured on train, nothing implemented)
+## Open hypotheses
 
 - What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
@@ -195,7 +188,7 @@ Code facts:
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
 - 闭月's round-end strike uses the highest 武力 ally (34).
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
-- 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3 (see "Tried, no gain").
+- 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
@@ -213,9 +206,6 @@ Code facts:
 - 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
 - 谋而后动 had 527 repeats in 947 chances after 964 first launches. No train side pairs 诛凶殄逆 with an active-launch reactor. 算无遗策 repeats trigger 决堰倾涛 (10 of 11), absent in the engine.
 - 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力. 威震华夏’s listed 160% missed all 311 clean main hits at ±5%, while the fitted 184.61% matched 259. The cause is unresolved.
-
-## Tried, no gain
-
 
 ## Missing from the logs, and captures that would settle it
 

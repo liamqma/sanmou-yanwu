@@ -16,7 +16,12 @@ export function mulberry32(seed) {
   };
 }
 
-const TROOP_PAIR = { 1: [[P.DMG_TAKEN, -0.035]], 2: [[P.DMG_DEALT, 0.035]], 3: [[P.DMG_DEALT, 0.021], [P.DMG_TAKEN, -0.014]], 4: [[P.DMG_DEALT, 0.014], [P.DMG_TAKEN, -0.021]] };
+const TROOP_BONUS = {
+  1: [[P.DMG_TAKEN, -0.035, -0.05]],
+  2: [[P.DMG_DEALT, 0.035, 0.05]],
+  3: [[P.DMG_DEALT, 0.021, 0.03], [P.DMG_TAKEN, -0.014, -0.02]],
+  4: [[P.DMG_DEALT, 0.014, 0.02], [P.DMG_TAKEN, -0.021, -0.03]],
+};
 
 const STAT_ID = { 武力: 1, 智力: 2, 统率: 3, 先攻: 4 };
 const BOND_PROPS = [
@@ -202,7 +207,10 @@ export class Battle {
       const lord = s.heroes.find((h) => this.data.bonds?.三分天下?.members.includes(h.dbName) && (camps[h.camp] >= 2 || s.heroes.length === 2));
       s.lordBonus = lord && pct ? (camps[lord.camp] === 3 ? 0.05 : 0.025) : 0;
       const types = {}; for (const h of s.heroes) types[h.troopType] = (types[h.troopType] ?? 0) + 1;
-      for (const [t, n] of Object.entries(types)) if (n >= 2 && TROOP_PAIR[t]) for (const h of s.heroes) for (const [id, v] of TROOP_PAIR[t]) this.addProp(h, id, v);
+      for (const [t, n] of Object.entries(types)) {
+        if (n < 2) continue;
+        for (const h of s.heroes) for (const [id, pair, trio] of TROOP_BONUS[t] ?? []) this.addProp(h, id, n === 3 ? trio : pair);
+      }
     }
     for (const s of this.sides) this.applyBonds(s);
     const order = [...this.heroes].sort((a, b) => b.stat[4] - a.stat[4] || a.side - b.side || a.slot - b.slot);
