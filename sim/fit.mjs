@@ -1,3 +1,4 @@
+import { trainingSet } from './cohorts.mjs';
 import fs from 'node:fs';
 import { loadAll, loadStatic, LOSS_EVENTS, playsOldText } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
@@ -239,8 +240,40 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const props = fitProps();
   const prev = fs.existsSync(FITTED_PATH) ? JSON.parse(fs.readFileSync(FITTED_PATH, 'utf8')) : {};
   const st = loadStatic();
-  const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, st.skillIdByName(name)]).filter(([, id]) => id != null));
-  const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds, engine: prev.engine, calibration: prev.calibration };
+  const counts = new Map(), training = new Map();
+  const trainingRanks = { innate: {}, carried: {} };
+  let trainedThrough = '';
+  const train = loadAll().battles.filter((b) => b.split === 'train');
+  for (const b of train) {
+    const date = b.folder.slice(0, 10);
+    if (date > trainedThrough) trainedThrough = date;
+    const names = new Set();
+    for (const side of b.sides) for (const hero of side.heroes) for (const skill of hero.skills) {
+      if (playsOldText(b, skill.name)) continue;
+      names.add(skill.name);
+      const table = hero.skills[0] === skill ? trainingRanks.innate : trainingRanks.carried;
+      const ranks = table[skill.name] ??= [];
+      if (!ranks.includes(skill.red)) ranks.push(skill.red);
+      if (!counts.has(skill.name)) counts.set(skill.name, new Map());
+      const ids = counts.get(skill.name);
+      ids.set(skill.id, (ids.get(skill.id) ?? 0) + 1);
+    }
+    for (const name of names) training.set(name, (training.get(name) ?? 0) + 1);
+  }
+  if (!trainedThrough) throw new Error('No training reports');
+  for (const table of Object.values(trainingRanks)) for (const ranks of Object.values(table)) ranks.sort((a, b) => a - b);
+  const fallback = new Map();
+  for (const [id, card] of Object.entries(st.catalog.skills)) if (!fallback.has(card.name)) fallback.set(card.name, Number(id));
+  const cardId = (name) => {
+    const observed = [...(counts.get(name) ?? [])].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    return observed[0]?.[0] ?? fallback.get(name);
+  };
+  const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, cardId(name)]).filter(([, id]) => id != null));
+  const out = {
+    generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds,
+    trainedThrough, trainingSet: trainingSet(train), training: Object.fromEntries([...training].sort()), trainingRanks,
+    engine: prev.engine, calibration: prev.calibration,
+  };
   fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
   const rows = Object.entries(skills).sort((a, b) => b[1].nEvents - a[1].nEvents);
   console.log(`fitted ${rows.length} (skill, buff) damage sources -> ${FITTED_PATH}`);

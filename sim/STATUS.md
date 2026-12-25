@@ -2,35 +2,34 @@
 
 Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
 
-Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
-Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
+Fit through 2026-12-20 on 1,092 training reports. The fixed benchmark includes 38 unfitted Dec 24 reports (31 in its train column).
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
 Last update on 2026-12-26 (round 92).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
 
-## Commands (run in `sim/`, no dependencies; prefix each with `OPENSSL_CONF=/dev/null`)
+## Commands
 
-The reports live outside the repository: `$SGMDTX_RESEARCH`, else a directory named `sgmdtx-research` next to the
-checkout or to one of its parent directories.
+Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report snapshot, defaulting to a sibling `sgmdtx-research`.
 
-    node cli.mjs --summary [--seeds 200]             # match rates of the corpus against the criteria
-    node cli.mjs --battle <id> [--seeds 200] [--log] # a report: simulated distribution next to the real totals
-    node cli.mjs --battle <id> --replay [--top 20]   # event-by-event replay, largest deviations
+    node refit.mjs --through YYYY-MM-DD [--check]    # fit and calibrate on the same snapshot
+    node series.mjs --batch FOLDER [--season N] [--seeds 1000] [--input opening|defaults|reconstructed]
+    node process.mjs [--from DATE] [--through DATE] [--details]
+    node cli.mjs --summary [--seeds 200]
+    node cli.mjs --battle <id> [--seeds 200] [--log] [--replay] [--top 20]
     node cli.mjs --a "名字:战法,战法; ..." [--af 阵型] --b "..." [--bf 阵型] [--seeds 200] [--log]
     node versus.mjs --team "名称|阵型|名字:战法,战法; ..." [--team ...] [--seeds 100] [--since 日期] [--json 文件]
     node compare.mjs [--seeds N] [--top N] [--residuals train|heldOut|others|new] [--no-forward] [--json]
-    node fit.mjs [--heals]     # replay tables (damage / heal / property laws, 红度 tables) -> fitted.json
-    node calibrate.mjs         # engine scales per skill + outcome shrink -> fitted.json
-    node --test                # smoke test (smoke.test.mjs)
-    node tune.mjs [--variants] # global damage constants (prints; paste into formulas.mjs)
-    node load.mjs --dump <id>  # readable event log of a report
+    node fit.mjs [--heals]    # replay tables
+    node calibrate.mjs        # forward rates and outcome shrinkage
+    node tune.mjs [--variants]
+    node load.mjs --dump <id>
+    node --test
 
-Hero spec: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2` (the innate skill is automatic, at 红度 = 品级; "孙坚2" / "皇甫嵩2" /
-"诸葛亮2" / "周瑜2" are the second versions).
+Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
 
-Keep evaluation batches outside both fit and calibration. Repeating the same fit reproduces fitted.json byte for byte.
+Keep all legs and rematches together. Evaluate later batches with `--test-from DATE` or isolated unmerged ones with `--reserved` and the fitted training IDs. Use `--stats-through DATE` to fix attribute lookup. Only reconstructed inputs can use later events.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -44,7 +43,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 5. Real number of rounds inside the simulated 5%-95% band: >= 90% of battles.
 6. Win / draw / loss: 3-class log-loss at least 0.15 below the base rates, and calibration error (ECE, five bins) <= 0.08.
 
-## Scoreboard (`cli.mjs --summary`, 200 seeds; * = target met)
+## Fixed scoreboard through Dec 24 (`cli.mjs --summary`, 200 seeds, * = target met)
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|

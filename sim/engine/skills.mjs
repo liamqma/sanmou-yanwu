@@ -583,7 +583,7 @@ Object.assign(HAND, {
     onRoundEnd(bt, h, sk) { if (sk.counters.nf === 3) { const a = maxBy(bt.allies(h), (x) => x.stat[2]); for (const v of bt.enemies(h)) bt.hit(a, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } },
   },
   太平授道: {
-    onSetup(bt, h, sk) { const GRANT = { 1: '斩将夺旗', 2: '黄天惑心', 3: '固若金汤', 4: '兵贵神速' }; for (const t of others(bt, h)) { const k = [1, 2, 3, 4].reduce((a, i) => (t.stat[i] > t.stat[a] ? i : a), 1); const g = bt.grantSkill?.(t, GRANT[k]); if (g) bt.emit('BattleHeroGrantedSkill', { teamId: t.teamId, giverHeroId: h.heroId, targetHeroId: t.heroId, skillId: g.id }, 1); } },
+    onSetup(bt, h, sk) { const GRANT = { 1: '斩将夺旗', 2: '黄天惑心', 3: '固若金汤', 4: '兵贵神速' }; for (const t of others(bt, h)) { const k = [1, 2, 3, 4].reduce((a, i) => (t.stat[i] > t.stat[a] ? i : a), 1); const g = bt.grantSkill?.(t, GRANT[k]); if (g) bt.emit('BattleHeroGrantedSkill', { teamId: t.teamId, giverHeroId: h.heroId, targetHeroId: t.heroId, skillId: g.id, skillName: g.name, skillType: g.type }, 1); } },
     onAnyStatUp(bt, h, sk, who, stat) { if (who === h || who.side !== h.side || !who.alive || bt.round < 1) return; const k = `u:${who.key}@${bt.round}`; if (sk.counters[k]) return; sk.counters[k] = 1; if (bt.chance(Math.min(1, 0.5 * (1 + C.STAT_K * h.stat[2])))) for (const v of bt.enemies(who)) bt.hit(who, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h, attackStat: stat }); },
   },
   岿然不动: {

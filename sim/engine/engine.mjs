@@ -105,8 +105,9 @@ class Hero {
 }
 
 export class Battle {
-  constructor(lineup, { seed = 1, log = false, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
+  constructor(lineup, { seed = 1, log = false, onAction = null, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
     this.season = lineup.season;
+    this.onAction = onAction;
     this.data = data ?? { bonds: {}, skills: {}, skillId: () => 0 };
     this.rand = mulberry32(seed); this.C = constants; this.E = engine; this.logOn = log; this.log = []; this.round = 0; this.depth = 0; this.model = model; this.bonds = []; this.pending = []; this.cur = null;
     this.sides = lineup.sides.map((s, i) => ({ ...s, idx: i, heroes: s.heroes.map((m) => new Hero(s, m, i)) }));
@@ -297,7 +298,7 @@ export class Battle {
 
   evade(att, vic, tab = 2) {
     const rate = vic.p(P.EVADE);
-    if (rate <= 0 || !this.chance(rate)) return false;
+    if (rate <= 0 || !this.chance(rate, 'evade')) return false;
     this.emit('EvadeDamageSuccess', { teamId: vic.teamId, heroId: vic.heroId, srcTeamId: att.teamId, srcHeroId: att.heroId }, tab);
     for (const sk of vic.skills) this.call(vic, sk, 'onEvade', att);
     return true;
@@ -328,7 +329,7 @@ export class Battle {
     let crit = false, forced = null;
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
     if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
-    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate)))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
+    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate, 'crit')))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
     const resisted = this.consumeResist(vic, tab);
     hitMul *= 1 - resisted;
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
@@ -379,7 +380,8 @@ export class Battle {
 
   lose(vic, dmg, att, skill, cat, tab = 2, crit = false) {
     dmg = Math.min(vic.troops, dmg);
-    vic.troops -= dmg; vic.wounded += Math.floor(dmg * this.C.WOUND_RATE); vic.dead = vic.maxStart - vic.troops - vic.wounded;
+    const wounded = Math.floor(dmg * this.C.WOUND_RATE);
+    vic.troops -= dmg; vic.wounded += wounded; vic.dead += dmg - wounded;
     if (att && att.side !== vic.side) { att.totals.damage += dmg; const k = cat === 'normal' ? '普攻' : skill?.name ?? '?'; att.totals.bySkill[k] = (att.totals.bySkill[k] ?? 0) + dmg; att.totals.hitsBySkill[k] = (att.totals.hitsBySkill[k] ?? 0) + 1; }
     if (cat === 'normal') this.emit('SoldierNumLossNormal', { teamId: vic.teamId, heroId: vic.heroId, changeSoldierNum: dmg, resultSoldierNum: vic.troops, srcTeamId: att.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0, srcHeroId: att.heroId }, tab);
     else this.emit('SoldierNumLossByHeroSkill', { teamId: vic.teamId, targetHeroId: vic.heroId, heroId: att?.heroId, skillId: skill?.id ?? 0, skillName: skill?.name, changeSoldierNum: dmg, resultSoldierNum: vic.troops, team2Id: att?.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0 }, tab);
@@ -561,7 +563,7 @@ export class Battle {
     if (allowPursuit) for (const sk of h.skills) {
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
-      if (this.chance(p)) this.launch(h, sk, '追击');
+      if (this.chance(p, 'launch', h, sk)) this.launch(h, sk, '追击');
       else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 3);
     }
     if (counterTarget || !damage || !h.alive || !v.alive || v.side === h.side) return;
@@ -574,6 +576,7 @@ export class Battle {
 
   act(h) {
     this.emit('BattleStartAct', { teamId: h.teamId, heroId: h.heroId }, 1);
+    this.onAction?.(h.side, (id) => h.p(id));
     h.tickBuffs('actions');
     h.tickStates('actions');
     for (const sk of h.skills) this.call(h, sk, 'onAct');
@@ -585,7 +588,7 @@ export class Battle {
         if (sk.type !== '主动' || !h.alive) continue;
         if (sk.prepared) { sk.prepared = false; this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); continue; }
         const p = (sk.prob ?? 0) / 100 + h.p(P.ACTIVE_RATE) + (sk.rateBonus ?? 0);
-        let ok = this.chance(p);
+        let ok = this.chance(p, 'launch', h, sk);
         if (!ok) for (const o of this.allies(h)) for (const s2 of o.skills) if (!ok && o !== h && this.call(o, s2, 'reroll', h, sk)) ok = this.chance(p);
         for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveAttempt', h, sk);
         if (!h.alive) return;
@@ -619,6 +622,11 @@ export class Battle {
     }
   }
 
+  actionOrder() {
+    const sf = [0, 1].map(() => 1 + (this.rand() * 2 - 1) * this.E.SPEED_NOISE);
+    return this.heroes.filter((h) => h.alive).map((h) => ({ h, s: h.stat[4] * sf[h.side] })).sort((a, b) => b.s - a.s || a.h.slot - b.h.slot).map((x) => x.h);
+  }
+
   run() {
     for (const h of this.heroes) h.maxStart = h.troops;
     this.emit('BattleTeamFormat', {}, 0);
@@ -626,8 +634,7 @@ export class Battle {
     for (this.round = 1; this.round <= this.E.MAX_ROUNDS; this.round++) {
       this.emit('BattleRound', { round: this.round }, 0);
       for (const h of this.heroes) h.countersThisRound = 0;
-      const sf = [0, 1].map(() => 1 + (this.rand() * 2 - 1) * this.E.SPEED_NOISE);
-      const order = this.heroes.filter((h) => h.alive).map((h) => ({ h, s: h.stat[4] * sf[h.side] })).sort((a, b) => b.s - a.s || a.h.slot - b.h.slot).map((x) => x.h);
+      const order = this.actionOrder();
       for (const p of this.pending) if (p.round === this.round) p.run();
       for (const h of this.heroes) for (const sk of h.skills) if (h.alive) this.call(h, sk, 'onRoundStart');
       for (const h of order) { if (h.alive) this.turn(h); if (this.over()) break; }

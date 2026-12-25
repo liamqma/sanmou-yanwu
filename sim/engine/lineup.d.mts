@@ -6,6 +6,7 @@ export interface HeroSpec {
   skills?: string[];
   red?: number;
   grade?: number;
+  skillRed?: number[];
   alloc?: StatKey;
   spread?: number[];
   troop?: string;
@@ -17,7 +18,8 @@ export interface SideSpec {
 }
 
 export interface Lineup {
-  sides: { teamId: number; heroes: { heroId: number; dbName: string }[] }[];
+  season?: number;
+  sides: { teamId: number; heroes: { heroId: number; dbName: string; skills: { name: string; red?: number }[] }[] }[];
 }
 
 export interface EngineModel {
@@ -58,6 +60,7 @@ export interface HeroResult {
 }
 
 export interface BattleResult {
+  bonds: { side: number; name: string; text: string; modelled: boolean }[];
   winner: Outcome;
   rounds: number;
   heroes: HeroResult[];
@@ -87,6 +90,7 @@ export interface HeroRef {
 
 export interface ReportSkill {
   name: string;
+  granted?: boolean;
   type?: string;
   launches: number;
   damage: number;
@@ -95,6 +99,7 @@ export interface ReportSkill {
 
 export interface ReportHero {
   name: string;
+  transfer: number;
   start: number;
   troops: number;
   wounded: number;
@@ -112,11 +117,15 @@ export interface ReportSide {
 }
 
 export type ReportLineKind =
+  | 'transferIn'
+  | 'transferOut'
+  | 'grant'
   | 'act'
   | 'launch'
   | 'prepare'
   | 'effect'
   | 'attack'
+  | 'counter'
   | 'double'
   | 'loss'
   | 'heal'
@@ -155,12 +164,18 @@ export interface BattleReport {
 }
 
 export function buildLineup(
-  spec: { sides: SideSpec[] },
+  spec: { sides: SideSpec[]; season?: number },
   db: EngineDatabase,
   ids?: { skillId?: (name: string) => number; heroId?: (name: string) => number }
 ): Lineup;
 
-export function simulateSeries(lineup: Lineup, options?: RunOptions & { maxDraws?: number }): SeriesResult;
+export function simulateSeries(lineup: Lineup, options?: RunOptions & {
+  maxDraws?: number;
+  onSegment?: (result: BattleResult, index: number) => void;
+  onAction?: (side: number, prop: (id: number) => number) => void;
+}): SeriesResult;
+
+export function skillNotes(lineup: Lineup): { none: string[]; generic: string[] };
 
 export function battleReport(lineup: Lineup, options?: RunOptions): BattleReport;
 
