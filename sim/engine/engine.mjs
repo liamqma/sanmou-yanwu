@@ -108,7 +108,8 @@ export class Battle {
   allies(h) { return this.sides[h.side].heroes.filter((x) => x.alive); }
   pick(list) { return list[Math.floor(this.rand() * list.length)]; }
   sample(list, n) { const a = [...list]; const out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(this.rand() * a.length), 1)[0]); return out; }
-  chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.rand() < p * r; }
+  roll(p) { return this.rand() < p; }
+  chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.roll(p * r); }
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
@@ -182,7 +183,7 @@ export class Battle {
     if (!v.alive) return false;
     this.negative(v);
     const fresh = !v.states.has(name);
-    this.applyState(v, name, rounds);
+    if (!this.applyState(v, name, rounds)) return false;
     const eff = STATUS_EFFECT[name];
     if (fresh && eff) {
       this.inDebuff = true;
@@ -352,10 +353,7 @@ export class Battle {
   }
 
   control(tgt, state, rounds) {
-    if (!tgt.alive) return false;
-    if (STATUS_EFFECT[state]) return this.debuff(tgt, state, rounds);
-    this.negative(tgt);
-    return this.applyState(tgt, state, rounds);
+    return this.debuff(tgt, state, rounds);
   }
 
   grantSkill(h, name) {

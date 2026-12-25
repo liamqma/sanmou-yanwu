@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 63).
+Last update on 2026-12-25 (round 64).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.2% | 78.0% | 82.8% |
-| 5. rounds in band | >= 90% | 96.2% * | 97.0% * | 95.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.526 * | 0.406 * | 0.542 * |
-| 6. ECE | <= 0.08 | 0.017 * | 0.054 * | 0.009 * |
-| winner right in decisive battles | | 86.8% | 87.3% | 86.6% |
+| 4. side damage in band | >= 85% | 84.1% | 78.8% | 83.3% |
+| 5. rounds in band | >= 90% | 96.2% * | 97.0% * | 95.4% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.401 * | 0.543 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.067 * | 0.011 * |
+| winner right in decisive battles | | 87.2% | 87.3% | 86.2% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
@@ -179,6 +179,7 @@ Code facts:
 - 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
+- 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).
 
 ## Open hypotheses
 

@@ -704,7 +704,17 @@ Object.assign(HAND, {
       }
     },
   },
-  临机制胜: { onStateApplied(bt, h, sk, who, name) { if (!ABNORMAL.has(name) || !roll(bt, sk, 'n', 4, 0.7)) return; for (const v of sampleEnemies(bt, h, 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4); } },
+  临机制胜: {
+    onStateApplied(bt, h, sk, who, name) {
+      const round = Math.max(1, bt.round);
+      if (!CONTROL.includes(name) || (sk.counters[round] ?? 0) >= 4 || !bt.roll(0.7)) return;
+      sk.counters[round] = (sk.counters[round] ?? 0) + 1;
+      sk.counters.total = (sk.counters.total ?? 0) + 1;
+      const restore = sk.counters.total % 4 === 0;
+      for (const v of sampleEnemies(bt, h, 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+      if (restore && h.alive && !bt.over()) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4);
+    },
+  },
   子午奇谋: {
     onStateApplied(bt, h, sk, who, name) { if (name !== '畏惧' || who.side === h.side || !who.alive) return; bt.hit(h, who, { coef: 0.6, type: 'phys', cat: '指挥', skill: sk }); if (who.alive && bt.chance(BLEED_CHANCE)) { bt.negative(who); const m = (sk.counters.bleed ??= new Map()); const b = m.get(who.key); m.set(who.key, { n: Math.min(5, (b && bt.round < b.last + 2 ? b.n : 0) + 1), last: bt.round }); } },
     onAnyAct(bt, h, sk, actor) { const b = sk.counters.bleed?.get(actor.key); if (!b || !h.alive) return; if (bt.round >= b.last + 2) { sk.counters.bleed.delete(actor.key); return; } bleedTick(bt, h, sk, actor, b); },
