@@ -269,7 +269,6 @@ export class Battle {
     const rate = this.E.RESIST_MIN + this.rand() * (this.E.RESIST_MAX - this.E.RESIST_MIN);
     vic.prop.set(P.RESIST_LAYERS, layers - 1);
     this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.round(rate * 100) }, tab);
-    this.fire('resistUsed', vic);
     return rate;
   }
 
@@ -308,7 +307,8 @@ export class Battle {
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
     if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
     if (!noCrit && (forced || (critRate > 0 && this.chance(critRate)))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
-    hitMul *= 1 - this.consumeResist(vic, tab);
+    const resisted = this.consumeResist(vic, tab);
+    hitMul *= 1 - resisted;
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
     const input = { troops: att.troops, A, D, coef, mult, takenCat, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) };
     let raw = F.damage(input, this.C);
@@ -336,6 +336,7 @@ export class Battle {
     }
     const drainBase = dmg;
     dmg = land(vic, dmg);
+    if (resisted) this.fire('resistUsed', orig);
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
     const ls = att.p(type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG);
     if (ls > 0 && att.alive) this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);

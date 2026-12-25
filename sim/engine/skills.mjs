@@ -614,9 +614,17 @@ Object.assign(HAND, {
     onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0017 * (actor.stat[1] - v.stat[1])), type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0022 * (actor.stat[2] - v.stat[2])) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } for (const u of sk.counters.undo ?? []) u(); sk.counters.undo = []; sk.counters.wulve = 0; },
   },
   千机重城: {
-    onAnyAct(bt, h, sk, actor) { if (actor.side === h.side && bt.chance(0.8)) resist(bt, actor); },
+    onAnyAct(bt, h, sk, actor) {
+      if (actor.side !== h.side || !actor.alive) return;
+      const rate = (0.402662 + 0.001167 * h.stat[P.TS]) * redScale(sk.red);
+      if (bt.roll(rate)) resist(bt, actor);
+    },
     onResistUsed(bt, h, sk, who) {
-      if (who.side === h.side) timed(bt, who, sk.name, [[P.DMG_TAKEN, -0.08], [P.MAG_DEALT, 0.08]], 1, 2);
+      if (!who.alive || who.side !== h.side) return;
+      const target = who === h ? 'self' : 'ally';
+      const reduction = V(bt, sk, P.DMG_TAKEN, -1, target, h, 0.08);
+      const bonus = V(bt, sk, P.MAG_DEALT, 1, target, h, 0.08);
+      timed(bt, who, sk.name, [[P.DMG_TAKEN, -reduction], [P.MAG_DEALT, bonus]], 1, 2);
     },
     onResistOverflow(bt, h, sk, who) {
       if (who.side !== h.side || bt.depth > 2) return;
@@ -747,8 +755,9 @@ Object.assign(HAND, {
       const [v] = bt.castTargets(h, 'enemy_1');
       if (!v) return;
       const z = h.stat[P.ZL];
-      bt.consumeResist(v, 3);
+      const resisted = bt.consumeResist(v, 3);
       bt.lose(v, Math.ceil(193.5 + 0.331 * z + 0.002917 * z * z), h, sk, '主动', 3);
+      if (resisted) bt.fire('resistUsed', v);
       if (v.alive) bt.hit(h, v, { coef: (v.front ? 4.4 : 3.6) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
     },
   },
