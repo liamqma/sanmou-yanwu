@@ -148,9 +148,9 @@ export class Battle {
       return undo;
     }
     const cur = h.p(id);
-    const exposure = id === P.DMG_TAKEN && delta > 0;
+    const exposure = id === P.DMG_TAKEN && delta > 0 && mode !== 'weaken';
     let d = delta;
-    if (id === P.DMG_TAKEN && mode !== 'fixed') d *= F.takenUnit(cur, h.exposure, exposure);
+    if (id === P.DMG_TAKEN && mode !== 'fixed' && mode !== 'weaken') d *= F.takenUnit(cur, h.exposure, exposure);
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     if (exposure) h.exposure += d;
     h.prop.set(id, cur + d);

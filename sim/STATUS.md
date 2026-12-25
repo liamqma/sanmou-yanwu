@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 74).
+Last update on 2026-12-25 (round 75).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -189,6 +189,7 @@ Battle flow:
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
 - 决堰倾涛 snapshots vulnerability on round 3 (105/105 within 1%). Weakness until round end after hits (167/1,163), estimated 8% + 0.91 points per live layer.
+- 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
 
 ## Open hypotheses
 
@@ -219,9 +220,9 @@ Battle flow:
 
 ## Missing from the logs, and captures that would settle it
 
-- Per-hit random factor (about ±1.1%) and the roll of a random coefficient (伏兵四起 100%-140%): not logged.
+- Unlogged random factors include ±1.1% per hit and 伏兵四起 at 100–140%.
 - Stat allocation of a hero without a stat event (73 of 883 heroes): the total is known from 红度, the split is not.
-- Depleted teams: the report lists only the surviving heroes, so bonds of the full lineup cannot be rebuilt.
+- Depleted lineups omit the fallen and can hide original bonds.
 - "受X影响" laws need two or more distinct stat values per skill.
-- The 红度 text of a skill (what each level changes), above all for innate skills: the skill detail panel at 红度 1-3 of 九伐中原, 草船借箭, 南疆烈刃, 鹰视狼顾 would replace the fitted tables.
+- Need higher-red text for 九伐中原, 草船借箭, 南疆烈刃 and 鹰视狼顾.
 - Order and target choice: no event shows the roll.

@@ -630,6 +630,31 @@ Object.assign(HAND, {
     },
     onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0017 * (actor.stat[1] - v.stat[1])), type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0022 * (actor.stat[2] - v.stat[2])) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } for (const u of sk.counters.undo ?? []) u(); sk.counters.undo = []; sk.counters.wulve = 0; },
   },
+  顾盼生姿: {
+    onSetup(bt, h, sk) {
+      const steps = sk.counters.steps = new Map();
+      for (const t of bt.allies(h)) {
+        const amounts = [P.DMG_TAKEN, P.PURSUIT_TAKEN, P.ACTIVE_TAKEN].map((id) => {
+          const before = t.p(id);
+          bt.addProp(t, id, -0.16 * redScale(sk.red));
+          return [id, (before - t.p(id)) / 8];
+        });
+        steps.set(t, amounts);
+      }
+    },
+    onEachDamaged(bt, h, sk) {
+      if (!perRound(bt, sk, 'hits', 8)) return;
+      for (const [t, amounts] of sk.counters.steps) {
+        if (!t.alive) continue;
+        for (const [id, amount] of amounts) {
+          bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, id, amount, 'weaken') });
+        }
+      }
+    },
+    onAct(bt, h, sk) {
+      if (bt.round >= 4) for (const t of bt.sampleAllies(h, 2)) bt.heal(h, t, 1.4, 'zl', sk);
+    },
+  },
   千机重城: {
     onAnyAct(bt, h, sk, actor) {
       if (actor.side !== h.side || !actor.alive) return;
