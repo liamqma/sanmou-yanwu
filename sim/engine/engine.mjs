@@ -87,6 +87,13 @@ class Hero {
     this.states.delete(name);
     state?.undo?.();
   }
+  tickBuffs(clock) {
+    this.buffs = this.buffs.filter((buff) => {
+      if (!buff[clock] || --buff[clock] !== 0) return true;
+      buff.undo?.();
+      return false;
+    });
+  }
   tickStates(clock) {
     for (const [name, state] of this.states) if (state[clock] && --state[clock] === 0) this.removeState(name);
   }
@@ -197,7 +204,10 @@ export class Battle {
     return true;
   }
   hasNegative(h) { for (const k of h.states.keys()) if (k !== '清醒') return true; return false; }
-  addBuff(h, { name, rounds = 0, undo = null, tag = null }) { const o = this.owner(); h.buffs.push({ name, rounds, undo, tag, owner: o === h ? null : o }); }
+  addBuff(h, { name, rounds = 0, actions = 0, undo = null, tag = null }) {
+    const o = this.owner();
+    h.buffs.push({ name, rounds, actions, undo, tag, owner: o === h ? null : o });
+  }
 
   setup() {
     for (const s of this.sides) {
@@ -518,6 +528,7 @@ export class Battle {
 
   act(h) {
     this.emit('BattleStartAct', { teamId: h.teamId, heroId: h.heroId }, 1);
+    h.tickBuffs('actions');
     h.tickStates('actions');
     for (const sk of h.skills) this.call(h, sk, 'onAct');
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyAct', h);
@@ -556,7 +567,7 @@ export class Battle {
   endRound() {
     for (const h of this.heroes) for (const sk of h.skills) if (h.alive) this.call(h, sk, 'onRoundEnd');
     for (const h of this.heroes) {
-      h.buffs = h.buffs.filter((b) => { if (b.rounds > 0 && --b.rounds === 0) { b.undo?.(); return false; } return true; });
+      h.tickBuffs('rounds');
       h.tickStates('rounds');
       h.ambush = h.ambushNext ?? 0; h.ambushNext = 0;
     }
