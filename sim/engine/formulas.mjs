@@ -54,6 +54,10 @@ export const PROP = {
   NORMAL_DMG: 70, RESIST_LAYERS: 71, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, COMMAND_DMG: 184, PASSIVE_DMG: 190, HIT_RATE: 191,
 };
 
+export function takenUnit(net, exposure, positive) {
+  return Math.max(0, positive ? 1 - exposure : 1 + net - exposure);
+}
+
 export function dealtCategory(cat, executor, owner) {
   if (cat === 'normal') return executor(PROP.NORMAL_DMG);
   if (cat === '主动') return executor(PROP.ACTIVE_DMG);

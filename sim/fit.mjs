@@ -150,6 +150,52 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   return heals;
 }
 
+const startsFear = (event, target) =>
+  event?.name === 'BuffAdd' && (event.f.buffId === 90001 || event.f.buffId === 90008)
+    && event.f.teamId === target.teamId && event.f.heroId === target.heroId;
+
+function nominalTaken(t, i, inp, totals) {
+  const events = t.b.events, e = events[i], prev = events[i - 1];
+  const h = t.hero(e.f.teamId, e.f.heroId);
+  if (!h) return null;
+  const positive = e.name.endsWith('Increase');
+  const merged = prev?.name === 'BuffMerge' && prev.f.teamId === h.teamId && prev.f.heroId === h.heroId;
+  const removed = prev?.name === 'BuffGone' && prev.f.teamId === h.teamId && prev.f.heroId === h.heroId;
+  const fear = positive && startsFear(events[i + 1], h);
+  const replacing = !positive && events[i + 1]?.f.propertyId === 13 && startsFear(events[i + 2], h);
+  const name = inp && t.st.skillName(inp.skillId);
+  const applied = positive
+    ? fear || (!removed && (merged && ![2023036, 4029012].includes(prev.f.buffId) || ['国色', '决堰倾涛', '划湘分荆', '破阵驰围'].includes(name)))
+    : !replacing && !removed && !(merged && prev.f.buffId === 3020012);
+  const before = totals.get(h) ?? 0;
+  if (positive === applied) totals.set(h, Math.max(0, before + (positive ? 1 : -1) * e.f.changePropertyValue / 10000));
+  if (!applied || !inp || fear) return null;
+  const unit = name === '国色' ? 1 : F.takenUnit(t.prop(h, 13) / 10000, before, positive);
+  return unit > 0.02 ? { v: inp.actual / unit / inp.red, stats: inp.stats } : null;
+}
+
+function fitProperty(rows, minN) {
+  let best = null;
+  for (let mode = 0; mode <= 5; mode++) {
+    const pts = rows.map((r) => ({ x: propStat(r.stats, mode), y: r.v })).filter((p) => p.x != null);
+    if (pts.length < minN) continue;
+    let A, B;
+    if (mode === 0) { A = quant(pts.map((p) => p.y), 0.5); B = 0; }
+    else {
+      const n = pts.length, sx = pts.reduce((s, p) => s + p.x, 0), sy = pts.reduce((s, p) => s + p.y, 0), sxx = pts.reduce((s, p) => s + p.x * p.x, 0), sxy = pts.reduce((s, p) => s + p.x * p.y, 0);
+      const den = n * sxx - sx * sx;
+      if (Math.abs(den) < 1e-6) continue;
+      B = (n * sxy - sx * sy) / den; A = (sy - B * sx) / n;
+    }
+    const res = pts.map((p) => Math.abs(A + B * p.x - p.y) / Math.max(1, Math.abs(p.y)));
+    const med = quant(res, 0.5), p90 = quant(res, 0.9);
+    const score = med + 0.25 * p90 + (mode ? 0.004 : 0);
+    if (!best || score < best.score) best = { mode, a: A, b: B, med, p90, score, n: pts.length };
+  }
+  if (!best) return null;
+  return { mode: best.mode, a: +best.a.toFixed(3), b: +best.b.toFixed(5), n: best.n, med: +best.med.toFixed(4), p90: +best.p90.toFixed(4) };
+}
+
 export function fitProps({ minN = 4 } = {}) {
   const { battles } = loadAll();
   const train = battles.filter((b) => b.split === 'train');
@@ -157,35 +203,27 @@ export function fitProps({ minN = 4 } = {}) {
   const st = loadStatic();
   const acc = new Map();
   for (const b of train) {
-    walk(b, (t, e) => {
+    const totals = new Map();
+    walk(b, (t, e, i) => {
       if (!/^HeroPorperty(Set)?(Increase|Decrease)$/.test(e.name)) return;
       const inp = propEventInputs(t, e);
+      const grant = e.f.propertyId === 13 ? nominalTaken(t, i, inp, totals) : null;
       if (!inp || playsOldText(b, st.skillName(inp.skillId))) return;
-      if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [] });
-      acc.get(inp.key).rows.push({ v: inp.value, stats: inp.stats });
+      if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [], grants: [] });
+      const data = acc.get(inp.key);
+      data.rows.push({ v: inp.value, stats: inp.stats });
+      if (grant) data.grants.push(grant);
     }, { statLookup });
   }
   const props = {};
   for (const [key, a] of acc) {
     if (a.rows.length < minN) continue;
-    let best = null;
-    for (let mode = 0; mode <= 5; mode++) {
-      const pts = a.rows.map((r) => ({ x: propStat(r.stats, mode), y: r.v })).filter((p) => p.x != null);
-      if (pts.length < minN) continue;
-      let A, B;
-      if (mode === 0) { A = quant(pts.map((p) => p.y), 0.5); B = 0; }
-      else {
-        const n = pts.length, sx = pts.reduce((s, p) => s + p.x, 0), sy = pts.reduce((s, p) => s + p.y, 0), sxx = pts.reduce((s, p) => s + p.x * p.x, 0), sxy = pts.reduce((s, p) => s + p.x * p.y, 0);
-        const den = n * sxx - sx * sx;
-        if (Math.abs(den) < 1e-6) continue;
-        B = (n * sxy - sx * sy) / den; A = (sy - B * sx) / n;
-      }
-      const res = pts.map((p) => Math.abs(A + B * p.x - p.y) / Math.max(1, Math.abs(p.y)));
-      const med = quant(res, 0.5), p90 = quant(res, 0.9);
-      const score = med + 0.25 * p90 + (mode ? 0.004 : 0);
-      if (!best || score < best.score) best = { mode, a: A, b: B, med, p90, score, n: pts.length };
-    }
-    if (best) props[key] = { name: a.name, mode: best.mode, a: +best.a.toFixed(3), b: +best.b.toFixed(5), n: best.n, med: +best.med.toFixed(4), p90: +best.p90.toFixed(4) };
+    const fit = fitProperty(a.rows, minN);
+    if (!fit) continue;
+    props[key] = { name: a.name, ...fit };
+    if (a.grants.length < minN) continue;
+    const nominal = fitProperty(a.grants, minN);
+    if (nominal && (nominal.mode !== fit.mode || nominal.a !== fit.a || nominal.b !== fit.b)) props[key].nominal = nominal;
   }
   return props;
 }

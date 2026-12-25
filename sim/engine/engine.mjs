@@ -70,7 +70,7 @@ class Hero {
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.baseStats = m.stats;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
-    this.prop = new Map(); this.damageReduction = 0;
+    this.prop = new Map(); this.exposure = 0;
     this.buffs = []; this.states = new Map(); this.given = []; this.statDowns = 0;
     this.ambush = 0;
     this.skills = m.skills.map((s) => ({ ...s, prob: PROB_FIX[s.name] ?? s.prob, def: skillDef(s), prepared: false, counters: {} }));
@@ -125,7 +125,7 @@ export class Battle {
   statUp(h, id, delta) {
     if (h.alive && h.skills) for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta);
   }
-  addProp(h, id, delta, takenBase) {
+  addProp(h, id, delta, mode) {
     if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
     if (id >= 1 && id <= 4) {
       const undo = this.owned(h, () => {
@@ -141,12 +141,14 @@ export class Battle {
       return undo;
     }
     const cur = h.p(id);
-    const d = TAKEN_PROPS.has(id) && delta < 0 ? delta * Math.max(0, 1 + (takenBase ?? cur)) : delta;
-    const reduction = id === P.DMG_TAKEN && d < 0;
-    if (reduction) h.damageReduction += d;
+    const exposure = id === P.DMG_TAKEN && delta > 0;
+    let d = delta;
+    if (id === P.DMG_TAKEN && mode !== 'fixed') d *= F.takenUnit(cur, h.exposure, exposure);
+    else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
+    if (exposure) h.exposure += d;
     h.prop.set(id, cur + d);
     return this.owned(h, () => {
-      if (reduction) h.damageReduction -= d;
+      if (exposure) h.exposure -= d;
       h.prop.set(id, h.p(id) - d);
     });
   }
@@ -160,7 +162,8 @@ export class Battle {
     for (const undo of d.given.splice(0)) undo();
   }
   pval(sk, prop, sign, rel, src, fallback) {
-    const def = this.model?.props?.get(`${sk.id}|${prop}|${sign > 0 ? '+' : '-'}|${rel}`);
+    const fit = this.model?.props?.get(`${sk.id}|${prop}|${sign > 0 ? '+' : '-'}|${rel}`);
+    const def = fit?.nominal ?? fit;
     if (!def) return fallback * F.redScale(sk.red, this.C);
     const stats = [src.stat[1], src.stat[2], src.stat[3], src.stat[4]];
     const x = def.mode === 0 ? 0 : def.mode === 5 ? Math.max(...stats) : stats[def.mode - 1];

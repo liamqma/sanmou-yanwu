@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 65).
+Last update on 2026-12-25 (round 66).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,14 +51,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.3% | 78.8% | 83.3% |
-| 5. rounds in band | >= 90% | 96.1% * | 98.5% * | 95.4% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.394 * | 0.541 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.065 * | 0.009 * |
-| winner right in decisive battles | | 86.9% | 87.3% | 86.4% |
+| 4. side damage in band | >= 85% | 84.7% | 78.8% | 83.0% |
+| 5. rounds in band | >= 90% | 96.0% * | 98.5% * | 95.5% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.396 * | 0.542 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.049 * | 0.011 * |
+| winner right in decisive battles | | 86.7% | 87.3% | 86.3% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
-- Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
+- Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
 - Train carried 204 skills. 160 hand-written, 39 parsed, 5 undefined (勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
@@ -70,13 +70,13 @@ Core formula:
 - Taken (round 45). With t = p13, u = p14 or p15 and v = p27, p28 or p29, M includes (1 + t + u + 0.4tu)(1 + v). On 1,778 clean normals the median interaction was 0.402 and 822 → 1,687 were within 5%. Applying 1 + v to FLAT too gave 436/472, up from 268. A reduction r adds r × (1 + current p13) to p13.
 - Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
 - Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±0.8%, n=24; 纵马横枪 ±1.8%, n=23; levels still off, x1.27 and x0.92).
-- Skill coefficients equal the text or a text law within 2% for 67 of 104 sources (48 within 1%); `fit.mjs` keeps the text value when the fit agrees within 3% and treats a larger gap as a gap in the formula.
+- Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
 - Proxy hits use the executor's stats, properties and troops (dispersion 1.2% vs 41%, 天下骁锐 n=123).
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
 - "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
 - 红度 is in the report summary (`evolutionNum` hero, `orderLevel` skill, `enlighten` innate skill; drafted cards 0). Hero allocation points = 50 + 10 per level (810 heroes). Skill values x(1 + 0.03 per level): property amounts exactly (胜敌益强, 运智铺谋), damage for carried skills.
 - 品级 (`enlighten`) and hero 红度 (`evolutionNum`): dealt x(1 + 0.01 * (品级 + 红度)), taken x(1 - 0.01 * (品级 + 红度)), separate factors. Train normal attacks (n=12,469): slope per level 0.65-1.33% -> at most 0.33% for all four.
-- Added to p10 / p13 instead: +1.3 points left at p10 >= 0.25, +1.9 at p13 <= -0.1; separate factors stay flat. Heals: no level dependence (within 0.5%). Replay damage 74.7/79.0/73.6 -> 78.6/83.1/77.4%, end troops 86.1/83.7/84.3 -> 88.4/87.8/87.3%.
+- Adding levels to p10 or p13 left 1.3–1.9 points of bias. Separate factors stay flat. Healing varies <0.5% by level.
 - For missing stats, replay and forward use the same player's hero in train, then the same hero's mode at that 红度, then the database with all points on the top stat. Pooling levels gave 330 智力 for 310 on 红度 0 诸葛亮.
 - Left-out players, 991 train stats: 895 within 1 point (was 872); no such sample: database 40 of 43 (mode 31). 3 stats change (2 train, 1 held-out): 草船借箭 ±5% 316 -> 359 of 448 train, 153 -> 193 of 259 held-out; 忘私相助 held-out heals 131 -> 165 of 165.
 - Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
@@ -180,6 +180,7 @@ Battle flow:
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
 - 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).
 - 决水破敌 checks 洪水 after each hit or evade. Of 351 targets, 3 fell, 197 gained 洪水 for two rounds, 151 took a 60% follow-up attempt.
+- For p13, scale each new effect by 1 minus existing effects of its sign (国色 adds 20 points). Retain the applied value until removal (9,191/9,191 within 2 bp given prior state).
 
 ## Open hypotheses
 
