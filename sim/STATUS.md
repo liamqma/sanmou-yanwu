@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 68).
+Last update on 2026-12-25 (round 69).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.4% | 78.0% | 83.2% |
-| 5. rounds in band | >= 90% | 96.1% * | 98.5% * | 95.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.525 * | 0.397 * | 0.538 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.047 * | 0.011 * |
-| winner right in decisive battles | | 87.0% | 87.3% | 86.6% |
+| 4. side damage in band | >= 85% | 84.5% | 78.0% | 83.5% |
+| 5. rounds in band | >= 90% | 96.3% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.526 * | 0.383 * | 0.536 * |
+| 6. ECE | <= 0.08 | 0.016 * | 0.055 * | 0.012 * |
+| winner right in decisive battles | | 87.1% | 87.3% | 86.4% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -134,7 +134,7 @@ Battle flow:
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
 - 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
 - 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
-- Round 29: six parsed entries kept only damage or one heal. Train: 明其虚实 takes about 31 智力 and 统率 per target (517 new, 264 renewed); 未雨绸缪 gives 1 抵御, 2 at most (515 of 611); 威名显赫 30% 倒戈 (216 new).
+- 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
 - Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).
 - Round 29: 云行雨施 re-rolls a teammate's failed active launch in 512 of 859 while 云身 is left. Others, eight seed sets: log-loss gain 0.435 -> 0.472, ECE 0.047 -> 0.036. The 畏惧 kits agree with the events (7,144 applications for 8,025).
 - Round 30, 携民渡江 (35 train battles): 统率 +8.54 + 0.0727 x 智力 at setup; round end heals all at 1.0, then the ally lowest before that heal loses one negative effect (115 of 181) and is healed at 0.9. Forward heal 0 -> 16.4万 (reports 16.3万).
@@ -163,7 +163,7 @@ Battle flow:
 - Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
-- In a full mixed formation without confusion or marks, random allies and pairs of enemies keep their individual row weights after the first draw. Front picks on allies (round 43) 6,949/11,022 vs 6,983 expected. Enemy pairs (round 46) 4,607/7,962 across 11 skills vs 4,437 if rows are recomputed and 4,625 if weights stay fixed.
+- Full mixed teams without confusion or marks keep row weights for both draws. Front picks 6,949/11,022 allies (6,983 expected), 4,607/7,962 enemies (4,625 expected).
 - 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
 - Lord bonds 50/51/52 (round 48). A lord and matching camp grant the whole team 5% of pre-formation stats with three of that camp, 2.5% with two or a depleted side. All 1,208 gains matched across 103 sides.
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
@@ -183,6 +183,7 @@ Battle flow:
 - For p13, scale each new effect by 1 minus existing effects of its sign (国色 adds 20 points). Retain the applied value until removal (9,191/9,191 within 2 bp given prior state).
 - Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
+- 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
 
 ## Open hypotheses
 

@@ -389,7 +389,24 @@ export const HAND = {
     onSetup(bt, h, sk) { for (const t of bt.heroes) timed(bt, t, sk.name, [[P.DMG_DEALT, -0.35]], 3); },
     onRoundStart(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.HEAL_TAKEN, 0.1); healBy(bt, h, t, sk, 1.0); } },
   },
-  驱兽御象: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !roll(bt, sk, 'n', 2, 0.5)) return; for (const v of sampleEnemies(bt, h, 1 + (bt.chance(0.5) ? 1 : 0))) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) }); bt.fire('statDown', v, h, sk); bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } } },
+  驱兽御象: {
+    onActiveAttempt(bt, h, sk, actor) {
+      if (actor !== h || !roll(bt, sk, 'n', 2, 0.5)) return;
+      const rate = 0.08 * redScale(sk.red);
+      for (const v of sampleEnemies(bt, h, 1 + (bt.chance(0.5) ? 1 : 0))) {
+        if (!h.alive || bt.over()) break;
+        if (v.alive) {
+          const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1);
+          bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) });
+          bt.fire('statDown', v, h, sk);
+        }
+        if (v.alive) timed(bt, v, sk.name, [[P.DMG_TAKEN, rate]], 1, 4);
+        if (!h.alive) break;
+        timed(bt, h, sk.name, [[P.DMG_TAKEN, -rate]], 1, 4);
+        bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+      }
+    },
+  },
   掠阵破军: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.15)); },
     onEvade(bt, h, sk) { const k = `e@${bt.round}`; sk.counters[k] = Math.min(5, (sk.counters[k] ?? 0) + 1); },
