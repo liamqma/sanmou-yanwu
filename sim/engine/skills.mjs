@@ -288,7 +288,35 @@ export const HAND = {
   运筹帷幄: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) for (const k of [1, 2, 3, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 25)]], 2, 2); } },
   无难之志: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
-  淑懿之德: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) { timed(bt, t, sk.name, [[P.MAG_DEALT, V(bt, sk, 12, 1, 'ally', h, 0.111)]], 2); t.comfort = { by: h, sk, until: bt.round + 1 }; } }, onAnyAct(bt, h, sk, actor) { const c = actor.comfort; if (c && c.sk === sk && bt.round <= c.until && h.alive) healBy(bt, h, actor, sk, 1.666); } },
+  来好息师: {
+    onRoundEnd(bt, h, sk) {
+      for (const t of bt.allies(h)) if (t.front) healBy(bt, h, t, sk, 0.9);
+    },
+  },
+  洞若观火: {
+    onLaunch(bt, h, sk) {
+      const allies = bt.allies(h);
+      const front = allies.filter((t) => t.front);
+      const t = bt.castTarget(h, bt.pick(front.length ? front : allies), true);
+      if (!t?.alive) return;
+      healBy(bt, h, t, sk, 2.6);
+      bt.applyState(t, '清醒', 2);
+    },
+  },
+  淑懿之德: {
+    onLaunch(bt, h, sk) {
+      for (const t of bt.castTargets(h, 'allies_2_other')) {
+        const rate = V(bt, sk, P.MAG_DEALT, 1, 'ally', h, 0.2);
+        untilAction(bt, t, sk.name, [[P.MAG_DEALT, rate]], 2);
+        sk.counters[t.key] = 2;
+      }
+    },
+    onAnyAct(bt, h, sk, actor) {
+      if (!actor.alive || !sk.counters[actor.key]) return;
+      sk.counters[actor.key]--;
+      healBy(bt, h, actor, sk, 3);
+    },
+  },
   诛凶殄逆: { repeat: (bt) => bt.chance(0.5), onLaunch(bt, h, sk) { const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2); for (const v of bt.castTargets(h, en)) { v.xiongni = Math.min(5, (v.xiongni ?? 0) + 1); bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.03)); bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (v.xiongni >= 5 && v.alive) bt.lose(v, xiongniDeserters(h.stat[1], v.maxStart - v.troops), h, sk, '主动', 3); } } },
   鸩饮毒弑: {
     onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) v.poison = { n: Math.min(5, (v.poison?.n ?? 0) + 1), by: h, sk, until: bt.round + 1 }; for (const t of bt.castTargets(h, 'ally_all')) t.poisoner = { sk, until: bt.round + 1 }; },

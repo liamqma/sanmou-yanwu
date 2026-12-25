@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 81).
+Last update on 2026-12-25 (round 82).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,15 +51,15 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
 | 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
-| 4. side damage in band | >= 85% | 85.3% * | 79.5% | 83.7% |
-| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.540 * | 0.437 * | 0.547 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.048 * | 0.012 * |
-| winner right in decisive battles | | 87.2% | 90.9% | 86.2% |
+| 4. side damage in band | >= 85% | 85.4% * | 79.5% | 84.0% |
+| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.540 * | 0.437 * | 0.549 * |
+| 6. ECE | <= 0.08 | 0.014 * | 0.048 * | 0.010 * |
+| winner right in decisive battles | | 87.0% | 90.9% | 86.3% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
-- Original train carried 204 skills, of which 4 remain undefined (来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
+- Original train carried 204 skills. Three remain undefined (龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
 
@@ -196,6 +196,7 @@ Battle flow:
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
 - For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
+- 洞若观火 heals a front ally and grants 清醒 (13/13 with one living front). 淑懿之德 heals on the next two actions (552/552) and stops after (49/49). 来好息师 heals all surviving front allies at round end (28 targets in 15 rounds).
 
 ## Open hypotheses
 
