@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 64).
+Last update on 2026-12-25 (round 65).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.1% | 78.8% | 83.3% |
-| 5. rounds in band | >= 90% | 96.2% * | 97.0% * | 95.4% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.530 * | 0.401 * | 0.543 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.067 * | 0.011 * |
-| winner right in decisive battles | | 87.2% | 87.3% | 86.2% |
+| 4. side damage in band | >= 85% | 84.3% | 78.8% | 83.3% |
+| 5. rounds in band | >= 90% | 96.1% * | 98.5% * | 95.4% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.394 * | 0.541 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.065 * | 0.009 * |
+| winner right in decisive battles | | 86.9% | 87.3% | 86.4% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Forward rows are judged on the mean of several seed sets: from one set to the next the held-out log-loss gain varies by 0.010-0.019 (standard deviation), the ECE by 0.008-0.018 and coverage by about ±4 points.
@@ -127,10 +127,9 @@ Battle flow:
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
 - 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
 - Engine, `timed`: a state applied again renews its duration, no property change (刚烈: 1,424 adds, 2,783 refreshes in 4,258 triggers); stackable ones add a layer up to `max`.
-Code facts:
-- Nothing leaks from outcomes: a replay prediction never reads the value it predicts, and lineups, base stats and id tables come from setup data alone.
-- The catalogue and the database disagree on some heroes (孙坚 / 孙坚2; 祝融夫人 is 祝融): a hero's version is identified by its innate skill.
-- Assumptions in constants: the front row is grid cells 2, 5 and 8 (confirmed from formation events); a hero with no logged stats gets all allocation points on its top stat (136 of 183 observed pairs do).
+- Use opening information for forecasts. Reconstructed stats can use later property changes.
+- Identify hero variants by innate skill (孙坚 / 孙坚2, 祝融夫人 / 祝融).
+- Front cells 2, 5, 8. Fallback allocation puts all points on the highest stat (136/183 cases).
 - Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
 - Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
 - 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
@@ -180,6 +179,7 @@ Code facts:
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
 - 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).
+- 决水破敌 checks 洪水 after each hit or evade. Of 351 targets, 3 fell, 197 gained 洪水 for two rounds, 151 took a 60% follow-up attempt.
 
 ## Open hypotheses
 

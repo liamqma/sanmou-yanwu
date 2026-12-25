@@ -704,6 +704,17 @@ Object.assign(HAND, {
       }
     },
   },
+  决水破敌: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        if (!h.alive || !v.alive || bt.over()) continue;
+        if (v.states.has('洪水')) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 4 });
+        else bt.debuff(v, '洪水', 2);
+      }
+    },
+  },
   临机制胜: {
     onStateApplied(bt, h, sk, who, name) {
       const round = Math.max(1, bt.round);
