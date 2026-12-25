@@ -154,7 +154,12 @@ const startsFear = (event, target) =>
   event?.name === 'BuffAdd' && (event.f.buffId === 90001 || event.f.buffId === 90008)
     && event.f.teamId === target.teamId && event.f.heroId === target.heroId;
 
-function nominalTaken(t, i, inp, totals) {
+function nominalGrant(t, i, inp, totals) {
+  if (inp?.prop === F.PROP.EVADE && inp.sgn > 0) {
+    const unit = 1 - t.prop(inp.tgt, F.PROP.EVADE) / 10000;
+    return unit > 0.02 ? { v: inp.actual / unit / inp.red, stats: inp.stats } : null;
+  }
+  if (t.b.events[i].f.propertyId !== F.PROP.DMG_TAKEN) return null;
   const events = t.b.events, e = events[i], prev = events[i - 1];
   const h = t.hero(e.f.teamId, e.f.heroId);
   if (!h) return null;
@@ -207,7 +212,7 @@ export function fitProps({ minN = 4 } = {}) {
     walk(b, (t, e, i) => {
       if (!/^HeroPorperty(Set)?(Increase|Decrease)$/.test(e.name)) return;
       const inp = propEventInputs(t, e);
-      const grant = e.f.propertyId === 13 ? nominalTaken(t, i, inp, totals) : null;
+      const grant = nominalGrant(t, i, inp, totals);
       if (!inp || playsOldText(b, st.skillName(inp.skillId))) return;
       if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [], grants: [] });
       const data = acc.get(inp.key);
