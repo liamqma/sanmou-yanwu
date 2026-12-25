@@ -192,8 +192,11 @@ export class Battle {
   debuff(v, name, rounds) {
     if (!v.alive) return false;
     this.negative(v);
+    const prior = v.states.get(name);
+    if (name === '畏惧' && prior && prior.duration !== rounds) v.removeState(name);
     const fresh = !v.states.has(name);
     if (!this.applyState(v, name, rounds)) return false;
+    if (name === '畏惧') v.states.get(name).duration = rounds;
     const eff = STATUS_EFFECT[name];
     if (fresh && eff) {
       this.inDebuff = true;

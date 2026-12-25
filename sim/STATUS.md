@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 67).
+Last update on 2026-12-25 (round 68).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.3% | 78.0% | 83.1% |
+| 4. side damage in band | >= 85% | 84.4% | 78.0% | 83.2% |
 | 5. rounds in band | >= 90% | 96.1% * | 98.5% * | 95.9% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.398 * | 0.539 * |
-| 6. ECE | <= 0.08 | 0.014 * | 0.050 * | 0.010 * |
-| winner right in decisive battles | | 86.7% | 87.3% | 86.6% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.525 * | 0.397 * | 0.538 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.047 * | 0.011 * |
+| winner right in decisive battles | | 87.0% | 87.3% | 86.6% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -153,8 +153,8 @@ Battle flow:
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
 - Round 34. Seven controls and five abnormal states expired at the holder’s action start in 4,141/4,141 cases. Applied for N rounds at R, they end at R+N, or R+N+1 if the holder already finished acting (828 cases). 潜龙在渊 and 以静制动 keep their round limits.
 - Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
-- Round 35. 恩威并行 reduced damage after 323/323 innate heals in rounds 1–3, including 70 zeroes. Starting in round 3 (text 4), up to two hits use 50% × (1 + 1.93 H / (8251 + H)), with team healing dealt H updated per hit. 畏惧 followed in 339/339 surviving pairs for one round.
-- 威震华夏 gave +8% active rate on 152/152 launches and +3% per enemy with 畏惧 (up to 3 layers, independent two-round timers). 逃兵 followed 171/171 unmasked controlled hits and 0/240 others. At observed 武力 W, ceil(203 + 0.3204 W + 0.001625 W²) capped by troops matched 168/168. 万人之敌 rolled 震慑 per target with 畏惧 (153/534, text 30%), then applied or renewed 畏惧 for two rounds on 815/815 surviving targets, including 15 evades. All three skills had only 红度 0 in train.
+- 恩威并行 reduces damage on innate healing R1–3 (323/323, 70 zeroes). From R3 up to 2 hits at 50% × (1 + 1.93 H / (8251 + H)) with team healing H updated per hit. One-round 畏惧 (339/339).
+- 威震华夏 +8% active rate (152/152), +3% per fearful enemy (max 3, two rounds each). On controlled hits (171/171 vs 0/240) lose ceil(203 + 0.3204 W + 0.001625 W²), 武力 W (168/168). 万人之敌 震慑 153/534 with 畏惧, then two rounds of 畏惧 (815/815 survivors, 15 evades). Only zero red.
 - Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
 - All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
@@ -182,6 +182,7 @@ Battle flow:
 - 决水破敌 checks 洪水 after each hit or evade. Of 351 targets, 3 fell, 197 gained 洪水 for two rounds, 151 took a 60% follow-up attempt.
 - For p13, scale each new effect by 1 minus existing effects of its sign (国色 adds 20 points). Retain the applied value until removal (9,191/9,191 within 2 bp given prior state).
 - Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
+- 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
 
 ## Open hypotheses
 
