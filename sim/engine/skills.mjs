@@ -762,7 +762,15 @@ Object.assign(HAND, {
       if (v) bt.hit(h, v, { coef: 2, type: 'phys', cat: '被动', skill: sk });
     },
   },
-  缮甲厉兵: { afterNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) timed(bt, h, sk.name, [[P.PHYS_TAKEN, -0.05]], 2, 4); } },
+  缮甲厉兵: {
+    onSetup(bt, h, sk) {
+      const rate = 0.5 * (1 + 0.000675 * h.stat[P.WL]) * redScale(sk.red);
+      bt.addProp(h, P.COUNTER_RATE, rate);
+    },
+    afterNormal(bt, h, sk, target, damage) {
+      if (h.alive && damage > 0) untilAction(bt, h, sk.name, [[P.PHYS_TAKEN, -0.05 * redScale(sk.red)]], 2, 6);
+    },
+  },
   持军毅重: { onSetup(bt, h) { bt.addProp(h, 3, 30); }, onDamaged(bt, h, sk, att) { if (!perRound(bt, sk, 'n', 1)) return; for (const v of bt.targets(h, 'enemy_2')) timed(bt, v, sk.name, [[P.DMG_TAKEN, 0.08]], 2); if (att.alive && att.side !== h.side && bt.chance(0.6)) bt.control(att, '缴械', 2); } },
   神速奔袭: {
     onAct(bt, h, sk) {

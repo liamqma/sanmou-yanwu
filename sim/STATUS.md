@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 75).
+Last update on 2026-12-25 (round 76).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 85.4% * | 78.8% | 83.7% |
-| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.536 * | 0.412 * | 0.547 * |
-| 6. ECE | <= 0.08 | 0.015 * | 0.052 * | 0.010 * |
-| winner right in decisive battles | | 86.9% | 89.1% | 87.0% |
+| 4. side damage in band | >= 85% | 85.3% * | 78.8% | 83.7% |
+| 5. rounds in band | >= 90% | 96.4% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.538 * | 0.415 * | 0.547 * |
+| 6. ECE | <= 0.08 | 0.013 * | 0.051 * | 0.010 * |
+| winner right in decisive battles | | 87.0% | 89.1% | 87.0% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -190,6 +190,7 @@ Battle flow:
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
 - 决堰倾涛 snapshots vulnerability on round 3 (105/105 within 1%). Weakness until round end after hits (167/1,163), estimated 8% + 0.91 points per live layer.
 - 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
+- 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
 
 ## Open hypotheses
 

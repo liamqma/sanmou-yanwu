@@ -531,21 +531,28 @@ export class Battle {
     if (!repeat && h.alive && !this.over() && this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);
   }
 
-  normalAttack(h, allowPursuit = true) {
-    const v = this.normalTarget(h);
+  normalAttack(h, allowPursuit = true, counterTarget = null) {
+    const v = counterTarget ? this.castTarget(h, counterTarget) : this.normalTarget(h);
     if (!v) return;
     for (const sk of h.skills) this.call(h, sk, 'beforeNormal', v);
     h.totals.normalAttacks++; h.lastTarget = v;
-    this.emit('NormalAttack', { teamId: h.teamId, heroId: h.heroId, targetHeroId: v.heroId, targetTeamId: v.teamId }, 2);
-    this.hit(h, v, { coef: 1, type: 'phys', cat: 'normal', tab: 3 });
-    for (const sk of h.skills) this.call(h, sk, 'afterNormal', v);
+    this.emit(counterTarget ? 'FightBack' : 'NormalAttack', {
+      teamId: h.teamId, heroId: h.heroId, targetHeroId: v.heroId, targetTeamId: v.teamId,
+    }, counterTarget ? 3 : 2);
+    const damage = this.hit(h, v, { coef: counterTarget ? 1.5 : 1, type: 'phys', cat: 'normal', tab: 3 });
+    for (const sk of h.skills) this.call(h, sk, 'afterNormal', v, damage);
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyNormal', h, v);
-    if (!allowPursuit) return;
-    for (const sk of h.skills) {
+    if (allowPursuit) for (const sk of h.skills) {
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
       if (this.chance(p)) this.launch(h, sk, '追击');
       else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 3);
+    }
+    if (counterTarget || !damage || !h.alive || !v.alive || v.side === h.side) return;
+    const rate = v.p(P.COUNTER_RATE);
+    if (rate > 0 && v.countersThisRound < 5 && !v.disarmed() && !v.controlled('震慑') && this.roll(rate)) {
+      v.countersThisRound++;
+      this.normalAttack(v, false, h);
     }
   }
 
@@ -602,6 +609,7 @@ export class Battle {
     this.setup();
     for (this.round = 1; this.round <= this.E.MAX_ROUNDS; this.round++) {
       this.emit('BattleRound', { round: this.round }, 0);
+      for (const h of this.heroes) h.countersThisRound = 0;
       const sf = [0, 1].map(() => 1 + (this.rand() * 2 - 1) * this.E.SPEED_NOISE);
       const order = this.heroes.filter((h) => h.alive).map((h) => ({ h, s: h.stat[4] * sf[h.side] })).sort((a, b) => b.s - a.s || a.h.slot - b.h.slot).map((x) => x.h);
       for (const p of this.pending) if (p.round === this.round) p.run();
