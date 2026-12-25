@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 91).
+Last update on 2026-12-26 (round 92).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
 | 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
-| 4. side damage in band | >= 85% | 86.1% * | 80.3% | 83.8% |
-| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.543 * | 0.456 * | 0.551 * |
-| 6. ECE | <= 0.08 | 0.013 * | 0.050 * | 0.013 * |
-| winner right in decisive battles | | 87.6% | 90.9% | 87.2% |
+| 4. side damage in band | >= 85% | 86.0% * | 80.3% | 83.8% |
+| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.6% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.459 * | 0.552 * |
+| 6. ECE | <= 0.08 | 0.012 * | 0.040 * | 0.009 * |
+| winner right in decisive battles | | 87.2% | 90.9% | 86.8% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -205,6 +205,7 @@ Battle flow:
 - 乐不思蜀 protects self and one ally (240 targets in 122 casts). Attempts weakness on back row first (42/42 visible with a choice), using base 30% without troop scaling (44/122 attempts).
 - 威震华夏 uses 180% physical damage per target. Of 446 clean hits, 369 were within 5% at 180%, none at 160%, before calibration.
 - 太平授道 excludes the caster from both effects (no grant to 130 casters, no roll in 257 live caster-rounds with stat gains). The other allies got 253 grants, 2 duplicates suppressed.
+- Clearing a stat penalty can trigger 太平授道. With enemies alive, allies rolled in 662/662 rounds with a stat gain (397 successes), including 170/170 on recovery.
 
 ## Open hypotheses
 

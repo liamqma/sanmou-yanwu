@@ -90,11 +90,13 @@ class Hero {
     state?.undo?.();
   }
   tickBuffs(clock) {
-    this.buffs = this.buffs.filter((buff) => {
-      if (!buff[clock] || --buff[clock] !== 0) return true;
+    for (const buff of [...this.buffs]) {
+      if (!buff[clock] || --buff[clock] !== 0) continue;
+      const index = this.buffs.indexOf(buff);
+      if (index < 0) continue;
+      this.buffs.splice(index, 1);
       buff.undo?.();
-      return false;
-    });
+    }
   }
   tickStates(clock) {
     for (const [name, state] of this.states) if (state[clock] && --state[clock] === 0) this.removeState(name);
@@ -133,7 +135,12 @@ export class Battle {
     return undo;
   }
   statUp(h, id, delta) {
-    if (h.alive && h.skills) for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta);
+    if (!h.alive || !h.skills) return;
+    for (const sk of h.skills) this.call(h, sk, 'onStatUp', id, delta);
+    if (this.inStatUp || this.over()) return;
+    this.inStatUp = true;
+    this.fire('anyStatUp', h, id, delta);
+    this.inStatUp = false;
   }
   addProp(h, id, delta, mode) {
     if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
@@ -144,10 +151,7 @@ export class Battle {
       });
       h.stat[id] += delta;
       if (delta < 0) h.statDowns++;
-      if (delta > 0 && h.skills) {
-        this.statUp(h, id, delta);
-        if (!this.inStatUp) { this.inStatUp = true; this.fire('anyStatUp', h, id, delta); this.inStatUp = false; }
-      }
+      if (delta > 0) this.statUp(h, id, delta);
       return undo;
     }
     const cur = h.p(id);
