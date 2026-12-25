@@ -768,6 +768,14 @@ Object.assign(HAND, {
     onAnyAct(bt, h, sk, actor) { const b = sk.counters.bleed?.get(actor.key); if (!b || !h.alive) return; if (bt.round >= b.last + 2) { sk.counters.bleed.delete(actor.key); return; } bleedTick(bt, h, sk, actor, b); },
   },
   千里突袭: { onLaunch(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const v = bt.castTarget(h, minBy(en, (x) => x.stat[4])); bt.hit(h, v, { coef: 2.8 * Math.max(0.1, 1 + K_XG * (h.stat[4] - v.stat[4])), type: 'phys', cat: '追击', skill: sk, tab: 3 }); if (v.alive && !v.front) bt.hit(h, v, { coef: 1.0, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
+  兵贵神速: {
+    onLaunch(bt, h, sk) {
+      untilAction(bt, h, sk.name, [[P.XG, 30]], 2);
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        bt.hit(h, v, { coef: 1.8, extraAttack: { stat: P.XG, coef: 0.8 }, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      }
+    },
+  },
   定军扬威: { onLaunch(bt, h, sk) { const v = bt.castTarget(h, h.lastTarget); if (!v?.alive) return; for (const k of [4, 1]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -V(bt, sk, k, -1, 'enemy', h, 18)) }); bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
   铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = bt.castTarget(h, h.lastTarget); const c = 4.0 * Math.max(0, 1 - 0.25 * (bt.round - 1)); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
 });
