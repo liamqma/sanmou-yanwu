@@ -183,8 +183,14 @@ export class Battle {
   }
   applyState(h, name, rounds) {
     const state = h.states.get(name) ?? {};
-    if (state.actions > rounds + 1) return false;
-    state.actions = rounds + Number(h !== this.actor);
+    if (rounds === 'roundEnd') {
+      if (state.actions) return false;
+      state.rounds = 1;
+    } else {
+      if (state.actions > rounds + 1) return false;
+      state.actions = rounds + Number(h !== this.actor);
+      if (name === '虚弱') delete state.rounds;
+    }
     state.owner = this.owner();
     h.states.set(name, state);
     return true;

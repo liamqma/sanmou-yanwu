@@ -570,8 +570,25 @@ Object.assign(HAND, {
   文治武功: { onAct(bt, h, sk) { if (bt.chance(0.6)) for (const v of bt.targets(h, 'enemy_2')) both(bt, h, v, 1.0, sk, '指挥'); } },
   誓死无退: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (vic.side !== h.side) return; sk.counters.acc = (sk.counters.acc ?? 0) + dmg; while (sk.counters.acc >= 5000) { sk.counters.acc -= 5000; for (const t of bt.allies(h).filter((x) => x.troopType === 1)) if (bt.chance(0.5)) { if (stack(sk, `s:${t.key}`, 5)) { bt.addProp(t, P.DMG_DEALT, 0.04); bt.addProp(t, P.DMG_TAKEN, -0.04); } if (bt.depth <= 2) for (const v of bt.targets(t, 'enemy_2')) bt.hit(t, v, { coef: 1.0, type: 'phys', cat: '指挥', skill: sk, credit: h }); } } } },
   决堰倾涛: {
-    onActiveLaunched(bt, h, sk, actor) { if (actor.side !== h.side) return; const en = bt.enemies(h); const open = en.filter((x) => (x.jueyan ?? 0) < 15); for (const v of bt.sample(open.length >= 2 ? open : en, 2)) if ((v.jueyan ?? 0) < 15) { v.jueyan = (v.jueyan ?? 0) + 1; bt.addProp(v, P.DMG_DEALT, -V(bt, sk, 10, -1, 'enemy', h, 0.02)); if (sk.counters.cui && bt.round <= sk.counters.cui) bt.addProp(v, P.DMG_TAKEN, 0.024); } },
-    onRoundStart(bt, h, sk) { if (bt.round === 3) { sk.counters.cui = 5; for (const v of bt.enemies(h)) untilAction(bt, v, sk.name, [[P.DMG_TAKEN, 0.024 * (v.jueyan ?? 0)]], 3); } },
+    layers(v) { return v.buffs.filter((b) => b.name === '决堰').length; },
+    perLayer(bt, h, sk) { return V(bt, sk, P.DMG_DEALT, -1, 'enemy', h, 0.02); },
+    onActiveLaunched(bt, h, sk, actor) {
+      if (actor.side !== h.side) return;
+      const open = bt.enemies(h).filter((v) => this.layers(v) < 15);
+      for (const v of bt.sample(open, 2)) {
+        const undo = bt.addProp(v, P.DMG_DEALT, -this.perLayer(bt, h, sk));
+        bt.addBuff(v, { name: '决堰', undo });
+      }
+    },
+    onRoundStart(bt, h, sk) {
+      if (bt.round !== 3) return;
+      const rate = this.perLayer(bt, h, sk);
+      for (const v of bt.enemies(h)) untilAction(bt, v, '摧锋', [[P.DMG_TAKEN, rate * this.layers(v)]], 3);
+    },
+    onAnyEachDealt(bt, h, sk, actor) {
+      if (!actor.alive || actor.side === h.side || !actor.buffs.some((b) => b.name === '摧锋' && b.owner === h)) return;
+      if (bt.roll(0.08 + 0.009087 * this.layers(actor))) bt.control(actor, '虚弱', 'roundEnd');
+    },
   },
   释权御下: {
     onSetup(bt, h, sk) { const t = bt.pick(frontOnly(bt, h).filter((x) => x !== h).length ? frontOnly(bt, h).filter((x) => x !== h) : others(bt, h)); if (!t) return; const give = Math.round(0.6 * h.troops); h.troops -= give; t.troops += give; sk.counters.to = t.key; sk.counters.zy = 0; bt.emit('TroopNumAdd', { teamId: t.teamId, heroId: t.heroId, changeNum: give, resultNum: t.troops }, 1); bt.emit('TroopNumReduce', { teamId: h.teamId, heroId: h.heroId, changeNum: give, resultNum: h.troops }, 1); },
