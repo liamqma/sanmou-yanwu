@@ -28,18 +28,18 @@ const keys = (text: unknown): Keys => {
 
 export const toPinyin = (text: unknown): string => keys(text).full;
 
-export const filterByPinyin = (items: string[], query: string): string[] => {
+export const filterByPinyin = (items: string[], query: string, display: (item: string) => string): string[] => {
   const wanted = query.toLowerCase().trim();
   if (!wanted) return [];
 
   const starts: string[] = [];
   const contains: string[] = [];
   for (const item of items) {
-    const name = item.toLowerCase();
-    const { full, initials } = keys(item);
-    if (name.startsWith(wanted) || full.startsWith(wanted) || initials.startsWith(wanted)) {
+    const name = display(item).toLowerCase();
+    const { full, initials } = keys(name);
+    if (name.startsWith(wanted) || item.startsWith(wanted) || full.startsWith(wanted) || initials.startsWith(wanted)) {
       starts.push(item);
-    } else if (name.includes(wanted) || full.includes(wanted)) {
+    } else if (name.includes(wanted) || item.includes(wanted) || full.includes(wanted)) {
       contains.push(item);
     }
   }

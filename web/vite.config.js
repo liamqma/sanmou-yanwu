@@ -83,6 +83,7 @@ const gameDatabase = () => ({
     return `export default ${JSON.stringify({
       heroes: pick(database.heroes, ['skill', 'season']),
       skills: pick(database.skills, ['color', 'season', 'shadow']),
+      skillDisplayNames: database.skillDisplayNames,
     })};`;
   },
 });

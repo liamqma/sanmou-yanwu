@@ -4,6 +4,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/react';
 import { brandFont, uiColors } from '../../theme/theme';
 import { CardPickerDialog, Provider, SlotTile, pointerSensors, withoutAccessibility } from '../game/TeamBuilder';
 import HeroPointsDialog from './HeroPointsDialog';
+import { cardName } from '../../data';
 import type { SetupHero, SetupTeam } from '../../services/simulatorSetup';
 
 export interface Formation {
@@ -167,14 +168,23 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
 
   const place = (name: string | null) => {
     if (!picker) return;
-    const next = team.heroes.map((hero) => ({ ...hero, skills: [...hero.skills] as typeof hero.skills }));
+    const next = team.heroes.map((hero): SetupHero => ({ ...hero, skills: [...hero.skills], carriedRed: [...hero.carriedRed] }));
     const target = next[picker.slot];
     if (picker.field === 'hero') {
+      if (name !== target.name) {
+        target.red = 0;
+        target.grade = 0;
+        target.spread = null;
+      }
       target.name = name;
-      target.spread = null;
-      if (!name) target.skills = [null, null];
-      else target.skills = target.skills.map((skill) => (skill === innate[name] ? null : skill)) as typeof target.skills;
+      for (const field of [0, 1] as const) {
+        if (!name || target.skills[field] === innate[name]) {
+          target.skills[field] = null;
+          target.carriedRed[field] = 0;
+        }
+      }
     } else {
+      if (target.skills[picker.field] !== name) target.carriedRed[picker.field] = 0;
       target.skills[picker.field] = name;
     }
     onChange({ ...team, heroes: next });
@@ -238,7 +248,7 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
                     key={field}
                     kind="skill"
                     name={hero.skills[field]}
-                    label={`${title}${hero.name ?? '空位'}战法${field + 1}：${hero.skills[field] ?? '空'}`}
+                    label={`${title}${hero.name ?? '空位'}战法${field + 1}：${cardName(hero.skills[field] ?? '空')}`}
                     disabled={!hero.name}
                     support={false}
                     unseen={false}
@@ -253,7 +263,7 @@ const SimTeamCard = ({ title, team, tone, formations, heroes, skills, innate, on
         </Box>
       </Provider>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
-        拖动头像可交换站位
+        点头像调红度、品级和加点，拖动头像可交换站位
       </Typography>
       {footer}
       <HeroPointsDialog

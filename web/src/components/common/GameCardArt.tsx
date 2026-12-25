@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, ButtonBase, Typography, type SxProps, type Theme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { cardName } from '../../data';
 import { GAME_CARD_FALLBACK, getGameAsset, type GameAssetKind } from '../../gameAssets';
 
 interface GameCardArtProps {
@@ -25,6 +26,7 @@ const GameCardArt = ({
   sx,
 }: GameCardArtProps) => {
   const entry = getGameAsset(name, kind);
+  const label = cardName(name);
   const [failedAssetPath, setFailedAssetPath] = useState<string | null>(null);
   const fallback = !entry || failedAssetPath === entry.path;
 
@@ -53,7 +55,7 @@ const GameCardArt = ({
     >
       <img
         src={fallback ? GAME_CARD_FALLBACK : entry.path}
-        alt={`${name}${kind === 'hero' ? '武将' : '战法'}卡面${fallback ? '（暂缺）' : ''}`}
+        alt={`${label}${kind === 'hero' ? '武将' : '战法'}卡面${fallback ? '（暂缺）' : ''}`}
         loading="lazy"
         width={160}
         height={248}
@@ -91,7 +93,7 @@ const GameCardArt = ({
             whiteSpace: 'nowrap',
           }}
         >
-          {name}
+          {label}
         </Typography>
       )}
       {!artOnly && support && (
@@ -116,7 +118,7 @@ const GameCardArt = ({
       )}
       {!artOnly && onRemove && (
         <ButtonBase
-          aria-label={`移除${name}`}
+          aria-label={`移除${label}`}
           onClick={onRemove}
           sx={{
             position: 'absolute',

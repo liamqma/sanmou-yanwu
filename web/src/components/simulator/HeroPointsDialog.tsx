@@ -14,6 +14,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { usualAlloc } from '../../../../sim/engine/formations.mjs';
 import { brandFont, uiColors } from '../../theme/theme';
 import { loadHeroStats, type HeroStats } from '../../services/heroStats';
+import { cardName } from '../../data';
 import {
   MAX_RED,
   STAT_KEYS,
@@ -21,6 +22,7 @@ import {
   freePoints,
   recommendPoints,
   spreadOf,
+  stepLevel,
   stepStat,
   washPoints,
   withRed,
@@ -110,13 +112,13 @@ const Stepper = ({
   onStep: (delta: 1 | -1) => void;
 }) => (
   <Box sx={{ ...rowSx, flex: 1, minWidth: 0 }}>
-    <Typography component="span" sx={{ fontWeight: 700, fontSize: 14, flex: 'none' }}>
+    <Typography component="span" sx={{ fontWeight: 700, fontSize: 14, minWidth: 0 }}>
       {name}
     </Typography>
     <Typography
       component="span"
       data-testid={`simulator-value-${name}`}
-      sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'secondary.main', fontVariantNumeric: 'tabular-nums' }}
+      sx={{ flex: '1 0 auto', fontSize: 15, fontWeight: 600, color: 'secondary.main', fontVariantNumeric: 'tabular-nums' }}
     >
       {value}
     </Typography>
@@ -167,10 +169,10 @@ const HeroPointsDialog = ({ open, hero, onUpdate, onReplace, onClose }: HeroPoin
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
       <DialogTitle sx={{ fontFamily: brandFont }}>{hero?.name}</DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ px: { xs: 1.5, sm: 3 } }}>
         {hero && base ? (
           <Box sx={{ display: 'grid', gap: 1 }}>
-            <Box sx={{ display: 'flex', pl: `${BADGE_WIDTH + 8}px` }}>
+            <Box sx={{ display: 'grid', gap: 0.75, pl: `${BADGE_WIDTH + 8}px` }}>
               <Stepper
                 name="红度"
                 value={hero.red}
@@ -178,6 +180,26 @@ const HeroPointsDialog = ({ open, hero, onUpdate, onReplace, onClose }: HeroPoin
                 canRaise={hero.red < MAX_RED}
                 onStep={(delta) => onUpdate((current) => withRed(current, current.red + delta, usual))}
               />
+              <Stepper
+                name="品级"
+                value={hero.grade}
+                canLower={hero.grade > 0}
+                canRaise={hero.grade < MAX_RED}
+                onStep={(delta) => onUpdate((current) => stepLevel(current, 'grade', delta))}
+              />
+              <Typography variant="caption" color="text.secondary">
+                自带战法红度随品级变化
+              </Typography>
+              {([0, 1] as const).map((field) => hero.skills[field] && (
+                <Stepper
+                  key={field}
+                  name={`${cardName(hero.skills[field])}红度`}
+                  value={hero.carriedRed[field]}
+                  canLower={hero.carriedRed[field] > 0}
+                  canRaise={hero.carriedRed[field] < MAX_RED}
+                  onStep={(delta) => onUpdate((current) => stepLevel(current, field, delta))}
+                />
+              ))}
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: `${BADGE_WIDTH + 8}px` }}>
               <Button

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import commonTeams from 'virtual:common-teams';
 import { formationList } from '../../../sim/engine/formations.mjs';
 import PageIntro from '../components/common/PageIntro';
@@ -25,8 +25,9 @@ import {
   type SetupTeam,
   type SimulatorSetup,
 } from '../services/simulatorSetup';
-import type { BattleReportView, PairResult, SimTeam } from '../services/simulatorProtocol';
+import type { BattleReportView, PairResult, PairRun, SimTeam } from '../services/simulatorProtocol';
 import { storage } from '../utils/storage';
+import { useGame } from '../context/GameContext';
 
 const FORMATIONS = formationList().map(({ name, positions }) => ({ name, positions }));
 const FORMATION_NAMES = FORMATIONS.map(({ name }) => name);
@@ -40,11 +41,13 @@ const COMMON_BUILDS: SimTeam[][] = commonTeams.teams.map((team) =>
 
 type View =
   | { kind: 'setup' }
-  | { kind: 'pair'; result: PairResult | null; mine: SimTeam; theirs: SimTeam }
+  | { kind: 'pair'; result: PairResult | null; mine: SimTeam; theirs: SimTeam; previous?: PairRun }
   | { kind: 'all'; rates: (number | null)[]; average: number | null; done: number; mine: SimTeam };
 
 const Simulator = () => {
+  const { state: { selectedSeason, maxSeason } } = useGame();
   const [setup, setSetup] = useState<SimulatorSetup>(emptySetup);
+  const season = setup.season && setup.season <= maxSeason ? setup.season : selectedSeason;
   const [restored, setRestored] = useState(false);
   const [view, setView] = useState<View>({ kind: 'setup' });
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +58,7 @@ const Simulator = () => {
     log: null,
   });
   const runRef = useRef(0);
+  const lastPair = useRef<PairRun | null>(null);
 
   useEffect(() => {
     setSetup(parseSetup(storage.loadSimulator(), database, FORMATION_NAMES));
@@ -87,8 +91,13 @@ const Simulator = () => {
     setError(null);
     setSample({ open: false, seed: 1, log: null });
     setView({ kind: 'pair', result: null, mine, theirs });
-    runSimulator('pair', { mine, theirs }).then((result) => {
-      if (run === runRef.current) setView({ kind: 'pair', result, mine, theirs });
+    runSimulator('pair', { mine, theirs, season }).then((result) => {
+      if (run !== runRef.current) return;
+      const last = lastPair.current;
+      const previous = last && last.result.notes.season === season && JSON.stringify(last.theirs) === JSON.stringify(theirs) &&
+        JSON.stringify(last.mine) !== JSON.stringify(mine) ? last : undefined;
+      lastPair.current = { mine, theirs, result };
+      setView({ kind: 'pair', result, mine, theirs, previous });
     }, fail(run));
   };
 
@@ -97,7 +106,7 @@ const Simulator = () => {
     setError(null);
     const empty = COMMON_BUILDS.map(() => null);
     setView({ kind: 'all', rates: empty, average: null, done: 0, mine });
-    runSimulator('all', { mine, teams: COMMON_BUILDS }, (done, _total, team) => {
+    runSimulator('all', { mine, teams: COMMON_BUILDS, season }, (done, _total, team) => {
       if (run !== runRef.current || !team) return;
       setView((current) => {
         if (current.kind !== 'all') return current;
@@ -140,13 +149,18 @@ const Simulator = () => {
     runPair(toSimTeam(setup.mine), toSimTeam(theirs));
   };
 
-  const showSample = (seed: number) => {
-    if (view.kind !== 'pair') return;
+  const showSample = (index: number) => {
+    if (view.kind !== 'pair' || !view.result) return;
+    const seed = ((index - 1) % view.result.battles) + 1;
+    const run = runRef.current;
     setSample({ open: true, seed, log: null });
     const { mine, theirs } = view;
-    runSimulator('report', { mine, theirs, seed }).then(
-      (log) => setSample((current) => (current.seed === seed ? { ...current, log } : current)),
+    runSimulator('report', { mine, theirs, seed, season: view.result.notes.season }).then(
+      (log) => {
+        if (run === runRef.current) setSample((current) => (current.seed === seed ? { ...current, log } : current));
+      },
       (failure: Error) => {
+        if (run !== runRef.current) return;
         setSample((current) => ({ ...current, open: false }));
         setError(failure.message);
       }
@@ -201,7 +215,9 @@ const Simulator = () => {
       {view.kind === 'setup' && (
         <PageIntro
           title="模拟对战"
-          description="模拟对战做不到完全还原。游戏的公式没有公开，我收集了约 1,800 场战斗详情，让 AI 把公式还原出来。用没参与还原的战斗检验，大约八成能猜对胜负，拿来做参考没问题。"
+          description={setup.mode === 'one'
+            ? '双方各进攻 500 场，共模拟 1,000 场。平局按剩兵续战。战斗规则根据实战记录推算，结果供配队参考。'
+            : '先快速比较常见队伍，再选一支模拟 1,000 场，查看伤害、治疗和剩兵。'}
         />
       )}
       {view.kind !== 'setup' && (
@@ -217,6 +233,24 @@ const Simulator = () => {
 
       {view.kind === 'setup' && (
         <>
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', mb: 1.5 }}>
+            <TextField
+              label="模拟赛季"
+              select
+              size="small"
+              sx={{ minWidth: 100 }}
+              value={season}
+              onChange={(event) => update({ season: Number(event.target.value) })}
+            >
+              {Array.from({ length: maxSeason }, (_, index) => index + 1).map((value) => (
+                <MenuItem key={value} value={value}>S{value}</MenuItem>
+              ))}
+            </TextField>
+            <Typography variant="body2" color="text.secondary">
+              {season < 3 ? 'S1、S2 保留普通阵营加成，主公缘分从 S3 开始生效。' : 'S3 起进入问鼎赛季，主公缘分可使对应阵营加成提高 50%。'}
+              切换赛季只影响主公缘分，仍可选全部卡牌。
+            </Typography>
+          </Box>
           {teamCard('mine', '我方')}
           <Typography
             aria-hidden="true"
@@ -241,7 +275,7 @@ const Simulator = () => {
             >
               {modeSwitch}
               <Typography variant="body2" color="text.secondary">
-                对淘汰赛里最常见的 {commonTeams.teams.length} 支队伍各打一遍，大约要 10 秒。
+                对战淘汰赛中最常见的 {commonTeams.teams.length} 支队伍。每种配法双方各进攻 60 场，共模拟 120 场。
               </Typography>
             </Box>
           )}
@@ -253,9 +287,14 @@ const Simulator = () => {
 
       {view.kind === 'pair' &&
         (view.result ? (
-          <PairResultView result={view.result} onSample={() => showSample(sample.seed)} onBack={back} />
+          <PairResultView
+            result={view.result}
+            previous={view.previous}
+            onSample={() => showSample(sample.seed)}
+            onBack={back}
+          />
         ) : (
-          <GameLoadingPanel label="正在模拟" detail="正在打 400 场…" variant="panel" />
+          <GameLoadingPanel label="正在模拟" detail="正在模拟 1,000 场，含平局续战…" variant="panel" />
         ))}
 
       {view.kind === 'all' && (

@@ -29,7 +29,7 @@ declare module 'virtual:common-teams' {
     date: string;
     teams: {
       players: number;
-      builds: { formation: string; heroes: { name: string; skills: string[]; red: number }[] }[];
+      builds: { formation: string; heroes: { name: string; skills: string[]; red: number; grade?: number; carriedRed?: number[] }[] }[];
     }[];
   };
   export default commonTeams;

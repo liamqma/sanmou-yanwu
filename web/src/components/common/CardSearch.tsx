@@ -6,6 +6,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import GameCardArt from './GameCardArt';
 import type { GameAssetKind } from '../../gameAssets';
 import { filterByPinyin } from '../../utils/pinyin';
+import { cardName } from '../../data';
 
 const RESULT_LIMIT = { phone: 5, wide: 10 };
 const STEP_KEYS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -52,7 +53,7 @@ const CardSearch = ({
   const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'));
   const limit = isPhone ? RESULT_LIMIT.phone : RESULT_LIMIT.wide;
   const open = focused && !disabled && query.trim().length > 0;
-  const options = open ? filterByPinyin(items, query).slice(0, limit) : [];
+  const options = open ? filterByPinyin(items, query, cardName).slice(0, limit) : [];
   const active = Math.min(highlighted, options.length - 1);
   const listId = `${id}-listbox`;
   const optionId = (index: number) => `${id}-option-${index}`;
@@ -186,7 +187,7 @@ const CardSearch = ({
               key={option}
               id={optionId(index)}
               role="option"
-              aria-label={option}
+              aria-label={cardName(option)}
               aria-selected={index === active}
               onMouseMove={() => setHighlighted(index)}
               onClick={() => pick(option)}
@@ -212,7 +213,7 @@ const CardSearch = ({
                   overflowWrap: 'anywhere',
                 }}
               >
-                {option}
+                {cardName(option)}
               </Typography>
             </Box>
           ))}
