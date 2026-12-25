@@ -227,7 +227,7 @@ export class Battle {
       const fm = FORMATIONS[s.formationId];
       let boost = 0; for (const h of s.heroes) for (const sk of h.skills) boost += this.call(h, sk, 'formationBoost') ?? 0;
       if (fm) for (const h of s.heroes) for (const [id, v] of (h.front ? fm.front : fm.back) ?? []) this.addProp(h, id, v * (1 + boost));
-      const camps = {}; for (const h of s.heroes) if (h.camp) camps[h.camp] = (camps[h.camp] ?? 0) + 1;
+      const camps = {}; for (const h of s.opening ?? s.heroes) if (h.camp) camps[h.camp] = (camps[h.camp] ?? 0) + 1;
       const best = Math.max(0, ...Object.values(camps));
       s.countryPct ??= best >= 3 ? 0.1 : best === 2 ? 0.05 : 0;
       if (s.countryPct) for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] *= 1 + s.countryPct;
@@ -248,13 +248,14 @@ export class Battle {
     for (const [name, bond] of Object.entries(bonds)) {
       const members = s.heroes.filter((h) => bond.members.includes(h.dbName));
       const need = Number(String(bond.condition).match(/(\d)人/)?.[1] ?? 2);
-      if (members.length < need) continue;
+      if (!members.length) continue;
+      if (members.length < need && (!s.opening || s.opening.filter((h) => bond.members.includes(h.dbName ?? h.name)).length < need)) continue;
       const camp = bond.content.match(/阵营加成-【(.+?)】效果提升(\d+)%/);
       if (camp) {
         if (this.season != null && this.season < 3) continue;
-        const count = s.heroes.filter((h) => h.camp === camp[1]).length;
-        if (s.countryPct && (count >= 2 || s.heroes.length === 2)) {
-          lord = { name, rate: (count === 3 ? 0.1 : 0.05) * Number(camp[2]) / 100 };
+        const count = (s.opening ?? s.heroes).filter((h) => h.camp === camp[1]).length;
+        if (s.countryPct && (count >= 2 || (!s.opening && s.heroes.length === 2))) {
+          lord = { name, rate: (count === 3 && s.heroes.length === 3 ? 0.1 : 0.05) * Number(camp[2]) / 100 };
         }
         continue;
       }

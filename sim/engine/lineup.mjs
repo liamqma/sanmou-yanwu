@@ -243,6 +243,7 @@ export function simulateSeries(lineup, { seed = 1, model = null, data = null, co
       ...current,
       sides: current.sides.map((s) => ({
         ...s,
+        opening: s.opening ?? s.heroes,
         heroes: s.heroes.map((h) => ({ ...h, troops: left.get(`${s.teamId}_${h.heroId}`) ?? 0 })).filter((h) => h.troops > 0),
       })),
     };

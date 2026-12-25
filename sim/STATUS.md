@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 85).
+Last update on 2026-12-26 (round 86).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -199,6 +199,7 @@ Battle flow:
 - Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
+- Carry the original lineup into draw continuations for camp and bond eligibility. With full openers, camp tiers matched 183/183 and active bonds 86/86. Troop-type bonuses use survivors.
 
 ## Open hypotheses
 
@@ -230,7 +231,7 @@ Battle flow:
 
 - Unlogged random factors include ±1.1% per hit and 伏兵四起 at 100–140%.
 - Stat allocation of a hero without a stat event (73 of 883 heroes): the total is known from 红度, the split is not.
-- Depleted lineups omit the fallen and can hide original bonds.
+- In a standalone continuation, original camp size and bonds can be ambiguous.
 - "受X影响" laws need two or more distinct stat values per skill.
 - Need higher-red text for 九伐中原, 草船借箭, 南疆烈刃 and 鹰视狼顾.
 - Order and target choice: no event shows the roll.
