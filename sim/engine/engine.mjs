@@ -102,6 +102,7 @@ class Hero {
 
 export class Battle {
   constructor(lineup, { seed = 1, log = false, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
+    this.season = lineup.season;
     this.data = data ?? { bonds: {}, skills: {}, skillId: () => 0 };
     this.rand = mulberry32(seed); this.C = constants; this.E = engine; this.logOn = log; this.log = []; this.round = 0; this.depth = 0; this.model = model; this.bonds = []; this.pending = []; this.cur = null;
     this.sides = lineup.sides.map((s, i) => ({ ...s, idx: i, heroes: s.heroes.map((m) => new Hero(s, m, i)) }));
@@ -226,10 +227,8 @@ export class Battle {
       if (fm) for (const h of s.heroes) for (const [id, v] of (h.front ? fm.front : fm.back) ?? []) this.addProp(h, id, v * (1 + boost));
       const camps = {}; for (const h of s.heroes) if (h.camp) camps[h.camp] = (camps[h.camp] ?? 0) + 1;
       const best = Math.max(0, ...Object.values(camps));
-      const pct = s.countryPct ?? (best >= 3 ? 0.1 : best === 2 ? 0.05 : 0);
-      if (pct) for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] *= 1 + pct;
-      const lord = s.heroes.find((h) => this.data.bonds?.三分天下?.members.includes(h.dbName) && (camps[h.camp] >= 2 || s.heroes.length === 2));
-      s.lordBonus = lord && pct ? (camps[lord.camp] === 3 ? 0.05 : 0.025) : 0;
+      s.countryPct ??= best >= 3 ? 0.1 : best === 2 ? 0.05 : 0;
+      if (s.countryPct) for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] *= 1 + s.countryPct;
       const types = {}; for (const h of s.heroes) types[h.troopType] = (types[h.troopType] ?? 0) + 1;
       for (const [t, n] of Object.entries(types)) {
         if (n < 2) continue;
@@ -243,10 +242,20 @@ export class Battle {
 
   applyBonds(s) {
     const bonds = this.data.bonds ?? {};
+    let lord;
     for (const [name, bond] of Object.entries(bonds)) {
       const members = s.heroes.filter((h) => bond.members.includes(h.dbName));
       const need = Number(String(bond.condition).match(/(\d)人/)?.[1] ?? 2);
       if (members.length < need) continue;
+      const camp = bond.content.match(/阵营加成-【(.+?)】效果提升(\d+)%/);
+      if (camp) {
+        if (this.season != null && this.season < 3) continue;
+        const count = s.heroes.filter((h) => h.camp === camp[1]).length;
+        if (s.countryPct && (count >= 2 || s.heroes.length === 2)) {
+          lord = { name, rate: (count === 3 ? 0.1 : 0.05) * Number(camp[2]) / 100 };
+        }
+        continue;
+      }
       const spec = parseBond(bond.content);
       this.bonds.push({ side: s.heroes[0]?.side ?? 0, name, members: members.map((h) => h.dbName), text: bond.content, modelled: !!spec });
       if (!spec) continue;
@@ -264,9 +273,9 @@ export class Battle {
       };
       if (spec.from) this.pending.push({ round: spec.from, run: apply }); else apply();
     }
-    if (s.lordBonus) {
-      for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] += h.baseStats[k - 1] * s.lordBonus;
-      this.bonds.push({ side: s.idx, name: '主公缘分', members: s.heroes.map((h) => h.dbName), text: `全队基础属性提升${s.lordBonus * 100}%`, modelled: true });
+    if (lord) {
+      for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] += h.baseStats[k - 1] * lord.rate;
+      this.bonds.push({ side: s.idx, name: lord.name, members: s.heroes.map((h) => h.dbName), text: `全队基础属性提升${lord.rate * 100}%`, modelled: true });
     }
   }
 

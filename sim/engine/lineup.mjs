@@ -53,7 +53,7 @@ export function buildLineup(spec, db, ids = {}) {
     });
     return { teamId: idx + 1, role: idx === 0 ? 'attacker' : 'defensive', formationId: fm.id, formationName: fm.name, heroes };
   });
-  return { sides };
+  return { sides, season: spec.season };
 }
 
 export function skillNotes(lineup) {
