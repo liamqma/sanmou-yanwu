@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 69).
+Last update on 2026-12-25 (round 70).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.5% | 78.0% | 83.5% |
-| 5. rounds in band | >= 90% | 96.3% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.526 * | 0.383 * | 0.536 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.055 * | 0.012 * |
-| winner right in decisive battles | | 87.1% | 87.3% | 86.4% |
+| 4. side damage in band | >= 85% | 84.4% | 78.8% | 83.5% |
+| 5. rounds in band | >= 90% | 96.2% * | 98.5% * | 95.6% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.391 * | 0.538 * |
+| 6. ECE | <= 0.08 | 0.016 * | 0.050 * | 0.014 * |
+| winner right in decisive battles | | 87.1% | 89.1% | 86.6% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -97,12 +97,12 @@ Skill laws:
 - 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
 - 庇佑 triggers once per round in rounds 1–3 on the first enemy hit above 8% of current troops (24/266, boundary 7.93–8.03%).
 - 诛凶殄逆 gives `min(1000, ceil(125.2 + 0.405 * 武力 + 0.001193 * 武力^2 + 0.11 * lost))` 逃兵 using current 武力 and the target’s loss since setup including the 150% hit. Exact 48/48 train, 14/14 held-out, 3/3 others.
-- That 逃兵 falls on every trigger once the target holds 5 凶逆 layers, the trigger's own included, and survives the hit (48 of 48 blocks, 0 of 147 with fewer layers).
+- Apply after 5 凶逆 layers including this trigger (48/48 survivors vs 0/147 below five).
 - 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
 - 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
 - 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
 - 火烧连营 extra layer at 0.4 × (1 + 0.0011 智力), 536/922. 风助火势 gives both states to all enemies, 1,283/1,291.
-- A loss without an executor (damageSourceHeroId -1) is 逃兵 (train: 暗渡阴平 386, 九伐中原's third strike 67, 诛凶殄逆 48, 诱敌深入 44, 勇冠贲育 2); the replay keys it `skill|buff|逃兵` when a law exists, and the caster's damage total includes it (11 of 11).
+- 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
 - This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
@@ -184,6 +184,7 @@ Battle flow:
 - Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
+- 勇冠贲育 starts with ceil(193.5 + 0.331 Z + 0.002917 Z²) deserters (智力 Z, 65/65 at 0 red), then 360% magic +80 points vs front (in-game text, fits 49/50).
 
 ## Open hypotheses
 
@@ -203,7 +204,7 @@ Battle flow:
 - Mixed-type hits: 7 威震塞外 hits through a 不屈意志 guard read 0.82-0.88 of the model; 折节学问 (3 train hits, unpredicted; 2 read 1.00-1.02 as 谋略 first) and 趁火打劫 have no rule; no train case of a first hit that kills or of a guard that evades.
 - 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
 - 合聚群雄 谋略 hits by an executor with 胜敌益强 below 8 智力 stacks read 1.053 of the model (n=17); against it, 1.039 at 8 stacks (n=6) and 1.008 for 兵刃 hits below 8 武力 stacks (n=8).
-- 诛凶殄逆's 逃兵: every carrier is at 红度 0 (the code does not scale it), every victim started at 10,000 troops with no troop transfer, and the 武力 term is a fitted quadratic over 121-351 with no game formula behind it.
+- 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
 - 九伐中原's third strike is the same kind of loss (measured): `200.2 + 0.2923 * S + 0.0014986 * S^2`, S = 武力 + 智力 (457-1,043), fits 53 amounts with rms 0.24; the linear law in the code reads 0.93-1.05 (52 of 53 within ±5%).
 - 诛凶殄逆's repeat is kept at the text's 50%; the reports read 64% (41 of 63 train, 12 of 19 held-out). With `0.5 * (1 + 0.0011 * 武力)` in a copy its events go from 181.5 to 205.5 (233 real) and its forward gap from -29k to -16k.
 - Engine, 凶逆: a trigger on a full stack still adds a layer's +taken, which the reports never log (0 of 26 / 6 / 1); stopped at 5 layers in a copy, the log-loss of its 17 train reports goes from 0.905 to 0.885. The table holds 432 per layer where the log falls from 474 to 393.

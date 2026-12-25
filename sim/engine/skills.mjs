@@ -731,6 +731,16 @@ Object.assign(HAND, {
       }
     },
   },
+  勇冠贲育: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      const z = h.stat[P.ZL];
+      bt.consumeResist(v, 3);
+      bt.lose(v, Math.ceil(193.5 + 0.331 * z + 0.002917 * z * z), h, sk, '主动', 3);
+      if (v.alive) bt.hit(h, v, { coef: (v.front ? 4.4 : 3.6) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+    },
+  },
   决水破敌: {
     onLaunch(bt, h, sk) {
       for (const v of bt.castTargets(h, 'enemy_2')) {
