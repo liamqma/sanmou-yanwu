@@ -21,6 +21,8 @@ const bingdongRate = lin(2.6, 0.0020, (delta) => delta);
 const K_TROOPS = 5.7e-5;
 const K_XG = 0.0017;
 const GANGLIE_TS_SHARE = 0.655 / 0.8;
+const BINGGUI_XG = { stat: P.XG, attack: (x) => x.a.xg, share: 0.8 / 1.8 };
+const QUANQING_TS = { stat: P.TS, attack: (x) => x.a.ts, share: 0.2465 / 0.6 };
 const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side === x.victim.side && h.troops > 0 && h.troops < x.victim.troops) return false; return true; };
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
@@ -49,12 +51,12 @@ export const DAMAGE_RULES = {
   '202101|2021014': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
   '400601|4006010': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
   '400501|4005012': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
-  '20440|204401': { coef: lin(1.8, K_XG, (x) => x.a.xg) },
+  '20440|204401': { coef: () => 1.8, also: BINGGUI_XG },
   '402101|4021011': { type: mixed('phys', 'mag'), coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
   '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
   '403001|4030014': { coef: (x) => bingdongRate(diff(x.a.ts, x.v.ts)) },
   '102501|1025014': { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: (x) => (x.seq % 2 === 0 ? lin(0.5, 0.0017, (y) => diff(y.a.wl, y.v.wl)) : lin(0.5, 0.0022, (y) => diff(y.a.zl, y.v.zl)))(x) },
-  '402801|4028010': { type: mixed('phys', 'mag'), coef: lin(0.6, 0.0021, (x) => x.a.ts) },
+  '402801|4028010': { type: mixed('phys', 'mag'), coef: () => 0.6, also: QUANQING_TS },
   '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
   '402301|4023014': { defence: () => 0, coef: () => 0.45 },
   '101301|1013010': { coef: (x) => 3.5 * (x.victim.buffs.has(1003) || isLowestTroops(x) ? 1.3 : 1) },
@@ -754,7 +756,19 @@ Object.assign(HAND, {
   蓄势待发: { onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) bt.addProp(t, P.DMG_DEALT, 0.07); } },
   舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
   空城计: { onSetup(bt, h, sk) { for (const t of bt.heroes) timed(bt, t, sk.name, [[P.ACTIVE_RATE, -0.14]], 3); }, onRoundStart(bt, h, sk) { if (bt.round !== 4) return; const al = bt.allies(h); if (!al.length) return; bt.addProp(maxBy(al, (x) => x.stat[2]), P.MAG_DEALT, 0.16); bt.addProp(minBy(al, (x) => x.stat[2]), P.MAG_TAKEN, -0.16); } },
-  权倾朝野: { onAct(bt, h, sk) { const f = Math.max(0, 1 - 0.1 * (bt.round - 1)); for (const t of bt.heroes) if (t.alive && t !== h) { bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, 3, -20 * f) }); bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, 3, 20 * f) }); } const k = 1 + 0.0021 * h.stat[3]; for (const v of bt.enemies(h)) both(bt, h, v, 0.6 * k, sk, '指挥'); } },
+  权倾朝野: {
+    onAct(bt, h, sk) {
+      const amount = 20 * Math.max(0, 1 - 0.1 * (bt.round - 1));
+      for (const t of bt.heroes) if (t.alive && t !== h) {
+        bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, P.TS, -amount) });
+        bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, P.TS, amount) });
+      }
+      for (const v of bt.enemies(h)) {
+        bt.hit(h, v, { coef: 0.6, extraAttack: QUANQING_TS, type: 'phys', cat: '指挥', skill: sk });
+        bt.hit(h, v, { coef: 0.6 * mag(bt), extraAttack: QUANQING_TS, type: 'mag', cat: '指挥', skill: sk });
+      }
+    },
+  },
   韬光养晦: { onSetup(bt, h, sk) { const own = h.skills[0]; if (own?.type === '主动') own.rateBonus = (own.rateBonus ?? 0) + 0.06; }, onRoundStart(bt, h, sk) { bt.addProp(h, P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.08)); } },
   如沐春风: { onAct(bt, h, sk) { healBy(bt, h, h, sk, 1.4, 'zlts'); } },
   陷阵蹈难: { onRoundStart(bt, h, sk) { if (bt.round !== 3 && bt.round !== 5) return; for (const v of bt.enemies(h)) { for (const k of [2, 3]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -30) }); bt.hit(h, v, { coef: 3.4, type: 'phys', cat: '被动', skill: sk }); } } },
@@ -874,7 +888,7 @@ Object.assign(HAND, {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.XG, 30]], 2);
       for (const v of bt.castTargets(h, 'enemy_2')) {
-        bt.hit(h, v, { coef: 1.8, extraAttack: { stat: P.XG, coef: 0.8 }, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+        bt.hit(h, v, { coef: 1.8, extraAttack: BINGGUI_XG, type: 'phys', cat: '追击', skill: sk, tab: 3 });
       }
     },
   },

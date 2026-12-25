@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 79).
+Last update on 2026-12-25 (round 80).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -48,14 +48,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.4% | 84.9% | 83.2% |
+| 1. damage events ±5% | >= 95% | 83.8% | 86.7% | 83.5% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.2% * |
-| 3. end troops within 500 | >= 95% | 92.0% | 89.8% | 92.7% |
+| 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.7% |
 | 4. side damage in band | >= 85% | 85.4% * | 79.5% | 83.7% |
-| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.438 * | 0.548 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.045 * | 0.011 * |
-| winner right in decisive battles | | 87.2% | 90.9% | 86.3% |
+| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.437 * | 0.548 * |
+| 6. ECE | <= 0.08 | 0.016 * | 0.048 * | 0.011 * |
+| winner right in decisive battles | | 87.4% | 90.9% | 86.3% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -82,8 +82,8 @@ Core formula:
 - Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
 
 Skill laws:
-- Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 k=0.0017 for 兵贵神速 (15) and 威震塞外 (difference, 14/12).
-- 统率差: 围师必阙 k = 0.0029, 1.008 ±1.2% (n=107); 兵动若神 k = 0.0020, 1.016 ±3.2% (n=40). Own 统率: 权倾朝野 k = 0.0021, 0.924 兵刃 / 1.025 谋略 (n=15 / 15).
+- Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 difference k=0.0017 for 威震塞外 (14/12).
+- 统率差: 围师必阙 k = 0.0029 (107), 兵动若神 k = 0.0020 (40).
 - 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.035 ±3.0% (n=262).
 - 迟滞 (3018013) subtracts 400 each from p184 and p190 per layer. The owner's 指挥 and 被动 damage scales by 1 + p184 or p190, except FLAT. 主动, 追击, normals and fixed amounts stay unchanged (23 skills, 433 hits).
 - 迟滞 renews all layers (350 grants, cap 9). Expiry at holder action +2 (33/47), caster death (10), 青囊急救 (4).
@@ -194,6 +194,7 @@ Battle flow:
 - 潜龙在渊 grows the higher of 武力 and 智力 by 4 × red scale on damage for three rounds (1,022 gains, cap 8). Hits at 340/380/420% in rounds 4/6/8, replay within 5% from 293 to 474 of 625.
 - 疾行侧击 triggers twice (939 attempts in 472 casts). 十二奇策 targets two or three (28/21 full-team casts) and favors missing states (125 new). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
+- For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
 
 ## Open hypotheses
 
@@ -209,7 +210,6 @@ Battle flow:
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
 - 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
-- Mixed-type hits: 权倾朝野's 兵刃 hits read 0.92 of the law and 1.00 with k = 0.0017 (12 of 12 within ±5%, one battle); the fit takes 0.924 for both types, so its 谋略 hits (0.99 -> 1.07 over rounds 1-4) miss: 12 of 30 within ±5%, 13 before.
 - Mixed-type hits: 7 威震塞外 hits through a 不屈意志 guard read 0.82-0.88 of the model; 折节学问 (3 train hits, unpredicted; 2 read 1.00-1.02 as 谋略 first) and 趁火打劫 have no rule; no train case of a first hit that kills or of a guard that evades.
 - 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
 - 合聚群雄 谋略 hits by an executor with 胜敌益强 below 8 智力 stacks read 1.053 of the model (n=17); against it, 1.039 at 8 stacks (n=6) and 1.008 for 兵刃 hits below 8 武力 stacks (n=8).

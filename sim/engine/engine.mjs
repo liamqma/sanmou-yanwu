@@ -290,8 +290,7 @@ export class Battle {
     if (!vic.alive || !att.alive) return 0;
     const E = this.E;
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) this.call(o, sk, 'onBeforeHit', att, vic, type, skill);
-    const scale = (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
-    coef *= scale;
+    coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
@@ -318,7 +317,7 @@ export class Battle {
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
     const input = { troops: att.troops, A, D, coef, mult, takenCat, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) };
     let raw = F.damage(input, this.C);
-    if (extraAttack) raw += F.damage({ ...input, A: att.stat[extraAttack.stat], coef: extraAttack.coef * scale }, this.C);
+    if (extraAttack) raw += F.damage({ ...input, A: att.stat[extraAttack.stat], coef: coef * extraAttack.share }, this.C);
     let dmg = Math.max(1, Math.ceil(raw));
     const orig = vic;
     let prot = null;
