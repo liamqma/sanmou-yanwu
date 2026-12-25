@@ -80,7 +80,6 @@ export const DAMAGE_RULES = {
   千里突袭: { coef: (x) => (x.seq === 0 ? lin(2.8, K_XG, (y) => diff(y.a.xg, y.v.xg))(x) : 1.0) },
   及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
-  千机重城: { attack: (x) => x.a.ts },
   刚烈: { also: { attack: (x) => x.a.ts, share: GANGLIE_TS_SHARE } },
   合聚群雄: { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
   文治武功: { type: mixed('phys', 'mag'), coef: () => 1.0 },
@@ -687,7 +686,7 @@ Object.assign(HAND, {
       if (who.side !== h.side || bt.depth > 2) return;
       for (const v of bt.enemies(who)) {
         if (!h.alive || !who.alive) break;
-        bt.hit(who, v, { coef: 0.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, attackStat: 3, credit: h });
+        bt.hit(who, v, { coef: 0.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h });
       }
     },
   },

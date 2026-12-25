@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 80).
+Last update on 2026-12-25 (round 81).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -48,14 +48,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.8% | 86.7% | 83.5% |
-| 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.2% * |
-| 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.7% |
-| 4. side damage in band | >= 85% | 85.4% * | 79.5% | 83.7% |
-| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.437 * | 0.548 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.048 * | 0.011 * |
-| winner right in decisive battles | | 87.4% | 90.9% | 86.3% |
+| 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
+| 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
+| 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
+| 4. side damage in band | >= 85% | 85.3% * | 79.5% | 83.7% |
+| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.540 * | 0.437 * | 0.547 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.048 * | 0.012 * |
+| winner right in decisive battles | | 87.2% | 90.9% | 86.2% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -108,7 +108,7 @@ Skill laws:
 - This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
 - 保境安民 (engine): rounds 3-4 heal the carrier and the teammate lowest in 统率 at round 1, each on its own losses, 4 a round (124 train heals, 11 sides: 61 / 63, third hero 0). Train 24,906 -> 31,786 for 32,025, held-out 6,292 -> 10,173 for 10,898.
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
-- 连环计 (round 51). Freeze the parent hit and caster 智力 for both transfers, ceil(0.25 × (1 + 0.0011 × 智力) × loss). All 1,548 triggers had a matching hit. Of 2,982 targets, 33 evaded. 太平授道 uses the raised stat, 千机重城 uses 统率.
+- 连环计: freeze loss and 智力 Z, ceil(0.25 × (1 + 0.0011 Z) × loss) for both targets (1,548 triggers, 33 evades). 太平授道 uses the raised stat.
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
 - Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
 
@@ -195,6 +195,7 @@ Battle flow:
 - 疾行侧击 triggers twice (939 attempts in 472 casts). 十二奇策 targets two or three (28/21 full-team casts) and favors missing states (125 new). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
 - For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
+- 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
 
 ## Open hypotheses
 
