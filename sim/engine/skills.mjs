@@ -380,7 +380,7 @@ export const HAND = {
   },
   锐不可当: { onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.16)); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.35)); } },
   如有神助: { onSetup(bt, h, sk) { bt.addProp(h, P.ACTIVE_RATE, V(bt, sk, 52, 1, 'self', h, 0.08)); bt.addProp(h, P.ACTIVE_DMG, V(bt, sk, 63, 1, 'self', h, 0.15)); } },
-  金城汤池: { onRoundStart(bt, h) { const p = Math.max(0, 0.8 - 0.12 * (bt.round - 1)); for (const t of bt.allies(h)) if (bt.chance(p)) resist(bt, t); } },
+  金城汤池: { onRoundStart(bt, h) { const p = Math.max(0, 0.8 - 0.08 * (bt.round - 1)); for (const t of bt.allies(h)) if (bt.chance(p)) resist(bt, t); } },
   铸甲销戈: { onRoundStart(bt, h) { if (bt.round <= 3) for (const t of bt.allies(h)) if (bt.chance(0.65)) resist(bt, t); } },
   忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) healBy(bt, h, t, sk, 0.5, 'zlts'); } },
   运智铺谋: {
