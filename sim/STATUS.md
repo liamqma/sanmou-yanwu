@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 76).
+Last update on 2026-12-25 (round 77).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -48,14 +48,14 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
-| 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
-| 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 85.3% * | 78.8% | 83.7% |
+| 1. damage events ±5% | >= 95% | 83.4% | 84.9% | 83.3% |
+| 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.2% * |
+| 3. end troops within 500 | >= 95% | 92.0% | 89.8% | 92.7% |
+| 4. side damage in band | >= 85% | 85.6% * | 78.8% | 84.0% |
 | 5. rounds in band | >= 90% | 96.4% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.538 * | 0.415 * | 0.547 * |
-| 6. ECE | <= 0.08 | 0.013 * | 0.051 * | 0.010 * |
-| winner right in decisive battles | | 87.0% | 89.1% | 87.0% |
+| 6. log-loss gain over base rates | >= 0.15 | 0.537 * | 0.399 * | 0.547 * |
+| 6. ECE | <= 0.08 | 0.016 * | 0.057 * | 0.012 * |
+| winner right in decisive battles | | 87.0% | 89.1% | 86.6% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -119,7 +119,7 @@ Battle flow:
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
 - Bonds apply to members only (51/58 parsed). All 10 static bonuses seen across 111 sides with 13 bond IDs matched the text. Troop pairs affect all three heroes (枪 +2.1% dealt, −1.4% taken). Depleted teams keep their full camp bonus in reports.
 - Within each side, 先攻 ordered 2,896/2,905 pairs. Speed varies per side per round. Back-row picks were 40% with one front, 22% with two (n=2,600, also 506 skill picks). A 受击率 mark takes 85%.
-- Engine, from per-skill profiles: 天下骁锐 strikes from round 2 (text 3); a new 鸩毒 layer renews the duration; "每回合最多触发N次" counts triggers, not attempts; 苦肉计's strike is made by the highest-智力 ally.
+- 天下骁锐 strikes from round 2. A new 鸩毒 layer renews duration. Count triggers toward per-round limits. 苦肉计 uses the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
 - On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
 - 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
@@ -184,13 +184,14 @@ Battle flow:
 - Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
-- 勇冠贲育 starts with ceil(193.5 + 0.331 Z + 0.002917 Z²) deserters (智力 Z, 65/65 at 0 red), then 360% magic +80 points vs front (in-game text, fits 49/50).
+- 勇冠贲育: ceil(193.5 + 0.331 Z + 0.002917 Z²) deserters (智力 Z, 65/65 at 0 red), then magic at 360% vs back (10/11 within 5%) or 440% vs front (49/50).
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
 - 决堰倾涛 snapshots vulnerability on round 3 (105/105 within 1%). Weakness until round end after hits (167/1,163), estimated 8% + 0.91 points per live layer.
 - 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
+- 潜龙在渊 grows the higher of 武力 and 智力 by 4 × red scale on damage for three rounds (1,022 gains, cap 8). Hits at 340/380/420% in rounds 4/6/8, replay within 5% from 293 to 474 of 625.
 
 ## Open hypotheses
 
@@ -217,7 +218,7 @@ Battle flow:
 - 南疆烈刃 and 太平余响 use actual loss. All 12 南疆烈刃 outliers were kills, suggesting uncapped damage (249 healed on a loss of 21).
 - 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
 - 谋而后动 527 repeats in 947 chances. 算无遗策 repeats trigger 决堰倾涛 (10/11), currently missing.
-- 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力. 威震华夏’s listed 160% missed all 311 clean main hits at ±5%, while the fitted 184.61% matched 259. The cause is unresolved.
+- 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力.
 
 ## Missing from the logs, and captures that would settle it
 

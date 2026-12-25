@@ -31,10 +31,12 @@ const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
 const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
+const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
   '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
   '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
+  '20850|208501': { type: higher, coef: (x) => dragonRate(x.round) },
   '200101|2001015|逃兵': { direct: (x) => (x.a.wl == null ? null : weizhenDeserters(x.a.wl)) },
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
   文武双全: { type: (x) => (x.attemptIndex === 0 ? 'mag' : 'phys'), coef: () => 2.2 },
@@ -563,7 +565,18 @@ Object.assign(HAND, {
     onSetup(bt, h, sk) { sk.counters.mate = bt.sampleAllies(h, 1, true)[0]?.key; },
     onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return; if (stack(sk, `s:${att.key}:${info.type}`, 10)) bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03); bt.heal(h, vic, yinyangRate(bt.sides[h.side].heroes.map((x) => x.name)), 'zl', sk); },
   },
-  潜龙在渊: { onSetup(bt, h) { h.lockForRounds('无法普攻', 3); }, onRoundEnd(bt, h, sk) { const c = { 4: 3.4, 6: 3.8, 8: 4.2 }[bt.round]; if (c) for (const v of bt.enemies(h)) hiHit(bt, h, v, c, sk, '指挥'); } },
+  潜龙在渊: {
+    onSetup(bt, h) { h.lockForRounds('无法普攻', 3); },
+    onEachDamaged(bt, h, sk) {
+      if (bt.round > 3 || !stack(sk, 'growth', 8)) return;
+      const stat = h.stat[P.WL] >= h.stat[P.ZL] ? P.WL : P.ZL;
+      bt.addProp(h, stat, 4 * redScale(sk.red));
+    },
+    onRoundEnd(bt, h, sk) {
+      const coef = dragonRate(bt.round);
+      if (coef) for (const v of bt.enemies(h)) hiHit(bt, h, v, coef, sk, '指挥');
+    },
+  },
   以静制动: {
     onRoundStart(bt, h, sk) { const odd = bt.round % 2 === 1; const [mate] = bt.sampleAllies(h, 1, true); h.lockForRounds(odd ? '无法普攻' : '无法主动', 1); for (const t of [h, mate].filter(Boolean)) timed(bt, t, sk.name, odd ? [[P.PHYS_TAKEN, -0.22], [P.NORMAL_TAKEN, -0.22], [P.PURSUIT_TAKEN, -0.22]] : [[P.MAG_TAKEN, -0.22], [P.ACTIVE_TAKEN, -0.22]], 1); },
   },
