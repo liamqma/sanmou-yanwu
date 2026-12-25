@@ -14,4 +14,5 @@ export interface Skill {
 export interface Database {
   heroes: Record<string, Hero>;
   skills: Record<string, Skill>;
+  skillDisplayNames?: Record<string, string>;
 }

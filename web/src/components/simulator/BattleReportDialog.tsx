@@ -21,6 +21,7 @@ import {
 import { styled } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import GameCardArt from '../common/GameCardArt';
+import { cardName } from '../../data';
 import { GAME_CARD_FALLBACK, getGameAsset } from '../../gameAssets';
 import { uiColors } from '../../theme/theme';
 import { FormationDots, type Formation } from './SimTeamCard';
@@ -84,6 +85,11 @@ const HeroColumn = ({ hero, side }: { hero: ReportHero; side: number }) => (
       {hero.name}
     </Typography>
     <TroopBar value={hero.troops} total={hero.start} side={hero.troops > 0 ? side : null} testId="report-troops" />
+    {hero.transfer !== 0 && (
+      <Typography sx={{ fontSize: 11, color: 'text.secondary', textAlign: 'center' }}>
+        开局{hero.transfer > 0 ? '转入' : '转出'} {whole(Math.abs(hero.transfer))}
+      </Typography>
+    )}
     <Box sx={{ display: 'grid', gap: 0.5, mt: 0.25 }}>
       {hero.skills.map((skill) => (
         <Box
@@ -92,7 +98,7 @@ const HeroColumn = ({ hero, side }: { hero: ReportHero; side: number }) => (
           sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', columnGap: 0.5, alignItems: 'start', px: 0.5, py: 0.25, borderRadius: '4px', bgcolor: uiColors.neutral[50], fontSize: 11, lineHeight: 1.45 }}
         >
           <Box component="span" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
-            {skill.name}
+            {skill.granted && '临时·'}{cardName(skill.name)}
           </Box>
           {(skill.launches > 0 || LAUNCHED_TYPES.has(skill.type ?? '')) && (
             <Box component="span" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
@@ -241,12 +247,17 @@ const heroName = (names: Names, ref?: HeroRef | null) => {
   return <Name>[{names.heroes[ref.side][ref.slot] ?? '?'}]</Name>;
 };
 
-const skillName = (skill?: string) => <SkillName>【{skill ?? '战法'}】</SkillName>;
+const skillName = (skill?: string) => <SkillName>【{cardName(skill ?? '战法')}】</SkillName>;
 
 const lineContent = (line: ReportLine, names: Names): ReactNode => {
   const actor = heroName(names, line.actor);
   const target = heroName(names, line.target);
   switch (line.kind) {
+    case 'transferIn':
+    case 'transferOut':
+      return <>{actor}{line.kind === 'transferIn' ? '转入' : '转出'} {whole(line.amount ?? 0)} 兵力，现有 {whole(line.left ?? 0)}</>;
+    case 'grant':
+      return <>{actor}向{target}传授{skillName(line.skill)}</>;
     case 'act':
       return <>{actor}开始行动</>;
     case 'launch':
@@ -257,6 +268,8 @@ const lineContent = (line: ReportLine, names: Names): ReactNode => {
       return <>{actor}开始准备战法{skillName(line.skill)}</>;
     case 'attack':
       return <>{actor}对{target}发动普通攻击</>;
+    case 'counter':
+      return <>{actor}反击{target}</>;
     case 'double':
       return <>{actor}触发连击</>;
     case 'loss':
@@ -270,7 +283,7 @@ const lineContent = (line: ReportLine, names: Names): ReactNode => {
       return (
         <>
           {target}恢复了兵力<Gain>{line.amount}</Gain>
-          {line.skill && !names.skills.has(line.skill) ? `（${line.skill}）` : ''}
+          {line.skill && !names.skills.has(line.skill) ? `（${cardName(line.skill)}）` : ''}
         </>
       );
     case 'evade':
@@ -503,6 +516,9 @@ const BattleReportDialog = ({ open, report, busy, formations, onAnother, onClose
     >
       <DialogTitle id="battle-report-title" sx={{ py: 1.25 }}>
         战报
+        <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1.5 }}>
+          首战示例 · 不含续战
+        </Typography>
       </DialogTitle>
       <Box sx={{ flex: 1, minHeight: 0, display: 'flex', borderTop: '1px solid', borderBottom: '1px solid', borderColor: 'divider' }}>
         {report && tab === '详情' && (
@@ -589,6 +605,11 @@ const BattleReportDialog = ({ open, report, busy, formations, onAnother, onClose
         ))}
       </Tabs>
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, px: 1.5, py: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+        {report && (
+          <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto', alignSelf: 'center' }}>
+            第 {report.sample} 场 · 我方{report.attacking ? '进攻' : '防守'}
+          </Typography>
+        )}
         <Button onClick={onAnother} disabled={busy}>
           再看一场
         </Button>

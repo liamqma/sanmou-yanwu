@@ -53,7 +53,7 @@ export function buildLineup(spec, db, ids = {}) {
     });
     return { teamId: idx + 1, role: idx === 0 ? 'attacker' : 'defensive', formationId: fm.id, formationName: fm.name, heroes };
   });
-  return { sides };
+  return { sides, season: spec.season };
 }
 
 export function skillNotes(lineup) {
@@ -113,9 +113,12 @@ export function sampleBattle(lineup, { seed = 1, model = null, data = null, cons
     const f = e.f;
     switch (e.name) {
       case 'BattleRound': if (cur.lines.length) rounds.push(cur); cur = { round: f.round, lines: [] }; break;
+      case 'TroopNumAdd': case 'TroopNumReduce': push(`${N(f.teamId, f.heroId)} ${e.name === 'TroopNumAdd' ? '转入' : '转出'} ${f.changeNum} 兵力（现 ${f.resultNum}）`, 'info'); break;
+      case 'BattleHeroGrantedSkill': push(`${N(f.teamId, f.giverHeroId)} 向 ${N(f.teamId, f.targetHeroId)} 传授【${f.skillName}】`, 'info'); break;
       case 'SkillLaunch': push(`${N(f.teamId, f.heroId)} 发动【${f.skillName ?? '战法'}】`, 'launch'); break;
       case 'PrepareSkillInitiate': push(`${N(f.teamId, f.heroId)} 开始准备【${f.skillName ?? '战法'}】`, 'launch'); break;
       case 'NormalAttack': push(`${N(f.teamId, f.heroId)} 普通攻击 ${N(f.targetTeamId, f.targetHeroId)}`, 'attack'); break;
+      case 'FightBack': push(`${N(f.teamId, f.heroId)} 反击 ${N(f.targetTeamId, f.targetHeroId)}`, 'attack'); break;
       case 'SoldierNumLossNormal': push(`${N(f.teamId, f.heroId)} 损失 ${f.changeSoldierNum}（剩 ${f.resultSoldierNum}）${f.overHeadInfoType ? ' 会心' : ''}`, 'loss'); break;
       case 'SoldierNumLossByHeroSkill': push(`${N(f.teamId, f.targetHeroId)} 损失 ${f.changeSoldierNum}（剩 ${f.resultSoldierNum}）${f.skillName ? `【${f.skillName}】` : ''}${f.overHeadInfoType ? ' 会心' : ''}`, 'loss'); break;
       case 'RecoverHeroSoldierNum': if (f.changeSoldierNum > 0) push(`${N(f.teamId, f.heroId)} 恢复 ${f.changeSoldierNum}（现 ${f.resultSoldierNum}）${f.skillName ? `【${f.skillName}】` : ''}`, 'heal'); break;
@@ -129,7 +132,8 @@ export function sampleBattle(lineup, { seed = 1, model = null, data = null, cons
 }
 
 const LINE_KIND = {
-  BattleStartAct: 'act', SkillLaunch: 'launch', PrepareSkillInitiate: 'prepare', NormalAttack: 'attack', NormalAttackDouble: 'double',
+  TroopNumAdd: 'transferIn', TroopNumReduce: 'transferOut',
+  BattleHeroGrantedSkill: 'grant', BattleStartAct: 'act', SkillLaunch: 'launch', PrepareSkillInitiate: 'prepare', NormalAttack: 'attack', NormalAttackDouble: 'double', FightBack: 'counter',
   SoldierNumLossNormal: 'loss', SoldierNumLossByHeroSkill: 'loss', RecoverHeroSoldierNum: 'heal', EvadeDamageSuccess: 'evade',
   ResistEffect: 'resist', UnderDamage: 'cover', DoShareDamage: 'share', BattleHeroSolderNumToZero: 'zero',
 };
@@ -139,7 +143,9 @@ function reportLine(e, ref) {
   const line = { indent: Math.max(0, e.tab - 1), kind: LINE_KIND[e.name] };
   const set = (key, value) => { if (value != null) line[key] = value; };
   switch (e.name) {
-    case 'NormalAttack': set('actor', ref(f.teamId, f.heroId)); set('target', ref(f.targetTeamId, f.targetHeroId)); break;
+    case 'TroopNumAdd': case 'TroopNumReduce': set('actor', ref(f.teamId, f.heroId)); line.amount = f.changeNum; line.left = f.resultNum; break;
+    case 'BattleHeroGrantedSkill': set('actor', ref(f.teamId, f.giverHeroId)); set('target', ref(f.teamId, f.targetHeroId)); set('skill', f.skillName); break;
+    case 'NormalAttack': case 'FightBack': set('actor', ref(f.teamId, f.heroId)); set('target', ref(f.targetTeamId, f.targetHeroId)); break;
     case 'SoldierNumLossNormal': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); break;
     case 'SoldierNumLossByHeroSkill': set('actor', ref(f.team2Id, f.heroId)); set('target', ref(f.teamId, f.targetHeroId)); set('skill', f.skillName); break;
     case 'RecoverHeroSoldierNum': set('actor', ref(f.srcTeamId, f.srcHeroId)); set('target', ref(f.teamId, f.heroId)); set('skill', f.skillName); break;
@@ -194,15 +200,32 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
   const refs = new Map(lineup.sides.flatMap((s, side) => s.heroes.map((h, slot) => [`${s.teamId}_${h.heroId}`, { side, slot }])));
   const ref = (team, hero) => (team == null || hero == null ? null : refs.get(`${Number(team)}_${hero}`) ?? null);
   const results = new Map(r.heroes.map((h) => [h.key, h]));
+  const grants = new Map(), transfers = new Map();
+  for (const { name, f } of r.log) {
+    if (name === 'BattleRound') break;
+    if (name === 'TroopNumAdd' || name === 'TroopNumReduce') {
+      const key = `${f.teamId}_${f.heroId}`;
+      transfers.set(key, (transfers.get(key) ?? 0) + (name === 'TroopNumAdd' ? f.changeNum : -f.changeNum));
+    }
+    if (name !== 'BattleHeroGrantedSkill') continue;
+    const key = `${f.teamId}_${f.targetHeroId}`;
+    if (!grants.has(key)) grants.set(key, []);
+    grants.get(key).push({ name: f.skillName, type: f.skillType, granted: true });
+  }
   const sides = lineup.sides.map((s) => ({
     formation: s.formationName,
     heroes: s.heroes.map((h) => {
       const x = results.get(`${s.teamId}_${h.heroId}`);
       const normal = x.bySkill['普攻'] ?? 0;
+      const skills = [...h.skills, ...(grants.get(x.key) ?? [])];
+      const transfer = transfers.get(x.key) ?? 0;
+      const start = h.troops + transfer;
       return {
-        name: h.dbName ?? h.name, start: h.troops, troops: x.troops, wounded: x.wounded, dead: h.troops - x.troops - x.wounded,
+        name: h.dbName ?? h.name, start, transfer, troops: x.troops, wounded: x.wounded, dead: start - x.troops - x.wounded,
         damage: x.damage, skillDamage: x.damage - normal, normalDamage: normal, healing: x.healing,
-        skills: h.skills.map((k) => ({ name: k.name, type: k.type, launches: x.launches[k.name] ?? 0, damage: x.bySkill[k.name] ?? 0, healing: x.healBySkill[k.name] ?? 0 })),
+        skills: skills.map(({ name, type, granted }) => ({
+          name, type, granted, launches: x.launches[name] ?? 0, damage: x.bySkill[name] ?? 0, healing: x.healBySkill[name] ?? 0,
+        })),
       };
     }),
   }));
@@ -219,7 +242,7 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
     turn.lines.push(reportLine(e, ref));
   }
   log.push(round);
-  const known = new Set(lineup.sides.flatMap((s) => s.heroes.flatMap((h) => h.skills.map((k) => k.name))));
+  const known = new Set(sides.flatMap((s) => s.heroes.flatMap((h) => h.skills.map((k) => k.name))));
   for (const item of log) {
     item.turns = item.turns.filter((t) => t.lines.length);
     for (const t of item.turns) t.lines = withEffects(t, known);
@@ -227,11 +250,12 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
   return { winner: r.winner, rounds: r.rounds, sides, log };
 }
 
-export function simulateSeries(lineup, { seed = 1, model = null, data = null, constants = C, maxDraws = 5 } = {}) {
+export function simulateSeries(lineup, { seed = 1, model = null, data = null, constants = C, maxDraws = 5, onSegment = null, onAction = null } = {}) {
   let current = lineup, first = null, draws = 0;
   for (;;) {
-    const result = simulate(current, { seed: seed + draws * 104729, constants, model, data });
+    const result = simulate(current, { seed: seed + draws * 104729, constants, model, data, onAction });
     first ??= result;
+    onSegment?.(result, draws);
     if (result.winner !== 'draw') return { winner: result.winner, draws, first };
     draws++;
     if (draws >= maxDraws) {
@@ -243,6 +267,7 @@ export function simulateSeries(lineup, { seed = 1, model = null, data = null, co
       ...current,
       sides: current.sides.map((s) => ({
         ...s,
+        opening: s.opening ?? s.heroes,
         heroes: s.heroes.map((h) => ({ ...h, troops: left.get(`${s.teamId}_${h.heroId}`) ?? 0 })).filter((h) => h.troops > 0),
       })),
     };

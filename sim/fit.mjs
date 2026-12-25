@@ -1,3 +1,4 @@
+import { trainingSet } from './cohorts.mjs';
 import fs from 'node:fs';
 import { loadAll, loadStatic, LOSS_EVENTS, playsOldText } from './load.mjs';
 import { walk, damageInputs, damageMultiplier, attackDefence, buildStatLookup, damageRule, healInputs, propEventInputs, propStat } from './replay.mjs';
@@ -150,6 +151,57 @@ export function fitHeals(constants = F.C, { minN = 3 } = {}) {
   return heals;
 }
 
+const startsFear = (event, target) =>
+  event?.name === 'BuffAdd' && (event.f.buffId === 90001 || event.f.buffId === 90008)
+    && event.f.teamId === target.teamId && event.f.heroId === target.heroId;
+
+function nominalGrant(t, i, inp, totals) {
+  if (inp?.prop === F.PROP.EVADE && inp.sgn > 0) {
+    const unit = 1 - t.prop(inp.tgt, F.PROP.EVADE) / 10000;
+    return unit > 0.02 ? { v: inp.actual / unit / inp.red, stats: inp.stats } : null;
+  }
+  if (t.b.events[i].f.propertyId !== F.PROP.DMG_TAKEN) return null;
+  const events = t.b.events, e = events[i], prev = events[i - 1];
+  const h = t.hero(e.f.teamId, e.f.heroId);
+  if (!h) return null;
+  const positive = e.name.endsWith('Increase');
+  const merged = prev?.name === 'BuffMerge' && prev.f.teamId === h.teamId && prev.f.heroId === h.heroId;
+  const removed = prev?.name === 'BuffGone' && prev.f.teamId === h.teamId && prev.f.heroId === h.heroId;
+  const fear = positive && startsFear(events[i + 1], h);
+  const replacing = !positive && events[i + 1]?.f.propertyId === 13 && startsFear(events[i + 2], h);
+  const name = inp && t.st.skillName(inp.skillId);
+  const applied = positive
+    ? fear || (!removed && (merged && ![2023036, 4029012].includes(prev.f.buffId) || ['国色', '决堰倾涛', '划湘分荆', '破阵驰围'].includes(name)))
+    : !replacing && !removed && !(merged && prev.f.buffId === 3020012);
+  const before = totals.get(h) ?? 0;
+  if (positive === applied) totals.set(h, Math.max(0, before + (positive ? 1 : -1) * e.f.changePropertyValue / 10000));
+  if (!applied || !inp || fear) return null;
+  const unit = name === '国色' ? 1 : F.takenUnit(t.prop(h, 13) / 10000, before, positive);
+  return unit > 0.02 ? { v: inp.actual / unit / inp.red, stats: inp.stats } : null;
+}
+
+function fitProperty(rows, minN) {
+  let best = null;
+  for (let mode = 0; mode <= 5; mode++) {
+    const pts = rows.map((r) => ({ x: propStat(r.stats, mode), y: r.v })).filter((p) => p.x != null);
+    if (pts.length < minN) continue;
+    let A, B;
+    if (mode === 0) { A = quant(pts.map((p) => p.y), 0.5); B = 0; }
+    else {
+      const n = pts.length, sx = pts.reduce((s, p) => s + p.x, 0), sy = pts.reduce((s, p) => s + p.y, 0), sxx = pts.reduce((s, p) => s + p.x * p.x, 0), sxy = pts.reduce((s, p) => s + p.x * p.y, 0);
+      const den = n * sxx - sx * sx;
+      if (Math.abs(den) < 1e-6) continue;
+      B = (n * sxy - sx * sy) / den; A = (sy - B * sx) / n;
+    }
+    const res = pts.map((p) => Math.abs(A + B * p.x - p.y) / Math.max(1, Math.abs(p.y)));
+    const med = quant(res, 0.5), p90 = quant(res, 0.9);
+    const score = med + 0.25 * p90 + (mode ? 0.004 : 0);
+    if (!best || score < best.score) best = { mode, a: A, b: B, med, p90, score, n: pts.length };
+  }
+  if (!best) return null;
+  return { mode: best.mode, a: +best.a.toFixed(3), b: +best.b.toFixed(5), n: best.n, med: +best.med.toFixed(4), p90: +best.p90.toFixed(4) };
+}
+
 export function fitProps({ minN = 4 } = {}) {
   const { battles } = loadAll();
   const train = battles.filter((b) => b.split === 'train');
@@ -157,35 +209,27 @@ export function fitProps({ minN = 4 } = {}) {
   const st = loadStatic();
   const acc = new Map();
   for (const b of train) {
-    walk(b, (t, e) => {
+    const totals = new Map();
+    walk(b, (t, e, i) => {
       if (!/^HeroPorperty(Set)?(Increase|Decrease)$/.test(e.name)) return;
       const inp = propEventInputs(t, e);
+      const grant = nominalGrant(t, i, inp, totals);
       if (!inp || playsOldText(b, st.skillName(inp.skillId))) return;
-      if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [] });
-      acc.get(inp.key).rows.push({ v: inp.value, stats: inp.stats });
+      if (!acc.has(inp.key)) acc.set(inp.key, { name: st.skillName(inp.skillId), rows: [], grants: [] });
+      const data = acc.get(inp.key);
+      data.rows.push({ v: inp.value, stats: inp.stats });
+      if (grant) data.grants.push(grant);
     }, { statLookup });
   }
   const props = {};
   for (const [key, a] of acc) {
     if (a.rows.length < minN) continue;
-    let best = null;
-    for (let mode = 0; mode <= 5; mode++) {
-      const pts = a.rows.map((r) => ({ x: propStat(r.stats, mode), y: r.v })).filter((p) => p.x != null);
-      if (pts.length < minN) continue;
-      let A, B;
-      if (mode === 0) { A = quant(pts.map((p) => p.y), 0.5); B = 0; }
-      else {
-        const n = pts.length, sx = pts.reduce((s, p) => s + p.x, 0), sy = pts.reduce((s, p) => s + p.y, 0), sxx = pts.reduce((s, p) => s + p.x * p.x, 0), sxy = pts.reduce((s, p) => s + p.x * p.y, 0);
-        const den = n * sxx - sx * sx;
-        if (Math.abs(den) < 1e-6) continue;
-        B = (n * sxy - sx * sy) / den; A = (sy - B * sx) / n;
-      }
-      const res = pts.map((p) => Math.abs(A + B * p.x - p.y) / Math.max(1, Math.abs(p.y)));
-      const med = quant(res, 0.5), p90 = quant(res, 0.9);
-      const score = med + 0.25 * p90 + (mode ? 0.004 : 0);
-      if (!best || score < best.score) best = { mode, a: A, b: B, med, p90, score, n: pts.length };
-    }
-    if (best) props[key] = { name: a.name, mode: best.mode, a: +best.a.toFixed(3), b: +best.b.toFixed(5), n: best.n, med: +best.med.toFixed(4), p90: +best.p90.toFixed(4) };
+    const fit = fitProperty(a.rows, minN);
+    if (!fit) continue;
+    props[key] = { name: a.name, ...fit };
+    if (a.grants.length < minN) continue;
+    const nominal = fitProperty(a.grants, minN);
+    if (nominal && (nominal.mode !== fit.mode || nominal.a !== fit.a || nominal.b !== fit.b)) props[key].nominal = nominal;
   }
   return props;
 }
@@ -196,8 +240,40 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const props = fitProps();
   const prev = fs.existsSync(FITTED_PATH) ? JSON.parse(fs.readFileSync(FITTED_PATH, 'utf8')) : {};
   const st = loadStatic();
-  const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, st.skillIdByName(name)]).filter(([, id]) => id != null));
-  const out = { generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds, engine: prev.engine, calibration: prev.calibration };
+  const counts = new Map(), training = new Map();
+  const trainingRanks = { innate: {}, carried: {} };
+  let trainedThrough = '';
+  const train = loadAll().battles.filter((b) => b.split === 'train');
+  for (const b of train) {
+    const date = b.folder.slice(0, 10);
+    if (date > trainedThrough) trainedThrough = date;
+    const names = new Set();
+    for (const side of b.sides) for (const hero of side.heroes) for (const skill of hero.skills) {
+      if (playsOldText(b, skill.name)) continue;
+      names.add(skill.name);
+      const table = hero.skills[0] === skill ? trainingRanks.innate : trainingRanks.carried;
+      const ranks = table[skill.name] ??= [];
+      if (!ranks.includes(skill.red)) ranks.push(skill.red);
+      if (!counts.has(skill.name)) counts.set(skill.name, new Map());
+      const ids = counts.get(skill.name);
+      ids.set(skill.id, (ids.get(skill.id) ?? 0) + 1);
+    }
+    for (const name of names) training.set(name, (training.get(name) ?? 0) + 1);
+  }
+  if (!trainedThrough) throw new Error('No training reports');
+  for (const table of Object.values(trainingRanks)) for (const ranks of Object.values(table)) ranks.sort((a, b) => a - b);
+  const fallback = new Map();
+  for (const [id, card] of Object.entries(st.catalog.skills)) if (!fallback.has(card.name)) fallback.set(card.name, Number(id));
+  const cardId = (name) => {
+    const observed = [...(counts.get(name) ?? [])].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    return observed[0]?.[0] ?? fallback.get(name);
+  };
+  const skillIds = Object.fromEntries(Object.keys(st.db.skills).map((name) => [name, cardId(name)]).filter(([, id]) => id != null));
+  const out = {
+    generated: 'fit.mjs + calibrate.mjs on the train split', constants: F.C, skills, heals, props, skillIds,
+    trainedThrough, trainingSet: trainingSet(train), training: Object.fromEntries([...training].sort()), trainingRanks,
+    engine: prev.engine, calibration: prev.calibration,
+  };
   fs.writeFileSync(FITTED_PATH, JSON.stringify(out, null, 1));
   const rows = Object.entries(skills).sort((a, b) => b[1].nEvents - a[1].nEvents);
   console.log(`fitted ${rows.length} (skill, buff) damage sources -> ${FITTED_PATH}`);

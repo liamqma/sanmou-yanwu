@@ -5,6 +5,8 @@ import type { Database } from './types/domain';
 
 export const database = databaseRaw as unknown as Database;
 
+export const cardName = (key: string): string => database.skillDisplayNames?.[key] ?? key;
+
 export const CATALOG_VERSION = catalogVersion;
 
 export const TRAINING_BATTLES = lineupModel.battles;

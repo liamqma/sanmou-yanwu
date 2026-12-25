@@ -168,6 +168,20 @@ def test_every_knockout_date_and_stage_is_ranked_by_player_entries_and_builds_ne
         assert secret not in text
 
 
+def test_preserves_innate_and_carried_skill_levels_in_their_exact_slots(tmp_path: Path):
+    team = south(2)
+    team[0]["skillRed"] = [4, 0, 5]
+    team[1]["skillRed"] = [0, 3, 0]
+    team[2].pop("skillRed")
+    done, result = run(tmp_path, {"2026-12-11-100000_cache_1.json": battle(team, wei(), (("1", "甲"), ("2", "乙")))})
+    assert done.returncode == 0
+    teams = [entry["builds"][0]["heroes"] for entry in result["teams"]]
+    first, second, third = next(heroes for heroes in teams if heroes[0]["name"] == "祝融")
+    assert (first["red"], first["grade"], first["carriedRed"]) == (2, 4, [0, 5])
+    assert second["carriedRed"] == [3, 0]
+    assert "carriedRed" not in third
+
+
 def test_a_folder_without_knockout_battles_fails_without_writing(tmp_path: Path):
     done, result = run(
         tmp_path,

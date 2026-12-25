@@ -23,6 +23,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import GameCardArt from '../common/GameCardArt';
 import CardSearch from '../common/CardSearch';
+import { cardName } from '../../data';
 import { MAX_RED, storeMineTeam } from '../../services/simulatorEntry';
 import type { LayoutEvaluation } from '../../services/lineupProtocol';
 import type {
@@ -215,7 +216,7 @@ export const SlotTile = ({
       ) : (
         <>
           <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {name ?? '＋战法'}
+            {name ? cardName(name) : '＋战法'}
           </Box>
           {support && (
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, ml: 0.5, px: 0.375, fontSize: 10, color: '#fffaf0', bgcolor: 'rgba(69,108,95,.9)', borderRadius: 0.5, flex: 'none' }}>
@@ -305,7 +306,7 @@ export const CardPickerDialog = ({
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 1 }}>
           {choices.map((name) => (
-            <ButtonBase key={name} aria-label={`选择${name}`} onClick={() => onPick(name)} sx={{ display: 'block' }}>
+            <ButtonBase key={name} aria-label={`选择${cardName(name)}`} onClick={() => onPick(name)} sx={{ display: 'block' }}>
               <GameCardArt
                 name={name}
                 kind={kind === 'hero' ? 'hero' : 'tactic'}
@@ -560,7 +561,7 @@ const TeamBuilder = ({
                           kind="skill"
                           name={skill}
                           position={{ team: t, slot: s, field }}
-                          label={`${TEAM_NAMES[t]}${slot.hero ?? '空位'}战法${field + 1}：${skill ?? '空'}`}
+                          label={`${TEAM_NAMES[t]}${slot.hero ?? '空位'}战法${field + 1}：${cardName(skill ?? '空')}`}
                           disabled={!slot.hero}
                           support={Boolean(skill && supportItems.has(skill))}
                           unseen={Boolean(skill && unknownSkills.has(skill))}

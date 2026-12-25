@@ -1,6 +1,6 @@
 import { allocPoints } from '../../../sim/engine/formations.mjs';
 import type { SimTeam } from './simulatorProtocol';
-import { DEFAULT_FORMATION, MAX_RED, SIMULATOR_STORAGE_VERSION, TEAM_SIZE, type PlacedHero } from './simulatorEntry';
+import { DEFAULT_FORMATION, MAX_RED, SIMULATOR_STORAGE_VERSION, supportedSetup, TEAM_SIZE, type PlacedHero } from './simulatorEntry';
 
 export { MAX_RED };
 export const STAT_KEYS = ['wl', 'zl', 'ts', 'xg'] as const;
@@ -13,6 +13,8 @@ export interface SetupHero {
   name: string | null;
   skills: [string | null, string | null];
   red: number;
+  grade: number;
+  carriedRed: [number, number];
   spread: number[] | null;
 }
 
@@ -26,6 +28,7 @@ export interface SimulatorSetup {
   mine: SetupTeam;
   theirs: SetupTeam;
   mode: OpponentMode;
+  season?: number;
 }
 
 export interface CardNames {
@@ -33,7 +36,17 @@ export interface CardNames {
   skills: Record<string, unknown>;
 }
 
-const emptyHero = (): SetupHero => ({ name: null, skills: [null, null], red: 0, spread: null });
+const emptyHero = (): SetupHero => ({ name: null, skills: [null, null], red: 0, grade: 0, carriedRed: [0, 0], spread: null });
+
+const level = (raw: unknown) =>
+  typeof raw === 'number' && Number.isInteger(raw) ? Math.min(MAX_RED, Math.max(0, raw)) : 0;
+
+export function stepLevel(hero: SetupHero, field: 'grade' | 0 | 1, delta: 1 | -1): SetupHero {
+  if (field === 'grade') return { ...hero, grade: level(hero.grade + delta) };
+  const carriedRed: [number, number] = [...hero.carriedRed];
+  carriedRed[field] = hero.skills[field] ? level(carriedRed[field] + delta) : 0;
+  return { ...hero, carriedRed };
+}
 
 export const emptyTeam = (): SetupTeam => ({
   formation: DEFAULT_FORMATION,
@@ -116,30 +129,33 @@ export function normalizeTeam(raw: unknown, cards: CardNames, formations: readon
     const hero = heroes[slot];
     if (!isRecord(hero)) continue;
     const target = team.heroes[slot];
-    if (typeof hero.red === 'number' && Number.isInteger(hero.red)) target.red = Math.min(MAX_RED, Math.max(0, hero.red));
-    target.spread = readSpread(hero, target.red);
     const name = typeof hero.name === 'string' ? hero.name : null;
     if (!name || !cards.heroes[name] || usedHeroes.has(name)) continue;
     usedHeroes.add(name);
     target.name = name;
+    target.red = level(hero.red);
+    target.grade = level(hero.grade);
+    target.spread = readSpread(hero, target.red);
     const skills = Array.isArray(hero.skills) ? hero.skills : [];
     for (const field of [0, 1] as const) {
       const skill = skills[field];
       if (typeof skill !== 'string' || !(skill in cards.skills) || usedSkills.has(skill) || skill === cards.heroes[name].skill) continue;
       usedSkills.add(skill);
       target.skills[field] = skill;
+      if (Array.isArray(hero.carriedRed)) target.carriedRed[field] = level(hero.carriedRed[field]);
     }
   }
   return team;
 }
 
 export function parseSetup(raw: unknown, cards: CardNames, formations: readonly string[]): SimulatorSetup {
-  if (!isRecord(raw) || (raw.version !== 1 && raw.version !== SIMULATOR_STORAGE_VERSION)) return emptySetup();
+  if (!isRecord(raw) || !supportedSetup(raw.version)) return emptySetup();
   return {
     version: SIMULATOR_STORAGE_VERSION,
     mine: normalizeTeam(raw.mine, cards, formations),
     theirs: normalizeTeam(raw.theirs, cards, formations),
     mode: raw.mode === 'all' ? 'all' : 'one',
+    season: typeof raw.season === 'number' && Number.isInteger(raw.season) && raw.season > 0 ? raw.season : undefined,
   };
 }
 
@@ -151,6 +167,8 @@ export const toSimTeam = (team: SetupTeam): SimTeam => ({
     name: hero.name ?? '',
     skills: hero.skills.filter((skill): skill is string => Boolean(skill)),
     red: hero.red,
+    grade: hero.grade,
+    carriedRed: hero.carriedRed.filter((_, field) => Boolean(hero.skills[field])),
     spread: hero.spread,
   })),
 });
@@ -160,7 +178,14 @@ export const teamFromBuild = (formation: string, heroes: PlacedHero[]): SetupTea
   heroes: Array.from({ length: TEAM_SIZE }, (_, slot) => {
     const hero = heroes[slot];
     return hero
-      ? { name: hero.name, skills: [hero.skills[0] ?? null, hero.skills[1] ?? null], red: hero.red ?? 0, spread: null }
+      ? {
+          name: hero.name,
+          skills: [hero.skills[0] ?? null, hero.skills[1] ?? null],
+          red: level(hero.red),
+          grade: level(hero.grade),
+          carriedRed: [level(hero.carriedRed?.[0]), level(hero.carriedRed?.[1])],
+          spread: null,
+        }
       : emptyHero();
   }),
 });

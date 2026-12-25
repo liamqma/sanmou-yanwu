@@ -44,13 +44,20 @@ def read_cards(path: Path) -> tuple[set[str], set[str]]:
     return set(database["heroes"]), set(database["skills"])
 
 
+def hero_setup(hero: dict) -> dict:
+    setup = {"name": hero["name"], "skills": list(hero["skills"][1:3]), "red": int(hero.get("red") or 0)}
+    grade, first, second = (list(hero.get("skillRed") or []) + [0, 0, 0])[:3]
+    if grade:
+        setup["grade"] = int(grade)
+    if first or second:
+        setup["carriedRed"] = [int(first or 0), int(second or 0)]
+    return setup
+
+
 def build_of(battle: dict, side: str) -> dict:
     return {
         "formation": battle["formations"][side]["name"],
-        "heroes": [
-            {"name": hero["name"], "skills": list(hero["skills"][1:3]), "red": int(hero.get("red") or 0)}
-            for hero in battle[side]
-        ],
+        "heroes": [hero_setup(hero) for hero in battle[side]],
     }
 
 
