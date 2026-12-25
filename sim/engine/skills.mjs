@@ -770,7 +770,7 @@ Object.assign(HAND, {
       add('base', 0.08, 1);
       for (const v of enemies) if (v.states.has('畏惧')) add('extra', 0.03, 3);
       for (const v of bt.castTargets(h, enemies)) {
-        bt.hit(h, v, { coef: 1.6, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '主动', skill: sk, tab: 3 });
         if (!h.alive) break;
         if (v.alive && CONTROL_STATES.some((state) => v.controlled(state))) bt.lose(v, weizhenDeserters(h.stat[1]), h, sk, '主动', 3);
       }
