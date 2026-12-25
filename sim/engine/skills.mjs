@@ -892,6 +892,18 @@ Object.assign(HAND, {
       if (v.alive) bt.hit(h, v, { coef: (v.front ? 4.4 : 3.6) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
     },
   },
+  乐不思蜀: {
+    onLaunch(bt, h, sk) {
+      for (const t of bt.castTargets(h, 'self_and_ally')) {
+        untilAction(bt, t, sk.name, [[P.EVADE, V(bt, sk, 42, 1, t === h ? 'self' : 'ally', h, 0.1 * sc(h, P.TS))]], 1);
+      }
+      if (!bt.chance(0.3)) return;
+      const enemies = bt.enemies(h);
+      const back = enemies.filter((v) => !v.front);
+      const v = bt.castTarget(h, bt.pick(back.length ? back : enemies));
+      if (v) bt.control(v, '虚弱', 1);
+    },
+  },
   决水破敌: {
     onLaunch(bt, h, sk) {
       for (const v of bt.castTargets(h, 'enemy_2')) {
