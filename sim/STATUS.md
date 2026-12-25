@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 71).
+Last update on 2026-12-25 (round 72).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,15 +51,15 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.3% | 84.9% | 83.1% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.1% * |
 | 3. end troops within 500 | >= 95% | 91.9% | 89.8% | 92.5% |
-| 4. side damage in band | >= 85% | 84.7% | 78.8% | 83.6% |
-| 5. rounds in band | >= 90% | 96.3% * | 98.5% * | 95.5% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.528 * | 0.402 * | 0.537 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.060 * | 0.010 * |
-| winner right in decisive battles | | 86.9% | 89.1% | 86.7% |
+| 4. side damage in band | >= 85% | 84.9% | 78.8% | 83.5% |
+| 5. rounds in band | >= 90% | 96.5% * | 98.5% * | 95.6% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.529 * | 0.399 * | 0.538 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.054 * | 0.009 * |
+| winner right in decisive battles | | 87.2% | 89.1% | 86.7% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
-- Train carried 204 skills. 160 hand-written, 39 parsed, 5 undefined (勇冠三军 3, 来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
+- Original train carried 204 skills, of which 4 remain undefined (来好息师 2, 龙吟四海 2, 弦无虛发 1, 智令从计 1).
 
 ## Confirmed (formula, error, sample)
 
@@ -113,7 +113,7 @@ Skill laws:
 - Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
 
 Battle flow:
-- Launch chance = database % + p52 (主动) or p65 (追击): 74 skills, 2,435 launched of 3,802 attempts vs 2,385 expected; only 旋略勇进 is off (database 100%, launched 49 of 71; the engine uses 70%). Every normal attack is followed by a pursuit roll, also 连击 and granted attacks (366 rolls for 364 attacks).
+- Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
 - A repeat creates a nested SkillLaunch. 谋而后动 repeated on 158/290 rolls (207800, failures logged), 诛凶殄逆 on 41/63 (4032011). None repeated again (0/199) or after a deciding hit (0/3).
 - 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
@@ -131,7 +131,7 @@ Battle flow:
 - Identify hero variants by innate skill (孙坚 / 孙坚2, 祝融夫人 / 祝融).
 - Front cells 2, 5, 8. Fallback allocation puts all points on the highest stat (136/183 cases).
 - Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
-- Stat stacks gained on dealing damage count every hit (`onEachDealt`), not only hits at depth <= 3: 胜敌益强 on a 焰燎江天 owner holds 6.4 智力 stacks at hit time in the reports, 5.4 in the engine before, 6.6 now.
+- Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
 - 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
 - 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
 - 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
@@ -186,6 +186,7 @@ Battle flow:
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
 - 勇冠贲育 starts with ceil(193.5 + 0.331 Z + 0.002917 Z²) deserters (智力 Z, 65/65 at 0 red), then 360% magic +80 points vs front (in-game text, fits 49/50).
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
+- 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
 
 ## Open hypotheses
 

@@ -701,6 +701,17 @@ Object.assign(HAND, {
   },
   虎啸生威: { onActiveLaunched(bt, h, sk, actor) { if (actor !== h || !perRound(bt, sk, 'n', 1) || !bt.chance(0.4)) return; for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef: 2.6, type: 'phys', cat: '被动', skill: sk }); bt.control(v, '虚弱', 1); } } },
   锦帆渠魁: { onSetup(bt, h, sk) { bt.addProp(h, P.NORMAL_DMG, V(bt, sk, 70, 1, 'self', h, 1.4)); }, beforeNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) bt.addBuff(h, { name: sk.name, rounds: 2, undo: bt.addProp(h, 1, 10) }); } },
+  勇冠三军: {
+    onSetup(bt, h, sk) { bt.addProp(h, P.LIFESTEAL_PHYS, 0.3 * redScale(sk.red)); },
+    afterNormal(bt, h, sk) {
+      if (!h.alive) return;
+      const n = sk.counters.attacks = (sk.counters.attacks ?? 0) + 1;
+      if (n <= 6) bt.addProp(h, P.PHYS_DEALT, 0.06 * redScale(sk.red));
+      if (n % 3 !== 0) return;
+      const [v] = bt.targets(h, 'enemy_1');
+      if (v) bt.hit(h, v, { coef: 2, type: 'phys', cat: '被动', skill: sk });
+    },
+  },
   缮甲厉兵: { afterNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) timed(bt, h, sk.name, [[P.PHYS_TAKEN, -0.05]], 2, 4); } },
   持军毅重: { onSetup(bt, h) { bt.addProp(h, 3, 30); }, onDamaged(bt, h, sk, att) { if (!perRound(bt, sk, 'n', 1)) return; for (const v of bt.targets(h, 'enemy_2')) timed(bt, v, sk.name, [[P.DMG_TAKEN, 0.08]], 2); if (att.alive && att.side !== h.side && bt.chance(0.6)) bt.control(att, '缴械', 2); } },
   神速奔袭: {
