@@ -5,7 +5,7 @@ Fitted to captured battle reports and measured against them; the site's 模拟�
 Corpus through Dec 20: 2,015 reports. Fit on 1,092 (223 own, 869 others). Held out 60 own and 863 others.
 Dec 24 adds 38 for evaluation only. The legacy split below includes 31 of those in train and 7 in held-out.
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-25 (round 77).
+Last update on 2026-12-25 (round 78).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -51,11 +51,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 83.4% | 84.9% | 83.3% |
 | 2. heal events ±5% | >= 95% | 99.3% * | 99.2% * | 99.2% * |
 | 3. end troops within 500 | >= 95% | 92.0% | 89.8% | 92.7% |
-| 4. side damage in band | >= 85% | 85.6% * | 78.8% | 84.0% |
-| 5. rounds in band | >= 90% | 96.4% * | 98.5% * | 95.7% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.537 * | 0.399 * | 0.547 * |
-| 6. ECE | <= 0.08 | 0.016 * | 0.057 * | 0.012 * |
-| winner right in decisive battles | | 87.0% | 89.1% | 86.6% |
+| 4. side damage in band | >= 85% | 85.4% * | 80.3% | 84.3% |
+| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.7% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.538 * | 0.431 * | 0.548 * |
+| 6. ECE | <= 0.08 | 0.015 * | 0.040 * | 0.011 * |
+| winner right in decisive battles | | 86.9% | 90.9% | 86.4% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
@@ -192,6 +192,7 @@ Battle flow:
 - 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
 - 潜龙在渊 grows the higher of 武力 and 智力 by 4 × red scale on damage for three rounds (1,022 gains, cap 8). Hits at 340/380/420% in rounds 4/6/8, replay within 5% from 293 to 474 of 625.
+- 疾行侧击 triggers twice (939 attempts in 472 casts). 十二奇策 targets two or three (28/21 full-team casts) and favors missing states (125 new). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 
 ## Open hypotheses
 

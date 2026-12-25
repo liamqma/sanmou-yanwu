@@ -165,7 +165,7 @@ export function generic(skill) {
     push(m.index + 0.2, { kind: 'control', target, state: m[2], rounds: Number(m[3]), each: m[1] ? Number(m[1]) / 100 : pm ? Number(pm[1]) / 100 : null, requires: cond ? cond[1] : null, sameTargets: true });
   }
   effects.sort((a, b) => a.idx - b.idx);
-  const times = /施放5次/.test(d) ? 5 : /施放2次|执行2次/.test(d) ? 2 : 1;
+  const times = /施放5次/.test(d) ? 5 : /(?:施放|执行|，触发)2次/.test(d) ? 2 : 1;
   let all = [];
   for (let i = 0; i < times; i++) all = all.concat(effects);
   return { effects: all, prepare: /准备1回合/.test(d), generic: true };
@@ -811,6 +811,25 @@ Object.assign(HAND, {
         if (!h.alive) break;
         if (t.alive && !bt.evade(h, t)) bt.lose(t, amount, h, sk, '指挥');
       }
+    },
+  },
+  十二奇策: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, bt.roll(0.5) ? 'enemy_2' : 'enemy_3')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        if (!v.alive || !h.alive) continue;
+        const missing = CONTROL.filter((state) => !v.states.has(state));
+        const state = bt.pick(missing.length ? missing : CONTROL);
+        if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h;
+      }
+    },
+  },
+  辕门射戟: {
+    onLaunch(bt, h, sk) {
+      const v = bt.castTarget(h, h.lastTarget);
+      if (v?.alive) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (h.alive && !h.front && bt.roll(0.75)) untilAction(bt, h, sk.name, [[P.ACTIVE_RATE, 0.1 * redScale(sk.red)]], 2, 3);
     },
   },
   勇冠贲育: {
