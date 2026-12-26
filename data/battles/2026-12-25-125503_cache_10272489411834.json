@@ -1,0 +1,139 @@
+{
+  "1": [
+    {
+      "name": "曹操",
+      "skills": [
+        "乱世奸雄",
+        "舍生取义",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "上智为间",
+        "无难之志"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙尚香",
+      "skills": [
+        "弓腰姬",
+        "兵贵神速",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "貂蝉",
+      "skills": [
+        "闭月",
+        "轻装驰援",
+        "斩将夺旗"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "小乔",
+      "skills": [
+        "天香",
+        "无难之志",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙尚香",
+      "skills": [
+        "弓腰姬",
+        "兵贵神速",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "荆州",
+    "round": "决赛",
+    "series": "季军争夺战",
+    "seriesId": "州内淘汰赛|荆州|决赛|季军争夺战|1798203301",
+    "game": 2,
+    "gameId": "1798203302",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "11834060340",
+        "name": "不养闲人",
+        "union": "秋风"
+      },
+      "2": {
+        "id": "11834057970",
+        "name": "开封左将军",
+        "union": "秋风"
+      }
+    },
+    "battleIds": [
+      "10272489411834",
+      "10272490811834"
+    ],
+    "mergedDrawCount": 1
+  }
+}

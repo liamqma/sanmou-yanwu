@@ -1,0 +1,139 @@
+{
+  "1": [
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "王佐之才",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "横征暴敛",
+        "青囊急救"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "避其锐气",
+        "指点乾坤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "狂风大作",
+        "王佐之才"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "横征暴敛",
+        "断敌粮道"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "指点乾坤",
+        "如有神助"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "并州",
+    "round": "1/8决赛",
+    "series": "己组",
+    "seriesId": "州内淘汰赛|并州|1/8决赛|己组|1798200601",
+    "game": 1,
+    "gameId": "1798200601",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834059138",
+        "name": "扶你大人",
+        "union": "先驱"
+      },
+      "2": {
+        "id": "11834062268",
+        "name": "八嘎牙路",
+        "union": "先驱"
+      }
+    },
+    "battleIds": [
+      "10271897911834",
+      "10271903311834"
+    ],
+    "mergedDrawCount": 1
+  }
+}

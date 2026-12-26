@@ -1,0 +1,139 @@
+{
+  "1": [
+    {
+      "name": "鲁肃",
+      "skills": [
+        "划湘分荆",
+        "横征暴敛",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "小乔",
+      "skills": [
+        "天香",
+        "战八方",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "关羽",
+      "skills": [
+        "威震华夏",
+        "威名显赫",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "狂风大作",
+        "王佐之才"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "坚如磐石",
+        "指点乾坤"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "鲁肃",
+      "skills": [
+        "划湘分荆",
+        "料事如神",
+        "咏歌尝酒"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "兖州",
+    "round": "决赛",
+    "series": "季军争夺战",
+    "seriesId": "州内淘汰赛|兖州|决赛|季军争夺战|1798203301",
+    "game": 3,
+    "gameId": "1798203304",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834061356",
+        "name": "厕画讲解师",
+        "union": "秋风"
+      },
+      "2": {
+        "id": "11834056931",
+        "name": "月落云生",
+        "union": "一只羊"
+      }
+    },
+    "battleIds": [
+      "10272494111834",
+      "10272495111834"
+    ],
+    "mergedDrawCount": 1
+  }
+}

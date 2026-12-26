@@ -1,0 +1,139 @@
+{
+  "1": [
+    {
+      "name": "吕蒙",
+      "skills": [
+        "白衣渡江",
+        "决水破敌",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "鲁肃",
+      "skills": [
+        "划湘分荆",
+        "上智为间",
+        "咏歌尝酒"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙策",
+      "skills": [
+        "制霸江东",
+        "锐不可当",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "以静制动",
+        "忘私相助"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "咏歌尝酒",
+        "决水破敌"
+      ],
+      "red": 1,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "孙策",
+      "skills": [
+        "制霸江东",
+        "勇冠三军",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "并州",
+    "round": "1/8决赛",
+    "series": "庚组",
+    "seriesId": "州内淘汰赛|并州|1/8决赛|庚组|1798200601",
+    "game": 2,
+    "gameId": "1798200606",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "11834057111",
+        "name": "梨蛋",
+        "union": "先驱"
+      },
+      "2": {
+        "id": "11834061236",
+        "name": "东海辅国",
+        "union": "先驱"
+      }
+    },
+    "battleIds": [
+      "10271929611834",
+      "10271933911834"
+    ],
+    "mergedDrawCount": 1
+  }
+}

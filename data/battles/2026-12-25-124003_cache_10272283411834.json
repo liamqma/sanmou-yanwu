@@ -1,0 +1,140 @@
+{
+  "1": [
+    {
+      "name": "夏侯惇",
+      "skills": [
+        "刚烈",
+        "百战不殆",
+        "横征暴敛"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "曹仁",
+      "skills": [
+        "固镇襄樊",
+        "蓄势待发",
+        "铸甲销戈"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        2
+      ],
+      "support": false,
+      "supportSkills": [
+        "铸甲销戈"
+      ]
+    },
+    {
+      "name": "关羽",
+      "skills": [
+        "威震华夏",
+        "疾行侧击",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "清风驱疾",
+        "断敌粮道"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "小乔",
+      "skills": [
+        "天香",
+        "奇门遁甲",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "周瑜",
+      "skills": [
+        "临机制胜",
+        "狂风大作",
+        "烈火焚营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "兖州",
+    "round": "半决赛",
+    "series": "半决赛2",
+    "seriesId": "州内淘汰赛|兖州|半决赛|半决赛2|1798202401",
+    "game": 2,
+    "gameId": "1798202402",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "11834056931",
+        "name": "月落云生",
+        "union": "一只羊"
+      },
+      "2": {
+        "id": "11834061060",
+        "name": "海健爱武昌鱼",
+        "union": ""
+      }
+    },
+    "battleIds": [
+      "10272283411834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

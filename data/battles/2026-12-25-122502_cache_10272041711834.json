@@ -1,0 +1,141 @@
+{
+  "1": [
+    {
+      "name": "夏侯惇",
+      "skills": [
+        "刚烈",
+        "避其锐气",
+        "临阵突袭"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "邓艾",
+      "skills": [
+        "屯田令",
+        "披坚执锐",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "李儒",
+      "skills": [
+        "鸩饮毒弑",
+        "料事如神",
+        "上智为间"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "马超",
+      "skills": [
+        "纵马横枪",
+        "锐不可当",
+        "势如破竹"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        1,
+        0
+      ],
+      "support": false,
+      "supportSkills": [
+        "锐不可当"
+      ]
+    },
+    {
+      "name": "黄月英",
+      "skills": [
+        "木牛流马",
+        "运筹帷幄",
+        "咏歌尝酒"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "威名显赫",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "鱼鳞阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "豫州",
+    "round": "1/4决赛",
+    "series": "庚辛组",
+    "seriesId": "州内淘汰赛|豫州|1/4决赛|庚辛组|1798201501",
+    "game": 1,
+    "gameId": "1798201501",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "11834061616",
+        "name": "白马扬武侯",
+        "union": "疯狂水世界"
+      },
+      "2": {
+        "id": "11834060773",
+        "name": "海健爱燕京酒",
+        "union": "秋风"
+      }
+    },
+    "battleIds": [
+      "10272041711834",
+      "10272044211834"
+    ],
+    "mergedDrawCount": 1
+  }
+}

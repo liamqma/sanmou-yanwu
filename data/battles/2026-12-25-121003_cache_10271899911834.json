@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "周瑜",
+      "skills": [
+        "临机制胜",
+        "王佐之才",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "轻装驰援",
+        "咏歌尝酒"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "指点乾坤",
+        "运筹帷幄"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "横征暴敛",
+        "断敌粮道"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "指点乾坤",
+        "狂风大作"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "王佐之才",
+        "烈火焚营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "豫州",
+    "round": "1/8决赛",
+    "series": "戊组",
+    "seriesId": "州内淘汰赛|豫州|1/8决赛|戊组|1798200601",
+    "game": 1,
+    "gameId": "1798200601",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834057845",
+        "name": "东方树叶",
+        "union": "宝可梦"
+      },
+      "2": {
+        "id": "11834060855",
+        "name": "郭栩小珲珲",
+        "union": "秋风"
+      }
+    },
+    "battleIds": [
+      "10271899911834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

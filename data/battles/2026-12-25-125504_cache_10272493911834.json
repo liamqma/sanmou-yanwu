@@ -1,0 +1,143 @@
+{
+  "1": [
+    {
+      "name": "赵云",
+      "skills": [
+        "七进七出",
+        "锐不可当",
+        "威名显赫"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        1,
+        1
+      ],
+      "support": false,
+      "supportSkills": [
+        "锐不可当",
+        "威名显赫"
+      ]
+    },
+    {
+      "name": "荀彧",
+      "skills": [
+        "建计举人",
+        "料事如神",
+        "青囊急救"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "断敌粮道",
+        "谈笑诛心"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        1
+      ],
+      "support": false,
+      "supportSkills": [
+        "谈笑诛心"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "王佐之才",
+        "出其不意"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "指点乾坤",
+        "烈火焚营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄月英",
+      "skills": [
+        "木牛流马",
+        "避其锐气",
+        "以静制动"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "鱼鳞阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "荆州",
+    "round": "决赛",
+    "series": "季军争夺战",
+    "seriesId": "州内淘汰赛|荆州|决赛|季军争夺战|1798203301",
+    "game": 3,
+    "gameId": "1798203304",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834060340",
+        "name": "不养闲人",
+        "union": "秋风"
+      },
+      "2": {
+        "id": "11834057970",
+        "name": "开封左将军",
+        "union": "秋风"
+      }
+    },
+    "battleIds": [
+      "10272493911834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

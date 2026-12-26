@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "刘备",
+      "skills": [
+        "携民渡江",
+        "无难之志",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "轻装驰援",
+        "战八方"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "关羽",
+      "skills": [
+        "威震华夏",
+        "势如破竹",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "蔡文姬",
+      "skills": [
+        "悲愤诗",
+        "束手无策",
+        "轻装驰援"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "关羽",
+      "skills": [
+        "威震华夏",
+        "水淹七军",
+        "火羽"
+      ],
+      "red": 1,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": true,
+      "supportSkills": []
+    },
+    {
+      "name": "张宝",
+      "skills": [
+        "妖风大作",
+        "五雷轰顶",
+        "上智为间"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "箕形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "冀州",
+    "round": "1/8决赛",
+    "series": "辛组",
+    "seriesId": "州内淘汰赛|冀州|1/8决赛|辛组|1798200601",
+    "game": 1,
+    "gameId": "1798200601",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834057358",
+        "name": "南丰飞军",
+        "union": "云起"
+      },
+      "2": {
+        "id": "11834062436",
+        "name": "青色",
+        "union": "云起"
+      }
+    },
+    "battleIds": [
+      "10271898811834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

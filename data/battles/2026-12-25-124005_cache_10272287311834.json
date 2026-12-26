@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "关羽",
+      "skills": [
+        "威震华夏",
+        "破军袭敌",
+        "攻其不备"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "张飞",
+      "skills": [
+        "万人之敌",
+        "水淹七军",
+        "轻装驰援"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马超",
+      "skills": [
+        "纵马横枪",
+        "伏兵四起",
+        "威名显赫"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "曹操",
+      "skills": [
+        "乱世奸雄",
+        "舍生取义",
+        "避其锐气"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "上智为间",
+        "无难之志"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙尚香",
+      "skills": [
+        "弓腰姬",
+        "兵贵神速",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "一字阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "荆州",
+    "round": "半决赛",
+    "series": "半决赛1",
+    "seriesId": "州内淘汰赛|荆州|半决赛|半决赛1|1798202401",
+    "game": 3,
+    "gameId": "1798202404",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "11834057296",
+        "name": "董卓海盗",
+        "union": "秋风"
+      },
+      "2": {
+        "id": "11834060340",
+        "name": "不养闲人",
+        "union": "秋风"
+      }
+    },
+    "battleIds": [
+      "10272287311834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

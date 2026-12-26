@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "曹仁",
+      "skills": [
+        "固镇襄樊",
+        "披坚执锐",
+        "疾行侧击"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "典韦",
+      "skills": [
+        "古之恶来",
+        "勇冠三军",
+        "万夫莫当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "咏歌尝酒",
+        "洞若观火"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "黄月英",
+      "skills": [
+        "木牛流马",
+        "决水破敌",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "赵云",
+      "skills": [
+        "七进七出",
+        "威名显赫",
+        "锐不可当"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "徐庶",
+      "skills": [
+        "折节学问",
+        "文武双全",
+        "文治武功"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "锥形阵"
+    },
+    "2": {
+      "name": "锥形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "冀州",
+    "round": "1/8决赛",
+    "series": "戊组",
+    "seriesId": "州内淘汰赛|冀州|1/8决赛|戊组|1798200601",
+    "game": 3,
+    "gameId": "1798200610",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834060384",
+        "name": "罗马大帝",
+        "union": "云起"
+      },
+      "2": {
+        "id": "11834060085",
+        "name": "东南",
+        "union": "云起"
+      }
+    },
+    "battleIds": [
+      "10271941511834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

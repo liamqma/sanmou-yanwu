@@ -1,0 +1,140 @@
+{
+  "1": [
+    {
+      "name": "徐盛",
+      "skills": [
+        "百里疑城",
+        "避其锐气",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "周瑜",
+      "skills": [
+        "临机制胜",
+        "狂风大作",
+        "烈火焚营"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "小乔",
+      "skills": [
+        "天香",
+        "料事如神",
+        "奇门遁甲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "王佐之才",
+        "出其不意"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "黄盖",
+      "skills": [
+        "苦肉计",
+        "指点乾坤",
+        "如有神助"
+      ],
+      "red": 1,
+      "skillRed": [
+        0,
+        0,
+        1
+      ],
+      "support": true,
+      "supportSkills": [
+        "如有神助"
+      ]
+    },
+    {
+      "name": "大乔",
+      "skills": [
+        "国色",
+        "上智为间",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "箕形阵"
+    },
+    "2": {
+      "name": "雁形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "并州",
+    "round": "1/4决赛",
+    "series": "庚辛组",
+    "seriesId": "州内淘汰赛|并州|1/4决赛|庚辛组|1798201501",
+    "game": 2,
+    "gameId": "1798201503",
+    "team": 2,
+    "players": {
+      "1": {
+        "id": "11834057111",
+        "name": "梨蛋",
+        "union": "先驱"
+      },
+      "2": {
+        "id": "11834062044",
+        "name": "筑阳建武军",
+        "union": "先驱"
+      }
+    },
+    "battleIds": [
+      "10272052011834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "小乔",
+      "skills": [
+        "天香",
+        "避其锐气",
+        "料事如神"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "甄洛",
+      "skills": [
+        "流风回雪",
+        "以静制动",
+        "清风驱疾"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙尚香",
+      "skills": [
+        "弓腰姬",
+        "铁骑横冲",
+        "横扫千军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "黄月英",
+      "skills": [
+        "木牛流马",
+        "洞若观火",
+        "奇门遁甲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "赵云",
+      "skills": [
+        "七进七出",
+        "势如破竹",
+        "斩将夺旗"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "诸葛亮",
+      "skills": [
+        "草船借箭",
+        "王佐之才",
+        "狂风大作"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "2",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "方圆阵"
+    },
+    "2": {
+      "name": "锥形阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "并州",
+    "round": "1/8决赛",
+    "series": "乙组",
+    "seriesId": "州内淘汰赛|并州|1/8决赛|乙组|1798200601",
+    "game": 2,
+    "gameId": "1798200606",
+    "team": 1,
+    "players": {
+      "1": {
+        "id": "11834057624",
+        "name": "幻梦丨星翰",
+        "union": "先驱"
+      },
+      "2": {
+        "id": "11834061424",
+        "name": "乌漆嘛黑",
+        "union": "先驱"
+      }
+    },
+    "battleIds": [
+      "10271918311834"
+    ],
+    "mergedDrawCount": 0
+  }
+}

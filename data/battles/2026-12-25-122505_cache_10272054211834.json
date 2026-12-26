@@ -1,0 +1,138 @@
+{
+  "1": [
+    {
+      "name": "吕蒙",
+      "skills": [
+        "白衣渡江",
+        "决水破敌",
+        "束手无策"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "鲁肃",
+      "skills": [
+        "划湘分荆",
+        "上智为间",
+        "咏歌尝酒"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "孙策",
+      "skills": [
+        "制霸江东",
+        "锐不可当",
+        "水淹七军"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "2": [
+    {
+      "name": "孙权",
+      "skills": [
+        "虎踞江东",
+        "百战不殆",
+        "轻装驰援"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "袁绍",
+      "skills": [
+        "合聚群雄",
+        "束手无策",
+        "披坚执锐"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    },
+    {
+      "name": "马超",
+      "skills": [
+        "纵马横枪",
+        "横扫千军",
+        "铁骑横冲"
+      ],
+      "red": 0,
+      "skillRed": [
+        0,
+        0,
+        0
+      ],
+      "support": false,
+      "supportSkills": []
+    }
+  ],
+  "winner": "1",
+  "season": 1,
+  "formations": {
+    "1": {
+      "name": "雁形阵"
+    },
+    "2": {
+      "name": "方圆阵"
+    }
+  },
+  "match": {
+    "stage": "州内淘汰赛",
+    "region": "并州",
+    "round": "1/4决赛",
+    "series": "庚辛组",
+    "seriesId": "州内淘汰赛|并州|1/4决赛|庚辛组|1798201501",
+    "game": 2,
+    "gameId": "1798201503",
+    "team": 3,
+    "players": {
+      "1": {
+        "id": "11834057111",
+        "name": "梨蛋",
+        "union": "先驱"
+      },
+      "2": {
+        "id": "11834062044",
+        "name": "筑阳建武军",
+        "union": "先驱"
+      }
+    },
+    "battleIds": [
+      "10272054211834"
+    ],
+    "mergedDrawCount": 0
+  }
+}
