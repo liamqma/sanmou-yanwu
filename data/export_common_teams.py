@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the most common teams of every knockout tournament to the site's common-teams file."""
+"""Write the most common teams of the newest season's knockout tournaments to the site's common-teams file."""
 from __future__ import annotations
 
 import argparse
@@ -67,9 +67,15 @@ def unknown_cards(build: dict, heroes: set[str], skills: set[str]) -> list[str]:
     ]
 
 
+def newest_season(battles: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
+    seasons = [int(battle.get("season") or 0) for _, battle in battles]
+    return [entry for entry, season in zip(battles, seasons) if season == max(seasons)]
+
+
 def common_teams(battles: list[tuple[str, dict]], cards: tuple[set[str], set[str]]) -> tuple[dict, list[str]]:
     if not battles:
         raise ValueError(f"no {STAGE_SUFFIX} battles found")
+    battles = newest_season(battles)
     date = max(day for day, _ in battles)
     fielded: dict[frozenset, set[tuple[str, str]]] = defaultdict(set)
     reached: dict[tuple[str, str], int] = defaultdict(int)

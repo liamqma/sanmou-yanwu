@@ -36,12 +36,13 @@ def battle(
     round_name: str = "1/8决赛",
     series: str = "甲组",
     formations: tuple[str, str] = ("雁形阵", "箕形阵"),
+    season: int = 18,
 ) -> dict:
     return {
         "1": first,
         "2": second,
         "winner": winner,
-        "season": 18,
+        "season": season,
         "formations": {"1": {"name": formations[0]}, "2": {"name": formations[1]}},
         "match": {
             "stage": stage,
@@ -166,6 +167,24 @@ def test_every_knockout_date_and_stage_is_ranked_by_player_entries_and_builds_ne
     text = json.dumps(result, ensure_ascii=False)
     for secret in ("甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "p1", "p2", "p3", "联盟", "测试赛区"):
         assert secret not in text
+
+
+def test_a_newer_tournament_on_an_older_season_server_stays_out_of_the_list(tmp_path: Path):
+    files = {
+        "2026-12-19-100000_cache_1.json": battle(wei(), south(), (("p1", "甲"), ("p2", "乙"))),
+        "2026-12-25-100000_cache_2.json": battle(charm(), charm(), (("p3", "丙"), ("p4", "丁")), season=1),
+        "2026-12-25-100001_cache_3.json": battle(charm(), charm(), (("p5", "戊"), ("p6", "己")), season=1),
+        "2026-12-25-100002_cache_4.json": battle(charm(), wei(), (("p7", "庚"), ("p8", "辛")), season=1),
+    }
+    done, result = run(tmp_path, files)
+
+    assert done.returncode == 0, done.stderr
+    assert result["date"] == "2026-12-19"
+    assert [team["players"] for team in result["teams"]] == [1, 1]
+    assert [sorted(h["name"] for h in team["builds"][0]["heroes"]) for team in result["teams"]] == [
+        ["姜维", "袁绍", "钟会"],
+        ["孟获", "祝融", "袁绍"],
+    ]
 
 
 def test_preserves_innate_and_carried_skill_levels_in_their_exact_slots(tmp_path: Path):
