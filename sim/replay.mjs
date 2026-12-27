@@ -129,7 +129,10 @@ export class Tracker {
         h.prop.set(f.propertyId, f.resultPropertyValue);
         if (f.propertyId === F.PROP.DMG_DEALT && this.parent()?.f.skillId === 201401) h.wudang = sign(e.name) > 0;
         if (e.name === 'HeroPorpertySetDecrease' && f.propertyId === 42 && this.parent()?.f.skillId === 102501) h.shiceReduction = f.changePropertyValue / 10000;
-        if (f.propertyId <= 4 && sign(e.name) > 0) h.lastStatUp = f.propertyId;
+        if (f.propertyId <= 4 && sign(e.name) > 0 && h.statUpRound !== this.round) {
+          h.statUpRound = this.round;
+          h.firstStatUp = f.propertyId;
+        }
         if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
         break;
       }

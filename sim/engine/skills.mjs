@@ -58,6 +58,7 @@ const healingBonus = (healing) => healing / (9000 + healing);
 const teamHealing = (bt, h) => bt.sides[h.side].heroes.reduce((sum, x) => sum + x.totals.healing, 0);
 const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
+const jiufaDeserters = (sum) => Math.round(201.9 + 0.2872 * sum + 0.001502 * sum * sum);
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 const xinjiRate = (layers) => 0.7 + 0.03 * layers;
 const fushiRate = (layers) => 1.1 + 0.25 * layers;
@@ -81,9 +82,9 @@ export const DAMAGE_RULES = {
   '201201|2012011': { coef: (x) => Math.max(0.1, 0.9 - 0.1 * x.trigIndex) },
   '20910|209102': { type: higher, coef: (x) => 0.5 + 0.1 * Math.min(5, x.t.prop(x.attacker, 506) / 10000) },
   '301801|3018014': { takenScale: 0.6, coef: (x) => 0.52 + 0.07 * stacksOn(x, 3018013) },
-  '202101|2021012': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
-  '202101|2021013': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
-  '202101|2021014': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
+  '202101|2021012': { type: mixed('phys', 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
+  '202101|2021013': { type: mixed('phys', 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
+  '202101|2021014': { type: mixed('phys', 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
   '400601|4006010': { ownRed: true, coef: (x) => southRate(x.defenderTroops - x.troops, x.red) },
   '400501|4005012': { ownRed: true, coef: (x) => southRate(isYi(x.t.st.db.bonds, x.attacker.meta.dbName) ? x.defenderTroops - x.troops : 0, x.red) },
   '20440|204401': { coef: () => 1.8, also: BINGGUI_XG },
@@ -104,19 +105,19 @@ export const DAMAGE_RULES = {
   '70160|701600': { coef: (x) => 1.296 + 0.105 * (x.round - 1) },
   '100901|1009012': { coef: (x) => 0.5 + 0.2 * layoutCount(x.attacker) },
   '402701|4027015': { attack: (x) => x.a.ts },
-  '202101|2021016': { direct: (x) => { const c = x.credited; const wl = x.t.stat(c, 1), zl = x.t.stat(c, 2); return wl == null || zl == null ? null : Math.max(1, 2.335 * (wl + zl) - 446.6); } },
+  '202101|2021016': { direct: (x) => { const c = x.credited; const wl = x.t.stat(c, 1), zl = x.t.stat(c, 2); return wl == null || zl == null ? null : jiufaDeserters(wl + zl); } },
   '21040|209601': { direct: (x) => ambushHolder(x)?.lastAbsorb ?? null },
   '20960|209601': { direct: (x) => ambushHolder(x)?.lastAbsorb ?? null },
   '21040|210400': { direct: (x) => Math.ceil(0.1 * x.victimTroops) },
   '200401|2004012': { direct: (x) => { const hit = x.t.chainTransfers.get(x.t.parent()?.i); return hit?.zl == null ? null : chainDamage(hit.loss, hit.zl); } },
-  '403401|4034013': { type: () => 'mag', attack: (x) => x.t.stat(x.attacker, x.attacker.lastStatUp ?? 2) },
+  '403401|4034013': { type: () => 'mag', attack: (x) => x.t.stat(x.attacker, x.attacker.firstStatUp ?? 2) },
   伏兵四起: { coef: () => 1.2 },
   铁骑横冲: { type: () => 'phys', coef: (x) => chargeRate(x.round) },
   千里突袭: { coef: (x) => (x.seq === 0 ? lin(2.8, K_XG, (y) => diff(y.a.xg, y.v.xg))(x) : 1.0) },
   及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
   刚烈: { also: { attack: (x) => x.a.ts, share: GANGLIE_TS_SHARE } },
-  合聚群雄: { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
+  合聚群雄: { type: (x) => (x.attemptIndex % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
   文治武功: { type: mixed('phys', 'mag'), coef: () => 1.0 },
   烈火张天: { type: mixed('mag', 'phys'), coef: () => 0.9 },
   '400101|4001011': { direct: (x) => { const v = x.t.lastLossBy.get(x.attacker.key); return v == null ? null : Math.ceil(0.5 * v); } },
@@ -865,7 +866,7 @@ export const HAND = {
   },
   九伐中原: {
     onAnyDealt(bt, h, sk, att) { if (att.side === h.side) { const k = `c@${bt.round}`; sk.counters[k] = Math.min(9, (sk.counters[k] ?? 0) + 1); } },
-    onRoundEnd(bt, h, sk) { const times = 1 + Math.floor(bt.rand() * 3); for (let i = 0; i < times && h.alive; i++) { const coef = 0.4 + 0.05 * (sk.counters[`c@${bt.round}`] ?? 0); for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef, type: 'phys', cat: '指挥', skill: sk }); bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total % 3 === 0) { const en = bt.enemies(h); if (en.length) { const v = minBy(en, (x) => x.troops); bt.desert(v, Math.min(v.troops, Math.max(1, Math.round(2.335 * (h.stat[1] + h.stat[2]) - 446.6))), h, sk, '指挥'); } } } },
+    onRoundEnd(bt, h, sk) { const times = 1 + Math.floor(bt.rand() * 3); for (let i = 0; i < times && h.alive; i++) { const coef = 0.4 + 0.05 * (sk.counters[`c@${bt.round}`] ?? 0); for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef, type: 'phys', cat: '指挥', skill: sk }); bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total % 3 === 0) { const en = bt.enemies(h); if (en.length) { const v = minBy(en, (x) => x.troops); bt.desert(v, Math.min(v.troops, jiufaDeserters(h.stat[P.WL] + h.stat[P.ZL])), h, sk, '指挥'); } } } },
   },
   僭号天子: {
     onSetup(bt, h, sk) { let top = 0; for (const t of [h, ...others(bt, h)]) { const amt = V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 80); t.jianhao = amt; top = Math.max(top, amt); bt.addProp(t, 3, amt); } sk.counters.left = top; },

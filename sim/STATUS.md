@@ -90,8 +90,8 @@ Skill laws:
 - 九伐中原: 0.4 + 0.05 per counter (text), 兵刃 and 谋略 alternating per target: 1.009 / 1.025 / 1.035 (n=113 / 160 / 41).
 - For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
 - 怀锋献策 hits twice at 45% + 0.1 point per positive stat gap. 兵刃 adds 文韬 (max 3). 谋略 spends one and gains (6.38% + 0.0071 point × current caster 统率) × rank per layer left (1,373 hits, 62 groups).
-- 合聚群雄 rolls 武力, 智力, 先攻. Each pair deals 75% 兵刃 then 75% 谋略 by loss order within the trigger, including 援护. All 8 会心 came first and all 6 奇谋 second. Train ±5% 295/316.
-- Resolve mixed attacks per target in text order. 援护 counts for the protected hero. Evaded hits count.
+- 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
+- 太平授道 uses the first stat raised that round (924/930 vs 870 within ±5%).
 - Mixed attacks in text order put 146/177 hits within ±5% vs 89 before. Held-out 76/84, others 10/11.
 - 庇佑 (凤仪淑慎) uses only the holder’s defence. Each living teammate gets `ceil(0.33 * hit)`, the holder the rest. A teammate's 伏兵 absorbs half its share. Exact on 27/27 splits.
 - 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
@@ -136,6 +136,7 @@ Skill laws:
 - Counting distinct enemy penalty sources gave 400/444, 165/181 and 82/103 within ±5% on 纵马横枪, 出其不意 and 黄天当立.
 - 南疆烈刃 and 雄护南疆 add (G + max(0,G−4000))/20000 to scaled 90%, clamped to −40…60 points, G = original target troops minus executor troops (5,057/5,080 and 3,050/3,056 within ±5%). 雄护 protection ×1.5 for 夷族 (986/986).
 - 雄护南疆 followed individual innate stat cuts (3,364, including enemy self-cuts). Two cuts triggered twice on 505/3,144 occasions.
+- Every third 九伐中原 volley removes round(201.9 + 0.2872 S + 0.001502 S²) troops from the weakest enemy (390/390), S = 武力 + 智力.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -256,10 +257,8 @@ Battle flow:
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
-- 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
-- 九伐中原's third strike is the same kind of loss (measured): `200.2 + 0.2923 * S + 0.0014986 * S^2`, S = 武力 + 智力 (457-1,043), fits 53 amounts with rms 0.24; the linear law in the code reads 0.93-1.05 (52 of 53 within ±5%).
 - 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
 - Recheck 太平余响 on fatal hits.
 - 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力.
