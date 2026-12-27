@@ -128,6 +128,7 @@ Skill laws:
 - 虎步连环 had 94 successful and 66 failed control rolls. 乘间投隙 changed target on 31/51 attacks and hit a second hero 13 times.
 - 古之恶来 gives 60% counter and up to five +20% damage, +20 统率 layers (1 battle). 龙吟四海 can trigger itself (18/36), cap four per round in two battles.
 - 弦无虛发 spends charges on extra attacks with pursuits before the original pursuit (3/3 in one battle). Chance 90% and cap 10 from text.
+- 智令从计 favors highest 武力 (5 rounds). Two pursuit responses used the executor’s 武力 at 140% 谋略 for the caster (384/368 predicted, 387/369 observed).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -182,7 +183,7 @@ Battle flow:
 - 倒戈 and 攻心 use the executor’s hit after sharing, before 伏兵 or troop limits.
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
 - 运智铺谋 rolls 50% per magic hit until successful (223/441 clean opportunities).
-- 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
+- 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.

@@ -699,7 +699,10 @@ export class Battle {
     this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
     else { const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = h; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; this.curOwner = prevOwner; }
-    if (cat === '追击') for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk);
+    if (cat === '追击') {
+      for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk);
+      if (h.alive && !this.over()) this.fire('pursuitLaunched', h, sk);
+    }
     if (cat === '主动' && !this.over()) this.fire('activeLaunched', h, sk);
     if (repeat || !h.alive || this.over()) return;
     if (this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);

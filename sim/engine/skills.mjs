@@ -627,6 +627,18 @@ export const HAND = {
       for (let i = 0; i < n && h.alive && !bt.over(); i++) bt.normalAttack(h);
     },
   },
+  智令从计: {
+    onRoundStart(bt, h, sk) {
+      const t = maxBy(bt.allies(h), (a) => a.stat[P.WL]);
+      const rate = V(bt, sk, P.MAG_TAKEN, -1, t === h ? 'self' : 'ally', h, 0.15 * sc(h, P.ZL));
+      untilAction(bt, t, sk.name, [[P.MAG_TAKEN, -rate]], 1);
+    },
+    onPursuitLaunched(bt, h, sk, actor) {
+      if (actor.side !== h.side || !actor.buffs.some((b) => b.name === sk.name && (b.owner ?? actor) === h)) return;
+      const [v] = bt.targets(actor, 'enemy_1');
+      if (v) bt.hit(actor, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h, attackStat: P.WL });
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
