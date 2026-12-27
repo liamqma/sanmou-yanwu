@@ -56,7 +56,8 @@ export const ENGINE = {
   MAX_ROUNDS: 8,
   SPEED_RANGE: 70,
   DMG_NOISE: 0.02,
-  BACK_SHARE: { 1: 0.4, 2: 0.22 },
+  FULL_WEIGHT_RATIO: 0.88,
+  MIN_TARGET_WEIGHT: 12.5,
   MARK_SHARE: 0.85,
   RESIST_MIN: 0.7, RESIST_MAX: 0.9,
   WEAK: 0.7,
@@ -71,6 +72,8 @@ class Hero {
   constructor(side, m, sideIdx) {
     this.side = sideIdx; this.teamId = side.teamId; this.heroId = m.heroId; this.name = m.name; this.dbName = m.dbName ?? m.name; this.key = `${side.teamId}_${m.heroId}`;
     this.slot = m.slot; this.position = m.position; this.front = FRONT_POS.has(m.position); this.troopType = m.troopType; this.camp = m.camp; this.red = m.red ?? 0; this.grade = m.grade ?? 0;
+    const formation = FORMATIONS[side.formationId];
+    this.formationWeight = formation?.weights[formation.positions.indexOf(m.position)] ?? 100 / 3;
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.baseStats = m.stats;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
@@ -507,13 +510,34 @@ export class Battle {
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, hook, ...args);
   }
 
+  targetWeight(h) {
+    const start = h.troops + h.wounded + h.dead;
+    const share = Math.min(1, h.troops / (start * this.E.FULL_WEIGHT_RATIO));
+    return Math.max(this.E.MIN_TARGET_WEIGHT, h.formationWeight * share);
+  }
+
+  weightSum(pool) { return pool.reduce((sum, h) => sum + this.targetWeight(h), 0); }
+
+  pickWeighted(pool) {
+    let pick = this.rand() * this.weightSum(pool);
+    for (const h of pool) {
+      pick -= this.targetWeight(h);
+      if (pick < 0) return h;
+    }
+    return pool.at(-1);
+  }
+
   pickByRow(en) {
     if (!en.length) return null;
     const marked = en.filter((x) => x.p(P.HIT_RATE) > 0);
-    if (marked.length && en.length > 1 && this.chance(this.E.MARK_SHARE)) return this.pick(marked);
+    if (marked.length && en.length > 1) {
+      if (this.roll(this.E.MARK_SHARE)) return this.pick(marked);
+      if (marked.length === 1) en = en.filter((h) => h !== marked[0]);
+    }
     const fr = en.filter((x) => x.front), bk = en.filter((x) => !x.front);
-    if (!fr.length || !bk.length) return this.pick(en);
-    return this.chance(this.E.BACK_SHARE[fr.length] ?? 0.4) ? this.pick(bk) : this.pick(fr);
+    if (!fr.length || !bk.length) return this.pickWeighted(en);
+    const back = this.weightSum(bk);
+    return this.pickWeighted(this.roll(back / (back + this.weightSum(fr))) ? bk : fr);
   }
   sampleByRow(en, n) { const left = [...en]; const out = []; while (left.length && out.length < n) { const v = this.pickByRow(left); out.push(v); left.splice(left.indexOf(v), 1); } return out; }
 
@@ -524,16 +548,12 @@ export class Battle {
   }
 
   sampleFormation(h, team, n, pool = team) {
-    const front = team.filter((v) => v.front).length, back = team.length - front;
-    if (team.length !== 3 || !front || !back || pool.length <= n || h.controlled('混乱') || team.some((v) => v.p(P.HIT_RATE) !== 0)) return null;
-    const backShare = this.E.BACK_SHARE[front];
-    const weight = (v) => v.front ? (1 - backShare) / front : backShare / back;
+    if (team.length !== 3 || pool.length <= n || h.controlled('混乱') || team.some((v) => v.p(P.HIT_RATE) !== 0)) return null;
     const out = [];
     while (out.length < n) {
-      let pick = this.rand() * pool.reduce((sum, v) => sum + weight(v), 0);
-      let i = 0;
-      while (i + 1 < pool.length && pick >= weight(pool[i])) { pick -= weight(pool[i]); i++; }
-      out.push(pool.splice(i, 1)[0]);
+      const v = this.pickWeighted(pool);
+      out.push(v);
+      pool.splice(pool.indexOf(v), 1);
     }
     return out;
   }
