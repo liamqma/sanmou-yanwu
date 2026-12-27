@@ -529,6 +529,22 @@ export const HAND = {
       if (t) bt.hit(h, t, { coef: bonus, type: 'phys', cat: '追击', skill: sk, tab: 3 });
     },
   },
+  咏歌尝酒: {
+    onLaunch(bt, h, sk) {
+      for (const t of bt.castTargets(h, 'ally_2')) {
+        bt.heal(h, t, 1.3, 'zl', sk, 3);
+        untilAction(bt, t, sk.name, [[P.TS, 16 * redScale(sk.red, bt.C)]], 2);
+      }
+    },
+  },
+  临阵突袭: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'attack_target');
+      if (!v) return;
+      untilAction(bt, v, sk.name, [[P.TS, -30 * redScale(sk.red, bt.C)]], 2);
+      bt.hit(h, v, { coef: 2.5, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
