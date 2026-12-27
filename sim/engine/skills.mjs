@@ -287,7 +287,7 @@ export const DAMAGE_BONDS = {
 
 const clearBuffs = (t, gone) => {
   if (gone[0]?.tag === '践墨随敌') gone = gone.slice(-1);
-  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳' || gone[0]?.name === '风助火势' || gone[0]?.name === '巧策引锋') gone.length = 1;
+  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '三军夺气' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳' || gone[0]?.name === '风助火势' || gone[0]?.name === '巧策引锋') gone.length = 1;
   t.buffs = t.buffs.filter((b) => !gone.includes(b));
   for (const b of gone) b.undo?.();
 };
@@ -529,7 +529,20 @@ export const HAND = {
   出其不意: { onLaunch(bt, h, sk) { const [v] = bt.castTargets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 3.5 * (bt.hasNegative(v) ? 1.25 : 1) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   神略制变: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) healBy(bt, h, t, sk, 0.9); sk.counters.n = (sk.counters.n ?? 0) + 1; if (sk.counters.n > 4) for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   谋而后动: { repeat: (bt) => bt.chance(0.5), onLaunch(bt, h, sk) { const coef = mouStep(sk.red ?? 0, bt.round) * mag(bt); for (const v of bt.castTargets(h, 'enemy_all')) bt.hit(h, v, { coef, type: 'mag', cat: '追击', skill: sk, tab: 3, noRed: true }); } },
-  三军夺气: { onLaunch(bt, h, sk) { const v = bt.castTarget(h, h.lastTarget); if (!v?.alive) return; sk.counters[v.key] = sk.counters[v.key] ?? 0; if (sk.counters[v.key] >= 5) return; sk.counters[v.key]++; for (const k of [1, 2, 3]) bt.addBuff(v, { name: sk.name, rounds: 3, undo: bt.addProp(v, k, -30) }); } },
+  三军夺气: {
+    onLaunch(bt, h, sk) {
+      const v = bt.castTarget(h, h.lastTarget);
+      if (!v?.alive) return;
+      const held = v.buffs.filter((b) => b.tag === sk.name);
+      const actions = 3 + Number(v !== bt.actor);
+      for (const b of held) b.actions = actions;
+      if (held.length < 5) {
+        const undo = [P.WL, P.ZL, P.TS].map((id) => bt.addProp(v, id, -30, 'grouped'));
+        bt.addBuff(v, { name: sk.name, tag: sk.name, actions, undo() { for (const drop of undo) drop(); } });
+      }
+      bt.negative(v);
+    },
+  },
   悲愤诗: {
     onLaunch(bt, h, sk) {
       for (const t of bt.castTargets(h, 'ally_all')) {
@@ -1935,7 +1948,7 @@ Object.assign(HAND, {
 const cleanse = (bt, t) => {
   const st = [...t.states.keys()].find((k) => k !== '清醒' && t.states.get(k).actions);
   if (st) { t.removeState(st); return; }
-  const harm = (b) => { if (b.tag === '践墨随敌' || b.tag === '运筹帷幄') return true; const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
+  const harm = (b) => { if (b.tag === '践墨随敌' || b.tag === '运筹帷幄' || b.tag === '三军夺气') return true; const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
   const first = t.buffs.find(harm);
   if (!first) return;
   const gone = t.buffs.filter((b) => b.name === first.name && harm(b));

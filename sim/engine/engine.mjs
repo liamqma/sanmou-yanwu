@@ -189,7 +189,7 @@ export class Battle {
       if (!delta) return () => {};
     }
     const harmful = !this.inDebuff && this.harmful(id, delta);
-    if (harmful) this.negative(h);
+    if (harmful && mode !== 'grouped') this.negative(h);
     if (id >= 1 && id <= 4) {
       const undo = this.owned(h, () => {
         h.stat[id] = Math.max(0, h.stat[id] - delta);
