@@ -1493,7 +1493,7 @@ Object.assign(HAND, {
       bt.addBuff(h, { name: sk.name, undo: bt.addProp(h, 1, 0.4 * h.stat[4]) });
       for (const v of bt.enemies(h)) {
         if (!h.alive) break;
-        if (!v.alive) continue;
+        if (!v.alive || h.stat[P.XG] <= v.stat[P.XG]) continue;
         const rate = V(bt, sk, P.DMG_DEALT, 1, 'self', h, 0.0384 + 0.00009 * h.stat[4]);
         const damage = bt.addProp(h, P.DMG_DEALT, rate);
         const crit = bt.addProp(h, P.CRIT_RATE, rate);

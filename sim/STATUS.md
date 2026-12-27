@@ -213,7 +213,7 @@ Battle flow:
 - 水淹七军 applies 洪水 before independent 技穷 and 缴械 rolls (137 both, 84 and 76 single).
 - A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
 - 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
-- 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
+- 神速奔袭 gains 武力 equal to 40% of 先攻 (155). Gain damage and crit and strike only slower targets (687/687 vs 0/4).
 - 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3% (645/645, pairs 4,715/4,715).
