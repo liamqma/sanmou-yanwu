@@ -27,7 +27,8 @@ const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side 
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second);
-export const mouStep = (red, round) => 0.4 * redScale(red) + (red >= 5 ? 0.14 : red >= 2 ? 0.13 : red >= 1 ? 0.12 : 0.11) * (round - 1);
+export const mouStep = (red, round) => (0.4 + 0.12 * (round - 1)) * redScale(red);
+const chargeRate = (round) => Math.max(0, 4 - 0.25 * (round - 1));
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
@@ -76,7 +77,7 @@ export const DAMAGE_RULES = {
   '200401|2004012': { direct: (x) => { const hit = x.t.chainTransfers.get(x.t.parent()?.i); return hit?.zl == null ? null : chainDamage(hit.loss, hit.zl); } },
   '403401|4034013': { type: () => 'mag', attack: (x) => x.t.stat(x.attacker, x.attacker.lastStatUp ?? 2) },
   伏兵四起: { coef: () => 1.2 },
-  铁骑横冲: { coef: (x) => 4.0 * Math.max(0, 1 - 0.25 * (x.round - 1)) },
+  铁骑横冲: { type: () => 'phys', coef: (x) => chargeRate(x.round) },
   千里突袭: { coef: (x) => (x.seq === 0 ? lin(2.8, K_XG, (y) => diff(y.a.xg, y.v.xg))(x) : 1.0) },
   及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
@@ -966,7 +967,7 @@ Object.assign(HAND, {
     },
   },
   定军扬威: { onLaunch(bt, h, sk) { const v = bt.castTarget(h, h.lastTarget); if (!v?.alive) return; for (const k of [4, 1]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -V(bt, sk, k, -1, 'enemy', h, 18)) }); bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
-  铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = bt.castTarget(h, h.lastTarget); const c = 4.0 * Math.max(0, 1 - 0.25 * (bt.round - 1)); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
+  铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = bt.castTarget(h, h.lastTarget); const c = chargeRate(bt.round); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
 });
 
 const sc = (h, stat) => 1 + C.STAT_K * h.stat[stat];
