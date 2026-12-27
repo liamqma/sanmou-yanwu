@@ -127,7 +127,7 @@ Battle flow:
 - 诛凶殄逆 and 算无遗策 repeated 260/341 and 317/462 times. Eight launches had both, in that order. No recursion in 577 repeats. 决堰倾涛 responded to all 25 eligible repeats.
 - 巧策引锋 can follow a repeat (21/36). 拔刀相向 only gains on attempts (0/88 extra launches).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
-- Bonds affect members. Of 61 texts, 52 have parsed effects and 3 modify camp bonuses. Troop pairs affect the whole team (枪 +2.1% dealt, −1.4% taken).
+- Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
 - 天下骁锐 strikes from round 2. New 鸩毒 layers renew duration. Count successful triggers toward per-round limits. 苦肉计 uses the highest-智力 ally for 60% 兵刃 on the caster and 220% 谋略 on enemies (254/265 within ±5%).
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
@@ -159,8 +159,8 @@ Battle flow:
 - Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
 - Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
 - Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
-- Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
-- The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
+- 鹰视狼顾 drew a missing layout 1,891/1,891 times, twice on 1,145/1,657 casts. Zero-layer 抵御 counts as present. With eight layouts, replenish 抵御 (911/911).
+- Other layouts give 清醒 (287/287 controls masked), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate healing R1–3 (323/323, 70 zeroes). From R3 up to 2 hits at 50% × (1 + 1.93 H / (8251 + H)) with team healing H updated per hit. One-round 畏惧 (339/339).
@@ -221,6 +221,8 @@ Battle flow:
 - Effective 技穷 or 震慑 immediately canceled 28 and 8 preparations. Seven masked controls left preparation intact.
 - 拔刀相向 responds to preparation (57/57), release (48/48) and 云身 retries (43/43).
 - Apply a paired control before the next hit. 料事如神 and 断戈夺锋 had 349 and 94 new controls after the matching hit, 162 and 45 before the next target.
+- 懿德芳姿 lowers the executor’s highest stat by 5 up to five times per stat (685 triggers, 113 proxies). 苦肉计 cuts active damage taken by 12% once after friendly damage (2).
+- 枭鸾同谋 grants a missing layout (117) or replenishes 抵御 (119), once per member per round.
 
 ## Open hypotheses
 

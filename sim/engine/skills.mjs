@@ -221,6 +221,43 @@ const resist = (bt, t) => {
     if (t.alive) bt.fire('resistOverflow', t);
   } else t.prop.set(P.RESIST_LAYERS, layers + 1);
 };
+const gainLayout = (bt, h) => {
+  const layouts = h.layouts ??= new Set();
+  const missing = LAYOUTS.filter(([id]) => id === P.RESIST_LAYERS ? !h.prop.has(id) : !layouts.has(id));
+  if (!missing.length) return resist(bt, h);
+  const [id, value] = bt.pick(missing);
+  if (id === P.RESIST_LAYERS) return resist(bt, h);
+  layouts.add(id);
+  if (id !== '清醒') bt.addProp(h, id, value);
+};
+
+export const DAMAGE_BONDS = {
+  枭鸾同谋: {
+    onDealt(bt, h, bond, type) {
+      if (type === 'mag' && bond.lastRound !== bt.round && bt.roll(0.35)) {
+        bond.lastRound = bt.round;
+        gainLayout(bt, h);
+      }
+    },
+  },
+  懿德芳姿: {
+    onDamaged(bt, h, bond, source) {
+      if (!source.alive || !bt.roll(0.35)) return;
+      const highest = maxBy([P.WL, P.ZL, P.TS, P.XG], (id) => source.stat[id]);
+      const tag = `${bond.name}|${highest}`;
+      if (source.buffs.filter((layer) => layer.tag === tag).length >= 5) return;
+      bt.addBuff(source, { name: bond.name, tag, undo: bt.addProp(source, highest, -5) });
+    },
+  },
+  苦肉计: {
+    onDamaged(bt, h, bond, source) {
+      if (source.side !== h.side || bond.applied) return;
+      bond.applied = true;
+      bt.addProp(h, P.ACTIVE_TAKEN, -0.12);
+    },
+  },
+};
+
 const dispel = (bt, t, n) => {
   for (let i = 0; i < n; i++) {
     const foreign = (b) => b.owner && b.owner.side !== t.side;
@@ -373,17 +410,9 @@ export const HAND = {
   },
   鹰视狼顾: {
     onLaunch(bt, h, sk) {
-      const layouts = h.layouts ??= new Set();
-      const gain = () => {
-        const missing = LAYOUTS.filter(([id]) => id === P.RESIST_LAYERS ? !h.prop.has(id) : !layouts.has(id));
-        if (!missing.length) return resist(bt, h);
-        const [id, value] = bt.pick(missing);
-        if (id === P.RESIST_LAYERS) return resist(bt, h);
-        layouts.add(id);
-        if (id !== '清醒') bt.addProp(h, id, value);
-      };
-      gain();
-      if (bt.chance(0.5 * sc(h, 2))) gain();
+      gainLayout(bt, h);
+      if (bt.chance(0.5 * sc(h, 2))) gainLayout(bt, h);
+      const layouts = h.layouts;
       for (const v of bt.castTargets(h, 'enemy_2')) {
         const count = layouts.size + Number(h.prop.has(P.RESIST_LAYERS));
         bt.hit(h, v, { coef: (0.5 + 0.2 * count) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
@@ -682,7 +711,18 @@ export const HAND = {
 Object.assign(HAND, {
   围师必阙: { onLaunch(bt, h, sk) { const tg = [...bt.castTargets(h, 'enemy_2')]; const al = bt.allies(h); const mate = al.length ? maxBy(al, (x) => x.stat[3]) : h; for (const v of tg) { const amt = V(bt, sk, 3, -1, 'enemy', h, 26); timed(bt, v, sk.name, [[3, -amt]], 2); for (const t of new Set([h, mate])) timed(bt, t, sk.name, [[3, amt / 2]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.25 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att.side === h.side || !bt.chance(0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); timed(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
-  风袭逍遥: { onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); }, onDealt(bt, h, sk, v, dmg, info) { if (!h.front || info.skill === sk || dmg <= 0) return; const en = bt.enemies(h); if (!en.length) return; const bk = en.filter((x) => !x.front); bt.lose(bt.pick(bk.length ? bk : en), Math.ceil(0.5 * dmg), h, sk, '被动'); } },
+  风袭逍遥: {
+    onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
+    onDealt(bt, h, sk, v, dmg, info) {
+      if (!h.front || info.skill === sk || dmg <= 0) return;
+      const en = bt.enemies(h);
+      if (!en.length) return;
+      const bk = en.filter((x) => !x.front);
+      const target = bt.pick(bk.length ? bk : en);
+      bt.lose(target, Math.ceil(0.5 * dmg), h, sk, '被动');
+      bt.bondDamaged(target, h);
+    },
+  },
   久砺成锋: {
     onAnyDamaged(bt, h, sk, vic) { if (bt.round > 3 || vic.side !== h.side || !bt.chance(0.5)) return; const k = `n@${bt.round}`; if ((sk.counters[k] ?? 0) >= 10) return; sk.counters[k] = (sk.counters[k] ?? 0) + 1; for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.05)]], 1, 10); },
     onRoundEnd(bt, h, sk) { const n = sk.counters[`n@${bt.round}`] ?? 0; const room = 10 - (sk.counters.total ?? 0); const add = Math.min(n, room); if (add > 0) { sk.counters.total = (sk.counters.total ?? 0) + add; for (const t of bt.allies(h)) bt.addProp(t, P.DOUBLE_RATE, 0.0344 * add); } },

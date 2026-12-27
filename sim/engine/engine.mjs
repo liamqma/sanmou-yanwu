@@ -1,6 +1,6 @@
 import * as F from './formulas.mjs';
 import { FORMATIONS, FRONT_POS } from './formations.mjs';
-import { skillDef, PROB_FIX, statusBondRate, hasActiveStatus } from './skills.mjs';
+import { DAMAGE_BONDS, skillDef, PROB_FIX, statusBondRate, hasActiveStatus } from './skills.mjs';
 
 export { FORMATIONS, FRONT_POS };
 const P = F.PROP;
@@ -171,7 +171,7 @@ export class Battle {
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     else if (id === P.EVADE && delta > 0) d *= Math.max(0, 1 - cur);
     const drain = id === P.LIFESTEAL_PHYS || id === P.LIFESTEAL_MAG;
-    const grant = drain && d > 0 ? { id, source: this.owner() ?? h, skill: this.cur, weight: Math.round(d * 10000) } : null;
+    const grant = drain && d > 0 ? { id, source: this.owner() ?? h, skill: this.cur?.isBond ? null : this.cur, weight: Math.round(d * 10000) } : null;
     if (grant) (h.drainGrants ??= new Set()).add(grant);
     if (exposure) h.exposure += d;
     h.prop.set(id, cur + d);
@@ -284,6 +284,12 @@ export class Battle {
         }
         continue;
       }
+      const def = DAMAGE_BONDS[name];
+      if (def) {
+        this.bonds.push({ side: s.idx, name, members: members.map((h) => h.dbName), text: bond.content, modelled: true });
+        for (const h of members) (h.damageBonds ??= []).push({ name, def, isBond: true });
+        continue;
+      }
       const spec = parseBond(bond.content);
       this.bonds.push({ side: s.heroes[0]?.side ?? 0, name, members: members.map((h) => h.dbName), text: bond.content, modelled: !!spec });
       if (!spec) continue;
@@ -317,6 +323,10 @@ export class Battle {
       holder.ambush -= pool.left;
       holder.ambushes.splice(holder.ambushes.indexOf(pool), 1);
     } });
+  }
+
+  bondDamaged(h, source) {
+    if (h.alive && h.damageBonds) for (const bond of h.damageBonds) this.call(h, bond, 'onDamaged', source);
   }
 
   consumeResist(vic, tab) {
@@ -418,6 +428,7 @@ export class Battle {
       const healed = this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);
       if (healed) this.creditDrain(att, drainId, healed);
     }
+    this.bondDamaged(vic, att);
     const info = { type, cat, skill, crit };
     for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
     this.fire('anyEachDealt', att, vic, dmg, info);
@@ -427,6 +438,7 @@ export class Battle {
       for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onDealt', vic, dmg, info);
       for (const o of this.heroes) if (o.alive) for (const sk of o.skills) { this.call(o, sk, 'onAnyDealt', att, vic, dmg, info); this.call(o, sk, 'onAnyDamaged', vic, att, dmg, info); }
     }
+    if (att.alive && att.damageBonds) for (const bond of att.damageBonds) this.call(att, bond, 'onDealt', type);
     if (dmg > 0 && vic.alive) for (const sk of vic.skills) if (sk.def.onEachDamaged) this.call(vic, sk, 'onEachDamaged', att, dmg, info);
     this.depth--;
     if (opened) vic.sharing = null;
