@@ -251,9 +251,9 @@ Battle flow:
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 picks 2–3 (28/21), favors missing states (125). 辕门射戟 follows the normal target (53, 4 guarded, 1 dead).
-- 金城汤池 starts at 80%, losing 8 points per round (292/354 in R1, 20/65 in R8).
-- 权倾朝野 adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
-- 千机重城 volleys use recipient 智力 (coefficient P10–90 0.493–0.544, 276 hits, listed 40%).
+- 金城汤池 80% −8 points/round (292/354 R1, 20/65 R8).
+- 权倾朝野 takes 统率 from foes then allies, gains the sum once (182), adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
+- 千机重城 uses recipient 智力 (P10–90 0.493–0.544, 276 hits, text 40%).
 - 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
 - Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).

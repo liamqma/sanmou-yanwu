@@ -1663,11 +1663,17 @@ Object.assign(HAND, {
   权倾朝野: {
     onAct(bt, h, sk) {
       const amount = 20 * Math.max(0, 1 - 0.1 * (bt.round - 1));
-      for (const t of bt.heroes) if (t.alive && t !== h) {
-        bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, P.TS, -amount) });
-        bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, P.TS, amount) });
+      const targets = [...bt.targets(h, 'enemy_all'), ...bt.targetOrder(others(bt, h))];
+      let total = 0;
+      for (const t of targets) {
+        if (!h.alive || bt.over()) return;
+        if (!t.alive) continue;
+        const loss = Math.min(amount, t.stat[P.TS]);
+        total += loss;
+        bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, P.TS, -loss) });
       }
-      for (const v of bt.enemies(h)) {
+      if (total) bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, P.TS, total) });
+      for (const v of bt.targets(h, 'enemy_all')) {
         bt.hit(h, v, { coef: 0.6, extraAttack: QUANQING_TS, type: 'phys', cat: '指挥', skill: sk });
         bt.hit(h, v, { coef: 0.6 * mag(bt), extraAttack: QUANQING_TS, type: 'mag', cat: '指挥', skill: sk });
       }
