@@ -166,6 +166,7 @@ Skill laws:
 - 调和阴阳 stacks by type to ten (125 capped). Each removal restored 3 points (717 deaths, 32 dispels). No two-round expiry observed despite the text.
 - 百战不殆 keeps opening leaders (6,069/6,069). Roll 60% separately per stat up to eight layers. Dual leaders gained one of two rolls 1,507/2,934 times.
 - 风袭逍遥 grants 清醒 for one action. Estimate 60% + 0.68 × lost fraction (159/198, rank 0).
+- 践墨随敌 cuts the actual attacker (1,928/3,197). Estimate max(50, 17.21 + 2.593√(133.3 + stat)) × rank. Dispel latest pair (9/9).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -177,8 +178,8 @@ Battle flow:
 - 天下骁锐 strikes from round 2. New 鸩毒 layers renew duration. Count successful triggers toward per-round limits. 苦肉计 uses the highest-智力 ally for 60% 兵刃 on the caster and 220% 谋略 on enemies (254/265 within ±5%).
 - 调和阴阳 rolls 35% for self and one ally, three each per round. All 1,544/4,494 triggers weakened the actual attacker or refreshed the cap and healed before the hit (88 evaded).
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
-- 调和阴阳 heals at 25% plus 10 points per woman on the side, including the caster and fallen allies (1,030/1,150 heals).
-- 建计举人 doubled 442/749 own heals and one granted self-heal. Estimated chance 30% + 0.63 × current 奇谋 across 45 groups, before 断粮 and the wound cap. High 奇谋 is sparse.
+- 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
+- 建计举人 doubles before 断粮 and wound cap (442/749 plus one grant). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).
 - 横征暴敛 heals per applied or renewed enemy debuff, up to 10 per round (5,207 heals, 164/1,224 rounds at cap).
 - 横征暴敛 refreshes all −10% layers together (cap 4).
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
@@ -186,13 +187,13 @@ Battle flow:
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
 - 王佐之才 gave 30.5% 奇谋 (9/9 at 智力 300–340). Four refreshed 智力 layers averaged 3.2 at hit time.
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
-- 焰燎江天 protects the highest-智力 teammate (34/34). Redirects 362/727 hits at 50%. Reduction = 0.02822 + 0.028285√(148.13 + current 周瑜 智力), within one basis point on 362/362 at 品级 0.
+- 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
 - 未雨绸缪 grants one 抵御 (cap two, 515/611). 明其虚实 mirrors both stolen stats (476 pairs). With 围师必阙 and 荐计阻敌 all 1,006 expiring layers followed holder actions.
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.
 - 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
-- 诡道玄机 rolls once (232/270), then hits a teammate (147/214 front) and an enemy. 混乱 persisted across two starts (59/208 refreshes). Friendly hits ×0.4.
+- 诡道玄机 rolls once (232/270), hits ally (147/214 front) and foe. 混乱 lasts two starts (59/208 refreshes). Friendly hits ×0.4.
 - 慎思笃行 stacks on teammate innate hits (438/443, cap 5). End round attack 20% + 20 points per layer with +10% crit per layer (81/81).
 - 虎踞江东 grants the team 7% × (0.8611 + 0.001038 × top stat) launch and 5% × (0.8535 + 0.001105 × top stat) 兵刃 protection per learned 主动 (380/507 launches).
 - Dec 9 rewrites exclude older data from fit and calibration. 潜师袭远 gains one layer per two hits of the holder’s own innate skill each round (159/161). Proxy attacks like 合聚群雄 do not count. The four-layer bonus ends on the ally’s next round action, one round later if already acted (29/37).

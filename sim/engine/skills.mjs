@@ -286,7 +286,8 @@ export const DAMAGE_BONDS = {
 };
 
 const clearBuffs = (t, gone) => {
-  if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
+  if (gone[0]?.tag === '践墨随敌') gone = gone.slice(-1);
+  else if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
   t.buffs = t.buffs.filter((b) => !gone.includes(b));
   for (const b of gone) b.undo?.();
 };
@@ -1131,7 +1132,16 @@ export const HAND = {
   蹈锋饮血: { damagePhase: 'late', onDamaged(bt, h, sk, att) { if (!roll(bt, sk, 'n', 4, 0.55)) return; if (stack(sk, 's', 15)) bt.addProp(h, 1, V(bt, sk, 1, 1, 'self', h, 5)); if (att.alive && att.side !== h.side) { if (att.states.has('畏惧')) untilAction(bt, att, sk.name, [[P.DMG_TAKEN, 0.08 * redScale(sk.red)]], 2, 2); bt.debuff(att, '畏惧', 2); } } },
   挫锐折锋: { onSetup(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const r = V(bt, sk, 11, -1, 'enemy', h, 0.25); timed(bt, maxBy(en, (x) => x.stat[1]), sk.name, [[P.PHYS_DEALT, -r]], 3); timed(bt, maxBy(en, (x) => x.stat[2]), sk.name, [[P.MAG_DEALT, -r]], 3); } },
   拔刀相向: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !stack(sk, 's', 5)) return; const k = [1, 2, 3, 4].reduce((a, i) => (h.stat[i] > h.stat[a] ? i : a), 1); bt.addProp(h, k, 10); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.07)); } },
-  践墨随敌: { onDamaged(bt, h, sk, att) { if (bt.round > 3 || !att.alive || att.side === h.side || !bt.chance(0.6)) return; const c = `s:${att.key}@${bt.round}`; if (!stack(sk, c, 3)) return; bt.addBuff(att, { name: sk.name, rounds: 1, undo: bt.addProp(att, 1, -V(bt, sk, 1, -1, 'enemy', h, 50)) }); bt.addBuff(att, { name: sk.name, rounds: 1, undo: bt.addProp(att, 2, -V(bt, sk, 2, -1, 'enemy', h, 50)) }); } },
+  践墨随敌: {
+    onDamaged(bt, h, sk, att) {
+      if (bt.round > 3 || !att.alive || !bt.skillRoll(sk, 0.6)) return;
+      if (att.buffs.filter((b) => b.tag === sk.name).length >= 3) return;
+      const drop = (stat) => -Math.max(50, 17.21 + 2.593 * Math.sqrt(133.3 + h.stat[stat])) * redScale(sk.red, bt.C);
+      const wl = bt.addProp(att, P.WL, drop(P.ZL));
+      const zl = bt.addProp(att, P.ZL, drop(P.TS));
+      bt.addBuff(att, { name: sk.name, tag: sk.name, rounds: 1, undo() { zl(); wl(); } });
+    },
+  },
   不屈意志: {
     preventLethal(bt, h, sk) {
       const saved = sk.counters.saved ?? 0;
@@ -1828,7 +1838,7 @@ Object.assign(HAND, {
 const cleanse = (bt, t) => {
   const st = [...t.states.keys()].find((k) => k !== '清醒' && t.states.get(k).actions);
   if (st) { t.removeState(st); return; }
-  const harm = (b) => { const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
+  const harm = (b) => { if (b.tag === '践墨随敌') return true; const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
   const first = t.buffs.find(harm);
   if (!first) return;
   const gone = t.buffs.filter((b) => b.name === first.name && harm(b));
