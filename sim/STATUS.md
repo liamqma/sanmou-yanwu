@@ -187,11 +187,11 @@ Battle flow:
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
-- 王佐之才 gave 30.5% 奇谋 (9/9 at 300–340 智力). +10 智力 (117), four layers (213 capped), expires at own second start (10).
-- Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
+- 王佐之才 gave 30.5% 奇谋 (9/9 at 300–340 智力). +10 智力 (117), cap four (213), ends at second action (10).
+- 胜敌益强 counts each hit. 焰燎江天 owner averaged 6.4 智力 layers vs 6.6 simulated.
 - 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
-- 未雨绸缪 grants one 抵御 (cap two, 515/611). 明其虚实 mirrors both stolen stats (476 pairs). With 围师必阙 and 荐计阻敌 all 1,006 expiring layers followed holder actions.
+- 未雨绸缪 adds 抵御 (cap two), then scales both 奇谋 stats by 智力 and +2 points per type (max 8, 593 casts). Recompute (260), expire at second action (177). 明其虚实 mirrors stolen stats (476). It, 围师必阙 and 荐计阻敌 expire by holder actions (1,006).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.
 - 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
@@ -211,7 +211,7 @@ Battle flow:
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
-- 威震华夏 gives +8% active rate (152/152) and +3 points per fearful enemy up to three for two rounds. Controlled targets lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168/168). 万人之敌 stunned 153/534 fearful targets and added 畏惧 to 815/815 survivors.
+- 威震华夏 gives +8% (219) and +3 points per fearful foe (max three) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168/168). 万人之敌 stunned 153/534 fearful foes and added 畏惧 to all 815 survivors.
 - 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
 - 混乱 redirects 主动 and 追击. Allies took 136/344 hits, none self. 44/141 casts repeated a target. Of 86 heals, 50 hit foes, 6 self. No redirection under 清醒 (128).

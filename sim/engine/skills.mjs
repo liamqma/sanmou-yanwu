@@ -407,7 +407,19 @@ export const HAND = {
       if (v) bt.hit(h, v, { coef: 1.1 * mag(bt), type: 'mag', cat: '被动', skill: sk });
     },
   },
-  未雨绸缪: { onLaunch(bt, h, sk) { resist(bt, h); timed(bt, h, sk.name, [[P.MAGCRIT_RATE, V(bt, sk, 36, 1, 'self', h, 0.08)], [P.MAGCRIT_DMG, V(bt, sk, 38, 1, 'self', h, 0.08)]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
+  未雨绸缪: {
+    onLaunch(bt, h, sk) {
+      resist(bt, h);
+      if (!h.alive || bt.over()) return;
+      clearBuffs(h, h.buffs.filter((b) => b.name === sk.name));
+      const kinds = Math.min(8, Number(h.prop.has(P.RESIST_LAYERS)) + (h.layouts?.size ?? 0) + Number(h.ambush > 0));
+      const base = Math.max(0.08, 0.02 + 0.004537 * Math.sqrt(150.2 + h.stat[P.ZL]));
+      const gain = (base + 0.02 * kinds) * redScale(sk.red, bt.C);
+      const chance = Math.min(gain, Math.max(0, 1 - h.p(P.MAGCRIT_RATE)));
+      untilAction(bt, h, sk.name, [[P.MAGCRIT_RATE, chance], [P.MAGCRIT_DMG, gain]], 2);
+      for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+    },
+  },
   威名显赫: { onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
   经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
   十面埋伏: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (bt.chance(0.75)) bt.control(v, '断粮', 1); } } },
