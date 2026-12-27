@@ -88,7 +88,7 @@ Skill laws:
 - 焰燎江天 (247/590 ally innate hits) applies 迟滞 before damage to all survivors (214/214 trios at rank 0, text 2–3). 52% + 7 points/layer, ignore 40% reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
 - 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
-- 九伐中原 fixes 40% + 5 points per counter (max 9). Count transfers but skip desertions, secondary shares and own hits (699/702). 1–3 volleys 157/412/133, estimate 20/60/20%.
+- 九伐中原 uses 40% + 5 points/count (max 9). Include transfers, skip desertions, shares and own hits (699/702). Volleys 157/412/133 ≈ 20/60/20%.
 - For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
 - 怀锋献策 hits twice at 45% + 0.1 pt per positive gap. 兵刃 adds 文韬 (cap 3). 谋略 spends one, +rank × (6.38% + 0.0071 pt × 统率) per layer left (1,373 hits, 62 groups).
 - 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
@@ -102,7 +102,7 @@ Skill laws:
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
 - 子午奇谋 layers on 1,351/4,092 hits, including 畏惧 refreshes (1,644) and nested hits (966).
 - 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
-- 火烧连营 gains a layer at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291.
+- 火烧连营 gains layers at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291. Extra cuts (739) refresh to second action (328), dispel one (3).
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.

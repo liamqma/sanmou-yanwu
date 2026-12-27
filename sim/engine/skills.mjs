@@ -287,7 +287,7 @@ export const DAMAGE_BONDS = {
 
 const clearBuffs = (t, gone) => {
   if (gone[0]?.tag === '践墨随敌') gone = gone.slice(-1);
-  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
+  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳' || gone[0]?.name === '风助火势') gone.length = 1;
   t.buffs = t.buffs.filter((b) => !gone.includes(b));
   for (const b of gone) b.undo?.();
 };
@@ -1869,7 +1869,22 @@ Object.assign(HAND, {
 Object.assign(HAND, {
   苦肉计: { onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.3 * sc(h, 3))]], 2); const al = others(bt, h); const m = al.length ? bt.castTarget(h, maxBy(al, (x) => x.stat[2])) : h; if (m !== h) bt.hit(m, h, { coef: 0.6, type: 'phys', cat: '主动', skill: sk, tab: 3, credit: h }); for (const v of bt.castTargets(m, 'enemy_2')) { bt.hit(m, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3, credit: h }); bt.debuff(v, '火攻', 2); } } },
   烈火焚营: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.debuff(v, '火攻', 2); } for (let i = 0; i < 3 && h.alive; i++) { const [v] = bt.castTargets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 0.8 * (v.states.has('风暴') ? 1.3 : 1) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
-  风助火势: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { const storm = v.states.has('风暴'), fire = v.states.has('火攻'); bt.control(v, '风暴', 1); bt.control(v, '火攻', 1); if (storm) timed(bt, v, sk.name, [[1, -V(bt, sk, 1, -1, 'enemy', h, 20 * sc(h, 1))]], 1); if (fire) timed(bt, v, sk.name, [[2, -20 * sc(h, 2) * redScale(sk.red)]], 1); } } },
+  风助火势: {
+    onLaunch(bt, h, sk) {
+      const apply = (v, state, id) => {
+        const had = v.states.has(state);
+        bt.control(v, state, 1);
+        if (!had || !v.alive || !h.alive) return;
+        const amount = Math.max(20, 7.795 + 0.9799 * Math.sqrt(128.07 + h.stat[id])) * redScale(sk.red, bt.C);
+        untilAction(bt, v, sk.name, [[id, -amount]], 1);
+      };
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        if (!h.alive || bt.over()) break;
+        apply(v, '风暴', P.WL);
+        if (v.alive && h.alive && !bt.over()) apply(v, '火攻', P.ZL);
+      }
+    },
+  },
 });
 
 const cleanse = (bt, t) => {
