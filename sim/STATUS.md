@@ -203,9 +203,9 @@ Battle flow:
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
-- 奇门遁甲 uses abnormal states alone. Damage 250% + 25 points per kind (cap 5), 震慑 25% + 8 points per kind (55/121).
-- Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
-- Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
+- 奇门遁甲 counts abnormal states only. Per kind +25 points to 250% damage (cap 5), +8 to 25% 震慑 (55/121).
+- For x, ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight, double and apply 断粮, ceil, cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 uses 智力 and 先攻.
+- Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
 - 鹰视狼顾 draws missing layouts (1,742/1,742). Spent 抵御 counts. At eight, refill 抵御 (846). Second roll scales with rank (237/303 at rank 1+, mostly rank 2).
 - Other layouts grant 清醒, 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
