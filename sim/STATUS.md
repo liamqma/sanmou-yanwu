@@ -58,7 +58,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Eight seed sets. Historical held-out SD 0.010–0.019 log gain, 0.008–0.018 ECE, ~4 coverage points.
-- Training also includes rare skills with only one or two observed battles. Their limits rely partly on descriptions.
+- With just 1–2 samples, use text for uncertain limits.
 
 ## Confirmed (formula, error, sample)
 
@@ -193,7 +193,7 @@ Battle flow:
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
 - 建计举人 doubles before 断粮 and cap (442/749). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).
-- 横征暴敛 triggers for debuffs (5,807), even renewed or allied (160). After 子午奇谋 on 畏惧 (667/667).
+- 横征暴敛 in rounds only (5,807), even renewals or allies (160). After 子午奇谋 (667). None pre-round with 权御九锡 (4).
 - Cap 10/round. Stack −10% up to four before healing. Rank fits 245/245 within ±5%.
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
@@ -240,7 +240,7 @@ Battle flow:
 - 荼蘼心计 keeps the highest opening 智力 ally (611 hits). Each layer adds 3 points to both 谋略 damage and the 70% coefficient (189 grants, 513/518 within ±5%).
 - 水淹七军 applies 洪水 before independent 技穷 and 缴械 rolls (137 both, 84 and 76 single).
 - A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
-- 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
+- 谈笑诛心 in rounds only (64/64), 60% per debuff, cap two. 101/186 switched target.
 - 神速奔袭 gains 武力 equal to 40% of 先攻 (155). Gain damage and crit and strike only slower targets (687/687 vs 0/4).
 - 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
 - All-target order uses weighted draws without replacement. Slot order in 18.6% of 6,403 hits and 18.8% of 1,182 heals on trios.

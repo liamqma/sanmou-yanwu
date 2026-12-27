@@ -149,7 +149,7 @@ export class Battle {
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (hook !== 'onDeath' && (!o.alive || this.over()))) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v, applied = false) {
     const src = this.curOwner;
-    if (!src || this.inNegative || (!v.alive && !applied)) return;
+    if (this.round < 1 || !src || this.inNegative || (!v.alive && !applied)) return;
     this.inNegative = true;
     try {
       if (src.side === v.side) {
