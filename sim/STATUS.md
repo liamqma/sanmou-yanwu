@@ -29,7 +29,7 @@ Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report
 
 Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
 
-Group all legs and rematches. Use `--test-from DATE` for later batches, `--reserved` with fitted IDs for isolated unmerged ones, `--stats-through DATE` for fixed lookup. Only reconstructed inputs use later events.
+Group rematches and legs. Later batches use `--test-from DATE`, unmerged `--reserved` with fitted IDs. Freeze stats via `--stats-through DATE`. Only reconstruction sees later events.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -102,7 +102,7 @@ Skill laws:
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
 - 子午奇谋 needs allied 畏惧 against foes (3,434), even refreshed (1,644) or nested (966). 流血 1,351/4,092.
 - 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
-- 火烧连营 gains layers at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291. Extra cuts (739) refresh to second action (328), dispel one (3).
+- 火烧连营 40% × (1 + 0.0011 智力) layers (536/922). 风助火势 gave both states (1,283/1,291). Cuts (739) refresh to action two (328), dispel one (3).
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
@@ -175,6 +175,7 @@ Skill laws:
 - 蹈锋饮血 uses 55% × rank and same-round rolls (3,016/5,280).
 - 践墨随敌 60% × rank (128/190 ranked hits).
 - 乱世奸雄 chooses top 统率 (38). Heals after same-round failure 196/559, success 55/253.
+- 七进七出 triggers through evade 7 (922), then stops (20). 誓死无退 hit inside two 草船.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -227,7 +228,7 @@ Battle flow:
 - 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
 - 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
-- 运智铺谋 rolls 50% per magic hit until success (223/441).
+- 运智铺谋 50% per magic hit until success, even inside 草船 (472).
 - 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.
@@ -249,7 +250,7 @@ Battle flow:
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
-- Resolve loss before 岿然不动 (524) and 千机重城 (839). 千机 triggers (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426, exact half unseen).
+- Loss precedes 岿然不动 (524) and 千机重城 (839). 千机 (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426, equality unseen).
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.

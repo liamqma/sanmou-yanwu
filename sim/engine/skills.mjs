@@ -874,7 +874,7 @@ export const HAND = {
   步步为营: { onRoundStart(bt, h, sk) { const p = Math.min(1, 0.6 + 0.1 * (bt.round - 1)); for (const t of [h, ...bt.sampleAllies(h, 1, true)]) if (bt.chance(p)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.24)]], 1); } },
   七进七出: {
     onSetup(bt, h, sk) { bt.addProp(h, P.EVADE, V(bt, sk, 42, 1, 'self', h, 0.35)); },
-    onEvade(bt, h, sk) { const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (n >= 7 || bt.depth > 3) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: Math.max(0.1, 0.9 - 0.1 * n), type: 'phys', cat: '被动', skill: sk }); },
+    onEvade(bt, h, sk) { const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (n >= 7) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: Math.max(0.1, 0.9 - 0.1 * n), type: 'phys', cat: '被动', skill: sk }); },
   },
   南疆烈刃: {
     onAct(bt, h, sk) {
@@ -931,7 +931,7 @@ export const HAND = {
   },
   运智铺谋: {
     afterNormal(bt, h, sk) { if (stack(sk, 'm', 5)) bt.addProp(h, P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.07)); },
-    onDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && bt.depth <= 2 && roll(bt, sk, 'n', 1, 0.5)) bt.normalAttack(h, true); },
+    onDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && roll(bt, sk, 'n', 1, 0.5)) bt.normalAttack(h, true); },
   },
   屯田令: {
     onSetup(bt, h, sk) { for (const t of bt.heroes) timed(bt, t, sk.name, [[P.DMG_DEALT, -0.35]], 3); },
@@ -1408,7 +1408,7 @@ Object.assign(HAND, {
     onRoundStart(bt, h, sk) { const odd = bt.round % 2 === 1; const [mate] = bt.sampleAllies(h, 1, true); h.lockForRounds(odd ? '无法普攻' : '无法主动', 1); for (const t of [h, mate].filter(Boolean)) timed(bt, t, sk.name, odd ? [[P.PHYS_TAKEN, -0.22], [P.NORMAL_TAKEN, -0.22], [P.PURSUIT_TAKEN, -0.22]] : [[P.MAG_TAKEN, -0.22], [P.ACTIVE_TAKEN, -0.22]], 1); },
   },
   文治武功: { onAct(bt, h, sk) { if (bt.chance(0.6)) for (const v of bt.targets(h, 'enemy_2')) both(bt, h, v, 1.0, sk, '指挥'); } },
-  誓死无退: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (vic.side !== h.side) return; sk.counters.acc = (sk.counters.acc ?? 0) + dmg; while (sk.counters.acc >= 5000) { sk.counters.acc -= 5000; for (const t of bt.allies(h).filter((x) => x.troopType === 1)) if (bt.chance(0.5)) { if (stack(sk, `s:${t.key}`, 5)) { bt.addProp(t, P.DMG_DEALT, 0.04); bt.addProp(t, P.DMG_TAKEN, -0.04); } if (bt.depth <= 2) for (const v of bt.targets(t, 'enemy_2')) bt.hit(t, v, { coef: 0.85, attackStat: P.TS, type: 'phys', cat: '指挥', skill: sk, credit: h }); } } } },
+  誓死无退: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (vic.side !== h.side) return; sk.counters.acc = (sk.counters.acc ?? 0) + dmg; while (sk.counters.acc >= 5000) { sk.counters.acc -= 5000; for (const t of bt.allies(h).filter((x) => x.troopType === 1)) if (bt.chance(0.5)) { if (stack(sk, `s:${t.key}`, 5)) { bt.addProp(t, P.DMG_DEALT, 0.04); bt.addProp(t, P.DMG_TAKEN, -0.04); } for (const v of bt.targets(t, 'enemy_2')) bt.hit(t, v, { coef: 0.85, attackStat: P.TS, type: 'phys', cat: '指挥', skill: sk, credit: h }); } } } },
   决堰倾涛: {
     damagePhase: 'late',
     layers(v) { return v.buffs.filter((b) => b.name === '决堰').length; },
