@@ -506,7 +506,7 @@ export const HAND = {
   鹰视狼顾: {
     onLaunch(bt, h, sk) {
       gainLayout(bt, h);
-      if (bt.chance(0.5 * sc(h, 2))) gainLayout(bt, h);
+      if (bt.chance(0.5 * sc(h, P.ZL) * redScale(sk.red, bt.C))) gainLayout(bt, h);
       const layouts = h.layouts;
       for (const v of bt.castTargets(h, 'enemy_2')) {
         const count = layouts.size + Number(h.prop.has(P.RESIST_LAYERS));
