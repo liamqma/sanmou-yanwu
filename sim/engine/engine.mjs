@@ -313,7 +313,8 @@ export class Battle {
   hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false }) {
     if (!vic.alive || !att.alive) return 0;
     const E = this.E;
-    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) this.call(o, sk, 'onBeforeHit', att, vic, type, skill);
+    let hitBonus = 0;
+    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) hitBonus += this.call(o, sk, 'onBeforeHit', att, vic, type, skill) ?? 0;
     coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
@@ -328,7 +329,7 @@ export class Battle {
       takenCat,
       levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);
-    let hitMul = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
+    let hitMul = (1 + hitBonus) * (1 + (this.rand() * 2 - 1) * E.DMG_NOISE);
     if (att.vsStatus && hasActiveStatus(vic)) hitMul *= 1 + att.vsStatus;
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
     for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill, credit ?? att) ?? 1;

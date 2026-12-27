@@ -25,6 +25,7 @@ const BINGGUI_XG = { stat: P.XG, attack: (x) => x.a.xg, share: 0.8 / 1.8 };
 const QUANQING_TS = { stat: P.TS, attack: (x) => x.a.ts, share: 0.2465 / 0.6 };
 const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side === x.victim.side && h.troops > 0 && h.troops < x.victim.troops) return false; return true; };
 const stacksOn = (x, buffId) => x.victim.buffs.get(buffId)?.stacks ?? 0;
+const huaifengRate = (attack, defence) => 0.45 + 0.001 * Math.max(0, attack - defence);
 const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second);
 export const mouStep = (red, round) => (0.4 + 0.12 * (round - 1)) * redScale(red);
@@ -32,6 +33,7 @@ const chargeRate = (round) => Math.max(0, 4 - 0.25 * (round - 1));
 const yongguanDeserters = (zl) => Math.ceil(193.5 + 0.331 * zl + 0.002917 * zl * zl);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
+export const wentaoBonus = (ts, layers, red) => (0.0638 + 0.000071 * ts) * layers * redScale(red);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
 const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
@@ -63,7 +65,7 @@ export const DAMAGE_RULES = {
   '402101|4021011': { type: mixed('phys', 'mag'), coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
   '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
   '403001|4030014': { coef: (x) => bingdongRate(diff(x.a.ts, x.v.ts)) },
-  '102501|1025014': { type: (x) => (x.seq % 2 === 0 ? 'phys' : 'mag'), coef: (x) => (x.seq % 2 === 0 ? lin(0.5, 0.0017, (y) => diff(y.a.wl, y.v.wl)) : lin(0.5, 0.0022, (y) => diff(y.a.zl, y.v.zl)))(x) },
+  '102501|1025014': { type: mixed('phys', 'mag'), coef: (x) => x.targetHit % 2 === 0 ? huaifengRate(x.a.wl, x.v.wl) : huaifengRate(x.a.zl, x.v.zl) },
   '402801|4028010': { type: mixed('phys', 'mag'), coef: () => 0.6, also: QUANQING_TS },
   '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
   '402301|4023014': { defence: () => 0, coef: () => 0.45 },
@@ -710,9 +712,17 @@ Object.assign(HAND, {
       if (att.key !== sk.counters.to) return;
       const c = sk.counters;
       if (type === 'phys') c.wentao = Math.min(3, (c.wentao ?? 0) + 1);
-      else if ((c.wentao ?? 0) > 0) { c.wentao--; if ((c.wulve ?? 0) < 5) { c.wulve = (c.wulve ?? 0) + 1; const v = V(bt, sk, 48, 1, 'ally', h, 0.12 * (1 + C.STAT_K * h.stat[3])); (c.undo ??= []).push(bt.addProp(att, P.ARMOR_PEN, v), bt.addProp(att, P.MAG_PEN, v)); } }
+      else if ((c.wentao ?? 0) > 0) {
+        c.wentao--;
+        if ((c.wulve ?? 0) < 5) {
+          c.wulve = (c.wulve ?? 0) + 1;
+          const v = V(bt, sk, 48, 1, 'ally', h, 0.12 * (1 + C.STAT_K * h.stat[3]));
+          (c.undo ??= []).push(bt.addProp(att, P.ARMOR_PEN, v), bt.addProp(att, P.MAG_PEN, v));
+        }
+        return wentaoBonus(h.stat[P.TS], c.wentao, sk.red);
+      }
     },
-    onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0017 * (actor.stat[1] - v.stat[1])), type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(actor, v, { coef: 0.5 * Math.max(0.1, 1 + 0.0022 * (actor.stat[2] - v.stat[2])) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } for (const u of sk.counters.undo ?? []) u(); sk.counters.undo = []; sk.counters.wulve = 0; },
+    onAnyAct(bt, h, sk, actor) { if (bt.round < 2 || actor.key !== sk.counters.to) return; for (let i = 0; i < 2; i++) { const en = bt.enemies(actor); if (!en.length) return; const v = bt.chance(0.6) ? minBy(en, (x) => x.stat[i === 0 ? 1 : 2]) : bt.pick(en); bt.hit(actor, v, { coef: huaifengRate(actor.stat[1], v.stat[1]), type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(actor, v, { coef: huaifengRate(actor.stat[2], v.stat[2]) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } for (const u of sk.counters.undo ?? []) u(); sk.counters.undo = []; sk.counters.wulve = 0; },
   },
   顾盼生姿: {
     onSetup(bt, h, sk) {

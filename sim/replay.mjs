@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -253,6 +253,13 @@ export function damageContext(b, i) {
     else if (p.name === 'UnderDamage') ctx.underDamage = p.f;
     else if (p.name === 'DoShareDamage') ctx.share = true;
     else if ((p.name === 'HeroPorpertyDecrease' || p.name === 'HeroPropertyUnChanged') && p.f.propertyId === 71) { }
+    else if (p.name === 'BuffGone' && p.f.buffId === 1025011) {
+      let k = s - 1;
+      while (k >= 0 && ev[k].tab > e.tab) k--;
+      const trigger = ev[k];
+      if (trigger?.tab === e.tab && trigger.name === 'DoTargetSkillTargetBuff' && trigger.f.buffId === 1025011) ctx.wentao = trigger.f;
+      break;
+    }
     else if (p.name === 'BuffAttrChange') { }
     else if (ctx.split && p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'BuffAdd' && SHARE_BUFF_RULES.some((r) => r.buff === x.f.buffId))) { }
     else if (p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'DamageChange')) {
@@ -356,7 +363,15 @@ export function hitMultiplier(inp, c = F.C) {
   const ctx = inp.ctx;
   let hit = 1;
   if (inp.attacker.buffs.has(91910) && hasStatusBuff(inp.defender)) hit *= 1 + statusBondRate(inp.t.st.db.bonds.柱石之臣?.content);
-  if (inp.preChange == null) hit = applyHitEffects(hit, ctx, c);
+  if (inp.preChange == null) {
+    const w = ctx.wentao;
+    if (w && inp.t.hero(w.teamId, w.heroId) === inp.attacker) {
+      const src = inp.t.hero(w.srcTeamId, w.srcHeroId);
+      const ts = src && inp.t.stat(src, F.PROP.TS);
+      if (ts != null) hit *= 1 + wentaoBonus(ts, inp.ap(538), skillRed(src, w.skillId));
+    }
+    hit = applyHitEffects(hit, ctx, c);
+  }
   const opp = inp.vp(F.PROP.OPP_SEX_TAKEN);
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
   for (const sk of inp.defender.skills) { const r = TAKEN_RULES[sk.name]; if (r) hit *= r(inp); }
