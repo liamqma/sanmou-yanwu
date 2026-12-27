@@ -124,7 +124,7 @@ Battle flow:
 - 天下骁锐 strikes from round 2. A new 鸩毒 layer renews duration. Count triggers toward per-round limits. 苦肉计 uses the highest-智力 ally.
 - 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
 - On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
-- 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
+- 调和阴阳 heals at 25% plus 10 points per woman on the side, including the caster and fallen allies (1,030/1,150 heals).
 - 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
 - 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
 - 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
@@ -150,7 +150,7 @@ Battle flow:
 - Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
 - Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
 - Round 32. Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × redScale × (1 + p31)). Weight the rounded parts, apply 断粮 and doubling, ceil, then cap at wounded. 披坚执锐 uses the recipient’s stats and troops. 御敌临前 pairs 智力 with 先攻.
-- The same weights recur in five folds by battle. With both stats observed, 12,344/12,344 uncapped dual-stat heals are exact. Train attribute heals within ±5% rose from 29,065 to 33,375 of 33,586. 淑懿之德 matches 300% on 430/430 uncapped heals (text 166.6%). 建计举人 doubling is replay-only.
+- Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
 - Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
 - Round 34. Seven controls and five abnormal states expired at the holder’s action start in 4,141/4,141 cases. Applied for N rounds at R, they end at R+N, or R+N+1 if the holder already finished acting (828 cases). 潜龙在渊 and 以静制动 keep their round limits.
@@ -164,7 +164,7 @@ Battle flow:
 - 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
 - Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
-- Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
+- 倒戈 and 攻心 use the executor’s hit after sharing, before 伏兵 or troop limits.
 - Full mixed teams without confusion or marks keep row weights for both draws. Front picks 6,949/11,022 allies (6,983 expected), 4,607/7,962 enemies (4,625 expected).
 - 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
@@ -208,6 +208,7 @@ Battle flow:
 - 威震华夏 uses 180% physical damage per target. Of 446 clean hits, 369 were within 5% at 180%, none at 160%, before calibration.
 - 太平授道 excludes the caster from both effects (no grant to 130 casters, no roll in 257 live caster-rounds with stat gains). The other allies got 253 grants, 2 duplicates suppressed.
 - Clearing a stat penalty can trigger 太平授道. With enemies alive, allies rolled in 662/662 rounds with a stat gain (397 successes), including 170/170 on recovery.
+- 倒戈 and 攻心 credit the granting skill. Exact in 523/523 single-source reports and 14/31 with proportional splits.
 
 ## Open hypotheses
 

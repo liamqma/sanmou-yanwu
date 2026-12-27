@@ -105,9 +105,10 @@ class Hero {
 }
 
 export class Battle {
-  constructor(lineup, { seed = 1, log = false, onAction = null, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
+  constructor(lineup, { seed = 1, log = false, onAction = null, onDrain = null, constants = F.C, engine = ENGINE, model = null, data = null } = {}) {
     this.season = lineup.season;
     this.onAction = onAction;
+    this.onDrain = onDrain;
     this.data = data ?? { bonds: {}, skills: {}, skillId: () => 0 };
     this.rand = mulberry32(seed); this.C = constants; this.E = engine; this.logOn = log; this.log = []; this.round = 0; this.depth = 0; this.model = model; this.bonds = []; this.pending = []; this.cur = null;
     this.sides = lineup.sides.map((s, i) => ({ ...s, idx: i, heroes: s.heroes.map((m) => new Hero(s, m, i)) }));
@@ -161,9 +162,13 @@ export class Battle {
     if (id === P.DMG_TAKEN && mode !== 'fixed' && mode !== 'weaken') d *= F.takenUnit(cur, h.exposure, exposure);
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     else if (id === P.EVADE && delta > 0) d *= Math.max(0, 1 - cur);
+    const drain = id === P.LIFESTEAL_PHYS || id === P.LIFESTEAL_MAG;
+    const grant = drain && d > 0 ? { id, source: this.owner() ?? h, skill: this.cur, weight: Math.round(d * 10000) } : null;
+    if (grant) (h.drainGrants ??= new Set()).add(grant);
     if (exposure) h.exposure += d;
     h.prop.set(id, cur + d);
     return this.owned(h, () => {
+      if (grant) h.drainGrants.delete(grant);
       if (exposure) h.exposure -= d;
       h.prop.set(id, h.p(id) - d);
     });
@@ -361,8 +366,12 @@ export class Battle {
     dmg = land(vic, dmg);
     if (resisted) this.fire('resistUsed', orig);
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
-    const ls = att.p(type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG);
-    if (ls > 0 && att.alive) this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);
+    const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
+    const ls = att.p(drainId);
+    if (ls > 0 && att.alive) {
+      const healed = this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);
+      if (healed) this.creditDrain(att, drainId, healed);
+    }
     const info = { type, cat, skill, crit };
     for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
     this.fire('anyEachDealt', att, vic, dmg, info);
@@ -386,6 +395,32 @@ export class Battle {
     if (cat === 'normal') this.emit('SoldierNumLossNormal', { teamId: vic.teamId, heroId: vic.heroId, changeSoldierNum: dmg, resultSoldierNum: vic.troops, srcTeamId: att.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0, srcHeroId: att.heroId }, tab);
     else this.emit('SoldierNumLossByHeroSkill', { teamId: vic.teamId, targetHeroId: vic.heroId, heroId: att?.heroId, skillId: skill?.id ?? 0, skillName: skill?.name, changeSoldierNum: dmg, resultSoldierNum: vic.troops, team2Id: att?.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0 }, tab);
     if (vic.troops <= 0) { this.emit('BattleHeroSolderNumToZero', { teamId: vic.teamId, heroId: vic.heroId }, tab); vic.deadRound = this.round; for (const sk of vic.skills) this.call(vic, sk, 'onDeath'); this.release(vic); }
+  }
+
+  creditDrain(h, id, healed) {
+    if (!h.drainGrants?.size) return;
+    const weights = new Map();
+    let total = 0;
+    for (const grant of h.drainGrants) {
+      if (grant.id !== id) continue;
+      const key = grant.skill ?? grant.source;
+      const part = weights.get(key) ?? { source: grant.source, skill: grant.skill, weight: 0 };
+      part.weight += grant.weight;
+      weights.set(key, part);
+      total += grant.weight;
+    }
+    if (!total) return;
+    const portions = [...weights.values()].sort((a, b) => a.weight - b.weight);
+    let remaining = healed;
+    for (const part of portions) {
+      const { source, skill, weight } = part;
+      const share = part === portions.at(-1) ? remaining : Math.floor(healed * weight / total);
+      remaining -= share;
+      if (skill && share) this.onDrain?.(source.key, skill.name, share);
+      if (source === h) continue;
+      source.drainCredit = (source.drainCredit ?? 0) + share;
+      h.drainCredit = (h.drainCredit ?? 0) - share;
+    }
   }
 
   recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round) {
@@ -646,6 +681,11 @@ export class Battle {
     const winner = aAlive && dAlive ? 'draw' : aAlive ? 'attacker' : dAlive ? 'defensive' : 'draw';
     if (winner === 'draw') this.emit('BattleDraw', {}, 0);
     else this.emit('BattleResult', { teamId: this.sides[winner === 'attacker' ? 0 : 1].teamId, loseTeamId: this.sides[winner === 'attacker' ? 1 : 0].teamId }, 0);
+    for (const h of this.heroes) if (h.drainCredit) {
+      h.totals.healing += h.drainCredit;
+      const heals = h.totals.healBySkill;
+      heals['倒戈/攻心'] = (heals['倒戈/攻心'] ?? 0) + h.drainCredit;
+    }
     this.result = {
       winner, rounds: Math.min(this.round, this.E.MAX_ROUNDS), bonds: this.bonds,
       heroes: this.heroes.map((h) => ({ key: h.key, name: h.name, side: h.side, troops: h.troops, wounded: h.wounded, damage: h.totals.damage, healing: h.totals.healing, bySkill: h.totals.bySkill, hitsBySkill: h.totals.hitsBySkill, healBySkill: h.totals.healBySkill, launches: h.totals.launches, normalAttacks: h.totals.normalAttacks, deadRound: h.deadRound ?? null })),
