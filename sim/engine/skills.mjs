@@ -584,6 +584,11 @@ Object.assign(HAND, {
   },
   云行雨施: { takenFactor(bt, h) { return 0.62; }, reroll(bt, h, sk) { const left = sk.counters.cloud ?? 10; if (left <= 0 || !bt.chance(0.596)) return false; sk.counters.cloud = left - 1; return true; } },
   保境安民: {
+    takenFactorFor(bt, h, sk, vic) {
+      if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.roll(0.5)) return 1;
+      const rate = 0.0254 + 0.013655 * Math.sqrt(137.4 + Math.max(0, h.stat[P.ZL]));
+      return 1 - rate * redScale(sk.red);
+    },
     onRoundStart(bt, h, sk) { if (bt.round === 1) { const o = others(bt, h); sk.counters.mate = o.length ? minBy(o, (x) => x.stat[3]).key : null; } },
     onAnyDamaged(bt, h, sk, vic) { if (bt.round >= 3 && bt.round <= 4 && (vic === h || vic.key === sk.counters.mate) && perRound(bt, sk, vic.key, 4)) healBy(bt, h, vic, sk, 0.8); },
   },
