@@ -1262,9 +1262,13 @@ Object.assign(HAND, {
     onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) bt.heal(h, minBy(al, (x) => x.troops), kuiranRate(sk.counters[`g@${bt.round}`] ?? 0), kuiranMode, sk); },
   },
   调和阴阳: {
-    damagePhase: 'late',
     onSetup(bt, h, sk) { sk.counters.mate = bt.sampleAllies(h, 1, true)[0]?.key; },
-    onAnyDamaged(bt, h, sk, vic, att, dmg, info) { if ((vic !== h && vic.key !== sk.counters.mate) || vic.side !== h.side || !att.alive || att.side === h.side || !roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return; if (stack(sk, `s:${att.key}:${info.type}`, 10)) bt.addProp(att, info.type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03); bt.heal(h, vic, yinyangRate(bt.sides[h.side].heroes.map((x) => x.name)), 'zl', sk); },
+    onBeforeHit(bt, h, sk, att, vic, type) {
+      if ((vic !== h && vic.key !== sk.counters.mate) || !att.alive || !vic.alive) return;
+      if (!roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return;
+      if (stack(sk, `s:${att.key}:${type}`, 10)) bt.addProp(att, type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03);
+      bt.heal(h, vic, yinyangRate(bt.sides[h.side].heroes.map((x) => x.name)), 'zl', sk);
+    },
   },
   潜龙在渊: {
     onSetup(bt, h) { h.lockForRounds('无法普攻', 3); },
