@@ -108,7 +108,7 @@ Skill laws:
 - 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
 - 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
-- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
+- 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
 - 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
 - 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
@@ -218,7 +218,7 @@ Battle flow:
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
-- For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
+- 权倾朝野 adds a 24.65% 统率 term per 60% hit (857 clean hits). 兵贵神速 adds 80% 先攻 (76/87 within ±5%).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
 - 洞若观火 heals a front ally and grants 清醒 (13/13 with one living front). 淑懿之德 heals on the next two actions (552/552) and stops after (49/49). 来好息师 heals all surviving front allies at round end (28 targets in 15 rounds).
 - Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.

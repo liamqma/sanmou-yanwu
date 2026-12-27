@@ -880,11 +880,12 @@ export const HAND = {
     onAnyNormal(bt, h, sk, att) { if (att.key === sk.counters.zr && bt.chance(0.5)) { const [v] = bt.targets(att, 'enemy_1'); if (v) bt.hit(att, v, { coef: 1.0, type: 'phys', cat: '指挥', skill: sk, credit: h }); } },
   },
   固镇襄樊: {
-    takenFactor(bt, h, att) { return bt.round % 2 === 1 ? (att.front ? 0.825 : 0.655) : 1; },
+    takenFactor(bt, h, sk, att) { return bt.round % 2 === 1 ? (att.front ? 0.825 : 0.655) : 1; },
     onRoundStart(bt, h, sk) { if (bt.round % 2 === 0) for (const v of bt.targets(h, 'enemy_2')) if (bt.chance(0.75)) bt.control(v, '技穷', 1); },
   },
   闭月: {
-    takenFactor(bt, h, att) { return isFemale(att.name) !== isFemale(h.name) ? 1 - 0.39 : 1; },
+    onSetup(bt, h, sk) { sk.counters.reduction = V(bt, sk, P.OPP_SEX_TAKEN, 1, 'self', h, 0.3); },
+    takenFactor(bt, h, sk, att) { return isFemale(att.name) === isFemale(h.name) ? 1 : 1 - sk.counters.reduction; },
     onAnyDamaged(bt, h, sk, vic, att) { if (vic === h) { (sk.counters[`a@${bt.round}`] ??= new Set()).add(att); } },
     onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) timed(bt, maxBy(al, (x) => x.stat[1]), sk.name, [[P.PHYS_DEALT, 0.15]], 1); const a = al.length ? maxBy(al, (x) => x.stat[1]) : h; for (const v of sk.counters[`a@${bt.round}`] ?? []) if (v.alive && v.side !== h.side) bt.hit(a, v, { coef: 0.45 * 1.27, type: 'phys', cat: '被动', skill: sk, ignoreDef: true, noCrit: true, credit: h }); },
   },
