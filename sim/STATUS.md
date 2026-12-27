@@ -174,16 +174,17 @@ Skill laws:
 - 蹈锋饮血 fears attackers (3,022, 22 allies), then adds exposure on prior 畏惧 if both survive (2,344).
 - 蹈锋饮血 uses 55% × rank and same-round rolls (3,016/5,280).
 - 践墨随敌 60% × rank (128/190 ranked hits).
+- 乱世奸雄 chooses top 统率 (38). Heals after same-round failure 196/559, success 55/253.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
-- 诛凶殄逆 and 算无遗策 repeated 260/341 and 317/462 times. Eight launches had both, in that order. No recursion in 577 repeats. 决堰倾涛 responded to all 25 eligible repeats.
+- 诛凶殄逆 and 算无遗策 repeat 260/341 and 317/462. Both in that order (8). No recursion (577). 决堰倾涛 responds to repeats (25).
 - 巧策引锋 scales with 智力. Separate normal (238/432) and pursuit rolls (254/454, repeats included). Dispel oldest (39/39). 拔刀相向 gains on attempts (0/88 repeats).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
 - 天下骁锐 from R2. 鸩毒 renews per layer. Round caps count successes. 苦肉计 uses highest-智力 ally for 60% 兵刃 on self, 220% 谋略 on foes (254/265 within ±5%).
-- 调和阴阳 rolls 35% for self and one ally, three each per round. All 1,544/4,494 triggers weakened the actual attacker or refreshed the cap and healed before the hit (88 evaded).
+- 调和阴阳 35% for self and one ally, cap three each per round. Weaken attacker or refresh, heal before hit (1,544/4,494, 88 evades).
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
 - 建计举人 doubles before 断粮 and cap (442/749). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).

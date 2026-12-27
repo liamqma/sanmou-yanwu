@@ -1922,7 +1922,7 @@ Object.assign(HAND, {
   骁勇无前: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { if (!h.alive) return; bt.hit(h, v, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive) bt.hit(v, h, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive && h.stat[1] > v.stat[1]) bt.hit(h, v, { coef: 1.0, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } } },
   乱世奸雄: {
     onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) { const rel = t === h ? 'self' : 'ally'; bt.addProp(t, P.DMG_TAKEN, -V(bt, sk, 13, -1, rel, h, 0.14 * sc(h, 2))); const ls = V(bt, sk, 56, 1, rel, h, 0.06 * sc(h, 2)); bt.addProp(t, P.LIFESTEAL_PHYS, ls); bt.addProp(t, P.LIFESTEAL_MAG, ls); } if (al.length) sk.counters.holder = maxBy(al, (x) => x.stat[3]).key; },
-    onAnyDamaged(bt, h, sk, vic) { if (vic.key === sk.counters.holder && vic.alive && bt.chance(0.3)) healBy(bt, h, vic, sk, 0.4, 'zlts'); },
+    onAnyDamaged(bt, h, sk, vic) { if (vic.key === sk.counters.holder && vic.alive && bt.skillRoll(sk, 0.3, `roll@${bt.round}`)) healBy(bt, h, vic, sk, 0.4, 'zlts'); },
   },
   固若金汤: {
     onSetup(bt, h, sk) { bt.addProp(h, P.TS, 0.2 * h.stat[P.TS] * redScale(sk.red)); },
