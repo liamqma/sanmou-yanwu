@@ -673,6 +673,8 @@ export class Battle {
         if (sk.type !== '主动' || !h.alive) continue;
         if (sk.prepared) {
           sk.prepared = false;
+          this.fire('activeAttempt', h, sk);
+          if (!h.alive || this.over()) return;
           this.launch(h, sk, '主动');
           if (this.over()) return;
           continue;
