@@ -363,6 +363,12 @@ export const HAND = {
       }
     },
   },
+  势如破竹: {
+    onLaunch(bt, h, sk) {
+      untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
+      for (const v of bt.castTargets(h, 'enemy_all')) bt.hit(h, v, { coef: 1.4, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+    },
+  },
   轻装驰援: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { resist(bt, t); untilAction(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 2); } } },
   避其锐气: { onSetup(bt, h, sk) { for (const t of [h, ...bt.sampleAllies(h, 1, true)]) timed(bt, t, sk.name, [[P.DMG_TAKEN, -0.26]], 4); } },
   折冲御侮: {

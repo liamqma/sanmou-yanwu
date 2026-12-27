@@ -1,6 +1,6 @@
 # Battle simulator — status ledger
 
-Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
+The 模拟对战 page runs the report-fitted `engine/`.
 
 Fit through 2026-12-20 on 1,092 training reports. The fixed benchmark includes 38 unfitted Dec 24 reports (31 in its train column).
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
@@ -29,7 +29,7 @@ Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report
 
 Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
 
-Keep all legs and rematches together. Evaluate later batches with `--test-from DATE` or isolated unmerged ones with `--reserved` and the fitted training IDs. Use `--stats-through DATE` to fix attribute lookup. Only reconstructed inputs can use later events.
+Group all legs and rematches. Use `--test-from DATE` for later batches, `--reserved` with fitted IDs for isolated unmerged ones, `--stats-through DATE` for fixed lookup. Only reconstructed inputs use later events.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -65,7 +65,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 Core formula:
 - `dmg = ceil((R * [sqrt(min(troops, 9100)) + 0.1242 * max(0, A - D)] * coef * M * counter + coef * FLAT) * hit)`, `R = 2.66 * (A + 167.4) / (D + 167.4)`. FLAT is (9.06 + 1.415 * troops / 1000) times the received category multiplier.
 - Dealt: `max(0.05, 1 + p10 + p11|p12) * (1 + category)`, category = p70 普攻 / p63 主动 / p64 追击 / p184|p190 指挥、被动. Additive sum: loss 0.54 vs 1.07-1.11 for the alternatives (n=992); category: 主动 73% -> 82% within ±5% (n=228), 追击 82% -> 94% (n=33).
-- Dealt floor 0.05 (`DEALT_FLOOR`, `propMultiplier` in `engine/formulas.mjs`): 101 train hits in 3 reports of one chain, 0 -> 81 within ±5%, real / predicted 1.51 -> 1.028; least squares 0.0514 with FLAT unscaled. Sums of 0.30-0.58 need no floor (57 clean hits, all within ±5%).
+- Dealt floor 0.05. In 3 reports of one chain, 81/101 hits within ±5% vs 0 without the floor. Least squares 0.0514. All 57 tests at 0.30–0.58 fit without a floor.
 - Taken (round 45). With t = p13, u = p14 or p15 and v = p27, p28 or p29, M includes (1 + t + u + 0.4tu)(1 + v). On 1,778 clean normals the median interaction was 0.402 and 822 → 1,687 were within 5%. Applying 1 + v to FLAT too gave 436/472, up from 268. A reduction r adds r × (1 + current p13) to p13.
 - Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
 - Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±0.8%, n=24; 纵马横枪 ±1.8%, n=23; levels still off, x1.27 and x0.92).
@@ -110,6 +110,7 @@ Skill laws:
 - 连环计: freeze loss and 智力 Z, ceil(0.25 × (1 + 0.0011 Z) × loss) for both targets (1,548 triggers, 33 evades). 太平授道 uses the raised stat.
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
 - Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
+- 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
 
 Battle flow:
 - Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
@@ -140,7 +141,7 @@ Battle flow:
 - Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
 - Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
-- Rewritten on 2026-12-09 (`REWRITTEN`, `load.mjs`: older reports stay out of the skill's fit and calibration); counts: train; held-out. 潜师袭远: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 carrier-rounds; 135 of 136); the four-layer bonus ends at the ally's own action start next round, a round later if it had acted (29 of 37; 27 of 33).
+- Dec 9 rewrites exclude older data from fit and calibration. 潜师袭远 gains one layer per two hits of the holder’s own innate skill each round (159/161). Proxy attacks like 合聚群雄 do not count. The four-layer bonus ends on the ally’s next round action, one round later if already acted (29/37).
 - 百里疑城: round 4 gives every living ally 统率 +40 (21 of 21; 24 of 24). 睹事知机: a launch adds a layer, each non-normal hit the holder survives spends one (287 of 287; 478 of 478). 任人择势: both team-mates 会心 and 奇谋 +80%, -10% a critical hit, eight times (193 of 193; 109 of 109).
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives -5% × K taken, then +20% × K dealt past four. They expire at the holder’s action after two rounds and one round respectively (86/86 train, 243/243 held-out).
 - Round 31, 穷追不舍 (9 train sides): first in its holder's act, each enemy holding a control or 火攻-type state is rolled alone at 60% (48 of 81; 0 of 38 without one), 120% 兵刃. Forward damage 0 -> 1.02万 (reports 1.01万).
