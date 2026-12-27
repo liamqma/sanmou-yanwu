@@ -121,6 +121,7 @@ Skill laws:
 - 逃兵 spends 抵御 (141/141), without reducing loss (137/137 known amounts). Transfers did not spend it (0/202).
 - 及锋而试 raises 兵刃 before both hits and adds 30 points against stat cuts (411/500). 横扫千军 adds 8 points after pursuit (68 grants, cap 5).
 - 烈火张天 applies 火攻, then 90% 谋略 and 90% 兵刃 per target (433 in 156 launches).
+- 忘私相助 heals living teammates before damage (6,269 heals, none self), even before evades (15/30) and lethal hits (23/47).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -130,7 +131,7 @@ Battle flow:
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
 - 天下骁锐 strikes from round 2. New 鸩毒 layers renew duration. Count successful triggers toward per-round limits. 苦肉计 uses the highest-智力 ally for 60% 兵刃 on the caster and 220% 谋略 on enemies (254/265 within ±5%).
-- 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
+- 调和阴阳 has separate limits of three for self and one ally per round (529/1,513 eligible hits).
 - On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
 - 调和阴阳 heals at 25% plus 10 points per woman on the side, including the caster and fallen allies (1,030/1,150 heals).
 - 建计举人 doubled 442/749 own heals and one granted self-heal. Estimated chance 30% + 0.63 × current 奇谋 across 45 groups, before 断粮 and the wound cap. High 奇谋 is sparse.
@@ -147,7 +148,7 @@ Battle flow:
 - 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.
-- Round 30, 携民渡江 (35 train battles): 统率 +8.54 + 0.0727 x 智力 at setup; round end heals all at 1.0, then the ally lowest before that heal loses one negative effect (115 of 181) and is healed at 0.9. Forward heal 0 -> 16.4万 (reports 16.3万).
+- 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
 - Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
 - Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).

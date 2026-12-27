@@ -360,6 +360,10 @@ export class Battle {
     return rate;
   }
 
+  incoming(vic) {
+    for (const sk of vic.skills) if (sk.def.onIncoming) this.call(vic, sk, 'onIncoming');
+  }
+
   evade(att, vic, tab = 2) {
     const rate = vic.p(P.EVADE);
     if (rate <= 0 || !this.chance(rate, 'evade')) return false;
@@ -375,6 +379,7 @@ export class Battle {
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) hitBonus += this.call(o, sk, 'onBeforeHit', att, vic, type, skill) ?? 0;
     if (!vic.alive || !att.alive) return 0;
     coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
+    this.incoming(vic);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
