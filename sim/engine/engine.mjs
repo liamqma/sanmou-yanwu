@@ -415,7 +415,7 @@ export class Battle {
     return true;
   }
 
-  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false, takenScale = 1 }) {
+  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false, takenScale = 1, afterLoss = null }) {
     if (this.over() || !vic.alive || !att.alive || (credit && !credit.alive)) return 0;
     const E = this.E;
     let hitBonus = 0;
@@ -508,7 +508,12 @@ export class Battle {
     if (vic.sharing && att.side !== vic.side) {
       dmg = Math.min(vic.troops, dmg);
       const part = Math.ceil(vic.sharing.rate * dmg);
-      for (const o of this.allies(vic)) if (o !== vic && dmg > part) { dmg -= part; this.emit('DoShareDamage', { applyTeamId: o.teamId, applyHeroId: o.heroId }, tab); land(o, part); }
+      for (const o of this.allies(vic)) if (o !== vic && dmg > part) {
+        dmg -= part;
+        this.emit('DoShareDamage', { applyTeamId: o.teamId, applyHeroId: o.heroId }, tab);
+        const lost = land(o, part);
+        afterLoss?.(o, lost);
+      }
     }
     const drainBase = dmg;
     dmg = land(vic, dmg);
@@ -518,6 +523,7 @@ export class Battle {
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, skill });
     const info = { type, cat, skill, crit };
     this.react(this.reactions.innate, att, vic, dmg, info);
+    afterLoss?.(vic, dmg);
     if (crit) this.react(this.reactions.critical, att, vic, dmg, info);
     const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
     const ls = att.p(drainId);

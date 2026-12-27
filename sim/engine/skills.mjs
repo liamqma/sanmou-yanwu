@@ -1067,7 +1067,20 @@ export const HAND = {
       bt.hit(a, vic, { coef: southRate(gap, sk.red), noRed: true, type: 'phys', cat: '指挥', skill: sk, credit: h });
     },
   },
-  太平余响: { onActiveLaunched(bt, h, sk, actor) { if (actor.side !== h.side) return; const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) { const d = bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); if (d && v.states.has('妖术')) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), taipingHealShare(h.stat[2]) * d, h, sk, 2, 6, Math.ceil); } } } },
+  太平余响: {
+    onActiveLaunched(bt, h, sk, actor) {
+      if (actor.side !== h.side) return;
+      const k = `n@${bt.round}`, n = sk.counters[k] ?? 0;
+      if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return;
+      sk.counters[k] = n + 1;
+      const afterLoss = (target, lost) => {
+        if (!lost || !target.alive || !target.states.has('妖术') || !h.alive) return;
+        const ally = minBy(bt.allies(h), (x) => x.troops);
+        bt.recover(ally, taipingHealShare(h.stat[2]) * lost, h, sk, 2, 6, Math.ceil);
+      };
+      for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, afterLoss });
+    },
+  },
   暗渡阴平: {
     onRoundEnd(bt, h, sk) {
       if (bt.round % 2 !== 1) return;

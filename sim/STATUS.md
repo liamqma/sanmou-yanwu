@@ -161,6 +161,7 @@ Skill laws:
 - Credit 披坚执锐 to its owner (320/320). Use recipient stats and troops (210/211 vs 3 uncapped) and recipient doubling (one).
 - 制霸江东 heals self, then a random ally including self (6/22 doubles outside 混乱). 同舟共济 requires a different ally (736/736).
 - 释权御下 lets the recipient evade after redirection (31/60 with evasion, 0/174 without). All observed dodges were by 赵云.
+- 太平余响 heals the weakest ally per surviving recipient with 妖术 (1,344/1,344). No heal on 37 lethal or 798 unmarked hits. Four extra heals came from shared damage.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -289,7 +290,6 @@ Battle flow:
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
 - 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
-- Recheck 太平余响 on fatal hits.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
 ## Missing from the logs, and captures that would settle it
