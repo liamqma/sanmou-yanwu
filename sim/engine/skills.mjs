@@ -258,10 +258,11 @@ const SLOW = '迟滞';
 const slowed = (h) => h.buffs.filter((b) => b.tag === SLOW);
 const slow = (bt, src, sk, v) => {
   const held = slowed(v);
-  for (const b of held) b.rounds = 2;
+  const actions = 2 + Number(v !== bt.actor);
+  for (const b of held) b.actions = actions;
   if (held.length >= 9) return;
   const undo = [P.COMMAND_DMG, P.PASSIVE_DMG].map((id) => bt.addProp(v, id, -V(bt, sk, id, -1, 'enemy', src, 0.04)));
-  bt.addBuff(v, { name: SLOW, rounds: 2, tag: SLOW, undo: () => undo.forEach((u) => u()) });
+  bt.addBuff(v, { name: SLOW, actions, tag: SLOW, undo: () => undo.forEach((u) => u()) });
 };
 
 export const HAND = {
@@ -601,7 +602,18 @@ export const HAND = {
       const rate = 0.02822 + 0.028285 * Math.sqrt(148.13 + Math.max(0, h.stat[P.ZL]));
       return { to: p, factor: Math.max(0, 1 - rate) };
     },
-    onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.key !== sk.counters.partner || info.type !== 'mag' || info.skill !== att.skills[0] || !h.alive || bt.depth > 3) return; if ((sk.counters[`n@${bt.round}`] ?? 0) >= 2 || !bt.chance(0.42)) return; sk.counters[`n@${bt.round}`] = (sk.counters[`n@${bt.round}`] ?? 0) + 1; for (const v of bt.sample(bt.enemies(h), 2 + (bt.chance(0.5) ? 1 : 0))) slow(bt, h, sk, v); for (const v of bt.enemies(h)) { const n = slowed(v).length; if (n) bt.hit(h, v, { coef: (0.505 + 0.09 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
+    onBeforeHit(bt, h, sk, att, vic, type, skill) {
+      if (att.key !== sk.counters.partner || type !== 'mag' || skill !== att.skills[0]) return;
+      const key = `n@${bt.round}`;
+      if ((sk.counters[key] ?? 0) >= 2 || !bt.roll(0.42)) return;
+      sk.counters[key] = (sk.counters[key] ?? 0) + 1;
+      for (const v of bt.enemies(h)) slow(bt, h, sk, v);
+      for (const v of bt.enemies(h)) {
+        if (!h.alive) break;
+        const n = slowed(v).length;
+        if (n) bt.hit(h, v, { coef: (0.52 + 0.07 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, takenScale: 0.6 });
+      }
+    },
   },
   兵动若神: {
     onSetup(bt, h, sk) {

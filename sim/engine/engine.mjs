@@ -336,22 +336,24 @@ export class Battle {
     return true;
   }
 
-  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false }) {
+  hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false, takenScale = 1 }) {
     if (!vic.alive || !att.alive) return 0;
     const E = this.E;
     let hitBonus = 0;
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) hitBonus += this.call(o, sk, 'onBeforeHit', att, vic, type, skill) ?? 0;
+    if (!vic.alive || !att.alive) return 0;
     coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
     let extraDealt = 0;
     for (const o of this.sides[att.side].heroes) if (o.alive) for (const sk of o.skills) extraDealt += this.call(o, sk, 'dealtBonus', att, vic, type) ?? 0;
-    const takenCat = F.takenCategory(cat, (id) => vic.p(id));
+    const scaleTaken = (rate) => rate < 0 ? rate * takenScale : rate;
+    const takenCat = scaleTaken(F.takenCategory(cat, (id) => vic.p(id)));
     const mult = F.propMultiplier({
       dealt: att.p(P.DMG_DEALT) + extraDealt, dealtType: att.p(type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT),
       dealtCat: F.dealtCategory(cat, (id) => att.p(id), (id) => (credit ?? att).p(id)),
-      taken: vic.p(P.DMG_TAKEN), takenType: vic.p(type === 'phys' ? P.PHYS_TAKEN : P.MAG_TAKEN),
+      taken: scaleTaken(vic.p(P.DMG_TAKEN)), takenType: scaleTaken(vic.p(type === 'phys' ? P.PHYS_TAKEN : P.MAG_TAKEN)),
       takenCat,
       levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);

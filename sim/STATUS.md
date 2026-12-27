@@ -83,9 +83,9 @@ Core formula:
 Skill laws:
 - Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 difference k=0.0017 for 威震塞外 (14/12).
 - 统率差: 围师必阙 k = 0.0029 (107), 兵动若神 k = 0.0020 (40).
-- 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.035 ±3.0% (n=262).
-- 迟滞 (3018013) subtracts 400 each from p184 and p190 per layer. The owner's 指挥 and 被动 damage scales by 1 + p184 or p190, except FLAT. 主动, 追击, normals and fixed amounts stay unchanged (23 skills, 433 hits).
-- 迟滞 renews all layers (350 grants, cap 9). Expiry at holder action +2 (33/47), caster death (10), 青囊急救 (4).
+- 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
+- 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
+- 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
 - 九伐中原: 0.4 + 0.05 per counter (text), 兵刃 and 谋略 alternating per target: 1.009 / 1.025 / 1.035 (n=113 / 160 / 41).
 - For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
 - 怀锋献策 hits twice at 45% + 0.1 point per positive stat gap. 兵刃 adds 文韬 (max 3). 谋略 spends one and gains (6.38% + 0.0071 point × current caster 统率) × rank per layer left (1,373 hits, 62 groups).
@@ -234,7 +234,7 @@ Battle flow:
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
-- 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
+- 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
