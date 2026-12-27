@@ -130,6 +130,7 @@ Skill laws:
 - 弦无虛发 spends charges on extra attacks with pursuits before the original pursuit (3/3 in one battle). Chance 90% and cap 10 from text.
 - 智令从计 favors highest 武力 (5 rounds). Two pursuit responses used the executor’s 武力 at 140% 谋略 for the caster (384/368 predicted, 387/369 observed).
 - 乘虚而入 gained about 30% on three weakened targets and added 虚弱 to nine others.
+- 武烈破虏 lowers 统率 and stuns before 250% 兵刃 plus a 100% 统率 attack term (8/8 within ±5%, three reports).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -191,7 +192,7 @@ Battle flow:
 - 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
 - 水淹七军 applies 洪水 before independent 技穷 and 缴械 rolls (137 both, 84 and 76 single).
 - A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
-- 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
+- 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
 - 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
 - 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.

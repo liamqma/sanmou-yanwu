@@ -669,6 +669,18 @@ export const HAND = {
       if (!held && h.alive && v.alive && bt.roll(0.8)) bt.control(v, '虚弱', 1);
     },
   },
+  武烈破虏: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      const top = Math.max(h.stat[P.WL], h.stat[P.TS]);
+      const boost = v.stat[P.TS] > h.stat[P.TS] ? 1.5 : 1;
+      const loss = (44 + 0.0874 * top) * boost * redScale(sk.red, bt.C);
+      untilAction(bt, v, sk.name, [[P.TS, -loss]], 2);
+      bt.control(v, '震慑', 1);
+      bt.hit(h, v, { coef: 2.5, extraAttack: { stat: P.TS, share: 0.4 }, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
