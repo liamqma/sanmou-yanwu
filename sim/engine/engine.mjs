@@ -305,6 +305,17 @@ export class Battle {
     }
   }
 
+  grantAmbush(holder, src, sk, amount, duration) {
+    const pool = { src, sk, left: Math.min(1500 - holder.ambush, amount) };
+    if (pool.left <= 0) return;
+    holder.ambush += pool.left;
+    (holder.ambushes ??= []).push(pool);
+    this.addBuff(holder, { name: sk.name, ...duration, undo() {
+      holder.ambush -= pool.left;
+      holder.ambushes.splice(holder.ambushes.indexOf(pool), 1);
+    } });
+  }
+
   consumeResist(vic, tab) {
     const layers = vic.p(P.RESIST_LAYERS);
     if (layers < 1) return 0;
@@ -363,11 +374,26 @@ export class Battle {
     if (prot && prot.to.alive) { vic = prot.to; dmg = Math.max(1, Math.ceil(dmg * prot.factor)); this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab); }
     const land = (to, n) => {
       const absorbed = F.ambushAbsorption(n, to.ambush, this.C);
-      to.ambush -= absorbed;
+      const spent = absorbed ? [] : null;
+      if (absorbed) {
+        to.ambush -= absorbed;
+        let left = absorbed;
+        for (const pool of to.ambushes) {
+          const used = Math.min(left, pool.left);
+          if (!used) continue;
+          pool.left -= used;
+          left -= used;
+          spent.push({ pool, used });
+          if (!left) break;
+        }
+      }
       n = Math.min(to.troops, n - absorbed);
       if (n === to.troops && to.skills.some((sk) => sk.def.preventLethal && this.call(to, sk, 'preventLethal'))) n = 0;
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
-      if (absorbed > 0 && to.alive && att.alive) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
+      if (spent) for (const { pool, used } of spent) {
+        if (!to.alive || !att.alive) break;
+        this.desert(att, used, pool.src, pool.sk, '被动', tab + 1);
+      }
       return n;
     };
     let opened = null;
@@ -400,6 +426,12 @@ export class Battle {
     this.depth--;
     if (opened) vic.sharing = null;
     return dmg;
+  }
+
+  desert(vic, dmg, att, skill, cat, tab = 2) {
+    const resisted = this.consumeResist(vic, tab);
+    this.lose(vic, dmg, att, skill, cat, tab);
+    if (resisted) this.fire('resistUsed', vic);
   }
 
   lose(vic, dmg, att, skill, cat, tab = 2, crit = false) {
@@ -705,7 +737,6 @@ export class Battle {
     for (const h of this.heroes) {
       h.tickBuffs('rounds');
       h.tickStates('rounds');
-      h.ambush = h.ambushNext ?? 0; h.ambushNext = 0;
     }
   }
 

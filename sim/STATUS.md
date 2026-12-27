@@ -102,7 +102,7 @@ Skill laws:
 - 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
 - 火烧连营 extra layer at 0.4 × (1 + 0.0011 智力), 536/922. 风助火势 gives both states to all enemies, 1,283/1,291.
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
-- 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
+- 暗渡阴平 costs ceil(troops/10) (271/271), then gives ceil(remaining/10) 伏兵 (533/533) to self and the weakest teammate. Expires on the second action (373) or source death (29).
 - 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
 - This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
 - 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
@@ -117,6 +117,8 @@ Skill laws:
 - 岿然不动 heals the weakest ally at (3 + 据守 layers)/5, cap 3. Weights 0.6 智力 and 0.8 统率. Exact 202/202 vs 22 before.
 - 风急雨晦 targets self (129/129) then a same-row ally if possible (120/120 outside 混乱). One or two consecutive effects cycle through healing, 技穷 immunity (7 blocks) and +10% active chance.
 - 保境安民 and 云身 can reduce a 文韬 hit before the layer ends. Accounting for both gave 162/163 within ±5% vs 0.
+- 诱敌深入 expires at round end (81/81). Current troops and 先攻 predicted all 94 grants to within one soldier in five folds.
+- 逃兵 spends 抵御 (141/141), without reducing loss (137/137 known amounts). Transfers did not spend it (0/202).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -166,7 +168,7 @@ Battle flow:
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
-- Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
+- DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). 伏兵 absorbs min(pool, floor(hit/2)) before troop cap. Retaliates on survival 1,947/1,947 and on death 0/17.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - 倒戈 and 攻心 use the executor’s hit after sharing, before 伏兵 or troop limits.
 - Full mixed teams without confusion or marks keep row weights for both draws. Front picks 6,949/11,022 allies (6,983 expected), 4,607/7,962 enemies (4,625 expected).
@@ -227,7 +229,7 @@ Battle flow:
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
-- 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
+- Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
 - 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
