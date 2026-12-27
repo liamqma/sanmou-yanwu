@@ -1328,7 +1328,13 @@ Object.assign(HAND, {
   },
   托孤赴义: { onLaunch(bt, h, sk) { const al = bt.allies(h); if (!al.length) return; const t = bt.castTarget(h, maxBy(al, (x) => x.stat[1]), true); untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.5]], 2); for (const [k, id] of [['a', P.PURSUIT_DMG], ['b', P.LIFESTEAL_PHYS], ['c', P.PURSUIT_RATE]]) if (bt.chance(0.5) && stack(sk, k, 4)) bt.addProp(t, id, 0.1); } },
   折节学问: { onLaunch(bt, h, sk) { const [v] = bt.castTargets(h, 'enemy_1'); if (!v) return; bt.hit(h, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); bt.control(v, v.stat[1] > v.stat[2] ? '缴械' : '技穷', 1); } },
-  横征暴敛: { onNegativeApplied(bt, h, sk, src) { if (src !== h || !perRound(bt, sk, 'n', 10)) return; healBy(bt, h, h, sk, 0.4, 'zlts'); untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.1]], 2, 4); } },
+  横征暴敛: {
+    onNegativeApplied(bt, h, sk, src) {
+      if (src !== h || !perRound(bt, sk, 'n', 10)) return;
+      untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.1 * redScale(sk.red, bt.C)]], 2, 4);
+      healBy(bt, h, h, sk, 0.4, 'zlts');
+    },
+  },
   星罗棋布: {
     onSetup(bt, h, sk) {
       const al = bt.allies(h);
