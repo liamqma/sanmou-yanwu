@@ -503,6 +503,7 @@ function recordDrainHit(inp, e, p, c, chained = false) {
     amount = Math.max(chained ? 0 : amount, Math.ceil(hit));
   }
   inp.t.drainHits.set(inp.t.drainKey(inp.attacker), amount);
+  inp.attacker.beforeCap = Math.max(0, amount - (inp.lossBeforeAbsorb - inp.actual));
 }
 
 export function healInputs(t, e, i) {
@@ -546,7 +547,11 @@ export function predictHeal(inp, model) {
     else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * (rule?.ownRed ? 1 : F.redScale(inp.red, model.C));
-    if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
+    if (def.mode === 'share') {
+      const last = rule?.beforeCap ? inp.src.beforeCap : inp.t.lastLossBy.get(inp.src.key);
+      if (last == null) return null;
+      v = rate * last;
+    }
     else {
       if (Object.values(inp.stats).some((x) => x == null)) return null;
       v = F.heal({ rate, stats: inp.stats, mode: def.mode, healTaken: inp.healTaken, troops: inp.troops }, model.C);

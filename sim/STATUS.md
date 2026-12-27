@@ -103,8 +103,7 @@ Skill laws:
 - 火烧连营 extra layer at 0.4 × (1 + 0.0011 智力), 536/922. 风助火势 gives both states to all enemies, 1,283/1,291.
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271/271), then gives ceil(remaining/10) 伏兵 (533/533) to self and the weakest teammate. Expires on the second action (373) or source death (29).
-- 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
-- This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
+- 南疆烈刃 heals from damage after 伏兵 but before troop cap (135 kill outliers in 5,592 heals). Share = (0.201 + 0.0046006 × current 武力^0.638) × rank. Apply 断粮 before ceil.
 - 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
 - 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
@@ -259,7 +258,7 @@ Battle flow:
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
 - 九伐中原's third strike is the same kind of loss (measured): `200.2 + 0.2923 * S + 0.0014986 * S^2`, S = 武力 + 智力 (457-1,043), fits 53 amounts with rms 0.24; the linear law in the code reads 0.93-1.05 (52 of 53 within ±5%).
 - 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
-- 南疆烈刃 and 太平余响 use actual loss. All 12 南疆烈刃 outliers were kills, suggesting uncapped damage (249 healed on a loss of 21).
+- Recheck 太平余响 on fatal hits.
 - 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 

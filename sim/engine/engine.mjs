@@ -417,6 +417,7 @@ export class Battle {
     for (const sk of vic.skills) if (!prot) prot = this.call(vic, sk, 'redirect', att, dmg) ?? null;
     if (!prot) for (const o of this.allies(vic)) { if (o === vic || prot) continue; for (const sk of o.skills) if (!prot) prot = this.call(o, sk, 'redirectAlly', vic, att, dmg) ?? null; }
     if (prot && prot.to.alive) { vic = prot.to; dmg = Math.max(1, Math.ceil(dmg * prot.factor)); this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab); }
+    let beforeCap = 0;
     const land = (to, n) => {
       const absorbed = F.ambushAbsorption(n, to.ambush, this.C);
       const spent = absorbed ? [] : null;
@@ -432,6 +433,7 @@ export class Battle {
           if (!left) break;
         }
       }
+      if (to === vic) beforeCap = n - absorbed;
       n = Math.min(to.troops, n - absorbed);
       if (n === to.troops && to.skills.some((sk) => sk.def.preventLethal && this.call(to, sk, 'preventLethal'))) n = 0;
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
@@ -451,7 +453,7 @@ export class Battle {
     const drainBase = dmg;
     dmg = land(vic, dmg);
     if (resisted) this.fire('resistUsed', orig);
-    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
+    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced, beforeCap: dmg ? beforeCap : 0 });
     const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
     const ls = att.p(drainId);
     if (ls > 0 && att.alive && dmg > 0) {
