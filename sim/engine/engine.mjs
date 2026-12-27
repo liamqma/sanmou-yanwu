@@ -131,6 +131,13 @@ export class Battle {
   pick(list) { return list[Math.floor(this.rand() * list.length)]; }
   sample(list, n) { const a = [...list]; const out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(this.rand() * a.length), 1)[0]); return out; }
   roll(p) { return this.rand() < p; }
+  skillRoll(sk, rate, actor) {
+    const p = Math.max(0, Math.min(1, rate));
+    const adjusted = p + (sk.rollBias ?? 0) * Math.min(p, 1 - p);
+    const success = this.chance(adjusted, 'launch', actor, sk);
+    sk.rollBias = 0.22 * (p - Number(success)) / Math.max(p, 1 - p);
+    return success;
+  }
   chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.roll(p * r); }
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
@@ -740,7 +747,7 @@ export class Battle {
     if (allowPursuit) for (const sk of h.skills) {
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
-      if (this.chance(p, 'launch', h, sk)) this.launch(h, sk, '追击');
+      if (this.skillRoll(sk, p, h)) this.launch(h, sk, '追击');
       else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 3);
     }
     if (counterTarget || !damage || !h.alive || !v.alive || v.side === h.side) return;
@@ -761,7 +768,7 @@ export class Battle {
 
   attemptActive(h, sk, retry = false) {
     const p = (sk.prob ?? 0) / 100 + h.p(P.ACTIVE_RATE) + (sk.rateBonus ?? 0);
-    const ok = this.chance(p, 'launch', h, sk);
+    const ok = retry ? this.chance(p, 'launch', h, sk) : this.skillRoll(sk, p, h);
     this.fire('activeAttempt', h, sk);
     if (!h.alive || this.over()) return;
     if (ok) {

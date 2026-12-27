@@ -152,8 +152,7 @@ Battle flow:
 - 横征暴敛 heals per applied or renewed enemy debuff, up to 10 per round (5,207 heals, 164/1,224 rounds at cap).
 - 横征暴敛 refreshes all −10% layers together (cap 4).
 - Renewing a timed state refreshes duration (刚烈 1,424 adds, 2,783 refreshes, 4,258 triggers).
-- Use opening information for forecasts. Reconstructed stats can use later property changes.
-- Identify hero variants by innate skill (孙坚 / 孙坚2, 祝融夫人 / 祝融).
+- Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
 - 王佐之才 gave 30.5% 奇谋 (9/9 at 智力 300–340). Four refreshed 智力 layers averaged 3.2 at hit time.
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
@@ -216,7 +215,7 @@ Battle flow:
 - 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
-- 疾行侧击 triggers twice (939 attempts in 472 casts). 十二奇策 targets two or three (28/21 full-team casts) and favors missing states (125 new). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
+- 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
 - For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
@@ -239,6 +238,7 @@ Battle flow:
 - 懿德芳姿 lowers the executor’s highest stat by 5 up to five times per stat (685 triggers, 113 proxies). 苦肉计 cuts active damage taken by 12% once after friendly damage (2).
 - 枭鸾同谋 grants a missing layout (117) or replenishes 抵御 (119), once per member per round.
 - Count distinct live stat penalties and marks for 纵马横枪, 出其不意 and 黄天当立 (462, 188 and 103 hits). Count each grant source once.
+- At 50% active chance, next success was 616/988 after failure and 375/932 after success. Estimated correction strength 0.22 (five folds 0.210–0.235). Keep the previous ordinary roll per skill through retries.
 
 ## Open hypotheses
 
