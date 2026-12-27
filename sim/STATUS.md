@@ -268,6 +268,7 @@ Battle flow:
 - 南疆烽沏 reduces damage at R1 start, 6% per surviving 夷族 if the bond was active (765).
 - Action-start effects follow current initiative (1,149 pairs), stopping on actor death (112).
 - 草船借箭 and 刚烈 triggered at depth four or more 212 and 35 times. Longest observed chain nine.
+- A fallen provider cannot start a new hit, recovery or grant. 71 providers died during their own effects, 54 with both teams still alive. Responses by surviving heroes can continue.
 
 ## Open hypotheses
 

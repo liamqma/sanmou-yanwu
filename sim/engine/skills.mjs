@@ -215,6 +215,7 @@ export function generic(skill) {
 }
 
 const timed = (bt, h, name, changes, duration, max = 1, clock = 'rounds') => {
+  if (bt.curOwner && !bt.curOwner.alive) return;
   for (const [id, v, mode] of changes) {
     const tag = `${name}|${id}|${v < 0}`;
     const held = h.buffs.filter((b) => b.tag === tag);

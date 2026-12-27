@@ -140,7 +140,7 @@ export class Battle {
     return success;
   }
   chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.roll(p * r); }
-  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
+  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (!o.alive && hook !== 'onDeath')) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
   harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
@@ -178,6 +178,7 @@ export class Battle {
     if (this.round > 0 && h.alive && src && this.cur === src.skills[0]) this.fire('statDown', h);
   }
   addProp(h, id, delta, mode) {
+    if (this.curOwner && !this.curOwner.alive) return () => {};
     if (id >= 1 && id <= 4 && delta < 0) {
       delta = Math.max(delta, -h.stat[id]);
       if (!delta) return () => {};
@@ -263,7 +264,7 @@ export class Battle {
     return true;
   }
   debuff(v, name, rounds) {
-    if (!v.alive) return false;
+    if (!v.alive || (this.curOwner && !this.curOwner.alive)) return false;
     this.negative(v);
     const prior = v.states.get(name);
     if (name === '畏惧' && prior && prior.duration !== rounds) v.removeState(name);
@@ -290,6 +291,7 @@ export class Battle {
   hasNegative(h) { return this.negativeCount(h) > 0; }
   addBuff(h, { name, rounds = 0, actions = 0, undo = null, tag = null }) {
     const o = this.curOwner;
+    if (o && !o.alive) return;
     h.buffs.push({ name, rounds, actions, undo, tag, owner: o === h ? null : o });
   }
 
@@ -409,11 +411,11 @@ export class Battle {
   }
 
   hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false, takenScale = 1 }) {
-    if (!vic.alive || !att.alive) return 0;
+    if (!vic.alive || !att.alive || (credit && !credit.alive)) return 0;
     const E = this.E;
     let hitBonus = 0;
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) hitBonus += this.call(o, sk, 'onBeforeHit', att, vic, type, skill) ?? 0;
-    if (!vic.alive || !att.alive) return 0;
+    if (!vic.alive || !att.alive || (credit && !credit.alive)) return 0;
     coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     this.incoming(vic);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
@@ -546,6 +548,7 @@ export class Battle {
   }
 
   desert(vic, dmg, att, skill, cat, tab = 2) {
+    if (!vic.alive || !att.alive) return;
     const resisted = this.consumeResist(vic, tab);
     this.lose(vic, dmg, att, skill, cat, tab);
     if (resisted) this.fire('resistUsed', vic);
@@ -588,7 +591,7 @@ export class Battle {
   }
 
   recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round, actor = src) {
-    if (!tgt.alive) return 0;
+    if (!tgt.alive || (src && !src.alive)) return 0;
     if (reason !== 11 && actor?.alive && actor.skills.some((sk) => sk.def.doubleHeal && this.call(actor, sk, 'doubleHeal'))) amount *= 2;
     if (tgt.controlled('断粮')) amount *= this.C.FORBID_HEAL;
     const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
