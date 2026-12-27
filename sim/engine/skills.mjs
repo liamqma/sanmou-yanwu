@@ -425,6 +425,16 @@ export const HAND = {
       if (h.alive && stack(sk, 'pursuit', 5)) bt.addProp(h, P.PURSUIT_DMG, 0.08);
     },
   },
+  烈火张天: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        if (!h.alive || bt.over()) return;
+        bt.debuff(v, '火攻', 2);
+        bt.hit(h, v, { coef: 0.9 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        bt.hit(h, v, { coef: 0.9, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+      }
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
