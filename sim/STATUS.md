@@ -113,6 +113,7 @@ Skill laws:
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
 - 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
 - 上智为间 adds 150% on active 混乱 (10/10 vs 0/109), then applies 混乱 if both live (117/117).
+- 不屈意志 prevented all 67 first lethal ordinary hits with an ally alive. Lose 10 points of chance per save across rounds. Of 304 saves, 122 followed a redirect. Two first fatal desertions bypassed it.
 
 Battle flow:
 - Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
@@ -173,7 +174,7 @@ Battle flow:
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
 - 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
 - 水淹七军 (round 57). Apply 洪水 first. Survivors rolled 技穷 and 缴械 separately (137 both, 84 and 76 single, 36 neither).
-- A caster killed mid-launch added no further hits or controls from the same skill in 42/42 cases. Stop 水淹七军, 十面埋伏 and 经天纬地 after the fatal response.
+- A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
 - 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
 - 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
 - 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.

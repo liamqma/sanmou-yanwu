@@ -353,6 +353,7 @@ export class Battle {
       const absorbed = F.ambushAbsorption(n, to.ambush, this.C);
       to.ambush -= absorbed;
       n = Math.min(to.troops, n - absorbed);
+      if (n === to.troops && to.skills.some((sk) => sk.def.preventLethal && this.call(to, sk, 'preventLethal'))) n = 0;
       this.lose(to, n, credit ?? att, skill, cat, tab, crit);
       if (absorbed > 0 && to.alive && att.alive) this.lose(att, absorbed, this.sides[to.side].heroes.find((o) => o.skills.includes(to.ambushSkill)) ?? to, to.ambushSkill ?? null, '被动', tab + 1);
       return n;
@@ -370,7 +371,7 @@ export class Battle {
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced });
     const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
     const ls = att.p(drainId);
-    if (ls > 0 && att.alive) {
+    if (ls > 0 && att.alive && dmg > 0) {
       const healed = this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);
       if (healed) this.creditDrain(att, drainId, healed);
     }
