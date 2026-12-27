@@ -1,4 +1,5 @@
 import { PROP as P, C, healMode, redScale } from './formulas.mjs';
+import { FORMATIONS, FRONT_POS as FRONT } from './formations.mjs';
 
 const FEMALE = new Set(['甘夫人', '小乔', '大乔', '张春华', '步练师', '祝融夫人', '祝融', '貂蝉', '甄洛', '张宁', '黄月英', '王异', '马云禄', '糜夫人', '关银屏', '吴国太', '蔡文姬', '卞夫人', '孙尚香', '邹氏']);
 export const isFemale = (name) => FEMALE.has(name);
@@ -127,7 +128,6 @@ export const DAMAGE_RULES = {
   '503301|5033015': { type: higher, coef: (x) => 0.2 + 0.2 * (x.attacker.buffs.get(5033012)?.stacks ?? 0) },
 };
 
-const FRONT = new Set([2, 5, 8]);
 export const TAKEN_RULES = {
   固镇襄樊: (x) => (x.round % 2 === 1 ? (FRONT.has(x.attacker.position) ? 0.825 : 0.655) : 1),
 };
@@ -1108,11 +1108,13 @@ Object.assign(HAND, {
     onSetup(bt, h, sk) {
       const al = bt.allies(h);
       for (const t of al) bt.addProp(t, P.MAG_TAKEN, -V(bt, sk, 15, -1, t === h ? 'self' : 'ally', h, t === h ? 0.13 : 0.1));
-      const nf = al.filter((x) => x.front).length; sk.counters.nf = nf;
-      if (nf === 1) for (const t of al.filter((x) => x.front)) { bt.addProp(t, P.DMG_TAKEN, -0.12); bt.addProp(t, P.HIT_RATE, 0.85); }
+      const formation = FORMATIONS[bt.sides[h.side].formationId];
+      const nf = formation ? formation.positions.filter((p) => FRONT.has(p)).length : al.filter((x) => x.front).length;
+      sk.counters.nf = nf;
+      if (nf === 1) for (const t of al.filter((x) => x.front)) { bt.addProp(t, P.DMG_TAKEN, -0.12 * (1 + 0.00207 * h.stat[P.ZL])); bt.addProp(t, P.HIT_RATE, 0.85); }
       else if (nf === 2) sk.counters.chess = minBy(al, (x) => x.stat[3]).key;
     },
-    formationBoost(bt, h) { return 0.577 + 0.00183 * h.stat[2]; },
+    formationBoost(bt, h, sk) { return (0.577 + 0.00183 * h.stat[P.ZL]) * redScale(sk.red, bt.C); },
     dealtFactor(bt, h, sk, att, vic) { return att.key === sk.counters.chess && vic.front ? CHESS_FRONT_FACTOR : 1; },
     onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.chess) for (const v of sampleEnemies(bt, actor, 1 + (bt.chance(0.5) ? 1 : 0))) hiHit(bt, actor, v, 1.6, sk, '指挥', h); },
     onRoundEnd(bt, h, sk) { if (sk.counters.nf === 3) { const a = maxBy(bt.allies(h), (x) => x.stat[2]); for (const v of bt.enemies(h)) bt.hit(a, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } },

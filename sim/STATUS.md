@@ -140,6 +140,7 @@ Skill laws:
 - 闭月 grants the strongest 武力 teammate a bonus through the next action (391). Retaliate at 60% ignoring defence without critical damage (833 hits).
 - 盾 attacking a protected 无当飞军 archer loses its advantage (294/294 within ±5% vs 13).
 - 棋局 goes to lowest 统率 with two fronts (69/69). Against the front, ×1.16 on the whole hit gave 1,656/1,660 within ±5% vs 1,528 at the listed ×1.20.
+- 星罗棋布 follows the original formation (76/76). A lone front gained 85% targeting and protection on seven grants. Scale formation effects by 品级 (229/229 within 1%).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -227,7 +228,7 @@ Battle flow:
 - Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
-- Carry the original lineup into draw continuations for camp and bond eligibility. With full openers, camp tiers matched 183/183 and active bonds 86/86. Troop-type bonuses use survivors.
+- Keep the opening camp and bonds through draws (183/183, 86/86). Troop bonuses use survivors.
 - 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
 - 皇思淑仁 grants evasion to two or three (39 and 46 clean casts), lasting two actions (24/24 unrefreshed). Chance 60% × (1 + 0.000535 智力) estimated on 322/473 opportunities at grade 0.
 - 乐不思蜀 protects self and one ally (240 targets in 122 casts). Attempts weakness on back row first (42/42 visible with a choice), using base 30% without troop scaling (44/122 attempts).
