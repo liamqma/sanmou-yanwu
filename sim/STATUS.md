@@ -50,11 +50,11 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | 1. damage events ±5% | >= 95% | 99.0% * | 97.6% * | 99.2% * |
 | 2. heal events ±5% | >= 95% | 99.9% * | 99.5% * | 99.9% * |
 | 3. end troops within 500 | >= 95% | 98.6% * | 95.7% * | 98.5% * |
-| 4. side damage in band | >= 85% | 86.0% * | 80.3% | 83.8% |
-| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.459 * | 0.552 * |
-| 6. ECE | <= 0.08 | 0.012 * | 0.040 * | 0.009 * |
-| winner right in decisive battles | | 87.2% | 90.9% | 86.8% |
+| 4. side damage in band | >= 85% | 88.0% * | 82.6% | 85.1% * |
+| 5. rounds in band | >= 90% | 97.4% * | 92.5% * | 97.3% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.583 * | 0.482 * | 0.591 * |
+| 6. ECE | <= 0.08 | 0.006 * | 0.051 * | 0.010 * |
+| winner right in decisive battles | | 88.7% | 90.9% | 88.2% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Eight seed sets. Historical held-out SD 0.010–0.019 log gain, 0.008–0.018 ECE, ~4 coverage points.
