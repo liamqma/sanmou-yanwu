@@ -44,7 +44,9 @@ const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
 const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
+const xinjiRate = (layers) => 0.7 + 0.03 * layers;
 export const DAMAGE_RULES = {
+  '101701|1017010': { type: () => 'mag', coef: (x) => xinjiRate(x.attacker.buffs.get(1017012)?.stacks ?? 0) },
   '301201|3012011': { type: (x) => x.defender === x.credited ? 'phys' : 'mag', coef: (x) => x.defender === x.credited ? 0.6 : 2.2 },
   '101901|1019010': { direct: (x) => x.a.zl == null ? null : yongguanDeserters(x.a.zl) },
   '101901|1019012': { type: () => 'mag', coef: () => 3.6 },
@@ -1104,7 +1106,15 @@ Object.assign(HAND, {
   },
   荼蘼心计: {
     onSetup(bt, h, sk) { if (h.alive) sk.counters.target = maxBy(bt.allies(h), (x) => x.stat[2]).key; },
-    onAnyNormal(bt, h, sk, att, vic) { if (att.key !== sk.counters.target || !att.alive || !vic.alive) return; const n = sk.counters.n ?? 0; bt.hit(att, vic, { coef: 0.7 * (1 + 0.03 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); if (n < 10 && bt.chance(0.2)) { sk.counters.n = n + 1; bt.addProp(att, P.MAG_DEALT, 0.03); } },
+    onAnyNormal(bt, h, sk, att, vic) {
+      if (att.key !== sk.counters.target || !att.alive || !vic.alive) return;
+      const n = sk.counters.n ?? 0;
+      bt.hit(att, vic, { coef: xinjiRate(n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h });
+      if (att.alive && h.alive && n < 10 && bt.roll(0.25 * sc(h, P.ZL))) {
+        sk.counters.n = n + 1;
+        bt.addProp(att, P.MAG_DEALT, 0.03);
+      }
+    },
     onAnyActEnd(bt, h, sk, actor) { if (actor.key === sk.counters.target && actor.alive && !actor.disarmed()) bt.normalAttack(actor, (sk.counters.n ?? 0) >= 6); },
   },
   睿虑合图: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !vic.front) return; for (const t of bt.targets(h, 'ally_2')) if (stack(sk, `s:${t.key}`, 15)) bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.02)); } },

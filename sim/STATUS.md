@@ -190,7 +190,7 @@ Battle flow:
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
-- 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
+- 荼蘼心计 keeps the highest opening 智力 ally (611 hits). Each layer adds 3 points to both 谋略 damage and the 70% coefficient (189 grants, 513/518 within ±5%).
 - 水淹七军 applies 洪水 before independent 技穷 and 缴械 rolls (137 both, 84 and 76 single).
 - A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
 - 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
