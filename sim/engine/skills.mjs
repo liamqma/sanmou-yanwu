@@ -287,7 +287,7 @@ export const DAMAGE_BONDS = {
 
 const clearBuffs = (t, gone) => {
   if (gone[0]?.tag === '践墨随敌') gone = gone.slice(-1);
-  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳' || gone[0]?.name === '风助火势') gone.length = 1;
+  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳' || gone[0]?.name === '风助火势' || gone[0]?.name === '巧策引锋') gone.length = 1;
   t.buffs = t.buffs.filter((b) => !gone.includes(b));
   for (const b of gone) b.undo?.();
 };
@@ -1109,7 +1109,17 @@ export const HAND = {
       this.order(bt, h, sk, count);
     },
   },
-  巧策引锋: { proc(bt, h, sk) { if (bt.depth > 2 || !bt.chance(0.4)) return; for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '被动', skill: sk }); const c = `s:${v.key}`; if (stack(sk, c, 4)) bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.04)); } }, afterNormal(bt, h, sk) { HAND.巧策引锋.proc(bt, h, sk); }, afterPursuit(bt, h, sk) { HAND.巧策引锋.proc(bt, h, sk); } },
+  巧策引锋: {
+    proc(bt, h, sk) {
+      if (bt.depth > 2 || !bt.chance(0.4)) return;
+      for (const v of bt.targets(h, 'enemy_2')) {
+        bt.hit(h, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '被动', skill: sk });
+        if (h.alive && v.alive) timed(bt, v, sk.name, [[P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.04)]], 0, 4);
+      }
+    },
+    afterNormal(bt, h, sk) { this.proc(bt, h, sk); },
+    afterPursuit(bt, h, sk) { this.proc(bt, h, sk); },
+  },
   合聚群雄: { onAct(bt, h, sk) { for (const k of [1, 2, 4]) { const al = bt.allies(h), en = bt.enemies(h); if (!al.length || !en.length) return; const a = maxBy(al, (x) => x.stat[k]), v = minBy(en, (x) => x.stat[k]); bt.hit(a, v, { coef: 0.75, type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(a, v, { coef: 0.75 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } } },
   雄护南疆: {
     onSetup(bt, h, sk) {

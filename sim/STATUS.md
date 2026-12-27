@@ -173,7 +173,7 @@ Skill laws:
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
 - 诛凶殄逆 and 算无遗策 repeated 260/341 and 317/462 times. Eight launches had both, in that order. No recursion in 577 repeats. 决堰倾涛 responded to all 25 eligible repeats.
-- 巧策引锋 can follow a repeat (21/36). 拔刀相向 only gains on attempts (0/88 extra launches).
+- 巧策引锋 can follow repeats (21/36). Each dispel removes its oldest layer (39/39). 拔刀相向 gains on attempts only (0/88 repeats).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
@@ -206,8 +206,8 @@ Battle flow:
 - 奇门遁甲 counts abnormal states only. Per kind +25 points to 250% damage (cap 5), +8 to 25% 震慑 (55/121).
 - For x, ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight, double and apply 断粮, ceil, cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 uses 智力 and 先攻.
 - Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
-- 鹰视狼顾 draws missing layouts (1,742/1,742). Spent 抵御 counts. At eight, refill 抵御 (846). Second roll scales with rank (237/303 at rank 1+, mostly rank 2).
-- Other layouts grant 清醒, 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
+- 鹰视狼顾 fills gaps (1,742), then refills 抵御 (846). Spent 抵御 counts. Extra draw scales with rank (237/303 at rank 1+, mostly rank 2).
+- Layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
