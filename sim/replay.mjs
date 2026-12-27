@@ -357,7 +357,7 @@ export function damageInputs(t, e, i) {
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
     ap: (id) => P(attacker, id), vp: (id) => P(defender, id), op: (id) => P(credited ?? attacker, id),
-    counter: F.counter(attacker.troopType, defender.troopType, F.C, attacker.wudang),
+    counter: F.counter(attacker.troopType, defender.troopType, F.C, attacker.wudang, defender.wudang),
     round: t.round,
   };
 }

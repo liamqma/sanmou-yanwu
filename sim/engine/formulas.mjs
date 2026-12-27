@@ -101,9 +101,11 @@ export function ambushAbsorption(damage, pool, c = C) {
   return Math.min(pool, Math.floor(damage * c.AMBUSH_SHARE));
 }
 
-export function counter(attType, vicType, c = C, ignoreDisadvantage = false) {
+export function counter(attType, vicType, c = C, ignoreDisadvantage = false, ignoreAdvantage = false) {
   const d = ((vicType - attType) % 4 + 4) % 4;
-  return d === 1 ? c.COUNTER_ADV : d === 3 && !ignoreDisadvantage ? c.COUNTER_DIS : 1;
+  if (d === 1 && !ignoreAdvantage) return c.COUNTER_ADV;
+  if (d === 3 && !ignoreDisadvantage) return c.COUNTER_DIS;
+  return 1;
 }
 
 export function damage(o, c = C) {
