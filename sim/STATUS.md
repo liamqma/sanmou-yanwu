@@ -176,7 +176,7 @@ Battle flow:
 - Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
 - Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
 - 鹰视狼顾 drew a missing layout 1,891/1,891 times, twice on 1,145/1,657 casts. Zero-layer 抵御 counts as present. With eight layouts, replenish 抵御 (911/911).
-- Other layouts give 清醒 (287/287 controls masked), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
+- Other layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
@@ -222,7 +222,7 @@ Battle flow:
 - 权倾朝野 adds a 24.65% 统率 term per 60% hit (857 clean hits). 兵贵神速 adds 80% 先攻 (76/87 within ±5%).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
 - 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
-- Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.
+- Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Carry the original lineup into draw continuations for camp and bond eligibility. With full openers, camp tiers matched 183/183 and active bonds 86/86. Troop-type bonuses use survivors.
@@ -242,6 +242,7 @@ Battle flow:
 - Count distinct live stat penalties and marks for 纵马横枪, 出其不意 and 黄天当立 (462, 188 and 103 hits). Count each grant source once.
 - At 50% active chance, next success was 616/988 after failure and 375/932 after success. Estimated correction strength 0.22 (five folds 0.210–0.235). Keep the previous ordinary roll per skill through retries.
 - Track successive rolls separately for 建计举人, 忘私相助, 雄护, 协防 and 迟滞. Split 保境 by recipient (self protection after failure/success 60.42%/40.69%).
+- At each round boundary use current initiative (17,181 opening and 4,810 closing pairs). Within a hero, passive first then slot (2,401/2,401 setup pairs).
 
 ## Open hypotheses
 

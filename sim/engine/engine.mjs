@@ -305,7 +305,10 @@ export class Battle {
     }
     for (const s of this.sides) this.applyBonds(s);
     for (const h of order) for (const sk of h.skills) if (sk.def.onGrant) this.call(h, sk, 'onGrant');
-    for (const h of order) for (const sk of h.skills) this.call(h, sk, 'onSetup');
+    for (const h of order) {
+      h.roundSkills = [...h.skills].sort((a, b) => Number(b.type === '被动') - Number(a.type === '被动'));
+      for (const sk of h.roundSkills) this.call(h, sk, 'onSetup');
+    }
   }
 
   applyBonds(s) {
@@ -833,8 +836,17 @@ export class Battle {
 
   over() { return this.sides.some((s) => s.heroes.every((h) => !h.alive)); }
 
-  endRound() {
-    for (const h of this.heroes) for (const sk of h.skills) if (h.alive) this.call(h, sk, 'onRoundEnd');
+  roundEffects(order, hook) {
+    for (const h of order) for (const sk of h.roundSkills) {
+      if (!h.alive) break;
+      if (!sk.def[hook]) continue;
+      this.call(h, sk, hook);
+      if (this.over()) return;
+    }
+  }
+
+  endRound(order) {
+    this.roundEffects(order, 'onRoundEnd');
     for (const h of this.heroes) {
       h.tickBuffs('rounds');
       h.tickStates('rounds');
@@ -866,10 +878,11 @@ export class Battle {
       for (const h of this.heroes) h.countersThisRound = 0;
       const order = this.actionOrder();
       for (const p of this.pending) if (p.round === this.round) p.run();
-      for (const h of this.heroes) for (const sk of h.skills) if (h.alive) this.call(h, sk, 'onRoundStart');
+      this.roundEffects(order, 'onRoundStart');
+      if (this.over()) break;
       for (const h of order) { if (h.alive) this.turn(h); if (this.over()) break; }
       this.emit('BattleRoundActionEnd', { round: this.round }, 1);
-      if (!this.over()) this.endRound();
+      if (!this.over()) this.endRound(order);
       if (this.over()) break;
     }
     const aAlive = this.sides[0].heroes.some((h) => h.alive), dAlive = this.sides[1].heroes.some((h) => h.alive);
