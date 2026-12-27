@@ -131,6 +131,7 @@ Skill laws:
 - 智令从计 favors highest 武力 (5 rounds). Two pursuit responses used the executor’s 武力 at 140% 谋略 for the caster (384/368 predicted, 387/369 observed).
 - 乘虚而入 gained about 30% on three weakened targets and added 虚弱 to nine others.
 - 武烈破虏 lowers 统率 and stuns before 250% 兵刃 plus a 100% 统率 attack term (8/8 within ±5%, three reports).
+- 趁火打劫 hits with 谋略 then 兵刃 and adds 混乱 on 火攻 (12 hits, 4 new cases). No unburned targets observed.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -194,7 +195,7 @@ Battle flow:
 - A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
 - 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
 - 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
-- 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
+- 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
 - 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
 - 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).

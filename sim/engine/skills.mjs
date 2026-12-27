@@ -681,6 +681,17 @@ export const HAND = {
       bt.hit(h, v, { coef: 2.5, extraAttack: { stat: P.TS, share: 0.4 }, type: 'phys', cat: '主动', skill: sk, tab: 3 });
     },
   },
+  趁火打劫: {
+    prepare: true,
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        if (h.alive && v.alive) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (h.alive && v.alive && v.states.has('火攻')) bt.control(v, '混乱', 2);
+      }
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
