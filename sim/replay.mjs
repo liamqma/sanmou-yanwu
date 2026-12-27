@@ -162,7 +162,18 @@ export class Tracker {
       case 'BattleHeroSolderNumToZero': { const h = this.hero(f.teamId, f.heroId); if (h) { h.alive = false; h.deadRound = this.round; } break; }
       case 'BuffAdd': { const h = this.hero(f.teamId, f.heroId); if (h) h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: f.skillId, stacks: 1, round: this.round }); break; }
       case 'BuffRefresh': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId); if (x) x.round = this.round; else h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: null, stacks: 1, round: this.round }); } break; }
-      case 'BuffMerge': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId) ?? { src: null, skillId: null, round: this.round }; x.stacks = f.curNum; x.max = f.totalNum; h.buffs.set(f.buffId, x); } break; }
+      case 'BuffMerge': {
+        const h = this.hero(f.teamId, f.heroId);
+        if (!h) break;
+        const parent = this.parent();
+        const grant = parent?.f;
+        const source = grant && (this.hero(grant.srcTeamId, grant.srcHeroId) ?? this.hero(grant.teamId, grant.heroId));
+        const x = h.buffs.get(f.buffId) ?? { src: source?.key ?? null, skillId: grant?.skillId ?? null, round: this.round };
+        x.stacks = f.curNum;
+        x.max = f.totalNum;
+        h.buffs.set(f.buffId, x);
+        break;
+      }
       case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (f.buffId === 2014010) h.wudang = false; if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
       case 'EvadeDamageSuccess': {
         const h = this.hero(f.teamId, f.heroId);

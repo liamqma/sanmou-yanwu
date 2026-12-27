@@ -5,9 +5,18 @@ export const isFemale = (name) => FEMALE.has(name);
 export const yinyangRate = (names) => 0.25 + 0.1 * names.filter(isFemale).length;
 const ambushHolder = (x) => { const p = x.t.parent(); return p ? x.t.hero(p.f.teamId, p.f.heroId) : x.credited; };
 export const NEGATIVE_BUFFS = new Set([1000, 1002, 1003, 1004, 1005, 1006, 1022, 1026, 90000, 90001, 90002, 90003, 90004, 90008]);
-const hasNegative = (h) => [...h.buffs.keys()].some((b) => NEGATIVE_BUFFS.has(b));
 const STATE_KIND = { 1000: 1, 1012: 1, 1002: 2, 1013: 2, 1003: 3, 1014: 3, 1004: 4, 1015: 4, 1005: 5, 1016: 5, 1006: 6, 1017: 6, 1029: 6, 1022: 7, 1026: 7, 90000: 8, 90001: 9, 90008: 9, 90002: 10, 90003: 11, 90010: 11, 90004: 12, 90011: 12 };
 const stateKinds = (h) => new Set([...h.buffs.keys()].map((b) => STATE_KIND[b]).filter(Boolean)).size;
+const negativeCount = (x) => {
+  const h = x.defender;
+  const skills = new Set();
+  for (const [id, buff] of h.buffs) {
+    if (STATE_KIND[id]) continue;
+    const source = x.t.heroes.get(buff.src);
+    if (source && source.side !== h.side) skills.add(buff.skillId || id);
+  }
+  return stateKinds(h) + skills.size;
+};
 export const statusBondRate = (content) => Number(String(content).replace(/\s/g, '').match(/^部队中缘分武将对持有异常状态的目标造成的伤害提升(\d+)%$/)?.[1] ?? 0) / 100;
 export function hasStatusBuff(h) {
   const clear = h.buffs.has(1007) || h.buffs.has(1018) || h.buffs.has(1050);
@@ -48,6 +57,7 @@ const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * w
 const xinjiRate = (layers) => 0.7 + 0.03 * layers;
 const fushiRate = (layers) => 1.1 + 0.25 * layers;
 export const DAMAGE_RULES = {
+  '401101|4011011': { type: () => 'mag', coef: (x) => 3 + 0.3 * Math.min(3, negativeCount(x)) },
   '201401|2014012': { type: () => 'phys', attack: (x) => x.a.ts, coef: (x) => fushiRate(stacksOn(x, 2014011)) },
   '101701|1017010': { type: () => 'mag', coef: (x) => xinjiRate(x.attacker.buffs.get(1017012)?.stacks ?? 0) },
   '301201|3012011': { type: (x) => x.defender === x.credited ? 'phys' : 'mag', coef: (x) => x.defender === x.credited ? 0.6 : 2.2 },
@@ -77,14 +87,14 @@ export const DAMAGE_RULES = {
   '403001|4030014': { coef: (x) => bingdongRate(diff(x.a.ts, x.v.ts)) },
   '102501|1025014': { type: mixed('phys', 'mag'), coef: (x) => x.targetHit % 2 === 0 ? huaifengRate(x.a.wl, x.v.wl) : huaifengRate(x.a.zl, x.v.zl) },
   '402801|4028010': { type: mixed('phys', 'mag'), coef: () => 0.6, also: QUANQING_TS },
-  '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
+  '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (negativeCount(x) ? 1.2 : 1) },
   '402301|4023014': { defence: () => 0, coef: () => 0.45 },
   '101301|1013010': { coef: (x) => 3.5 * (x.victim.buffs.has(1003) || isLowestTroops(x) ? 1.3 : 1) },
   '20810|208100': { coef: (x) => 0.9 + healingBonus(x.t.teamHealingDone[x.attacker.side]) },
   '401001|4010010': { coef: (x) => 0.8 * Math.max(1, x.t.prop(x.victim, 128) / 10000) },
   '300801|3008011': { coef: (x) => 0.6 * Math.max(1, x.t.prop(x.defender, 129) / 10000) },
   '505501|5055010': { coef: (x) => 2.8 * (x.victim.buffs.has(90000) ? 1.35 : 1) },
-  '20150|201500': { coef: (x) => 3.5 * (hasNegative(x.victim) ? 1.25 : 1) },
+  '20150|201500': { coef: (x) => 3.5 * (negativeCount(x) ? 1.25 : 1) },
   '20170|201700': { coef: (x) => 2.5 + 0.25 * Math.min(5, stateKinds(x.victim)) },
   '70160|701600': { coef: (x) => 1.296 + 0.105 * (x.round - 1) },
   '100901|1009012': { coef: (x) => 0.5 + 0.2 * layoutCount(x.attacker) },

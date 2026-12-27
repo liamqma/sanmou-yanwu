@@ -47,17 +47,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0285,
+   "ratio": 1.0036,
    "useText": true,
-   "coef": 1.0285,
+   "coef": 1.0036,
    "n": 512,
    "nEvents": 605,
-   "disp": 0.0664,
+   "disp": 0.0121,
    "descCoef": 0.6,
    "skillId": 201501,
    "altType": {
-    "coef": 2.0258,
-    "disp": 0.1144
+    "coef": 1.876,
+    "disp": 0.0897
    }
   },
   "800118|2012011": {
@@ -1508,17 +1508,17 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0019,
+   "ratio": 1.0015,
    "useText": true,
-   "coef": 1.0019,
+   "coef": 1.0015,
    "n": 160,
    "nEvents": 209,
-   "disp": 0.0092,
+   "disp": 0.0089,
    "descCoef": 3.5,
    "skillId": 20150,
    "altType": {
-    "coef": 2.4746,
-    "disp": 0.2166
+    "coef": 2.4355,
+    "disp": 0.2102
    }
   },
   "300801|3008011": {
@@ -3351,22 +3351,19 @@
    "name": "黄天当立",
    "skillType": "主动",
    "type": "mag",
-   "typeSrc": "crit-event",
-   "rule": false,
+   "typeSrc": "rule",
+   "rule": true,
    "direct": false,
-   "expect": 3.6,
-   "ratio": 1.288,
-   "useText": false,
-   "coef": 4.6367,
+   "expect": 1,
+   "ratio": 1.0065,
+   "useText": true,
+   "coef": 1.0065,
    "n": 89,
    "nEvents": 99,
-   "disp": 0.02,
+   "disp": 0.0121,
    "descCoef": 3,
    "skillId": 401101,
-   "altType": {
-    "coef": 10.0686,
-    "disp": 0.2
-   }
+   "altType": null
   },
   "20380|": {
    "name": "计袭粮仓",

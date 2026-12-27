@@ -133,6 +133,7 @@ Skill laws:
 - 武烈破虏 lowers 统率 and stuns before 250% 兵刃 plus a 100% 统率 attack term (8/8 within ±5%, three reports).
 - 趁火打劫 hits with 谋略 then 兵刃 and adds 混乱 on 火攻 (12 hits, 4 new cases). No unburned targets observed.
 - 无当飞军 ignores only adverse counters (137/137 normals). Volleys use 统率 at 110% + 25 points per layer (125/128 within ±5%).
+- Counting distinct enemy penalty sources gave 400/444, 165/181 and 82/103 within ±5% on 纵马横枪, 出其不意 and 黄天当立.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -201,7 +202,7 @@ Battle flow:
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3% (645/645, pairs 4,715/4,715).
 - 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).
 - 决水破敌 checks 洪水 after each hit or evade. Of 351 targets, 3 fell, 197 gained 洪水 for two rounds, 151 took a 60% follow-up attempt.
-- For p13, scale each new effect by 1 minus existing effects of its sign (国色 adds 20 points). Retain the applied value until removal (9,191/9,191 within 2 bp given prior state).
+- New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
 - Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
