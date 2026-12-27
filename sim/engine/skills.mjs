@@ -545,6 +545,37 @@ export const HAND = {
       bt.hit(h, v, { coef: 2.5, type: 'phys', cat: '追击', skill: sk, tab: 3 });
     },
   },
+  长驱直入: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      const low = minBy(bt.enemies(h), (t) => t.troops);
+      const boosted = v === low || v.states.has('技穷');
+      bt.hit(h, v, { coef: 3.5 * (boosted ? 1.3 : 1), type: 'phys', cat: '主动', skill: sk, tab: 3 });
+      if (h.alive && v.alive) bt.control(v, '技穷', 1);
+    },
+  },
+  大破街亭: {
+    onLaunch(bt, h, sk) {
+      if (stack(sk, 'penetration', 4)) bt.addProp(h, P.ARMOR_PEN, 0.05 * redScale(sk.red, bt.C));
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 2.2 * (v.states.has('缴械') ? 1.3 : 1), type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (h.alive && v.alive && bt.roll(0.65)) bt.control(v, '缴械', 1);
+      }
+    },
+  },
+  妖武: {
+    onLaunch(bt, h, sk) {
+      const rate = 0.25 * redScale(sk.red, bt.C);
+      untilAction(bt, h, sk.name, [[P.LIFESTEAL_PHYS, rate], [P.EVADE, rate]], 2);
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (h.alive && v.alive) bt.debuff(v, '妖术', 2);
+      }
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
