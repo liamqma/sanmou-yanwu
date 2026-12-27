@@ -27,7 +27,12 @@ const layoutCount = (h) => { let n = 0; for (const b of h.buffs.keys()) if (b >=
 const lin = (text, k, X) => (x) => { const v = X(x); return v == null ? null : text * Math.max(0.1, 1 + k * v); };
 const diff = (a, b) => (a == null || b == null ? null : a - b);
 const bingdongRate = lin(2.6, 0.0020, (delta) => delta);
-const K_TROOPS = 5.7e-5;
+const isYi = (bonds, name) => bonds?.南疆烽沏?.members.includes(name) ?? false;
+export const xionghuScale = (bonds, name) => isYi(bonds, name) ? 1.5 : 1;
+const southRate = (gap, red) => {
+  const bonus = (gap + Math.max(0, gap - 4000)) / 20000;
+  return 0.9 * redScale(red) + Math.max(-0.4, Math.min(0.6, bonus));
+};
 const K_XG = 0.0017;
 const GANGLIE_TS_SHARE = 0.655 / 0.8;
 const BINGGUI_XG = { stat: P.XG, attack: (x) => x.a.xg, share: 0.8 / 1.8 };
@@ -79,8 +84,8 @@ export const DAMAGE_RULES = {
   '202101|2021012': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
   '202101|2021013': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
   '202101|2021014': { type: (x) => (x.hitIndex % 2 === 0 ? 'phys' : 'mag'), coef: (x) => 0.4 + 0.05 * Math.min(9, x.t.prop(x.credited, 174) / 10000) },
-  '400601|4006010': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
-  '400501|4005012': { coef: lin(0.9, K_TROOPS, (x) => x.victimTroops - x.troops) },
+  '400601|4006010': { ownRed: true, coef: (x) => southRate(x.defenderTroops - x.troops, x.red) },
+  '400501|4005012': { ownRed: true, coef: (x) => southRate(isYi(x.t.st.db.bonds, x.attacker.meta.dbName) ? x.defenderTroops - x.troops : 0, x.red) },
   '20440|204401': { coef: () => 1.8, also: BINGGUI_XG },
   '402101|4021011': { type: mixed('phys', 'mag'), coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
   '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
@@ -776,7 +781,7 @@ export const HAND = {
     onEvade(bt, h, sk) { const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (n >= 7 || bt.depth > 3) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: Math.max(0.1, 0.9 - 0.1 * n), type: 'phys', cat: '被动', skill: sk }); },
   },
   南疆烈刃: {
-    onAct(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) { const amt = V(bt, sk, 1, -1, 'enemy', h, 20); for (const k of [1, 3]) { bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -amt) }); bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, amt) }); } bt.fire('statDown', v, h, sk); } for (const v of bt.enemies(h)) bt.hit(h, v, { coef: 0.9 * Math.pow(Math.max(0.05, v.troops / Math.max(1, h.troops)), 0.4), type: 'phys', cat: '被动', skill: sk }); },
+    onAct(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) { const amt = V(bt, sk, 1, -1, 'enemy', h, 20); for (const k of [1, 3]) { bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -amt) }); bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, amt) }); } bt.fire('statDown', v, h, sk); } for (const v of bt.enemies(h)) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk }); },
     critRoll(bt, h, sk, vic, type) { return type === 'phys' && vic.statDowns > 0 && bt.chance(0.4); },
     onCrit(bt, h, sk, vic, dmg, info) { if (!info.forced) return; const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), nanjiangHealShare(h.stat[1]) * redScale(sk.red) * dmg, h, sk); },
   },
@@ -926,8 +931,18 @@ export const HAND = {
   巧策引锋: { proc(bt, h, sk) { if (bt.depth > 2 || !bt.chance(0.4)) return; for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '被动', skill: sk }); const c = `s:${v.key}`; if (stack(sk, c, 4)) bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.04)); } }, afterNormal(bt, h, sk) { HAND.巧策引锋.proc(bt, h, sk); }, afterPursuit(bt, h, sk) { HAND.巧策引锋.proc(bt, h, sk); } },
   合聚群雄: { onAct(bt, h, sk) { for (const k of [1, 2, 4]) { const al = bt.allies(h), en = bt.enemies(h); if (!al.length || !en.length) return; const a = maxBy(al, (x) => x.stat[k]), v = minBy(en, (x) => x.stat[k]); bt.hit(a, v, { coef: 0.75, type: 'phys', cat: '指挥', skill: sk, credit: h }); bt.hit(a, v, { coef: 0.75 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } } },
   雄护南疆: {
-    onSetup(bt, h, sk) { for (const t of bt.allies(h)) bt.addProp(t, P.PHYS_TAKEN, -V(bt, sk, 14, -1, t === h ? 'self' : 'ally', h, 0.12)); },
-    onStatDown(bt, h, sk, vic, src, srcSkill) { if (src.side !== h.side || srcSkill !== src.skills[0] || !vic.alive || !bt.chance(0.45)) return; const a = maxBy(bt.allies(h), (x) => x.stat[1]); bt.hit(a, vic, { coef: 0.9, type: 'phys', cat: '指挥', skill: sk, credit: h }); },
+    onSetup(bt, h, sk) {
+      for (const t of bt.allies(h)) {
+        const rate = V(bt, sk, P.PHYS_TAKEN, -1, t === h ? 'self' : 'ally', h, 0.08 * sc(h, P.TS));
+        bt.addProp(t, P.PHYS_TAKEN, -rate * xionghuScale(bt.data.bonds, t.dbName));
+      }
+    },
+    onStatDown(bt, h, sk, vic, src, srcSkill) {
+      if (src.side !== h.side || srcSkill !== src.skills[0] || !vic.alive || !bt.chance(0.45)) return;
+      const a = maxBy(bt.allies(h), (x) => x.stat[1]);
+      const gap = isYi(bt.data.bonds, a.dbName) ? vic.troops - a.troops : 0;
+      bt.hit(a, vic, { coef: southRate(gap, sk.red), noRed: true, type: 'phys', cat: '指挥', skill: sk, credit: h });
+    },
   },
   太平余响: { onActiveLaunched(bt, h, sk, actor) { if (actor.side !== h.side) return; const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) { const d = bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); if (d && v.states.has('妖术')) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), taipingHealShare(h.stat[2]) * d, h, sk, 2, 6, Math.ceil); } } } },
   暗渡阴平: {

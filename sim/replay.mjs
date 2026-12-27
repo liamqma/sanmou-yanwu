@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus, yunshenFactor, baojingFactor } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus, yunshenFactor, baojingFactor, xionghuScale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -349,7 +349,7 @@ export function damageInputs(t, e, i) {
     kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange, share, ambush,
     lossBeforeAbsorb: actual + (ambush > 0 ? ambush - victim.ambush : 0),
-    troops: attacker.troops, victimTroops: victim.troops,
+    troops: attacker.troops, victimTroops: victim.troops, defenderTroops: defender.troops,
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
@@ -572,7 +572,8 @@ export function propEventInputs(t, e) {
   if (!tgt || !src) return null;
   const p = e.f.propertyId, sgn = e.name.endsWith('Increase') ? 1 : -1;
   const before = t.prop(tgt, p);
-  const unit = MULT_DISPLAY.has(p) && sgn < 0 ? 1 + before / 10000 : 1;
+  let unit = MULT_DISPLAY.has(p) && sgn < 0 ? 1 + before / 10000 : 1;
+  if (anc.f.skillId === 400501 && p === F.PROP.PHYS_TAKEN && sgn < 0) unit *= xionghuScale(t.st.db.bonds, tgt.meta.dbName);
   if (!(unit > 0.02)) return null;
   const rel = src === tgt ? 'self' : src.side === tgt.side ? 'ally' : 'enemy';
   const stats = [1, 2, 3, 4].map((k) => t.stat(src, k));
@@ -644,7 +645,7 @@ export function chainedReplay(b, model) {
       if (!inp) return;
       events++;
       const vs = S(inp.victim);
-      inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops;
+      inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops; inp.defenderTroops = S(inp.defender).troops;
       if (inp.share) inp.share.troops = S(inp.share.owner).troops;
       const p = predictDamage(inp, model);
       recordDrainHit(inp, e, p, model.C, true);

@@ -73,10 +73,10 @@ Core formula:
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
 - Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
-- "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
+- Many stat bonuses fit linear estimates. Default text × (1 + 0.0011 × stat) for unknown scaling (four fitted slopes 0.0011–0.0014).
 - Hero 红度 (evolutionNum) grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级 (enlighten), carried rank uses orderLevel. Typical skill scaling 1 + 0.03 per rank.
 - In R add 3 per attacker 红度 to A and 6 per defender 红度 to D. Separate 品级 multipliers 1 + 1% dealt and 1 − 1% taken. Across 49 other groups, 99.73% of 1,129 hits within ±5% vs 97.08%.
-- For missing stats, replay and forward use the same player's hero in train, then the same hero's mode at that 红度, then the database with all points on the top stat. Pooling levels gave 330 智力 for 310 on 红度 0 诸葛亮.
+- For missing stats prefer the same player and hero in train, then the mode at that 红度, then database stats with points on the highest stat.
 - Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
 - Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
 
@@ -134,6 +134,7 @@ Skill laws:
 - 趁火打劫 hits with 谋略 then 兵刃 and adds 混乱 on 火攻 (12 hits, 4 new cases). No unburned targets observed.
 - 无当飞军 ignores only adverse counters (137/137 normals). Volleys use 统率 at 110% + 25 points per layer (125/128 within ±5%).
 - Counting distinct enemy penalty sources gave 400/444, 165/181 and 82/103 within ±5% on 纵马横枪, 出其不意 and 黄天当立.
+- 南疆烈刃 and 雄护南疆 add (G + max(0,G−4000))/20000 to scaled 90%, clamped to −40…60 points, G = original target troops minus executor troops (5,057/5,080 and 3,050/3,056 within ±5%). 雄护 protection ×1.5 for 夷族 (986/986).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -249,7 +250,7 @@ Battle flow:
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
-- Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
+- Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
