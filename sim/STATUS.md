@@ -84,7 +84,7 @@ Core formula:
 
 Skill laws:
 - 威震塞外 uses 1 + 0.0017 × 先攻 difference on both hits (29 clean hits). All 18 targets took 兵刃 before 谋略. 智破千军 boosted one of two targets on 21/40 launches.
-- 统率差: 围师必阙 k = 0.0029 (107), 兵动若神 k = 0.0020 (40).
+- 围师必阙 splits 统率 with the highest-统率 teammate, excluding self, before each hit. 180% × (1 + 0.0029 × 统率 gap) gave 1,141/1,188 within ±5% vs 268 at 325%. 兵动若神 uses 0.0020 (40).
 - 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
 - 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).

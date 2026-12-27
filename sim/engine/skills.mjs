@@ -27,6 +27,7 @@ export function hasStatusBuff(h) {
 const layoutCount = (h) => { let n = 0; for (const b of h.buffs.keys()) if (b >= 1050 && b <= 1057) n++; if (h.buffs.has(1021)) n++; return n; };
 const lin = (text, k, X) => (x) => { const v = X(x); return v == null ? null : text * Math.max(0.1, 1 + k * v); };
 const diff = (a, b) => (a == null || b == null ? null : a - b);
+const siegeRate = lin(1.8, 0.0029, (delta) => delta);
 const bingdongRate = lin(2.6, 0.0020, (delta) => delta);
 const isYi = (bonds, name) => bonds?.南疆烽沏?.members.includes(name) ?? false;
 export const xionghuScale = (bonds, name) => isYi(bonds, name) ? 1.5 : 1;
@@ -90,7 +91,7 @@ export const DAMAGE_RULES = {
   '400501|4005012': { ownRed: true, coef: (x) => southRate(isYi(x.t.st.db.bonds, x.attacker.meta.dbName) ? x.defenderTroops - x.troops : 0, x.red) },
   '20440|204401': { coef: () => 1.8, also: BINGGUI_XG },
   '402101|4021011': { type: mixed('phys', 'mag'), coef: lin(1.4, K_XG, (x) => diff(x.a.xg, x.v.xg)) },
-  '400701|4007011': { coef: lin(1.8, 0.0029, (x) => diff(x.a.ts, x.v.ts)) },
+  '400701|4007011': { coef: (x) => siegeRate(diff(x.a.ts, x.v.ts)) },
   '403001|4030014': { coef: (x) => bingdongRate(diff(x.a.ts, x.v.ts)) },
   '102501|1025014': { type: mixed('phys', 'mag'), coef: (x) => x.targetHit % 2 === 0 ? huaifengRate(x.a.wl, x.v.wl) : huaifengRate(x.a.zl, x.v.zl) },
   '402801|4028010': { type: mixed('phys', 'mag'), coef: () => 0.6, also: QUANQING_TS },
@@ -1104,7 +1105,21 @@ export const HAND = {
 };
 
 Object.assign(HAND, {
-  围师必阙: { onLaunch(bt, h, sk) { const tg = [...bt.castTargets(h, 'enemy_2')]; const al = bt.allies(h); const mate = al.length ? maxBy(al, (x) => x.stat[3]) : h; for (const v of tg) { const amt = V(bt, sk, 3, -1, 'enemy', h, 26); untilAction(bt, v, sk.name, [[3, -amt]], 2); for (const t of new Set([h, mate])) untilAction(bt, t, sk.name, [[3, amt / 2]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.25 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
+  围师必阙: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive) return;
+        if (!v.alive) continue;
+        const amount = V(bt, sk, P.TS, -1, 'enemy', h, 26);
+        untilAction(bt, v, sk.name, [[P.TS, -amount]], 2);
+        untilAction(bt, h, sk.name, [[P.TS, amount / 2]], 2, 2);
+        const mates = others(bt, h);
+        if (mates.length) untilAction(bt, maxBy(mates, (x) => x.stat[P.TS]), sk.name, [[P.TS, amount / 2]], 2, 2);
+        const rate = siegeRate(h.stat[P.TS] - v.stat[P.TS]);
+        bt.hit(h, v, { coef: rate * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+      }
+    },
+  },
   刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); untilAction(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
   风袭逍遥: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
