@@ -97,7 +97,7 @@ Skill laws:
 - 庇佑 uses holder defence and gives ceil(0.33 × hit) to each living teammate, remainder to holder. 伏兵 absorbs half a share (27/27).
 - A split is one hit. Further hits on the holder before BuffGone also split.
 - R1–3 prepare one 庇佑 per round for an enemy hit above 8% of current troops. One unused chance can carry (22/122 activations in R4–6).
-- 诛凶殄逆 removes min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)) troops for current 武力 W and enemy loss L since setup including this hit (48/48).
+- 诛凶殄逆 逃兵 min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)), W 武力 now, L lost since setup incl. hit (48/48).
 - At five 凶逆 layers, 48/48 survivors lost troops vs 0/147 below. No extra vulnerability at cap (135/1,158). Dispel one layer per removal (48 凶逆 and 21 迟滞).
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
 - 子午奇谋 needs allied 畏惧 against foes (3,434), even refreshed (1,644) or nested (966). 流血 1,351/4,092.
@@ -106,7 +106,7 @@ Skill laws:
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
-- 保境安民 picks self and lowest 统率 ally after setup. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank, 1,367/2,753. R3–4 heal after caster starts (17/17), no transfers (0/27), cap four per target.
+- 保境安民 self + lowest 统率 ally. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank (1,367/2,753). R3–4 heal after caster starts (17/17), transfers 0/27, cap 4 each.
 - 刚烈 uses 80% 武力 + 65.5% 统率 (3,599/3,601 within ±5%). 誓死无退 uses ~85% of the striking shield unit’s 统率 term (50/50, 30 proxies).
 - 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
@@ -179,7 +179,7 @@ Skill laws:
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
-- 诛凶殄逆 and 算无遗策 repeat 260/341 and 317/462. Both in that order (8). No recursion (577). 决堰倾涛 responds to repeats (25).
+- 诛凶殄逆 repeats 260/341 (estimate 50% + 0.081 pt per 武力). 算无遗策 317/462. Both in order (8), recursive 0/577. 决堰倾涛 responds (25).
 - 巧策引锋 scales with 智力. Separate normal (238/432) and pursuit rolls (254/454, repeats included). Dispel oldest (39/39). 拔刀相向 gains on attempts (0/88 repeats).
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
@@ -211,7 +211,7 @@ Battle flow:
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
 - 奇门遁甲 counts abnormal states only. Per kind +25 points to 250% damage (cap 5), +8 to 25% 震慑 (55/121).
-- For x, ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight, double and apply 断粮, ceil, cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 uses 智力 and 先攻.
+- Heal ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank × (1 + p31)). Weight, double, 断粮, ceil, cap at wounded. 披坚执锐 uses target stats and troops. 御敌临前 智力 and 先攻.
 - Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
 - 鹰视狼顾 fills gaps (1,742), then refills 抵御 (846). Spent 抵御 counts. Extra draw scales with rank (237/303 at rank 1+, mostly rank 2).
 - Layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
@@ -302,7 +302,7 @@ Battle flow:
 - 草船借箭 needs low-troop or high-rank samples.
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
-- 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
+- 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351 vs 10k starts, no transfers.
 - 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 

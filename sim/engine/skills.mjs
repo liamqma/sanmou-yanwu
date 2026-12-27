@@ -488,7 +488,7 @@ export const HAND = {
     },
   },
   诛凶殄逆: {
-    repeat: (bt) => bt.chance(0.5),
+    repeat: (bt, h) => bt.roll(0.5 + 0.00081 * h.stat[P.WL]),
     onLaunch(bt, h, sk) {
       const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2);
       for (const v of bt.castTargets(h, en)) {
