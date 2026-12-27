@@ -774,7 +774,13 @@ export const HAND = {
     onRoundStart(bt, h, sk) { if (bt.round === 4) for (const t of bt.targets(h, 'ally_all')) healBy(bt, h, t, sk, 3.6); },
   },
   同舟共济: { onAct(bt, h, sk) { for (const t of bt.targets(h, 'self_and_ally')) healBy(bt, h, t, sk, 0.9, 'zlts'); } },
-  胜敌益强: { onEachDealt(bt, h, sk, v, dmg, info) { const k = info.type === 'phys' ? 1 : 2; if (stack(sk, 's' + k, 8)) bt.addProp(h, k, V(bt, sk, k, 1, 'self', h, 16)); } },
+  胜敌益强: {
+    onEachDealt(bt, h, sk, v, dmg, info) {
+      if (info.type === 'transfer') return;
+      const k = info.type === 'phys' ? P.WL : P.ZL;
+      if (stack(sk, 's' + k, 8)) bt.addProp(h, k, V(bt, sk, k, 1, 'self', h, 16));
+    },
+  },
   洗筋伐髓: {
     onRoundStart(bt, h, sk) { if (stack(sk, 'd', 3)) bt.addProp(h, P.DMG_DEALT, 0.1); },
     onAct(bt, h, sk) {
@@ -906,11 +912,8 @@ export const HAND = {
     onRoundEnd(bt, h, sk) { const type = byHigher(h); const coef = (0.5 + 0.1 * (sk.counters[`e@${bt.round}`] ?? 0)) * (type === 'mag' ? mag(bt) : 1); for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef, type, cat: '被动', skill: sk }); },
   },
   九伐中原: {
-    onTransferred(bt, h, sk, att) {
-      if (att.side === h.side) stack(sk, `c@${bt.round}`, 9);
-    },
     onAnyEachDealt(bt, h, sk, att, vic, dmg, info) {
-      if (info.skill !== sk) this.onTransferred(bt, h, sk, att);
+      if (info.skill !== sk && att.side === h.side) stack(sk, `c@${bt.round}`, 9);
     },
     onRoundEnd(bt, h, sk) {
       const roll = bt.rand();
@@ -1164,13 +1167,12 @@ Object.assign(HAND, {
       if (bt.roll(Math.min(1, 0.6 + 0.68 * loss))) bt.applyState(h, '清醒', 1);
     },
     onDealt(bt, h, sk, v, dmg, info) {
-      if (!h.front || info.skill === sk || dmg <= 0) return;
+      if (!h.front || !v.alive || info.type === 'transfer' || dmg <= 0) return;
       const en = bt.enemies(h);
       if (!en.length) return;
       const bk = en.filter((x) => !x.front);
       const target = bt.pick(bk.length ? bk : en);
-      bt.lose(target, Math.ceil(0.5 * dmg), h, sk, '被动');
-      bt.bondDamaged(target, h);
+      bt.transfer(h, target, Math.ceil(0.5 * dmg), sk, '被动');
     },
   },
   久砺成锋: {
@@ -1627,11 +1629,7 @@ Object.assign(HAND, {
       for (const t of others(bt, vic)) {
         if (!h.alive) break;
         if (!t.alive) continue;
-        bt.incoming(t);
-        if (!bt.evade(h, t)) {
-          bt.lose(t, amount, h, sk, '指挥');
-          bt.fire('transferred', h);
-        }
+        bt.transfer(h, t, amount, sk, '指挥');
       }
     },
   },
@@ -1785,8 +1783,8 @@ Object.assign(HAND, {
         bt.addBuff(t, { name: sk.name, actions: 4, undo() { t.wudang = null; undo(); } });
       }
     },
-    onAnyDealt(bt, h, sk, att, vic) {
-      if (att.wudang !== sk || !vic.alive || !bt.chance(0.35 * sc(h, P.TS))) return;
+    onAnyDealt(bt, h, sk, att, vic, dmg, info) {
+      if (att.wudang !== sk || info.type === 'transfer' || !vic.alive || !bt.chance(0.35 * sc(h, P.TS))) return;
       const key = `f:${vic.key}@${bt.round}`;
       if (stack(sk, key, 3)) timed(bt, vic, sk.name, [[P.DMG_TAKEN, 0.04]], 1, 3);
     },

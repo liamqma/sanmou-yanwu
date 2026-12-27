@@ -211,10 +211,10 @@ Battle flow:
 - 威震华夏 gives +8% active rate (152/152) and +3 points per fearful enemy up to three for two rounds. Controlled targets lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168/168). 万人之敌 stunned 153/534 fearful targets and added 畏惧 to 815/815 survivors.
 - 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
-- 混乱 redirects 主动 and 追击 on selection. 136/344 attacks hit allies, none self. 44/141 casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. No redirection under 清醒 (128).
+- 混乱 redirects 主动 and 追击. Allies took 136/344 hits, none self. 44/141 casts repeated a target. Of 86 heals, 50 hit foes, 6 self. No redirection under 清醒 (128).
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 adds 8% once to the executor’s whole hit against active abnormal states (27/27 pairs). 清醒 masks controls only.
-- DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). 伏兵 absorbs min(pool, floor(hit/2)) before troop cap. Retaliates on survival 1,947/1,947 and on death 0/17.
+- DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). Absorb min(pool, floor(hit/2)) before troop cap. Retaliate on survival (1,947) but never death (17).
 - 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
 - 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
@@ -239,7 +239,7 @@ Battle flow:
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
-- 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
+- 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
 - Resolve loss before 岿然不动 (524) and 千机重城 (839). 千机 triggers (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426, exact half unseen).
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
@@ -258,7 +258,7 @@ Battle flow:
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
-- 太平授道 gives skills to teammates before setup (253 grants in 129 casts). 固若金汤 applies once (89 grants). No self-grant or self-roll in 257 live caster-rounds.
+- 太平授道 grants before setup (253/129 casts). 固若金汤 applies once (89). No self-grant or self-roll in 257 caster-rounds.
 - Removing a stat cut counts for 太平授道 (170/170). Rolls after 662/662 eligible rounds with gains (397 successes).
 - 倒戈 and 攻心 credit the granting skill. Exact in 523/523 single-source reports and 14/31 with proportional splits.
 - Of 850 starts, 77 launched immediately. 破阵驰围 skips R1 (16/16). 冲锐巧变 spends a skip on successful preparation (46/46). 黄天 50% + 道法自然 20% gives 70% per game confirmation (11/12).
@@ -278,6 +278,7 @@ Battle flow:
 - A fallen provider cannot start a new hit, recovery or grant. 71 providers died during their own effects, 54 with both teams still alive. Responses by surviving heroes can continue.
 - Evasion, 会心 and 奇谋 use current stats. On 3,580 affected rolls this predicts 975 successes vs 941 observed. Scaling by skill trigger rate predicted 1,096.
 - The last casualty ends combat. In all 874 decisive segments there were no further heals, troop losses, launch attempts or double attacks after the knockout.
+- Transfers allow evasion (41) and responses (988) but no further transfer, 胜敌 or 伏矢. 风袭 requires the victim to survive (0/32 kills).
 
 ## Open hypotheses
 

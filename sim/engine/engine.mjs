@@ -531,17 +531,33 @@ export class Battle {
       const healed = this.recover(att, Math.ceil(drainBase * ls), att, null, tab, 11, Math.ceil);
       if (healed) this.creditDrain(att, drainId, healed);
     }
+    this.afterDamage(att, vic, dmg, info);
+    if (opened) vic.sharing = null;
+    return dmg;
+  }
+
+  transfer(att, vic, amount, skill, cat) {
+    if (!att.alive || !vic.alive || this.over()) return;
+    this.incoming(vic);
+    if (this.evade(att, vic)) return;
+    const dmg = Math.min(vic.troops, amount);
+    this.lose(vic, dmg, att, skill, cat);
+    if (this.over()) return;
+    const info = { type: 'transfer', cat, skill, crit: false };
+    this.react(this.reactions.innate, att, vic, dmg, info);
+    this.afterDamage(att, vic, dmg, info);
+  }
+
+  afterDamage(att, vic, dmg, info) {
     this.bondDamaged(vic, att);
-    this.react(this.reactions.transfer, att, vic, dmg, info);
+    if (info.type !== 'transfer') this.react(this.reactions.transfer, att, vic, dmg, info);
     this.react(this.reactions.ordinary, att, vic, dmg, info);
     this.react(this.reactions.either, att, vic, dmg, info);
     this.react(this.reactions.late, att, vic, dmg, info);
     this.depth++;
-    if (att.alive && att.damageBonds) for (const bond of att.damageBonds) this.call(att, bond, 'onDealt', type);
+    if (att.alive && att.damageBonds) for (const bond of att.damageBonds) this.call(att, bond, 'onDealt', info.type);
     this.depth--;
     this.react(this.reactions.last, att, vic, dmg, info);
-    if (opened) vic.sharing = null;
-    return dmg;
   }
 
   react(effects, att, vic, dmg, info) {
