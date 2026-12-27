@@ -791,7 +791,10 @@ Object.assign(HAND, {
     onAnyAct(bt, h, sk, actor) { if (bt.round >= 3 && actor.side === h.side && isFemale(actor.name)) { const [v] = bt.targets(actor, 'enemy_1'); if (v) hiHit(bt, actor, v, 1.2, sk, '指挥', h); } },
   },
   每战先登: { onSetup(bt, h, sk) { const same = others(bt, h).filter((x) => x.front === h.front); const mate = bt.pick(same.length ? same : others(bt, h)); for (const t of [h, mate].filter(Boolean)) { bt.addProp(t, 4, 30); bt.addProp(t, P.DMG_DEALT, 0.14); bt.addProp(t, P.DMG_TAKEN, -0.14); if (h.front) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.042], [P.DMG_TAKEN, -0.042]], 2); } } },
-  建计举人: { onSetup(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.15)); bt.addProp(t, P.MAG_PEN, V(bt, sk, 49, 1, t === h ? 'self' : 'ally', h, 0.15)); } } },
+  建计举人: {
+    doubleHeal(bt, h) { return bt.roll(0.3 + 0.63 * Math.max(0, h.p(P.MAGCRIT_RATE))); },
+    onSetup(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.15)); bt.addProp(t, P.MAG_PEN, V(bt, sk, 49, 1, t === h ? 'self' : 'ally', h, 0.15)); } },
+  },
   恩威并行: {
     onInnateHeal(bt, h, sk, t) {
       if (bt.round < 1 || bt.round > 3 || !stack(sk, t.key, 6)) return;

@@ -428,6 +428,7 @@ export class Battle {
 
   recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round) {
     if (!tgt.alive) return 0;
+    if (reason !== 11 && src?.alive && src.skills.some((sk) => sk.def.doubleHeal && this.call(src, sk, 'doubleHeal'))) amount *= 2;
     if (tgt.controlled('断粮')) amount *= this.C.FORBID_HEAL;
     const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
