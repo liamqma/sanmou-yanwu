@@ -52,7 +52,7 @@ export function parseBond(content) {
 
 export const ENGINE = {
   MAX_ROUNDS: 8,
-  SPEED_NOISE: 0.15,
+  SPEED_RANGE: 70,
   DMG_NOISE: 0.02,
   BACK_SHARE: { 1: 0.4, 2: 0.22 },
   MARK_SHARE: 0.85,
@@ -233,6 +233,7 @@ export class Battle {
   }
 
   setup() {
+    const order = this.initiativeOrder();
     for (const s of this.sides) {
       const fm = FORMATIONS[s.formationId];
       let boost = 0; for (const h of s.heroes) for (const sk of h.skills) boost += this.call(h, sk, 'formationBoost') ?? 0;
@@ -248,7 +249,6 @@ export class Battle {
       }
     }
     for (const s of this.sides) this.applyBonds(s);
-    const order = [...this.heroes].sort((a, b) => b.stat[4] - a.stat[4] || a.side - b.side || a.slot - b.slot);
     for (const h of order) for (const sk of h.skills) if (sk.def.onGrant) this.call(h, sk, 'onGrant');
     for (const h of order) for (const sk of h.skills) this.call(h, sk, 'onSetup');
   }
@@ -657,10 +657,21 @@ export class Battle {
     }
   }
 
-  actionOrder() {
-    const sf = [0, 1].map(() => 1 + (this.rand() * 2 - 1) * this.E.SPEED_NOISE);
-    return this.heroes.filter((h) => h.alive).map((h) => ({ h, s: h.stat[4] * sf[h.side] })).sort((a, b) => b.s - a.s || a.h.slot - b.h.slot).map((x) => x.h);
+  initiativeOrder() {
+    const [left, right] = this.sides.map((s) => s.heroes.filter((h) => h.alive).sort((a, b) => b.stat[4] - a.stat[4] || a.slot - b.slot));
+    const order = [];
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+      const lead = left[i].stat[4] - right[j].stat[4];
+      const swing = (this.rand() - this.rand()) * this.E.SPEED_RANGE;
+      order.push(lead + swing >= 0 ? left[i++] : right[j++]);
+    }
+    while (i < left.length) order.push(left[i++]);
+    while (j < right.length) order.push(right[j++]);
+    return order;
   }
+
+  actionOrder() { return this.initiativeOrder(); }
 
   run() {
     for (const h of this.heroes) h.maxStart = h.troops;
