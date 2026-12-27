@@ -125,6 +125,7 @@ Skill laws:
 - 万军辟易 gains 50% if absent last round after R1 (21/41) and hits the weakest on even rounds (24/24). 恃勇克敌 hits highest 武力 (83) then conditionally the weakest (37).
 - 临阵突袭 cuts 统率 by 30 before hitting (21 uses). 咏歌尝酒 adds 16 统率 (60 new grants, 116 heals).
 - 长驱直入 gains 30% on lowest troops or 技穷 (19/23, no ties). 大破街亭 gives 5% 破甲 (7 grants) and gains damage on 缴械 (2/16).
+- 虎步连环 had 94 successful and 66 failed control rolls. 乘间投隙 changed target on 31/51 attacks and hit a second hero 13 times.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -178,7 +179,7 @@ Battle flow:
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
 - 倒戈 and 攻心 use the executor’s hit after sharing, before 伏兵 or troop limits.
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
-- 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
+- 运智铺谋 rolls 50% per magic hit until successful (223/441 clean opportunities).
 - 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.

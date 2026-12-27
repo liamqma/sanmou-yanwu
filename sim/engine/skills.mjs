@@ -576,6 +576,31 @@ export const HAND = {
       }
     },
   },
+  虎步连环: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 1.1, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+        if (!h.alive || !v.alive || !bt.roll(0.6)) continue;
+        const name = bt.pick(RANDOM_CONTROL);
+        if (bt.control(v, name, 1) && name === '嘲讽') v.taunter = h;
+      }
+    },
+  },
+  乘间投隙: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      const held = v.controlled('混乱');
+      bt.hit(h, v, { coef: 1.8 * mag(bt), type: 'mag', cat: '追击', skill: sk, tab: 3 });
+      if (!h.alive || !v.alive) return;
+      if (held) {
+        const allies = others(bt, v);
+        if (allies.length) bt.hit(h, bt.pick(allies), { coef: mag(bt), type: 'mag', cat: '追击', skill: sk, tab: 4 });
+      }
+      if (h.alive && v.alive) bt.control(v, '混乱', 1);
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
