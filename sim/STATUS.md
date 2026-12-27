@@ -134,8 +134,8 @@ Battle flow:
 - On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
 - 调和阴阳 heals at 25% plus 10 points per woman on the side, including the caster and fallen allies (1,030/1,150 heals).
 - 建计举人 doubled 442/749 own heals and one granted self-heal. Estimated chance 30% + 0.63 × current 奇谋 across 45 groups, before 断粮 and the wound cap. High 奇谋 is sparse.
-- 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
-- 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
+- 横征暴敛 heals per applied or renewed enemy debuff, up to 10 per round (5,207 heals, 164/1,224 rounds at cap).
+- 横征暴敛 refreshes all −10% layers together (cap 4).
 - Renewing a timed state refreshes duration (刚烈 1,424 adds, 2,783 refreshes, 4,258 triggers).
 - Use opening information for forecasts. Reconstructed stats can use later property changes.
 - Identify hero variants by innate skill (孙坚 / 孙坚2, 祝融夫人 / 祝融).
@@ -156,7 +156,7 @@ Battle flow:
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
-- Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
+- 奇门遁甲 uses abnormal states alone. Damage 250% + 25 points per kind (cap 5), 震慑 25% + 8 points per kind (55/121).
 - Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
 - Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
 - 鹰视狼顾 drew a missing layout 1,891/1,891 times, twice on 1,145/1,657 casts. Zero-layer 抵御 counts as present. With eight layouts, replenish 抵御 (911/911).
@@ -223,6 +223,7 @@ Battle flow:
 - Apply a paired control before the next hit. 料事如神 and 断戈夺锋 had 349 and 94 new controls after the matching hit, 162 and 45 before the next target.
 - 懿德芳姿 lowers the executor’s highest stat by 5 up to five times per stat (685 triggers, 113 proxies). 苦肉计 cuts active damage taken by 12% once after friendly damage (2).
 - 枭鸾同谋 grants a missing layout (117) or replenishes 抵御 (119), once per member per round.
+- Count distinct live stat penalties and marks for 纵马横枪, 出其不意 and 黄天当立 (462, 188 and 103 hits). Count each grant source once.
 
 ## Open hypotheses
 

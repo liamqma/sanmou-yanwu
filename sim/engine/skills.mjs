@@ -328,7 +328,7 @@ export const HAND = {
       h.huangTianUntil = bt.round + 3;
       for (const v of bt.castTargets(h, 'enemy_all')) {
         if (!h.alive) break;
-        bt.hit(h, v, { coef: 3 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        bt.hit(h, v, { coef: (3 + 0.3 * Math.min(3, bt.negativeCount(v))) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
       }
     },
   },
@@ -370,7 +370,7 @@ export const HAND = {
       }
       for (const v of tg) if (bt.chance(0.25 + 0.08 * counts.get(v))) bt.control(v, '震慑', 1);
     } },
-  穷追不舍: { onAct(bt, h, sk) { for (const v of bt.enemies(h)) if (bt.hasNegative(v) && bt.chance(0.6)) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '被动', skill: sk }); } },
+  穷追不舍: { onAct(bt, h, sk) { for (const v of bt.enemies(h)) if (hasActiveStatus(v) && bt.chance(0.6)) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '被动', skill: sk }); } },
   运筹帷幄: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) for (const k of [1, 2, 3, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 25)]], 2, 2); } },
   无难之志: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },

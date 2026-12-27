@@ -137,9 +137,23 @@ export class Battle {
 
   harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
   owner() { return this.unowned ? null : this.curOwner ?? null; }
-  owned(h, revert) {
+  owned(h, revert, harmful = false) {
+    const name = harmful && this.cur?.name;
+    if (name) {
+      h.penalties ??= new Map();
+      h.penalties.set(name, (h.penalties.get(name) ?? 0) + 1);
+    }
     let done = false;
-    const undo = () => { if (done) return; done = true; revert(); };
+    const undo = () => {
+      if (done) return;
+      done = true;
+      if (name) {
+        const left = h.penalties.get(name) - 1;
+        if (left) h.penalties.set(name, left);
+        else h.penalties.delete(name);
+      }
+      revert();
+    };
     const o = this.owner();
     if (o && o !== h && !this.inDebuff) o.given.push(undo);
     return undo;
@@ -153,12 +167,13 @@ export class Battle {
     this.inStatUp = false;
   }
   addProp(h, id, delta, mode) {
-    if (!this.inDebuff && this.harmful(id, delta)) this.negative(h);
+    const harmful = !this.inDebuff && this.harmful(id, delta);
+    if (harmful) this.negative(h);
     if (id >= 1 && id <= 4) {
       const undo = this.owned(h, () => {
         h.stat[id] -= delta;
         if (delta < 0) { h.statDowns--; this.statUp(h, id, -delta); }
-      });
+      }, harmful);
       h.stat[id] += delta;
       if (delta < 0) h.statDowns++;
       if (delta > 0) this.statUp(h, id, delta);
@@ -179,7 +194,7 @@ export class Battle {
       if (grant) h.drainGrants.delete(grant);
       if (exposure) h.exposure -= d;
       h.prop.set(id, h.p(id) - d);
-    });
+    }, harmful);
   }
   release(d) {
     for (const h of this.heroes) {
@@ -240,7 +255,14 @@ export class Battle {
     this.fire('stateApplied', v, name);
     return true;
   }
-  hasNegative(h) { for (const k of h.states.keys()) if (k !== '清醒') return true; return false; }
+  negativeCount(h) {
+    let count = h.penalties?.size ?? 0;
+    for (const state of h.states.keys()) if (state !== '清醒' && state !== '无法普攻' && state !== '无法主动') count++;
+    if (h.buffs.some((b) => b.tag === '连环')) count++;
+    if (h.buffs.some((b) => b.tag === '睹事知机')) count++;
+    return count;
+  }
+  hasNegative(h) { return this.negativeCount(h) > 0; }
   addBuff(h, { name, rounds = 0, actions = 0, undo = null, tag = null }) {
     const o = this.owner();
     h.buffs.push({ name, rounds, actions, undo, tag, owner: o === h ? null : o });
