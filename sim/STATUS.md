@@ -29,7 +29,7 @@ Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report
 
 Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
 
-Group rematches and legs. Later batches use `--test-from DATE`, unmerged `--reserved` with fitted IDs. Freeze stats via `--stats-through DATE`. Only reconstruction sees later events.
+Group legs and rematches. Use `--test-from DATE` or `--reserved` with fitted IDs. Freeze via `--stats-through DATE`. Only reconstruction sees later events.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
@@ -81,6 +81,7 @@ Core formula:
 - Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
 - Stats stayed nonnegative over 115,824 changes, 802 cuts reached zero and 301 had no effect there. Restore the actual loss (158 checks).
 - 连击 caps at 100%. Remove only the amount granted (six clipped 无难 and 托孤 grants).
+- Use origin troops. Round 0 already includes both transfer entries (30 differences in 5,946 slots).
 
 Skill laws:
 - 威震塞外 multiplies both hits by 1 + 0.0017 × 先攻 gap (29 hits), physical first (18/18). 智破千军 boosted one target in 21/40 casts.
@@ -252,7 +253,7 @@ Battle flow:
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
 - Loss before 岿然不动 (524), 千机重城 (839). 千机 (0.402662 + 0.001167 × 统率) × rank. Double below half start (124/124 vs 0/426, equality unseen).
-- 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
+- 决堰倾涛 fixes exposure R3 (105). Weakness to round end (167/1,163, ~8% + 0.91 pt/layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
@@ -269,7 +270,7 @@ Battle flow:
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
-- 太平授道 grants before setup (253/129 casts). 固若金汤 applies once (89). No self-grant or self-roll in 257 caster-rounds.
+- 太平授道 grants before setup (253/129). 固若金汤 once (89). No self-grant or self-roll (257 rounds).
 - Removing a stat cut counts for 太平授道 (170/170). Rolls after 662/662 eligible rounds with gains (397 successes).
 - 倒戈 and 攻心 credit the granting skill. Exact in 523/523 single-source reports and 14/31 with proportional splits.
 - Of 850 starts, 77 launched immediately. 破阵驰围 skips R1 (16/16). 冲锐巧变 spends a skip on successful preparation (46/46). 黄天 50% + 道法自然 20% gives 70% per game confirmation (11/12).
