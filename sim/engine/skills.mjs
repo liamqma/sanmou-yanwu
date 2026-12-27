@@ -610,7 +610,17 @@ Object.assign(HAND, {
     onAnyDamaged(bt, h, sk, vic) { if (bt.round > 3 || vic.side !== h.side || !bt.chance(0.5)) return; const k = `n@${bt.round}`; if ((sk.counters[k] ?? 0) >= 10) return; sk.counters[k] = (sk.counters[k] ?? 0) + 1; for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.05)]], 1, 10); },
     onRoundEnd(bt, h, sk) { const n = sk.counters[`n@${bt.round}`] ?? 0; const room = 10 - (sk.counters.total ?? 0); const add = Math.min(n, room); if (add > 0) { sk.counters.total = (sk.counters.total ?? 0) + add; for (const t of bt.allies(h)) bt.addProp(t, P.DOUBLE_RATE, 0.0344 * add); } },
   },
-  云行雨施: { takenFactor(bt, h) { return 0.62; }, reroll(bt, h, sk) { const left = sk.counters.cloud ?? 10; if (left <= 0 || !bt.chance(0.596)) return false; sk.counters.cloud = left - 1; return true; } },
+  云行雨施: {
+    takenFactor(bt, h, sk) {
+      const base = Math.max(0.2, 0.038958 + 0.01247026 * Math.sqrt(Math.max(0, h.stat[2]) + 141.178));
+      return 1 - base * redScale(sk.red, bt.C) - 0.01 * (sk.counters.cloud ?? 10);
+    },
+    reroll(bt, h, sk) {
+      const left = sk.counters.cloud ?? 10;
+      if (left <= 0 || !bt.chance(0.596)) return;
+      return () => { sk.counters.cloud = left - 1; };
+    },
+  },
   保境安民: {
     takenFactorFor(bt, h, sk, vic) {
       if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.roll(0.5)) return 1;

@@ -140,7 +140,7 @@ Battle flow:
 - 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
 - 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
 - Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).
-- 云行雨施 rerolls failed teammate active launches with 云身 (512/859).
+- 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.
 - Round 30, 携民渡江 (35 train battles): 统率 +8.54 + 0.0727 x 智力 at setup; round end heals all at 1.0, then the ally lowest before that heal loses one negative effect (115 of 181) and is healed at 0.9. Forward heal 0 -> 16.4万 (reports 16.3万).
 - Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
 - Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
