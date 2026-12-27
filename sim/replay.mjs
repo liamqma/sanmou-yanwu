@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus, yunshenFactor, baojingFactor } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -257,7 +257,16 @@ export function damageContext(b, i) {
       let k = s - 1;
       while (k >= 0 && ev[k].tab > e.tab) k--;
       const trigger = ev[k];
-      if (trigger?.tab === e.tab && trigger.name === 'DoTargetSkillTargetBuff' && trigger.f.buffId === 1025011) ctx.wentao = trigger.f;
+      if (trigger?.tab === e.tab && trigger.name === 'DoTargetSkillTargetBuff' && trigger.f.buffId === 1025011) {
+        ctx.wentao = trigger.f;
+        while (k > 0) {
+          k--;
+          while (k >= 0 && ev[k].tab > e.tab) k--;
+          const cover = ev[k];
+          if (cover?.tab !== e.tab || cover.name !== 'DoTargetSkillTargetBuff' || ![4012010, 210500].includes(cover.f.buffId)) break;
+          if (ev[k + 1].name === 'DamageChange' && ev[k + 1].tab === e.tab + 1) (ctx.wentaoCover ??= []).push(cover.f);
+        }
+      }
       break;
     }
     else if (p.name === 'BuffAttrChange') { }
@@ -369,6 +378,14 @@ export function hitMultiplier(inp, c = F.C) {
       const src = inp.t.hero(w.srcTeamId, w.srcHeroId);
       const ts = src && inp.t.stat(src, F.PROP.TS);
       if (ts != null) hit *= 1 + wentaoBonus(ts, inp.ap(538), skillRed(src, w.skillId));
+      for (const cover of ctx.wentaoCover ?? []) {
+        if (inp.t.hero(cover.teamId, cover.heroId) !== inp.defender) continue;
+        const owner = inp.t.hero(cover.srcTeamId, cover.srcHeroId);
+        const zl = owner && inp.t.stat(owner, F.PROP.ZL);
+        if (zl == null) continue;
+        const red = skillRed(owner, cover.skillId);
+        hit *= cover.buffId === 4012010 ? yunshenFactor(zl, inp.t.prop(owner, 173) / 10000, red, c) : baojingFactor(zl, red);
+      }
     }
     hit = applyHitEffects(hit, ctx, c);
   }

@@ -68,7 +68,7 @@ Core formula:
 - Dealt factor = max(0.05, 1 + p10 + p11 or p12) × (1 + category). Categories p70 普攻, p63 主动, p64 追击, p184 and p190 指挥 and 被动 (992 hits).
 - Dealt floor 0.05. In 3 reports of one chain, 81/101 hits within ±5% vs 0 without the floor. Least squares 0.0514. All 57 tests at 0.30–0.58 fit without a floor.
 - Taken factor = (1 + t + u + 0.4tu)(1 + v), t = p13, u = p14 or p15, v = p27, p28 or p29. Median interaction 0.402 on 1,778 normals. Applying (1 + v) to FLAT gave 436/472 vs 268 within ±5%.
-- Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
+- Whole-hit factors include crit × fatal/1000, 抵御, 虚弱 ×0.3, 闭月 p122, 固镇襄樊 ×0.655 or ×0.825 on odd rounds (106).
 - Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
 - Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.
@@ -116,6 +116,7 @@ Skill laws:
 - 不屈意志 prevented all 67 first lethal ordinary hits with an ally alive. Lose 10 points of chance per save across rounds. Of 304 saves, 122 followed a redirect. Two first fatal desertions bypassed it.
 - 岿然不动 heals the weakest ally at (3 + 据守 layers)/5, cap 3. Weights 0.6 智力 and 0.8 统率. Exact 202/202 vs 22 before.
 - 风急雨晦 targets self (129/129) then a same-row ally if possible (120/120 outside 混乱). One or two consecutive effects cycle through healing, 技穷 immunity (7 blocks) and +10% active chance.
+- 保境安民 and 云身 can reduce a 文韬 hit before the layer ends. Accounting for both gave 162/163 within ±5% vs 0.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).

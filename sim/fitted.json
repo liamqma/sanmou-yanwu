@@ -925,9 +925,9 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0018,
+   "ratio": 1.0019,
    "useText": true,
-   "coef": 1.0018,
+   "coef": 1.0019,
    "n": 566,
    "nEvents": 1271,
    "disp": 0.0087,
@@ -1161,8 +1161,8 @@
     "disp": 0.449
    },
    "red": {
-    "3": 1.0963,
-    "4": 1.1149
+    "3": 1.0961,
+    "4": 1.1147
    }
   },
   "20130|201301": {
@@ -1173,12 +1173,12 @@
    "rule": false,
    "direct": false,
    "expect": 0.96,
-   "ratio": 1.0014,
+   "ratio": 1.0016,
    "useText": true,
-   "coef": 0.9613,
+   "coef": 0.9615,
    "n": 728,
    "nEvents": 784,
-   "disp": 0.0097,
+   "disp": 0.0098,
    "descCoef": 0.8,
    "skillId": 20130,
    "altType": {
@@ -1186,8 +1186,8 @@
     "disp": 0.3008
    },
    "red": {
-    "3": 1.0963,
-    "4": 1.1149
+    "3": 1.0961,
+    "4": 1.1147
    }
   },
   "202201|2022032": {
@@ -1298,8 +1298,8 @@
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0009,
-    "disp": 0.0113
+    "coef": 1.0014,
+    "disp": 0.0109
    },
    "red": {
     "1": 1.0389,
@@ -1345,8 +1345,8 @@
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0007,
-    "disp": 0.0114
+    "coef": 1.0017,
+    "disp": 0.0111
    },
    "red": {
     "1": 1.0389,
@@ -1444,8 +1444,8 @@
    "descCoef": 0.4,
    "skillId": 202101,
    "altType": {
-    "coef": 1.0013,
-    "disp": 0.012
+    "coef": 1.0018,
+    "disp": 0.0115
    },
    "red": {
     "1": 1.0389,
@@ -1616,22 +1616,22 @@
   "102501|1025014": {
    "name": "怀锋献策",
    "skillType": "指挥",
-   "type": "phys",
+   "type": "mag",
    "typeSrc": "dispersion",
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 1.0035,
+   "ratio": 1.0036,
    "useText": true,
-   "coef": 1.0035,
-   "n": 619,
+   "coef": 1.0036,
+   "n": 662,
    "nEvents": 1449,
-   "disp": 0.0101,
+   "disp": 0.0095,
    "descCoef": 0.5,
    "skillId": 102501,
    "altType": {
-    "coef": 1.0005,
-    "disp": 0.0108
+    "coef": 1.0036,
+    "disp": 0.0101
    }
   },
   "20390|203900": {
@@ -2481,9 +2481,9 @@
    "rule": true,
    "direct": false,
    "expect": 1,
-   "ratio": 0.9991,
+   "ratio": 0.9992,
    "useText": true,
-   "coef": 0.9991,
+   "coef": 0.9992,
    "n": 555,
    "nEvents": 1301,
    "disp": 0.0088,
@@ -3469,8 +3469,8 @@
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.0032,
-    "disp": 0.0092
+    "coef": 1.0034,
+    "disp": 0.0089
    }
   },
   "800100|4004012": {
@@ -3490,7 +3490,7 @@
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.0016,
+    "coef": 1.0018,
     "disp": 0.0093
    }
   },
@@ -3511,7 +3511,7 @@
    "descCoef": 0.75,
    "skillId": 800100,
    "altType": {
-    "coef": 1.0027,
+    "coef": 1.0028,
     "disp": 0.0092
    }
   },

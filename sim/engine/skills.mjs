@@ -33,6 +33,11 @@ const chargeRate = (round) => Math.max(0, 4 - 0.25 * (round - 1));
 const yongguanDeserters = (zl) => Math.ceil(193.5 + 0.331 * zl + 0.002917 * zl * zl);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
+export const yunshenFactor = (zl, layers, red, c = C) => {
+  const base = Math.max(0.2, 0.038958 + 0.01247026 * Math.sqrt(Math.max(0, zl) + 141.178));
+  return 1 - base * redScale(red, c) - 0.01 * layers;
+};
+export const baojingFactor = (zl, red) => 1 - (0.0254 + 0.013655 * Math.sqrt(137.4 + Math.max(0, zl))) * redScale(red);
 export const wentaoBonus = (ts, layers, red) => (0.0638 + 0.000071 * ts) * layers * redScale(red);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
 const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
@@ -638,8 +643,7 @@ Object.assign(HAND, {
   },
   云行雨施: {
     takenFactor(bt, h, sk) {
-      const base = Math.max(0.2, 0.038958 + 0.01247026 * Math.sqrt(Math.max(0, h.stat[2]) + 141.178));
-      return 1 - base * redScale(sk.red, bt.C) - 0.01 * (sk.counters.cloud ?? 10);
+      return yunshenFactor(h.stat[P.ZL], sk.counters.cloud ?? 10, sk.red, bt.C);
     },
     reroll(bt, h, sk) {
       const left = sk.counters.cloud ?? 10;
@@ -650,8 +654,7 @@ Object.assign(HAND, {
   保境安民: {
     takenFactorFor(bt, h, sk, vic) {
       if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.roll(0.5)) return 1;
-      const rate = 0.0254 + 0.013655 * Math.sqrt(137.4 + Math.max(0, h.stat[P.ZL]));
-      return 1 - rate * redScale(sk.red);
+      return baojingFactor(h.stat[P.ZL], sk.red);
     },
     onRoundStart(bt, h, sk) { if (bt.round === 1) { const o = others(bt, h); sk.counters.mate = o.length ? minBy(o, (x) => x.stat[3]).key : null; } },
     onAnyDamaged(bt, h, sk, vic) { if (bt.round >= 3 && bt.round <= 4 && (vic === h || vic.key === sk.counters.mate) && perRound(bt, sk, vic.key, 4)) healBy(bt, h, vic, sk, 0.8); },
