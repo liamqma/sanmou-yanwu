@@ -778,7 +778,7 @@ export const HAND = {
     trigger(bt, h, sk, slot) {
       const key = `n@${bt.round}`;
       const count = sk.counters[key] ?? 0;
-      if (bt.depth > 6 || count >= 5 || !bt.skillRoll(sk, 0.5, slot)) return;
+      if (count >= 5 || !bt.skillRoll(sk, 0.5, slot)) return;
       sk.counters[key] = count + 1;
       const [v] = bt.targets(h, 'enemy_1');
       if (v) bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk });

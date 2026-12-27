@@ -223,7 +223,7 @@ Battle flow:
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
-- 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
+- 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
@@ -255,6 +255,7 @@ Battle flow:
 - Innate and crit reactions precede drain (603 and 966). 连环 follows drain (223), then ordinary reactions in setup order (8,457/8,457), then 草船 (934).
 - 南疆烽沏 reduces damage at R1 start, 6% per surviving 夷族 if the bond was active (765).
 - Action-start effects follow current initiative (1,149 pairs), stopping on actor death (112).
+- 草船借箭 and 刚烈 triggered at depth four or more 212 and 35 times. Longest observed chain nine.
 
 ## Open hypotheses
 

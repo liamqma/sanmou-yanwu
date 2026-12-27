@@ -527,7 +527,7 @@ export class Battle {
         this.depth++;
         this.call(h, sk, hook, att, dmg, info);
         this.depth--;
-      } else if (this.depth < 3) {
+      } else {
         this.depth++;
         if (hook === 'onDamaged' && h === vic) this.call(h, sk, hook, att, dmg, info);
         if (hook === 'onDealt' && h === att) this.call(h, sk, hook, vic, dmg, info);
