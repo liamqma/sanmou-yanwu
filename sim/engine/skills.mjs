@@ -817,10 +817,10 @@ export const HAND = {
     },
   },
   洗筋伐髓: {
-    onRoundStart(bt, h, sk) { if (stack(sk, 'd', 3)) bt.addProp(h, P.DMG_DEALT, 0.1); },
+    onRoundStart(bt, h, sk) { if (stack(sk, 'd', 3)) bt.addProp(h, P.DMG_DEALT, 0.1 * redScale(sk.red, bt.C)); },
     onAct(bt, h, sk) {
       if (bt.skillRoll(sk, 0.55, 'healBias')) healBy(bt, h, h, sk, 2.0, 'max');
-      if (bt.skillRoll(sk, 0.55, 'reductionBias')) untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.2]], 1);
+      if (bt.skillRoll(sk, 0.55, 'reductionBias')) untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.2 * redScale(sk.red, bt.C)]], 1);
     },
   },
   天下骁锐: {
@@ -1276,7 +1276,7 @@ Object.assign(HAND, {
     },
   },
   算无遗策: { onSetup(bt, h, sk) { const al = others(bt, h); for (const t of new Set([h, al.length ? maxBy(al, (x) => x.stat[2]) : h])) bt.addProp(t, P.ACTIVE_RATE, 0.06); }, repeatActive: (bt) => bt.chance(0.7) },
-  机变无穷: { damagePhase: 'innate', onDealt(bt, h, sk, v, dmg, info) { if (info.skill !== h.skills[0] || !roll(bt, sk, 'n', 4, Math.min(1, 0.6 * (1 + C.STAT_K * h.stat[2])))) return; timed(bt, h, sk.name, [[P.MAG_DEALT, 0.1]], 1, 4); const [t] = bt.targets(h, 'enemy_1'); if (t) bt.hit(h, t, { coef: 0.6 * mag(bt), type: 'mag', cat: '被动', skill: sk }); } },
+  机变无穷: { damagePhase: 'innate', onDealt(bt, h, sk, v, dmg, info) { if (info.skill !== h.skills[0] || !roll(bt, sk, 'n', 4, Math.min(1, 0.6 * (1 + C.STAT_K * h.stat[2])))) return; timed(bt, h, sk.name, [[P.MAG_DEALT, 0.1 * redScale(sk.red, bt.C)]], 1, 4); const [t] = bt.targets(h, 'enemy_1'); if (t) bt.hit(h, t, { coef: 0.6 * mag(bt), type: 'mag', cat: '被动', skill: sk }); } },
   上兵伐谋: { onRoundStart(bt, h, sk) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: (1.296 + 0.105 * (bt.round - 1)) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
   狂风大作: { onRoundStart(bt, h, sk) {
     if (bt.round === 2 || bt.round === 4) for (const t of bt.heroes) if (t.alive) bt.debuff(t, '风暴', 2);
