@@ -468,7 +468,15 @@ export class Battle {
     let prot = null;
     for (const sk of vic.skills) if (!prot) prot = this.call(vic, sk, 'redirect', att, dmg) ?? null;
     if (!prot) for (const o of this.allies(vic)) { if (o === vic || prot) continue; for (const sk of o.skills) if (!prot) prot = this.call(o, sk, 'redirectAlly', vic, att, dmg) ?? null; }
-    if (prot && prot.to.alive) { vic = prot.to; dmg = Math.max(1, Math.ceil(dmg * prot.factor)); this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab); }
+    if (prot && prot.to.alive) {
+      vic = prot.to;
+      dmg = Math.max(1, Math.ceil(dmg * prot.factor));
+      this.emit('UnderDamage', { applyTeamId: orig.teamId, applyHeroId: orig.heroId, provideTeamId: vic.teamId, provideHeroId: vic.heroId }, tab);
+      if (prot.canEvade && !noEvade && this.evade(att, vic, tab)) {
+        if (resisted) this.fire('resistUsed', orig);
+        return 0;
+      }
+    }
     let beforeCap = 0;
     const land = (to, n) => {
       const absorbed = F.ambushAbsorption(n, to.ambush, this.C);
