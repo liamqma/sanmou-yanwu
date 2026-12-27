@@ -422,7 +422,7 @@ export class Battle {
     }
     let crit = false, forced = null;
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
-    if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
+    for (const sk of att.skills) if (sk.def.critRoll && this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
     if (!noCrit && (forced || (critRate > 0 && this.chance(critRate, 'crit')))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
     const resisted = this.consumeResist(vic, tab);
     hitMul *= 1 - resisted;
@@ -472,7 +472,8 @@ export class Battle {
     const drainBase = dmg;
     dmg = land(vic, dmg);
     if (resisted) this.fire('resistUsed', orig);
-    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, forced: sk === forced, beforeCap: dmg ? beforeCap : 0 });
+    if (forced) this.call(att, forced, 'onForcedCrit', dmg ? beforeCap : 0);
+    if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, skill });
     const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
     const ls = att.p(drainId);
     if (ls > 0 && att.alive && dmg > 0) {
