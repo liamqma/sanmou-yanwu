@@ -357,7 +357,8 @@ export class Battle {
           if (spec.rounds) this.addBuff(h, { name, rounds: spec.rounds, undo });
         }
       };
-      if (spec.from) this.pending.push({ round: spec.from, run: apply }); else apply();
+      const from = name === '南疆烽沏' ? 1 : spec.from;
+      if (from) this.pending.push({ round: from, run: apply }); else apply();
     }
     if (lord) {
       for (const h of s.heroes) for (let k = 1; k <= 4; k++) h.stat[k] += h.baseStats[k - 1] * lord.rate;
