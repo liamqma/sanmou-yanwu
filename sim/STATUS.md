@@ -137,6 +137,7 @@ Skill laws:
 - 南疆烈刃 and 雄护南疆 add (G + max(0,G−4000))/20000 to scaled 90%, clamped to −40…60 points, G = original target troops minus executor troops (5,057/5,080 and 3,050/3,056 within ±5%). 雄护 protection ×1.5 for 夷族 (986/986).
 - 雄护南疆 followed individual innate stat cuts (3,364, including enemy self-cuts). Two cuts triggered twice on 505/3,144 occasions.
 - Every third 九伐中原 volley removes round(201.9 + 0.2872 S + 0.001502 S²) troops from the weakest enemy (390/390), S = 武力 + 智力.
+- 闭月 grants the strongest 武力 teammate a bonus through the next action (391). Retaliate at 60% ignoring defence without critical damage (833 hits).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -220,7 +221,7 @@ Battle flow:
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
 - 权倾朝野 adds a 24.65% 统率 term per 60% hit (857 clean hits). 兵贵神速 adds 80% 先攻 (76/87 within ±5%).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
-- 洞若观火 heals a front ally and grants 清醒 (13/13 with one living front). 淑懿之德 heals on the next two actions (552/552) and stops after (49/49). 来好息师 heals all surviving front allies at round end (28 targets in 15 rounds).
+- 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
 - Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.
 - From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
@@ -248,7 +249,6 @@ Battle flow:
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
-- 闭月's round-end strike uses the highest 武力 ally (34).
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).

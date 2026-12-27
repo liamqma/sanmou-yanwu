@@ -886,8 +886,19 @@ export const HAND = {
   闭月: {
     onSetup(bt, h, sk) { sk.counters.reduction = V(bt, sk, P.OPP_SEX_TAKEN, 1, 'self', h, 0.3); },
     takenFactor(bt, h, sk, att) { return isFemale(att.name) === isFemale(h.name) ? 1 : 1 - sk.counters.reduction; },
-    onAnyDamaged(bt, h, sk, vic, att) { if (vic === h) { (sk.counters[`a@${bt.round}`] ??= new Set()).add(att); } },
-    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) timed(bt, maxBy(al, (x) => x.stat[1]), sk.name, [[P.PHYS_DEALT, 0.15]], 1); const a = al.length ? maxBy(al, (x) => x.stat[1]) : h; for (const v of sk.counters[`a@${bt.round}`] ?? []) if (v.alive && v.side !== h.side) bt.hit(a, v, { coef: 0.45 * 1.27, type: 'phys', cat: '被动', skill: sk, ignoreDef: true, noCrit: true, credit: h }); },
+    onEachDamaged(bt, h, sk, att) {
+      if (att.side !== h.side) (sk.counters[`a@${bt.round}`] ??= new Set()).add(att);
+    },
+    onRoundEnd(bt, h, sk) {
+      const mates = others(bt, h);
+      if (!mates.length) return;
+      const a = maxBy(mates, (x) => x.stat[P.WL]);
+      untilAction(bt, a, sk.name, [[P.PHYS_DEALT, 0.15 * redScale(sk.red)]], 1);
+      for (const v of sk.counters[`a@${bt.round}`] ?? []) {
+        if (!a.alive || !h.alive || bt.over()) return;
+        if (v.alive) bt.hit(a, v, { coef: 0.6, type: 'phys', cat: '被动', skill: sk, ignoreDef: true, noCrit: true, credit: h });
+      }
+    },
   },
   百战不殆: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !bt.chance(0.6)) return; const al = bt.allies(h); for (const k of [3, 2, 1]) if (al.length && maxBy(al, (x) => x.stat[k]) === vic) { const c = `${vic.key}:${k}`; sk.counters[c] = sk.counters[c] ?? 0; if (sk.counters[c] < 8) { sk.counters[c]++; bt.addProp(vic, k, V(bt, sk, k, 1, vic === h ? 'self' : 'ally', h, 7)); } } } },
   瞋目横矛: { onSetup(bt, h, sk) { const al = bt.allies(h); const fr = al.filter((x) => x.front); sk.counters.holder = bt.pick(fr.length ? fr : al).key; }, onAnyDealt(bt, h, sk, att, vic) { if (att.key !== sk.counters.holder || !vic.alive) return; const k = `${vic.key}@${bt.round}`; if (sk.counters[k]) return; if (bt.chance(0.5)) { sk.counters[k] = 1; if (vic.states.has('畏惧')) bt.addProp(att, P.PHYS_DEALT, 0.03); bt.debuff(vic, '畏惧', 1); } } },
