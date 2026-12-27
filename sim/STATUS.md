@@ -215,19 +215,19 @@ Battle flow:
 - Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
 - 鹰视狼顾 fills gaps (1,742), then refills 抵御 (846). Spent 抵御 counts. Extra draw scales with rank (237/303 at rank 1+, mostly rank 2).
 - Layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
-- Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
+- 7 controls and 5 ailments end on holder action N if applied on own turn, N+1 otherwise (4,141).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
 - 威震华夏 +8% (219) and +3 per fearful foe (max 3) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168). 万人之敌 stunned 153/534, feared 815.
 - 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
-- 混乱 redirects 主动 and 追击. Allies took 136/344 hits, none self. 44/141 casts repeated a target. Of 86 heals, 50 hit foes, 6 self. No redirection under 清醒 (128).
+- 混乱 主动/追击 hit allies 136/344 (never self), repeat target 44/141 casts. Heals 50/86 to foes, 6 self. 清醒 blocked 128.
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 adds 8% once to the executor’s whole hit against active abnormal states (27/27 pairs). 清醒 masks controls only.
 - DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). Absorb min(pool, floor(hit/2)) before troop cap. Retaliate on survival (1,947) but never death (17).
 - 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
 - 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
-- Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
+- No replacement. One mark 85%, else max(12.5, weight × min(1, troop fraction / 0.88)). Log loss .97549 → .95973 (23,126 normals).
 - 运智铺谋 50% per magic hit until success, even inside 草船 (472).
 - 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
@@ -295,7 +295,7 @@ Battle flow:
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
-- 释权御下 intercepted 234/346. Estimate 40% × (1 + 0.001558 统率) from troop grants. Only 10 groups. Need more openings here and for 定军扬威.
+- 释权御下 intercepted 234/346. Estimate 40% × (1 + 0.001558 统率) from grants. Reduce 逃兵 and transfer by 30% × (1 + 0.001466 opening 统率), 29/31 within ±5%. More samples needed here and for 定军扬威.
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.

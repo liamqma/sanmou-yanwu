@@ -4,6 +4,7 @@ import { DAMAGE_BONDS, skillDef, PROB_FIX, statusBondRate, hasActiveStatus } fro
 
 export { FORMATIONS, FRONT_POS };
 const P = F.PROP;
+const specialLoss = (h, amount) => h.specialLossFactor == null ? amount : Math.round(amount * h.specialLossFactor);
 const DAMAGE_HOOKS = ['onEachDealt', 'onAnyEachDealt', 'onDamaged', 'onDealt', 'onAnyDealt', 'onAnyDamaged', 'onEachDamaged'];
 
 export function mulberry32(seed) {
@@ -553,7 +554,7 @@ export class Battle {
     if (!att.alive || !vic.alive || this.over()) return;
     this.incoming(vic);
     if (this.evade(att, vic)) return;
-    const dmg = Math.min(vic.troops, amount);
+    const dmg = Math.min(vic.troops, specialLoss(vic, amount));
     this.lose(vic, dmg, att, skill, cat);
     if (this.over()) return;
     const info = { type: 'transfer', cat, skill, crit: false };
@@ -600,7 +601,7 @@ export class Battle {
     if (this.over()) return;
     if (!vic.alive || !att.alive) return;
     const resisted = this.consumeResist(vic, tab);
-    this.lose(vic, dmg, att, skill, cat, tab);
+    this.lose(vic, specialLoss(vic, dmg), att, skill, cat, tab);
     if (resisted) this.fire('resistUsed', vic);
   }
 
