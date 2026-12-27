@@ -40,7 +40,8 @@ export const yunshenFactor = (zl, layers, red, c = C) => {
 export const baojingFactor = (zl, red) => 1 - (0.0254 + 0.013655 * Math.sqrt(137.4 + Math.max(0, zl))) * redScale(red);
 export const wentaoBonus = (ts, layers, red) => (0.0638 + 0.000071 * ts) * layers * redScale(red);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
-const enweiRate = (healing) => 0.5 * (1 + 1.93 * healing / (8251 + healing));
+const healingBonus = (healing) => healing / (9000 + healing);
+const teamHealing = (bt, h) => bt.sides[h.side].heroes.reduce((sum, x) => sum + x.totals.healing, 0);
 const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
@@ -56,7 +57,7 @@ export const DAMAGE_RULES = {
   '301901|3019015': { type: higher, coef: () => 1.2 },
   '202201|2022032': { type: higher, coef: () => 1.6 },
   '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
-  '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
+  '20980|209801': { coef: (x) => 0.5 + healingBonus(x.t.teamHealingDone[x.attacker.side]) },
   '20850|208501': { type: higher, coef: (x) => dragonRate(x.round) },
   '200101|2001015|逃兵': { direct: (x) => (x.a.wl == null ? null : weizhenDeserters(x.a.wl)) },
   谋而后动: { ownRed: true, coef: (x) => mouStep(x.red, x.round) },
@@ -79,7 +80,7 @@ export const DAMAGE_RULES = {
   '201501|2015011': { defence: () => 0, coef: (x) => 0.6 * (hasNegative(x.victim) ? 1.2 : 1) },
   '402301|4023014': { defence: () => 0, coef: () => 0.45 },
   '101301|1013010': { coef: (x) => 3.5 * (x.victim.buffs.has(1003) || isLowestTroops(x) ? 1.3 : 1) },
-  '20810|208100': { coef: (x) => 0.9 * (1 + Math.min(0.667, 0.085 * x.t.teamHeal[x.attacker.side] / 1000)) },
+  '20810|208100': { coef: (x) => 0.9 + healingBonus(x.t.teamHealingDone[x.attacker.side]) },
   '401001|4010010': { coef: (x) => 0.8 * Math.max(1, x.t.prop(x.victim, 128) / 10000) },
   '300801|3008011': { coef: (x) => 0.6 * Math.max(1, x.t.prop(x.defender, 129) / 10000) },
   '505501|5055010': { coef: (x) => 2.8 * (x.victim.buffs.has(90000) ? 1.35 : 1) },
@@ -752,7 +753,10 @@ export const HAND = {
     onDealt(bt, h, sk) { HAND.草船借箭.trigger(bt, h, sk); }, onDamaged(bt, h, sk) { HAND.草船借箭.trigger(bt, h, sk); },
   },
   惩前毖后: {
-    onRoundStart(bt, h, sk) { const heal = bt.heroes.filter((x) => x.side === h.side).reduce((a, x) => a + x.totals.healRecv, 0); const coef = 0.9 * (1 + Math.min(0.667, 0.085 * heal / 1000)); for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk }); },
+    onRoundStart(bt, h, sk) {
+      const coef = 0.9 + healingBonus(teamHealing(bt, h));
+      for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+    },
     onRoundEnd(bt, h, sk) { for (const t of bt.allies(h).filter((x) => x.front)) healBy(bt, h, t, sk, 0.5); },
   },
   木牛流马: { onRoundStart(bt, h, sk) { if (bt.round % 2 === 1) for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.25)]], 1); else for (const t of bt.allies(h)) healBy(bt, h, t, sk, 2.2); } },
@@ -1222,8 +1226,8 @@ Object.assign(HAND, {
     onAct(bt, h, sk) {
       if (bt.round < 3 || !h.alive) return;
       for (const v of bt.targets(h, 'enemy_2')) {
-        const healing = bt.sides[h.side].heroes.reduce((sum, x) => sum + x.totals.healing, 0);
-        bt.hit(h, v, { coef: enweiRate(healing) * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+        const coef = 0.5 + healingBonus(teamHealing(bt, h));
+        bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk });
         if (!h.alive) break;
         if (v.alive) bt.debuff(v, '畏惧', 1);
       }
