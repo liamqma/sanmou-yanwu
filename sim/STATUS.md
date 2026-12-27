@@ -164,7 +164,7 @@ Battle flow:
 - 建计举人 doubled 442/749 own heals and one granted self-heal. Estimated chance 30% + 0.63 × current 奇谋 across 45 groups, before 断粮 and the wound cap. High 奇谋 is sparse.
 - 横征暴敛 heals per applied or renewed enemy debuff, up to 10 per round (5,207 heals, 164/1,224 rounds at cap).
 - 横征暴敛 refreshes all −10% layers together (cap 4).
-- Renewing a timed state refreshes duration (刚烈 1,424 adds, 2,783 refreshes, 4,258 triggers).
+- Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
 - 王佐之才 gave 30.5% 奇谋 (9/9 at 智力 300–340). Four refreshed 智力 layers averaged 3.2 at hit time.
