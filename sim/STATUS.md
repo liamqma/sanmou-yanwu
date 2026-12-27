@@ -162,12 +162,12 @@ Battle flow:
 - Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
-- Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
+- Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate healing R1–3 (323/323, 70 zeroes). From R3 up to 2 hits at 50% × (1 + 1.93 H / (8251 + H)) with team healing H updated per hit. One-round 畏惧 (339/339).
 - 威震华夏 +8% active rate (152/152), +3% per fearful enemy (max 3, two rounds each). On controlled hits (171/171 vs 0/240) lose ceil(203 + 0.3204 W + 0.001625 W²), 武力 W (168/168). 万人之敌 震慑 153/534 with 畏惧, then two rounds of 畏惧 (815/815 survivors, 15 evades). Only zero red.
 - Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
 - All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
-- Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
+- 混乱 redirects 主动 and 追击 on selection. 136/344 attacks hit allies, none self. 44/141 casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. No redirection under 清醒 (128).
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
 - DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). 伏兵 absorbs min(pool, floor(hit/2)) before troop cap. Retaliates on survival 1,947/1,947 and on death 0/17.
@@ -220,6 +220,7 @@ Battle flow:
 - Of 850 starts, 77 launched immediately. 破阵驰围 skips R1 (16/16). 冲锐巧变 spends a skip on successful preparation (46/46). 黄天 50% + 道法自然 20% gives 70% per game confirmation (11/12).
 - Effective 技穷 or 震慑 immediately canceled 28 and 8 preparations. Seven masked controls left preparation intact.
 - 拔刀相向 responds to preparation (57/57), release (48/48) and 云身 retries (43/43).
+- Apply a paired control before the next hit. 料事如神 and 断戈夺锋 had 349 and 94 new controls after the matching hit, 162 and 45 before the next target.
 
 ## Open hypotheses
 

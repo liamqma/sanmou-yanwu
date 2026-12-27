@@ -621,23 +621,31 @@ export class Battle {
   runEffects(h, sk, effects, cat) {
     let last = null, leadingControl = null;
     const had = new Map(this.heroes.map((x) => [x, new Set(x.states.keys())]));
-    for (const ef of effects) {
+    const applyControl = (v, ef) => {
+      if (!v.alive || (ef.requires && !had.get(v)?.has(ef.requires))) return;
+      if (ef.each != null && !this.chance(ef.each)) return;
+      if (this.control(v, ef.state, ef.rounds) && ef.state === '嘲讽') v.taunter = h;
+    };
+    for (let i = 0; i < effects.length; i++) {
+      const ef = effects[i];
       if (!h.alive) return;
       if (ef.chance != null && !this.chance(ef.chance)) continue;
       const reuse = last && (ef.sameTargets || (ef.kind === 'damage' && ef.target === leadingControl));
       const tg = reuse ? last.filter((x) => x.alive) : this.castTargets(h, ef.target);
       leadingControl = !reuse && ef.kind === 'control' && ef.sameTargets && h.controlled('混乱') ? ef.target : null;
       if (ef.kind === 'custom') { last = [...tg]; ef.run(this, h, sk, last); continue; }
+      const next = effects[i + 1];
+      const paired = ef.kind === 'damage' && !ef.sameTargets && next?.kind === 'control' && next.sameTargets && next.target === ef.target && next.chance == null;
+      if (paired) i++;
       last = [];
       for (const v of tg) {
         last.push(v);
-        if (ef.kind === 'damage') this.hit(h, v, { coef: ef.coef * (ef.type === 'mag' ? this.C.MAG_SCALE : 1), type: ef.type, cat, skill: sk, tab: 3 });
-        else if (ef.kind === 'heal') this.heal(h, v, ef.rate, ef.mode, sk, 3);
-        else if (ef.kind === 'control') {
-          if (ef.requires && !had.get(v)?.has(ef.requires)) continue;
-          if (ef.each != null && !this.chance(ef.each)) continue;
-          if (this.control(v, ef.state, ef.rounds) && ef.state === '嘲讽') v.taunter = h;
-        } else if (ef.kind === 'prop') { const undo = this.addProp(v, ef.prop, ef.value); this.addBuff(v, { name: sk.name, rounds: ef.rounds ?? 0, undo }); }
+        if (ef.kind === 'damage') {
+          this.hit(h, v, { coef: ef.coef * (ef.type === 'mag' ? this.C.MAG_SCALE : 1), type: ef.type, cat, skill: sk, tab: 3 });
+          if (paired && h.alive) applyControl(v, next);
+        } else if (ef.kind === 'heal') this.heal(h, v, ef.rate, ef.mode, sk, 3);
+        else if (ef.kind === 'control') applyControl(v, ef);
+        else if (ef.kind === 'prop') { const undo = this.addProp(v, ef.prop, ef.value); this.addBuff(v, { name: sk.name, rounds: ef.rounds ?? 0, undo }); }
       }
     }
   }
