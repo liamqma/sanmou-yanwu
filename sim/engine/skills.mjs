@@ -1564,7 +1564,24 @@ Object.assign(HAND, {
       }
     },
   },
-  随机应变: { onRoundStart(bt, h, sk) { if (bt.round < 2) return; const en = bt.enemies(h); if (!en.length) return; const f = 1 + 0.08 * (bt.round - 2); for (const v of new Set([maxBy(en, (x) => x.stat[1]), maxBy(en, (x) => x.stat[2])])) if (bt.chance(0.4)) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -20 * f) }); timed(bt, v, sk.name, [[P.DMG_DEALT, -0.1 * f]], 1); } } },
+  随机应变: {
+    onRoundStart(bt, h, sk) {
+      if (bt.round < 2) return;
+      const en = bt.enemies(h);
+      if (!en.length) return;
+      const scale = (1 + 0.08 * (bt.round - 2)) * redScale(sk.red, bt.C);
+      const bonus = (x) => Math.min(20, Math.max(0, 5.1035 * Math.sqrt(Math.max(0, x - 22.72)) - 61.78));
+      const loss = (20 + bonus(h.stat[P.WL]) + bonus(h.stat[P.ZL])) * scale;
+      const dealt = Math.min(0.18, Math.max(0.1, 0.008153 * Math.sqrt(145.13 + h.stat[P.TS]) - 0.006466)) * scale;
+      const targets = [P.WL, P.ZL].map((id) => maxBy(en, (v) => v.stat[id]));
+      for (const v of targets) {
+        if (!h.alive || bt.over()) break;
+        if (!v.alive || !bt.chance(0.4)) continue;
+        const k = [P.WL, P.ZL, P.TS, P.XG].reduce((a, i) => v.stat[i] > v.stat[a] ? i : a);
+        timed(bt, v, sk.name, [[k, -loss], [P.DMG_DEALT, -dealt]], 1);
+      }
+    },
+  },
   蓄势待发: { onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) bt.addProp(t, P.DMG_DEALT, 0.07); } },
   舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3 * redScale(sk.red)]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
   空城计: {

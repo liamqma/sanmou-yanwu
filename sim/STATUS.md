@@ -85,12 +85,12 @@ Core formula:
 Skill laws:
 - 威震塞外 multiplies both hits by 1 + 0.0017 × 先攻 gap (29 hits), physical first (18/18). 智破千军 boosted one target in 21/40 casts.
 - 围师必阙 shares 统率 with the highest ally before each hit. 180% × (1 + 0.0029 × 统率 gap) fits 1,141/1,188 vs 268 at 325%. 兵动若神 uses 0.0020 (40).
-- 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
+- 焰燎江天 (247/590 ally innate hits) applies 迟滞 before damage to all survivors (214/214 trios at rank 0, text 2–3). 52% + 7 points/layer, ignore 40% reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
 - 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
 - 九伐中原 fixes 40% + 5 points per counter (max 9). Count transfers but skip desertions, secondary shares and own hits (699/702). 1–3 volleys 157/412/133, estimate 20/60/20%.
 - For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
-- 怀锋献策 hits twice at 45% + 0.1 point per positive stat gap. 兵刃 adds 文韬 (max 3). 谋略 spends one and gains (6.38% + 0.0071 point × current caster 统率) × rank per layer left (1,373 hits, 62 groups).
+- 怀锋献策 hits twice at 45% + 0.1 pt per positive gap. 兵刃 adds 文韬 (cap 3). 谋略 spends one, +rank × (6.38% + 0.0071 pt × 统率) per layer left (1,373 hits, 62 groups).
 - 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
 - 太平授道 uses the first stat raised that round (924/930 vs 870 within ±5%).
 - Mixed attacks in text order put 146/177 hits within ±5% vs 89 before. Held-out 76/84, others 10/11.
@@ -104,9 +104,9 @@ Skill laws:
 - 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
 - 火烧连营 gains a layer at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291.
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
-- 暗渡阴平 costs ceil(troops/10) (271/271), then gives ceil(remaining/10) 伏兵 (533/533) to self and the weakest teammate. Expires on the second action (373) or source death (29).
+- 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals from damage after 伏兵 but before troop cap (135 kill outliers in 5,592 heals). Share = (0.201 + 0.0046006 × current 武力^0.638) × rank. Apply 断粮 before ceil.
-- 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
+- 保境安民 covers self and lowest opening 统率 ally. R1–2 reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank within 1 bp on 1,367/2,753 procs. R3–4 heal on loss, max 4/round.
 - 刚烈 replay uses 80% 武力 plus 65.5% 统率 (3,079 hits). Forward still uses 154% 武力.
 - 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
@@ -168,6 +168,7 @@ Skill laws:
 - 风袭逍遥 grants 清醒 for one action. Estimate 60% + 0.68 × lost fraction (159/198, rank 0).
 - 践墨随敌 cuts the actual attacker (1,928/3,197). Estimate max(50, 17.21 + 2.593√(133.3 + stat)) × rank. Dispel latest pair (9/9).
 - 运筹帷幄 cuts four stats equally down to zero (664 layers). Refresh to third action start (194). Dispel oldest first (3 decisive cases).
+- 随机应变 rolls twice (272/712). Dual leaders hit twice 27/161. Refresh damage, recheck highest stat (2 switches).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
