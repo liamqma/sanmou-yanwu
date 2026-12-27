@@ -81,7 +81,10 @@ class Hero {
     this.totals = { damage: 0, healing: 0, healRecv: 0, launches: {}, normalAttacks: 0, bySkill: {}, hitsBySkill: {}, healBySkill: {} };
   }
   get alive() { return this.troops > 0; }
-  controlled(state) { return this.states.has(state) && !this.states.has('清醒') && !this.layouts?.has('清醒'); }
+  controlled(state) {
+    if (!this.states.has(state) || this.states.has('清醒') || this.layouts?.has('清醒')) return false;
+    return state !== '技穷' || !this.buffs.some((b) => b.tag === '免疫技穷');
+  }
   disarmed() { return this.states.has('无法普攻') || this.controlled('缴械'); }
   lockForRounds(name, rounds) {
     this.states.set(name, { rounds: Math.max(rounds, this.states.get(name)?.rounds ?? 0) });

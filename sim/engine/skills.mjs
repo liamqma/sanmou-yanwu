@@ -480,6 +480,32 @@ export const HAND = {
   金城汤池: { onRoundStart(bt, h) { const p = Math.max(0, 0.8 - 0.08 * (bt.round - 1)); for (const t of bt.allies(h)) if (bt.chance(p)) resist(bt, t); } },
   铸甲销戈: { onRoundStart(bt, h) { if (bt.round <= 3) for (const t of bt.allies(h)) if (bt.chance(0.65)) resist(bt, t); } },
   忘私相助: { onDamaged(bt, h, sk) { if (bt.depth <= 3 && bt.chance(0.5)) for (const t of bt.targets(h, 'allies_2_other')) healBy(bt, h, t, sk, 0.5, 'zlts'); } },
+  风急雨晦: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        bt.hit(h, v, { coef: 1.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+        if (!h.alive || bt.over()) return;
+        if (v.alive) bt.control(v, '洪水', 2);
+      }
+      const allies = others(bt, h), same = allies.filter((v) => v.front === h.front);
+      const mate = allies.length ? bt.castTarget(h, bt.pick(same.length ? same : allies)) : null;
+      for (const v of [h, mate]) {
+        if (!v?.alive) continue;
+        const first = Math.floor(bt.rand() * 3);
+        const count = bt.roll(0.5) ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const effect = (first + i) % 3;
+          if (effect === 0) healBy(bt, h, v, sk, 2);
+          else if (effect === 1) {
+            const held = v.buffs.find((b) => b.tag === '免疫技穷');
+            const actions = 2 + Number(v !== bt.actor);
+            if (held) held.actions = actions;
+            else bt.addBuff(v, { name: sk.name, tag: '免疫技穷', actions });
+          } else untilAction(bt, v, sk.name, [[P.ACTIVE_RATE, 0.1 * redScale(sk.red, bt.C)]], 2);
+        }
+      }
+    },
+  },
   运智铺谋: {
     afterNormal(bt, h, sk) { if (stack(sk, 'm', 5)) bt.addProp(h, P.MAG_DEALT, V(bt, sk, 12, 1, 'self', h, 0.07)); },
     onDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && bt.depth <= 2 && roll(bt, sk, 'n', 1, 0.5)) bt.normalAttack(h, true); },
