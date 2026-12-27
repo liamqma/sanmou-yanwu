@@ -144,6 +144,7 @@ Skill laws:
 - 每战先登 favors a same-row ally (50 starts). Effects use current 先攻 X at 0.1469 + 0.000246 X (188).
 - 空城计 lowers active chance on both sides (118). In R4 boost highest and protect lowest 智力 (18).
 - 骁勇之姿 scales both grants by rank (28). 掠阵破军 adds 15% × rank + 35% × opening evasion to 破甲 (40).
+- 僭号天子 starts with self (193). 玉玺 goes to highest-统率 teammate (153/153) and uses 袁术’s 统率 for the grant (167).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -256,7 +257,7 @@ Battle flow:
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Check 九伐中原 higher grades at nine counters.
-- Check 星罗棋布 in formations with sparse samples and with higher grades.
+- Verify 星罗棋布 in other formations at high grades.
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).

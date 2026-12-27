@@ -894,9 +894,28 @@ export const HAND = {
     },
   },
   僭号天子: {
-    onSetup(bt, h, sk) { let top = 0; for (const t of [h, ...others(bt, h)]) { const amt = V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 80); t.jianhao = amt; top = Math.max(top, amt); bt.addProp(t, 3, amt); } sk.counters.left = top; },
-    onRoundEnd(bt, h, sk) { if (bt.round > 4) return; for (const t of bt.allies(h)) { const left = t.jianhao ?? 0; if (left <= 0) continue; const d = bt.round === 4 ? left : Math.min(15, left); t.jianhao = left - d; bt.addProp(t, 3, -d); } },
-    onRoundStart(bt, h, sk) { if (bt.round === 4) { const al = others(bt, h); if (al.length) { const t = maxBy(al, (x) => x.stat[3]); sk.counters.holder = t.key; bt.addProp(t, P.DMG_DEALT, 0.15); } } },
+    onSetup(bt, h, sk) {
+      const mates = others(bt, h);
+      if (mates.length > 1 && bt.pickWeighted(mates) !== mates[0]) mates.reverse();
+      for (const t of [h, ...mates]) {
+        const ts = h.stat[P.TS];
+        const amount = (62.5 + ts * (0.13387 - 0.00002903 * ts)) * redScale(sk.red, bt.C);
+        bt.addBuff(t, { name: sk.name, rounds: 4, undo: bt.addProp(t, P.TS, amount) });
+      }
+    },
+    onRoundEnd(bt, h, sk) {
+      if (bt.round > 3) return;
+      for (const t of bt.allies(h)) bt.addBuff(t, { name: sk.name, rounds: 5 - bt.round, undo: bt.addProp(t, P.TS, -15) });
+    },
+    onRoundStart(bt, h, sk) {
+      if (bt.round !== 4) return;
+      const al = others(bt, h);
+      if (!al.length) return;
+      const t = maxBy(al, (x) => x.stat[P.TS]);
+      sk.counters.holder = t.key;
+      const ts = h.stat[P.TS];
+      bt.addProp(t, P.DMG_DEALT, (0.1223 + ts * (0.0002127 - 0.00000004216 * ts)) * redScale(sk.red, bt.C));
+    },
     onAnyActEnd(bt, h, sk, actor) { if (bt.round >= 4 && actor.key === sk.counters.holder && actor.alive) for (const v of bt.enemies(actor)) bt.hit(actor, v, { coef: 1.285, type: 'phys', cat: '指挥', skill: sk, attackStat: 3, credit: h }); },
   },
   披坚执锐: {
