@@ -80,6 +80,7 @@ Core formula:
 - Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
 - Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
 - Stats stayed nonnegative over 115,824 changes, 802 cuts reached zero and 301 had no effect there. Restore the actual loss (158 checks).
+- 连击 caps at 100%. Remove only the amount granted (six clipped 无难 and 托孤 grants).
 
 Skill laws:
 - 威震塞外 uses 1 + 0.0017 × 先攻 difference on both hits (29 clean hits). All 18 targets took 兵刃 before 谋略. 智破千军 boosted one of two targets on 21/40 launches.
@@ -245,7 +246,7 @@ Battle flow:
 - 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
-- 威震华夏 uses 180% physical damage per target. Of 446 clean hits, 369 were within 5% at 180%, none at 160%, before calibration.
+- 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
 - 太平授道 gives skills to teammates before setup (253 grants in 129 casts). 固若金汤 applies once (89 grants). No self-grant or self-roll in 257 live caster-rounds.
 - Removing a stat cut counts for 太平授道 (170/170). Rolls after 662/662 eligible rounds with gains (397 successes).
 - 倒戈 and 攻心 credit the granting skill. Exact in 523/523 single-source reports and 14/31 with proportional splits.

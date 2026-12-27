@@ -203,6 +203,7 @@ export class Battle {
     if (id === P.DMG_TAKEN && mode !== 'fixed' && mode !== 'weaken') d *= F.takenUnit(cur, h.exposure, exposure);
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     else if (id === P.EVADE && delta > 0) d *= Math.max(0, 1 - cur);
+    if (id === P.DOUBLE_RATE && d > 0) d = Math.min(d, Math.max(0, 1 - cur));
     if (id === P.DMG_DEALT && d > 0) {
       d = Math.min(d, Math.max(0, 1 - h.dealtBonus));
       h.dealtBonus += d;
