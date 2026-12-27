@@ -502,6 +502,33 @@ export const HAND = {
       if (v) cutSupplies(bt, h, sk, v, '追击', 3, 1);
     },
   },
+  恃勇克敌: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_stat_1_max');
+      if (!v) return;
+      bt.hit(h, v, { coef: 2.5, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (!h.alive || bt.over()) return;
+      if (v.alive) untilAction(bt, v, sk.name, [[P.DMG_DEALT, -V(bt, sk, P.DMG_DEALT, -1, 'enemy', h, 0.2)]], 1);
+      if (!bt.roll(0.5)) return;
+      const [t] = bt.castTargets(h, 'enemy_lowest');
+      if (!t) return;
+      bt.hit(h, t, { coef: 2.5, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (h.alive && t.alive) bt.control(t, '断粮', 1);
+    },
+  },
+  万军辟易: {
+    onLaunch(bt, h, sk) {
+      const bonus = bt.round > 1 && !sk.counters[bt.round - 1] ? 1.5 : 1;
+      sk.counters[bt.round] = true;
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        if (!h.alive || bt.over()) break;
+        bt.hit(h, v, { coef: 1.4 * bonus, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      }
+      if (bt.round % 2 || !h.alive || bt.over()) return;
+      const [t] = bt.castTargets(h, 'enemy_lowest');
+      if (t) bt.hit(h, t, { coef: bonus, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
