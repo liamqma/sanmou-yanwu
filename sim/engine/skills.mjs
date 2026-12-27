@@ -400,7 +400,7 @@ export const HAND = {
     } },
   穷追不舍: { onAct(bt, h, sk) { for (const v of bt.enemies(h)) if (hasActiveStatus(v) && bt.chance(0.6)) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '被动', skill: sk }); } },
   运筹帷幄: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) for (const k of [1, 2, 3, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 25)]], 2, 2); } },
-  无难之志: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
+  无难之志: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45 * redScale(sk.red)], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
   来好息师: {
     onRoundEnd(bt, h, sk) {
@@ -1168,7 +1168,7 @@ Object.assign(HAND, {
       bt.grantAmbush(h, h, sk, Math.ceil(rate * h.troops), { rounds: 1 });
     },
   },
-  托孤赴义: { onLaunch(bt, h, sk) { const al = bt.allies(h); if (!al.length) return; const t = bt.castTarget(h, maxBy(al, (x) => x.stat[1]), true); timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.5]], 2); for (const [k, id] of [['a', P.PURSUIT_DMG], ['b', P.LIFESTEAL_PHYS], ['c', P.PURSUIT_RATE]]) if (bt.chance(0.5) && stack(sk, k, 4)) bt.addProp(t, id, 0.1); } },
+  托孤赴义: { onLaunch(bt, h, sk) { const al = bt.allies(h); if (!al.length) return; const t = bt.castTarget(h, maxBy(al, (x) => x.stat[1]), true); untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.5]], 2); for (const [k, id] of [['a', P.PURSUIT_DMG], ['b', P.LIFESTEAL_PHYS], ['c', P.PURSUIT_RATE]]) if (bt.chance(0.5) && stack(sk, k, 4)) bt.addProp(t, id, 0.1); } },
   折节学问: { onLaunch(bt, h, sk) { const [v] = bt.castTargets(h, 'enemy_1'); if (!v) return; bt.hit(h, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); bt.control(v, v.stat[1] > v.stat[2] ? '缴械' : '技穷', 1); } },
   横征暴敛: { onNegativeApplied(bt, h, sk, src) { if (src !== h || !perRound(bt, sk, 'n', 10)) return; healBy(bt, h, h, sk, 0.4, 'zlts'); untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.1]], 2, 4); } },
   星罗棋布: {
@@ -1447,7 +1447,7 @@ Object.assign(HAND, {
   },
   随机应变: { onRoundStart(bt, h, sk) { if (bt.round < 2) return; const en = bt.enemies(h); if (!en.length) return; const f = 1 + 0.08 * (bt.round - 2); for (const v of new Set([maxBy(en, (x) => x.stat[1]), maxBy(en, (x) => x.stat[2])])) if (bt.chance(0.4)) { const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1); bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -20 * f) }); timed(bt, v, sk.name, [[P.DMG_DEALT, -0.1 * f]], 1); } } },
   蓄势待发: { onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) bt.addProp(t, P.DMG_DEALT, 0.07); } },
-  舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) timed(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
+  舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3 * redScale(sk.red)]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
   空城计: {
     onSetup(bt, h, sk) {
       const rate = V(bt, sk, P.ACTIVE_RATE, -1, 'self', h, 0.12 * sc(h, P.ZL));

@@ -74,7 +74,7 @@ Core formula:
 - Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
 - Many stat bonuses fit linear estimates. Default text × (1 + 0.0011 × stat) for unknown scaling (four fitted slopes 0.0011–0.0014).
-- Hero 红度 (evolutionNum) grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级 (enlighten), carried rank uses orderLevel. Typical skill scaling 1 + 0.03 per rank.
+- Hero 红度 grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级. Carried rank uses orderLevel. Typical scaling 3% per rank.
 - In R add 3 per attacker 红度 to A and 6 per defender 红度 to D. Separate 品级 multipliers 1 + 1% dealt and 1 − 1% taken. Across 49 other groups, 99.73% of 1,129 hits within ±5% vs 97.08%.
 - For missing stats prefer the same player and hero in train, then the mode at that 红度, then database stats with points on the highest stat.
 - Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
@@ -153,6 +153,7 @@ Skill laws:
 - 筹策夺锋 renews layers together. All 446 natural action expiries restored the applied amounts.
 - 筹策夺锋 attempted a grant on 390/390 cuts and 0/15 capped targets. 智力 gain scales with carried rank (6 at rank 1).
 - 瞋目横矛 uses current holder 武力 W, estimated 0.5 + 2(W/1000)² (1,065/1,454). One success per enemy per round. 增伤 on prior 畏惧 (856/860).
+- 无难之志, 托孤赴义 and 舍生取义 expire on recipient actions (75/75). Rank scaled 无难 and 舍生 连击 but left 无难 倒戈 at 20%.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
