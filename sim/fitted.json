@@ -622,22 +622,19 @@
    "name": "苦肉计",
    "skillType": "主动",
    "type": "mag",
-   "typeSrc": "dispersion",
-   "rule": false,
+   "typeSrc": "rule",
+   "rule": true,
    "direct": false,
-   "expect": 2.64,
+   "expect": 1,
    "ratio": 1.0015,
    "useText": true,
-   "coef": 2.6439,
+   "coef": 1.0015,
    "n": 117,
    "nEvents": 224,
    "disp": 0.01,
-   "descCoef": 2.2,
+   "descCoef": 0.6,
    "skillId": 301201,
-   "altType": {
-    "coef": 6.3215,
-    "disp": 0.2021
-   }
+   "altType": null
   },
   "20960|209601": {
    "name": "诱敌深入",
@@ -2352,8 +2349,8 @@
    "skillType": "主动",
    "type": "mag",
    "typeSrc": "description",
-   "rule": false,
-   "direct": false,
+   "rule": true,
+   "direct": true,
    "expect": 4.32,
    "ratio": 0.4877,
    "useText": false,
@@ -2372,22 +2369,19 @@
    "name": "勇冠贲育",
    "skillType": "主动",
    "type": "mag",
-   "typeSrc": "description",
-   "rule": false,
+   "typeSrc": "rule",
+   "rule": true,
    "direct": false,
-   "expect": 4.32,
-   "ratio": 1.2236,
-   "useText": false,
-   "coef": 5.2859,
+   "expect": 1,
+   "ratio": 1.0011,
+   "useText": true,
+   "coef": 1.0011,
    "n": 31,
    "nEvents": 33,
    "disp": 0.009,
    "descCoef": 3.6,
    "skillId": 101901,
-   "altType": {
-    "coef": 10.8947,
-    "disp": 0.0662
-   }
+   "altType": null
   },
   "102201|1022012": {
    "name": "千机重城",
@@ -3444,22 +3438,19 @@
    "name": "勇冠贲育",
    "skillType": "主动",
    "type": "mag",
-   "typeSrc": "description",
-   "rule": false,
+   "typeSrc": "rule",
+   "rule": true,
    "direct": false,
-   "expect": 4.32,
+   "expect": 1,
    "ratio": 0.9981,
    "useText": true,
-   "coef": 4.3117,
+   "coef": 0.9981,
    "n": 7,
    "nEvents": 8,
    "disp": 0.0065,
    "descCoef": 3.6,
    "skillId": 101901,
-   "altType": {
-    "coef": 10.375,
-    "disp": 0.1306
-   }
+   "altType": null
   },
   "800100|4004011": {
    "name": "合聚群雄",

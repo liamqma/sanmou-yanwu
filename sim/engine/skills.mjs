@@ -29,6 +29,7 @@ const higher = (x) => ((x.a.wl ?? 0) >= (x.a.zl ?? 0) ? 'phys' : 'mag');
 const mixed = (first, second) => (x) => (x.targetHit % 2 === 0 ? first : second);
 export const mouStep = (red, round) => (0.4 + 0.12 * (round - 1)) * redScale(red);
 const chargeRate = (round) => Math.max(0, 4 - 0.25 * (round - 1));
+const yongguanDeserters = (zl) => Math.ceil(193.5 + 0.331 * zl + 0.002917 * zl * zl);
 export const xiongniDeserters = (wl, lost) => Math.min(1000, Math.ceil(125.2 + 0.405 * wl + 0.001193 * wl * wl + 0.11 * Math.max(0, lost)));
 const taipingHealShare = (zl) => Math.max(0.4, 0.04760498 * Math.sqrt(Math.max(0, zl) + 569.837) - 0.865198);
 export const nanjiangHealShare = (wl) => 0.201 + 0.0046006 * Math.pow(Math.max(0, wl), 0.638);
@@ -37,6 +38,10 @@ const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
+  '301201|3012011': { type: (x) => x.defender === x.credited ? 'phys' : 'mag', coef: (x) => x.defender === x.credited ? 0.6 : 2.2 },
+  '101901|1019010': { direct: (x) => x.a.zl == null ? null : yongguanDeserters(x.a.zl) },
+  '101901|1019012': { type: () => 'mag', coef: () => 3.6 },
+  '101901|1019013': { type: () => 'mag', coef: () => 4.4 },
   '301901|3019015': { type: higher, coef: () => 1.2 },
   '202201|2022032': { type: higher, coef: () => 1.6 },
   '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
@@ -916,7 +921,7 @@ Object.assign(HAND, {
       if (!v) return;
       const z = h.stat[P.ZL];
       const resisted = bt.consumeResist(v, 3);
-      bt.lose(v, Math.ceil(193.5 + 0.331 * z + 0.002917 * z * z), h, sk, '主动', 3);
+      bt.lose(v, yongguanDeserters(z), h, sk, '主动', 3);
       if (resisted) bt.fire('resistUsed', v);
       if (v.alive) bt.hit(h, v, { coef: (v.front ? 4.4 : 3.6) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
     },
