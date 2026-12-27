@@ -1233,8 +1233,19 @@ Object.assign(HAND, {
       if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.skillRoll(sk, 0.5, vic === h ? 'selfBias' : 'mateBias')) return 1;
       return baojingFactor(h.stat[P.ZL], sk.red);
     },
-    onRoundStart(bt, h, sk) { if (bt.round === 1) { const o = others(bt, h); sk.counters.mate = o.length ? minBy(o, (x) => x.stat[3]).key : null; } },
-    onAnyDamaged(bt, h, sk, vic) { if (bt.round >= 3 && bt.round <= 4 && (vic === h || vic.key === sk.counters.mate) && perRound(bt, sk, vic.key, 4)) healBy(bt, h, vic, sk, 0.8); },
+    onSetup(bt, h, sk) {
+      bt.pending.push({ round: 1, run() {
+        const team = others(bt, h);
+        sk.counters.mate = team.length ? minBy(team, (x) => x.stat[P.TS]).key : null;
+      } });
+    },
+    onRoundStart(bt, h, sk) {
+      if (bt.round === 3 || bt.round === 4) sk.counters.healingRound = bt.round;
+    },
+    onAnyDamaged(bt, h, sk, vic, att, dmg, info) {
+      if (sk.counters.healingRound !== bt.round || info.type === 'transfer' || !vic.alive) return;
+      if ((vic === h || vic.key === sk.counters.mate) && perRound(bt, sk, vic.key, 4)) healBy(bt, h, vic, sk, 0.8);
+    },
   },
   算无遗策: { onSetup(bt, h, sk) { const al = others(bt, h); for (const t of new Set([h, al.length ? maxBy(al, (x) => x.stat[2]) : h])) bt.addProp(t, P.ACTIVE_RATE, 0.06); }, repeatActive: (bt) => bt.chance(0.7) },
   机变无穷: { damagePhase: 'innate', onDealt(bt, h, sk, v, dmg, info) { if (info.skill !== h.skills[0] || !roll(bt, sk, 'n', 4, Math.min(1, 0.6 * (1 + C.STAT_K * h.stat[2])))) return; timed(bt, h, sk.name, [[P.MAG_DEALT, 0.1]], 1, 4); const [t] = bt.targets(h, 'enemy_1'); if (t) bt.hit(h, t, { coef: 0.6 * mag(bt), type: 'mag', cat: '被动', skill: sk }); } },

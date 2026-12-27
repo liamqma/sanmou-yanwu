@@ -106,7 +106,7 @@ Skill laws:
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
-- 保境安民 covers self and lowest opening 统率 ally. R1–2 reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank within 1 bp on 1,367/2,753 procs. R3–4 heal on loss, max 4/round.
+- 保境安民 picks self and lowest 统率 ally after setup. R1–2 reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank, 1,367/2,753. R3–4 heals after caster’s round start (17/17 vs 0/18), no transfers (0/27), four per target per round.
 - 刚烈 replay uses 80% 武力 plus 65.5% 统率 (3,079 hits). Forward still uses 154% 武力.
 - 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
@@ -198,8 +198,8 @@ Battle flow:
 - 诡道玄机 rolls once (232/270), hits ally (147/214 front) and foe. 混乱 lasts two starts (59/208 refreshes). Friendly hits ×0.4.
 - 慎思笃行 stacks on teammate innate hits (438/443, cap 5). End round attack 20% + 20 points per layer with +10% crit per layer (81/81).
 - 虎踞江东 grants the team 7% × (0.8611 + 0.001038 × top stat) launch and 5% × (0.8535 + 0.001105 × top stat) 兵刃 protection per learned 主动 (380/507 launches).
-- Dec 9 rewrites exclude older data from fit and calibration. 潜师袭远 gains one layer per two hits of the holder’s own innate skill each round (159/161). Proxy attacks like 合聚群雄 do not count. The four-layer bonus ends on the ally’s next round action, one round later if already acted (29/37).
-- 百里疑城 gives 抵御 in R1–4 before damage (363/1,177), plus 40 统率 in R4 (21/21). 睹事知机 adds a layer on launch and spends one per surviving non-normal hit (287/287). 任人择势 grants allies +80% 会心 and 奇谋, losing 10 points per crit (193/193).
+- Exclude pre-Dec 9 rewrites from fit and calibration. 潜师袭远 gains a layer per two own innate hits per round (159/161). Exclude proxies like 合聚群雄. Four layers expire at ally’s next round action, one round later if already acted (29/37).
+- 百里疑城 grants 抵御 before hits in R1–4 (363/1,177) and 40 统率 in R4 (21/21). 睹事知机 gains a layer per launch, spends one per surviving non-normal hit (287/287). 任人择势 grants allies +80% 会心 and 奇谋, −10 points per crit (193/193).
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
