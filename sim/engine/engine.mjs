@@ -309,6 +309,7 @@ export class Battle {
     this.reactions = { innate: [], critical: [], transfer: [], ordinary: [], either: [], late: [], last: [] };
     for (const h of order) {
       h.roundSkills = [...h.skills].sort((a, b) => Number(b.type === '被动') - Number(a.type === '被动'));
+      h.actionSkills = h.roundSkills.filter((sk) => sk.def.onAct || sk.def.onAnyAct).sort((a, b) => Number(!!a.def.lateAct) - Number(!!b.def.lateAct));
       for (const sk of h.roundSkills) {
         for (const hook of DAMAGE_HOOKS) {
           if (sk.def[hook]) this.reactions[sk.def.damagePhase ?? 'ordinary'].push({ h, sk, hook });
@@ -831,13 +832,18 @@ export class Battle {
     }
   }
 
-  act(h) {
+  act(h, order) {
     this.emit('BattleStartAct', { teamId: h.teamId, heroId: h.heroId }, 1);
     this.onAction?.(h.side, (id) => h.p(id));
     h.tickBuffs('actions');
     h.tickStates('actions');
-    for (const sk of h.skills) this.call(h, sk, 'onAct');
-    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyAct', h);
+    for (const o of order) for (const sk of o.actionSkills) {
+      if (!o.alive) break;
+      if (o === h && sk.def.onAct) this.call(o, sk, 'onAct');
+      else if (sk.def.onAnyAct) this.call(o, sk, 'onAnyAct', h);
+      else continue;
+      if (!h.alive || this.over()) return;
+    }
     if (!h.alive || this.over()) return;
     if (h.controlled('震慑')) return;
     if (!h.states.has('无法主动') && !h.controlled('技穷')) {
@@ -864,9 +870,9 @@ export class Battle {
     if (h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
   }
 
-  turn(h) {
+  turn(h, order) {
     this.actor = h;
-    this.act(h);
+    this.act(h, order);
     if (!this.over()) for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyActEnd', h);
     this.actor = null;
   }
@@ -917,7 +923,7 @@ export class Battle {
       for (const p of this.pending) if (p.round === this.round) p.run();
       this.roundEffects(order, 'onRoundStart');
       if (this.over()) break;
-      for (const h of order) { if (h.alive) this.turn(h); if (this.over()) break; }
+      for (const h of order) { if (h.alive) this.turn(h, order); if (this.over()) break; }
       this.emit('BattleRoundActionEnd', { round: this.round }, 1);
       if (!this.over()) this.endRound(order);
       if (this.over()) break;

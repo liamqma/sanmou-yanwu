@@ -1314,6 +1314,7 @@ Object.assign(HAND, {
     },
   },
   凤仪淑慎: {
+    lateAct: true,
     onSetup(bt, h, sk) { for (const t of bt.allies(h)) if (isFemale(t.name)) { lasting(bt, () => timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 3)); t.blessed = sk; } },
     onRoundStart(bt, h, sk) { if (bt.round <= 3) for (const t of bt.allies(h)) if (t.blessed === sk) t.blessReady = true; if (bt.round === 3) for (const t of bt.allies(h)) if (isFemale(t.name)) bt.addProp(t, P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.15)); },
     shareRate(bt, h, sk, vic, dmg) { if (vic.blessed !== sk || !vic.blessReady || dmg <= 0.08 * vic.troops) return 0; vic.blessReady = false; return 0.33; },

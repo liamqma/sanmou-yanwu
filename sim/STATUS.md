@@ -233,7 +233,7 @@ Battle flow:
 - Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
-- Keep the opening camp and bonds through draws (183/183, 86/86). Troop bonuses use survivors.
+- Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
 - 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
 - 皇思淑仁 grants evasion to two or three (39 and 46 clean casts), lasting two actions (24/24 unrefreshed). Chance 60% × (1 + 0.000535 智力) estimated on 322/473 opportunities at grade 0.
 - 乐不思蜀 protects self and one ally (240 targets in 122 casts). Attempts weakness on back row first (42/42 visible with a choice), using base 30% without troop scaling (44/122 attempts).
@@ -253,6 +253,7 @@ Battle flow:
 - At each round boundary use current initiative (17,181 opening and 4,810 closing pairs). Within a hero, passive first then slot (2,401/2,401 setup pairs).
 - Innate and crit reactions precede drain (603 and 966). 连环 follows drain (223), then ordinary reactions in setup order (8,457/8,457), then 草船 (934).
 - 南疆烽沏 reduces damage at R1 start, 6% per surviving 夷族 if the bond was active (765).
+- Action-start effects follow current initiative (1,149 pairs), stopping on actor death (112).
 
 ## Open hypotheses
 
