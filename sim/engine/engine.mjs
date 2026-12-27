@@ -412,12 +412,10 @@ export class Battle {
     if (!noEvade && this.evade(att, vic, tab)) return 0;
     const A = attackStat ? att.stat[attackStat] : type === 'phys' ? att.stat[1] : att.stat[2];
     const D = ignoreDef ? 0 : F.defence(type, vic.stat[2], vic.stat[3], att.p(type === 'phys' ? P.ARMOR_PEN : P.MAG_PEN), this.C);
-    let extraDealt = 0;
-    for (const o of this.sides[att.side].heroes) if (o.alive) for (const sk of o.skills) extraDealt += this.call(o, sk, 'dealtBonus', att, vic, type) ?? 0;
     const scaleTaken = (rate) => rate < 0 ? rate * takenScale : rate;
     const takenCat = scaleTaken(F.takenCategory(cat, (id) => vic.p(id)));
     const mult = F.propMultiplier({
-      dealt: att.p(P.DMG_DEALT) + extraDealt, dealtType: att.p(type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT),
+      dealt: att.p(P.DMG_DEALT), dealtType: att.p(type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT),
       dealtCat: F.dealtCategory(cat, (id) => att.p(id), (id) => (credit ?? att).p(id)),
       taken: scaleTaken(vic.p(P.DMG_TAKEN)), takenType: scaleTaken(vic.p(type === 'phys' ? P.PHYS_TAKEN : P.MAG_TAKEN)),
       takenCat,
@@ -425,6 +423,9 @@ export class Battle {
     }, this.C);
     let hitMul = (1 + hitBonus) * (1 + (this.rand() * 2 - 1) * E.DMG_NOISE);
     if (att.vsStatus && hasActiveStatus(vic)) hitMul *= 1 + att.vsStatus;
+    for (const o of this.sides[att.side].heroes) if (o.alive) for (const sk of o.skills) {
+      if (sk.def.dealtFactor) hitMul *= this.call(o, sk, 'dealtFactor', att, vic, type);
+    }
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
     for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) {
       hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill, credit ?? att) ?? 1;

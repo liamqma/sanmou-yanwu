@@ -132,8 +132,9 @@ export const TAKEN_RULES = {
   固镇襄樊: (x) => (x.round % 2 === 1 ? (FRONT.has(x.attacker.position) ? 0.825 : 0.655) : 1),
 };
 
+const CHESS_FRONT_FACTOR = 1.16;
 export const DEALT_BUFF_RULES = [
-  { buff: 2022031, when: (x) => FRONT.has(x.defender.position), add: 0.24 },
+  { buff: 2022031, when: (x) => FRONT.has(x.defender.position), factor: CHESS_FRONT_FACTOR },
 ];
 
 export const TAKEN_BUFF_RULES = [
@@ -1112,7 +1113,7 @@ Object.assign(HAND, {
       else if (nf === 2) sk.counters.chess = minBy(al, (x) => x.stat[3]).key;
     },
     formationBoost(bt, h) { return 0.577 + 0.00183 * h.stat[2]; },
-    dealtBonus(bt, h, sk, att, vic) { return att.key === sk.counters.chess && vic.front ? 0.24 : 0; },
+    dealtFactor(bt, h, sk, att, vic) { return att.key === sk.counters.chess && vic.front ? CHESS_FRONT_FACTOR : 1; },
     onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.chess) for (const v of sampleEnemies(bt, actor, 1 + (bt.chance(0.5) ? 1 : 0))) hiHit(bt, actor, v, 1.6, sk, '指挥', h); },
     onRoundEnd(bt, h, sk) { if (sk.counters.nf === 3) { const a = maxBy(bt.allies(h), (x) => x.stat[2]); for (const v of bt.enemies(h)) bt.hit(a, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h }); } },
   },

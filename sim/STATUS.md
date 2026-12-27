@@ -139,6 +139,7 @@ Skill laws:
 - Every third 九伐中原 volley removes round(201.9 + 0.2872 S + 0.001502 S²) troops from the weakest enemy (390/390), S = 武力 + 智力.
 - 闭月 grants the strongest 武力 teammate a bonus through the next action (391). Retaliate at 60% ignoring defence without critical damage (833 hits).
 - 盾 attacking a protected 无当飞军 archer loses its advantage (294/294 within ±5% vs 13).
+- 棋局 goes to lowest 统率 with two fronts (69/69). Against the front, ×1.16 on the whole hit gave 1,656/1,660 within ±5% vs 1,528 at the listed ×1.20.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -251,7 +252,7 @@ Battle flow:
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Check 九伐中原 higher grades at nine counters.
-- 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
+- Check 星罗棋布 in formations with sparse samples and with higher grades.
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
 - 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).

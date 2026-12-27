@@ -118,6 +118,12 @@ export class Tracker {
     const f = e.f;
     this.ambushDebit = null;
     switch (e.name) {
+      case 'BattleHeroSpeedReady':
+        if (!this.openingOrder) {
+          this.openingOrder = new Map();
+          for (let i = 0; i < e.ints.length; i += 2) this.openingOrder.set(hkey(e.ints[i], e.ints[i + 1]), i);
+        }
+        break;
       case 'BattleRound': this.round = f.round; this.actor = null; this.roundBlocks.clear(); this.blockHits.clear(); this.lossByTarget.clear(); this.chainTransfers.clear(); break;
       case 'BattleStartAct': { this.actor = this.hero(f.teamId, f.heroId); if (this.actor) this.actor.acted++; break; }
       case 'BattleRoundActionEnd': this.actor = null; break;
@@ -287,7 +293,7 @@ export function damageContext(b, i) {
     else if (p.name === 'BuffAttrChange') { }
     else if (ctx.split && p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'BuffAdd' && SHARE_BUFF_RULES.some((r) => r.buff === x.f.buffId))) { }
     else if (p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'DamageChange')) {
-      for (const x of sub) if (x.name === 'DamageChange') ctx.damageChange.unshift({ ...x.f, skillId: p.f.skillId, buffId: p.f.buffId });
+      for (const x of sub) if (x.name === 'DamageChange') ctx.damageChange.unshift({ ...x.f, skillId: p.f.skillId, buffId: p.f.buffId, source: hkey(p.f.srcTeamId, p.f.srcHeroId) });
     } else break;
     j = s - 1;
   }
@@ -365,10 +371,8 @@ export function damageInputs(t, e, i) {
 export function propInputs(inp, type, cat, c = F.C) {
   const { ap, vp } = inp;
   const PR = F.PROP;
-  let dealt = ap(PR.DMG_DEALT);
-  for (const r of DEALT_BUFF_RULES) if (inp.attacker.buffs.has(r.buff) && r.when(inp)) dealt += r.add;
   return {
-    dealt, dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
+    dealt: ap(PR.DMG_DEALT), dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
     dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
     takenCat: F.takenCategory(cat, vp),
@@ -403,6 +407,12 @@ export function hitMultiplier(inp, c = F.C) {
       }
     }
     hit = applyHitEffects(hit, ctx, c);
+  }
+  for (const rule of DEALT_BUFF_RULES) {
+    const buff = inp.attacker.buffs.get(rule.buff);
+    if (!buff || !rule.when(inp)) continue;
+    const order = inp.t.openingOrder;
+    if (!ctx.damageChange.length || order?.get(buff.src) < order?.get(ctx.damageChange[0].source)) hit *= rule.factor;
   }
   const opp = inp.vp(F.PROP.OPP_SEX_TAKEN);
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
