@@ -376,14 +376,14 @@ export function hitMultiplier(inp, c = F.C) {
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
   for (const sk of inp.defender.skills) { const r = TAKEN_RULES[sk.name]; if (r) hit *= r(inp); }
   for (const r of TAKEN_BUFF_RULES) if (inp.defender.buffs.has(r.buff) && r.when(inp)) hit *= r.factor(inp);
+  if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { hit *= r(inp); break; } }
   return hit;
 }
 
 export function damageMultiplier(inp, type, cat, c = F.C, rule = null) {
   const pi = propInputs(inp, type, cat, c);
   if (rule?.takenScale != null) { if (pi.taken < 0) pi.taken *= rule.takenScale; if (pi.takenType < 0) pi.takenType *= rule.takenScale; if (pi.takenCat < 0) pi.takenCat *= rule.takenScale; }
-  let props = F.propMultiplier(pi, c);
-  if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { props *= r(inp); break; } }
+  const props = F.propMultiplier(pi, c);
   return { props, takenCat: pi.takenCat, hit: hitMultiplier(inp, c) };
 }
 

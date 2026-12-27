@@ -109,7 +109,7 @@ Skill laws:
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
 - 连环计: freeze loss and 智力 Z, ceil(0.25 × (1 + 0.0011 Z) × loss) for both targets (1,548 triggers, 33 evades). 太平授道 uses the raised stat.
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
-- Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
+- 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
 - 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
 - 上智为间 adds 150% on active 混乱 (10/10 vs 0/109), then applies 混乱 if both live (117/117).
@@ -224,7 +224,7 @@ Battle flow:
 - Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
 - 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
 - 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
-- Mixed-type hits: 7 威震塞外 hits through a 不屈意志 guard read 0.82-0.88 of the model; 折节学问 (3 train hits, unpredicted; 2 read 1.00-1.02 as 谋略 first) and 趁火打劫 have no rule; no train case of a first hit that kills or of a guard that evades.
+- Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.

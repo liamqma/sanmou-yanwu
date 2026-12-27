@@ -114,8 +114,9 @@ export const TAKEN_BUFF_RULES = [
   { buff: 1025010, when: (x) => x.kind !== 'normal' && x.credited?.skills[0]?.id === x.skillId, factor: (x) => 1 - (x.defender.shiceReduction ?? 0) },
 ];
 
+const buquFactor = (ts) => ts == null ? 0.405 : Math.max(0, 0.5 - 0.00041 * Math.max(0, ts));
 export const UNDER_RULES = {
-  不屈意志: () => 0.405,
+  不屈意志: (x) => buquFactor(x.t.stat(x.victim, P.TS)),
 };
 
 export const SHARE_BUFF_RULES = [
@@ -554,7 +555,7 @@ export const HAND = {
   挫锐折锋: { onSetup(bt, h, sk) { const en = bt.enemies(h); if (!en.length) return; const r = V(bt, sk, 11, -1, 'enemy', h, 0.25); timed(bt, maxBy(en, (x) => x.stat[1]), sk.name, [[P.PHYS_DEALT, -r]], 3); timed(bt, maxBy(en, (x) => x.stat[2]), sk.name, [[P.MAG_DEALT, -r]], 3); } },
   拔刀相向: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !stack(sk, 's', 5)) return; const k = [1, 2, 3, 4].reduce((a, i) => (h.stat[i] > h.stat[a] ? i : a), 1); bt.addProp(h, k, 10); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.07)); } },
   践墨随敌: { onDamaged(bt, h, sk, att) { if (bt.round > 3 || !att.alive || att.side === h.side || !bt.chance(0.6)) return; const c = `s:${att.key}@${bt.round}`; if (!stack(sk, c, 3)) return; bt.addBuff(att, { name: sk.name, rounds: 1, undo: bt.addProp(att, 1, -V(bt, sk, 1, -1, 'enemy', h, 50)) }); bt.addBuff(att, { name: sk.name, rounds: 1, undo: bt.addProp(att, 2, -V(bt, sk, 2, -1, 'enemy', h, 50)) }); } },
-  不屈意志: { redirectAlly(bt, h, sk, vic, att, dmg) { if (vic === h || dmg <= 0.1 * vic.troops) return null; const k = `p:${vic.key}@${bt.round}`; if ((sk.counters[k] ?? 0) >= 3 || !bt.chance(0.8)) return null; sk.counters[k] = (sk.counters[k] ?? 0) + 1; return { to: h, factor: 0.405 }; } },
+  不屈意志: { redirectAlly(bt, h, sk, vic, att, dmg) { if (vic === h || dmg <= 0.1 * vic.troops) return null; const k = `p:${vic.key}@${bt.round}`; if ((sk.counters[k] ?? 0) >= 3 || !bt.chance(0.8)) return null; sk.counters[k] = (sk.counters[k] ?? 0) + 1; return { to: h, factor: buquFactor(h.stat[P.TS]) }; } },
 };
 
 Object.assign(HAND, {
