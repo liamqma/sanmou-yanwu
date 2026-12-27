@@ -167,11 +167,15 @@ export class Battle {
     this.inStatUp = false;
   }
   addProp(h, id, delta, mode) {
+    if (id >= 1 && id <= 4 && delta < 0) {
+      delta = Math.max(delta, -h.stat[id]);
+      if (!delta) return () => {};
+    }
     const harmful = !this.inDebuff && this.harmful(id, delta);
     if (harmful) this.negative(h);
     if (id >= 1 && id <= 4) {
       const undo = this.owned(h, () => {
-        h.stat[id] -= delta;
+        h.stat[id] = Math.max(0, h.stat[id] - delta);
         if (delta < 0) { h.statDowns--; this.statUp(h, id, -delta); }
       }, harmful);
       h.stat[id] += delta;
