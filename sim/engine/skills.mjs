@@ -303,6 +303,13 @@ const slow = (bt, src, sk, v) => {
   bt.addBuff(v, { name: SLOW, actions, tag: SLOW, undo: () => undo.forEach((u) => u()) });
 };
 
+const cutSupplies = (bt, h, sk, v, cat, base, extra) => {
+  const held = v.states.has('断粮');
+  bt.hit(h, v, { coef: base * mag(bt), type: 'mag', cat, skill: sk, tab: 3 });
+  if (held && h.alive && v.alive) bt.hit(h, v, { coef: extra * mag(bt), type: 'mag', cat, skill: sk, tab: 4 });
+  if (h.alive && v.alive) bt.control(v, '断粮', 2);
+};
+
 export const HAND = {
   破阵驰围: {
     prepare: true,
@@ -479,6 +486,20 @@ export const HAND = {
         bt.hit(h, v, { coef: 0.9 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
         bt.hit(h, v, { coef: 0.9, type: 'phys', cat: '主动', skill: sk, tab: 3 });
       }
+    },
+  },
+  白衣渡江: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        cutSupplies(bt, h, sk, v, '主动', 1.8, 0.8);
+      }
+    },
+  },
+  计袭粮仓: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'attack_target');
+      if (v) cutSupplies(bt, h, sk, v, '追击', 3, 1);
     },
   },
   势如破竹: {

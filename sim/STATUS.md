@@ -156,7 +156,7 @@ Battle flow:
 - 百里疑城 gives 抵御 in R1–4 before damage (363/1,177), plus 40 统率 in R4 (21/21). 睹事知机 adds a layer on launch and spends one per surviving non-normal hit (287/287). 任人择势 grants allies +80% 会心 and 奇谋, losing 10 points per crit (193/193).
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
-- Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
+- 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
 - 奇门遁甲 uses abnormal states alone. Damage 250% + 25 points per kind (cap 5), 震慑 25% + 8 points per kind (55/121).
 - Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
 - Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
