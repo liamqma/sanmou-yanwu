@@ -200,7 +200,7 @@ Battle flow:
 - 王佐之才 gave 30.5% 奇谋 (9/9 at 300–340 智力). +10 智力 (117), cap four (213), ends at second action (10).
 - 胜敌益强 counts each hit. 焰燎江天 owner averaged 6.4 智力 layers vs 6.6 simulated.
 - 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
-- 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
+- 南疆烈刃 heals on its own 40% roll after a stat cut (31% after success, 42% after failure, 12,760 hits). 闭月 healed 143/474. No crit damage for 闭月 or 纵马横枪 (489 hits).
 - 未雨绸缪 grants 抵御 (max 2), 智力-scaled 奇谋 +2 points/type (max 8, 593). Refresh (260), two actions (177). 明其虚实 mirrors theft (476). Holder clocks also for 围师必阙 and 荐计阻敌 (1,006).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retries on 509/856 failures (223 fail again). 智力 and layers predict reduction within 0.1 bp (3,583 hits).
@@ -221,7 +221,7 @@ Battle flow:
 - 7 controls and 5 ailments end on holder action N if applied on own turn, N+1 otherwise (4,141).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
-- 威震华夏 +8% (219) and +3 per fearful foe (max 3) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168). 万人之敌 stunned 153/534, feared 815.
+- 威震华夏 +8% (219), +3 per fearful foe up to 3 for two actions (176). Controlled foes lose ceil(203 + .3204 W + .001625 W²), W 武力 (168). 万人之敌 stunned 153/534, feared 815.
 - 兵动若神 on first hit per round and new net +60 统率 peaks (1,017 orders, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
 - 混乱 主动/追击 hit allies 136/344 (never self), repeat target 44/141 casts. Heals 50/86 to foes, 6 self. 清醒 blocked 128.

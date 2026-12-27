@@ -890,7 +890,7 @@ export const HAND = {
       }
       for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk });
     },
-    critRoll(bt, h, sk, vic, type) { return type === 'phys' && vic.statDowns > 0 && bt.chance(0.4); },
+    critRoll(bt, h, sk, vic, type) { return type === 'phys' && vic.statDowns > 0 && bt.skillRoll(sk, 0.4); },
     onForcedCrit(bt, h, sk, beforeCap) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), nanjiangHealShare(h.stat[1]) * redScale(sk.red) * beforeCap, h, sk, 2, 6, Math.ceil); },
   },
   锐不可当: { onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.16)); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.35)); } },
