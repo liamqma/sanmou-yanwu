@@ -147,6 +147,7 @@ Skill laws:
 - 僭号天子 starts with self (193). 玉玺 goes to highest-统率 teammate (153/153) and uses 袁术’s 统率 for the grant (167).
 - 避其锐气 grants 26% × rank for four rounds (1,273 grants, 12 at five red).
 - Track 刚烈 per holder (4,340/11,099). 草船借箭 splits the last roll by dealing or taking damage (2,331/4,834), sharing the cap.
+- 刚烈 answered other allies on 16/41 friendly hits across nine groups.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -224,7 +225,7 @@ Battle flow:
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
-- 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
+- 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.

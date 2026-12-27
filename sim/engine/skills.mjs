@@ -1058,7 +1058,7 @@ export const HAND = {
 
 Object.assign(HAND, {
   围师必阙: { onLaunch(bt, h, sk) { const tg = [...bt.castTargets(h, 'enemy_2')]; const al = bt.allies(h); const mate = al.length ? maxBy(al, (x) => x.stat[3]) : h; for (const v of tg) { const amt = V(bt, sk, 3, -1, 'enemy', h, 26); timed(bt, v, sk.name, [[3, -amt]], 2); for (const t of new Set([h, mate])) timed(bt, t, sk.name, [[3, amt / 2]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.25 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
-  刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att.side === h.side || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); timed(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
+  刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); timed(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
   风袭逍遥: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
     onDealt(bt, h, sk, v, dmg, info) {
