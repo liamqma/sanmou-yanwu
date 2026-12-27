@@ -4,7 +4,7 @@ The 模拟对战 page runs the report-fitted `engine/`.
 
 Fit through 2026-12-20 on 1,092 training reports. The fixed benchmark includes 38 unfitted Dec 24 reports (31 in its train column).
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 92).
+Last update on 2026-12-27 (round 239).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -47,9 +47,9 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
-| 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
-| 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
+| 1. damage events ±5% | >= 95% | 99.0% * | 97.6% * | 99.2% * |
+| 2. heal events ±5% | >= 95% | 99.9% * | 99.5% * | 99.9% * |
+| 3. end troops within 500 | >= 95% | 98.6% * | 95.7% * | 98.5% * |
 | 4. side damage in band | >= 85% | 86.0% * | 80.3% | 83.8% |
 | 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.6% * |
 | 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.459 * | 0.552 * |
