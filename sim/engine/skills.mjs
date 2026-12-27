@@ -1159,6 +1159,10 @@ Object.assign(HAND, {
   刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); untilAction(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
   风袭逍遥: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
+    onRoundStart(bt, h) {
+      const loss = Math.max(0, 1 - h.troops / h.maxStart);
+      if (bt.roll(Math.min(1, 0.6 + 0.68 * loss))) bt.applyState(h, '清醒', 1);
+    },
     onDealt(bt, h, sk, v, dmg, info) {
       if (!h.front || info.skill === sk || dmg <= 0) return;
       const en = bt.enemies(h);

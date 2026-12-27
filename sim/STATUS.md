@@ -165,6 +165,7 @@ Skill laws:
 - 太平余响 starts at 80% each round. Estimate −10 points per target. After 0/1/2/3 full pairs it fired 564/701, 383/637, 142/365 and 21/93 times. Only 25 checks after a lone target.
 - 调和阴阳 stacks by type to ten (125 capped). Each removal restored 3 points (717 deaths, 32 dispels). No two-round expiry observed despite the text.
 - 百战不殆 keeps opening leaders (6,069/6,069). Roll 60% separately per stat up to eight layers. Dual leaders gained one of two rolls 1,507/2,934 times.
+- 风袭逍遥 grants 清醒 for one action. Estimate 60% + 0.68 × lost fraction (159/198, rank 0).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -239,12 +240,12 @@ Battle flow:
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
-- Resolve loss before 岿然不动 (524) and 千机重城 (839). 千机 grants on 550/737 actions at (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426 above, exact half unseen).
+- Resolve loss before 岿然不动 (524) and 千机重城 (839). 千机 triggers (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426, exact half unseen).
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
-- 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
+- 疾行侧击 rolls twice (939/472 casts). 十二奇策 picks 2–3 (28/21), favors missing states (125). 辕门射戟 follows the normal target (53, 4 guarded, 1 dead).
 - 金城汤池 starts at 80%, losing 8 points per round (292/354 in R1, 20/65 in R8).
 - 权倾朝野 adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
 - 千机重城 volleys use recipient 智力 (coefficient P10–90 0.493–0.544, 276 hits, listed 40%).
