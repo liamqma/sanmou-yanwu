@@ -166,6 +166,10 @@ export class Battle {
     this.fire('anyStatUp', h, id, delta);
     this.inStatUp = false;
   }
+  statDown(h) {
+    const src = this.curOwner;
+    if (this.round > 0 && h.alive && src && this.cur === src.skills[0]) this.fire('statDown', h);
+  }
   addProp(h, id, delta, mode) {
     if (id >= 1 && id <= 4 && delta < 0) {
       delta = Math.max(delta, -h.stat[id]);
@@ -179,7 +183,10 @@ export class Battle {
         if (delta < 0) { h.statDowns--; this.statUp(h, id, -delta); }
       }, harmful);
       h.stat[id] += delta;
-      if (delta < 0) h.statDowns++;
+      if (delta < 0) {
+        h.statDowns++;
+        if (!this.inDebuff) this.statDown(h);
+      }
       if (delta > 0) this.statUp(h, id, delta);
       return undo;
     }
@@ -255,6 +262,7 @@ export class Battle {
       this.inDebuff = true;
       v.states.get(name).undo = this.addProp(v, eff[0], eff[1]);
       this.inDebuff = false;
+      if (eff[0] <= 4 && eff[1] < 0) this.statDown(v);
     }
     this.fire('stateApplied', v, name);
     return true;

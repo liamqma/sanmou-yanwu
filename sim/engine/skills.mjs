@@ -781,7 +781,19 @@ export const HAND = {
     onEvade(bt, h, sk) { const k = `n@${bt.round}`; const n = sk.counters[k] ?? 0; if (n >= 7 || bt.depth > 3) return; sk.counters[k] = n + 1; for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: Math.max(0.1, 0.9 - 0.1 * n), type: 'phys', cat: '被动', skill: sk }); },
   },
   南疆烈刃: {
-    onAct(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) { const amt = V(bt, sk, 1, -1, 'enemy', h, 20); for (const k of [1, 3]) { bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -amt) }); bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, amt) }); } bt.fire('statDown', v, h, sk); } for (const v of bt.enemies(h)) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk }); },
+    onAct(bt, h, sk) {
+      for (const v of bt.targets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) return;
+        if (!v.alive) continue;
+        const amount = () => V(bt, sk, P.WL, 1, 'self', h, 20);
+        const cut = amount();
+        for (const k of [P.WL, P.TS]) if (v.alive && h.alive) bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -cut) });
+        if (!v.alive || !h.alive) continue;
+        const gain = amount();
+        for (const k of [P.WL, P.TS]) if (h.alive) bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, gain) });
+      }
+      for (const v of bt.enemies(h)) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk });
+    },
     critRoll(bt, h, sk, vic, type) { return type === 'phys' && vic.statDowns > 0 && bt.chance(0.4); },
     onCrit(bt, h, sk, vic, dmg, info) { if (!info.forced) return; const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), nanjiangHealShare(h.stat[1]) * redScale(sk.red) * info.beforeCap, h, sk, 2, 6, Math.ceil); },
   },
@@ -838,7 +850,6 @@ export const HAND = {
         if (v.alive) {
           const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1);
           bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) });
-          bt.fire('statDown', v, h, sk);
         }
         if (v.alive) timed(bt, v, sk.name, [[P.DMG_TAKEN, rate]], 1, 4);
         if (!h.alive) break;
@@ -937,8 +948,8 @@ export const HAND = {
         bt.addProp(t, P.PHYS_TAKEN, -rate * xionghuScale(bt.data.bonds, t.dbName));
       }
     },
-    onStatDown(bt, h, sk, vic, src, srcSkill) {
-      if (src.side !== h.side || srcSkill !== src.skills[0] || !vic.alive || !bt.chance(0.45)) return;
+    onStatDown(bt, h, sk, vic) {
+      if (vic.side === h.side || !vic.alive || !bt.roll(0.35 + 0.000328 * h.stat[P.TS])) return;
       const a = maxBy(bt.allies(h), (x) => x.stat[1]);
       const gap = isYi(bt.data.bonds, a.dbName) ? vic.troops - a.troops : 0;
       bt.hit(a, vic, { coef: southRate(gap, sk.red), noRed: true, type: 'phys', cat: '指挥', skill: sk, credit: h });
