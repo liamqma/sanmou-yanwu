@@ -119,6 +119,7 @@ Skill laws:
 - 保境安民 and 云身 can reduce a 文韬 hit before the layer ends. Accounting for both gave 162/163 within ±5% vs 0.
 - 诱敌深入 expires at round end (81/81). Current troops and 先攻 predicted all 94 grants to within one soldier in five folds.
 - 逃兵 spends 抵御 (141/141), without reducing loss (137/137 known amounts). Transfers did not spend it (0/202).
+- 及锋而试 raises 兵刃 before both hits and adds 30 points against stat cuts (411/500). 横扫千军 adds 8 points after pursuit (68 grants, cap 5).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -151,8 +152,8 @@ Battle flow:
 - Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
 - Dec 9 rewrites exclude older data from fit and calibration. 潜师袭远 gains one layer per two hits of the holder’s own innate skill each round (159/161). Proxy attacks like 合聚群雄 do not count. The four-layer bonus ends on the ally’s next round action, one round later if already acted (29/37).
 - 百里疑城: round 4 gives every living ally 统率 +40 (21 of 21; 24 of 24). 睹事知机: a launch adds a layer, each non-normal hit the holder survives spends one (287 of 287; 478 of 478). 任人择势: both team-mates 会心 and 奇谋 +80%, -10% a critical hit, eight times (193 of 193; 109 of 109).
-- 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives -5% × K taken, then +20% × K dealt past four. They expire at the holder’s action after two rounds and one round respectively (86/86 train, 243/243 held-out).
-- Round 31, 穷追不舍 (9 train sides): first in its holder's act, each enemy holding a control or 火攻-type state is rolled alone at 60% (48 of 81; 0 of 38 without one), 120% 兵刃. Forward damage 0 -> 1.02万 (reports 1.01万).
+- 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
+- 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
 - Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
 - Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.

@@ -410,6 +410,21 @@ export const HAND = {
       }
     },
   },
+  及锋而试: {
+    onLaunch(bt, h, sk) {
+      untilAction(bt, h, sk.name, [[P.PHYS_DEALT, 0.2 * redScale(sk.red, bt.C)]], 2);
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        const coef = 1.6 * redScale(sk.red, bt.C) + (v.statDowns > 0 ? 0.3 : 0);
+        bt.hit(h, v, { coef, type: 'phys', cat: '主动', skill: sk, tab: 3, noRed: true });
+      }
+    },
+  },
+  横扫千军: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_all')) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (h.alive && stack(sk, 'pursuit', 5)) bt.addProp(h, P.PURSUIT_DMG, 0.08);
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
