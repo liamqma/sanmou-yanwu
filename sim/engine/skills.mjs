@@ -260,6 +260,34 @@ const slow = (bt, src, sk, v) => {
 };
 
 export const HAND = {
+  破阵驰围: {
+    prepare: true,
+    skipFirstPreparation: true,
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      untilAction(bt, v, sk.name, [[P.DMG_TAKEN, 0.3 * redScale(sk.red, bt.C)]], 2);
+      bt.hit(h, v, { coef: 4.4, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+    },
+  },
+  冲锐巧变: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      bt.hit(h, v, { coef: 3.6, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+      if (h.alive && !bt.over()) h.preparationSkips = (h.preparationSkips ?? 0) + 1;
+    },
+  },
+  黄天当立: {
+    prepare: true,
+    onLaunch(bt, h, sk) {
+      h.huangTianUntil = bt.round + 3;
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        if (!h.alive) break;
+        bt.hit(h, v, { coef: 3 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+      }
+    },
+  },
   水淹七军: {
     prepare: true,
     onLaunch(bt, h, sk) {

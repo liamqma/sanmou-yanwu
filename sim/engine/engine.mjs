@@ -40,6 +40,8 @@ export function parseBond(content) {
     const v = statusBondRate(text);
     return v ? { effects: [{ kind: 'vsStatus', v }], from: 0, rounds: 0, perMember: false } : null;
   }
+  const preparation = text.match(/前(\d+)回合，部队中缘分武将发动准备战法时，有(\d+)%概率跳过1回合/);
+  if (preparation) return { effects: [{ kind: 'skipPreparation', v: Number(preparation[2]) / 100 }], from: 0, rounds: Number(preparation[1]), perMember: false };
   if (/概率|首次|驱散/.test(text)) return null;
   const effects = []; let m;
   for (const re of [/((?:武力|智力|统率|先攻)(?:和(?:武力|智力|统率|先攻))*)提升(\d+)(%|点)/g]) for (const x of text.matchAll(re)) for (const n of x[1].split('和')) effects.push({ kind: x[3] === '%' ? 'statPct' : 'stat', stat: STAT_ID[n], v: Number(x[2]) / (x[3] === '%' ? 100 : 1) });
@@ -207,6 +209,12 @@ export class Battle {
     }
     state.owner = this.owner();
     h.states.set(name, state);
+    if ((name === '震慑' || name === '技穷') && h.controlled(name)) {
+      for (const sk of h.skills) if (sk.prepared) {
+        sk.prepared = false;
+        this.emit('SkillInterrupted', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, isInterrupted: 1 }, 2);
+      }
+    }
     return true;
   }
   debuff(v, name, rounds) {
@@ -280,6 +288,7 @@ export class Battle {
           if (ef.kind === 'statPct') undo = this.addProp(h, ef.stat, h.stat[ef.stat] * v);
           else if (ef.kind === 'stat') undo = this.addProp(h, ef.stat, v);
           else if (ef.kind === 'vsStatus') h.vsStatus = v;
+          else if (ef.kind === 'skipPreparation') { h.preparationBonus = v; undo = () => { h.preparationBonus = 0; }; }
           else if (ef.kind === 'topStat') undo = this.addProp(h, [1, 2, 3, 4].reduce((a, k) => (h.stat[k] > h.stat[a] ? k : a), 1), v);
           else undo = this.addProp(h, ef.id, v);
           if (spec.rounds) this.addBuff(h, { name, rounds: spec.rounds, undo });
@@ -612,6 +621,14 @@ export class Battle {
     }
   }
 
+  beginPreparation(h, sk) {
+    if (!sk.def.prepare || (this.round === 1 && sk.def.skipFirstPreparation)) return false;
+    this.emit('PrepareSkillInitiate', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
+    if (h.preparationSkips > 0) { h.preparationSkips--; return false; }
+    const chance = (h.preparationBonus ?? 0) + (this.round <= h.huangTianUntil ? 0.5 : 0);
+    return !chance || !this.roll(chance);
+  }
+
   act(h) {
     this.emit('BattleStartAct', { teamId: h.teamId, heroId: h.heroId }, 1);
     this.onAction?.(h.side, (id) => h.p(id));
@@ -631,7 +648,7 @@ export class Battle {
         for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveAttempt', h, sk);
         if (!h.alive) return;
         if (ok) {
-          if (sk.def.prepare) { sk.prepared = true; this.emit('PrepareSkillInitiate', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2); }
+          if (this.beginPreparation(h, sk)) sk.prepared = true;
           else { this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); }
         } else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2);
         if (this.over()) return;
