@@ -983,7 +983,19 @@ export const HAND = {
       }
     },
   },
-  百战不殆: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !bt.chance(0.6)) return; const al = bt.allies(h); for (const k of [3, 2, 1]) if (al.length && maxBy(al, (x) => x.stat[k]) === vic) { const c = `${vic.key}:${k}`; sk.counters[c] = sk.counters[c] ?? 0; if (sk.counters[c] < 8) { sk.counters[c]++; bt.addProp(vic, k, V(bt, sk, k, 1, vic === h ? 'self' : 'ally', h, 7)); } } } },
+  百战不殆: {
+    onSetup(bt, h, sk) {
+      const allies = bt.allies(h);
+      sk.counters.targets = [P.TS, P.ZL, P.WL].map((id) => ({ id, key: maxBy(allies, (v) => v.stat[id]).key }));
+    },
+    onAnyDamaged(bt, h, sk, vic) {
+      if (!vic.alive || vic.side !== h.side) return;
+      for (const { id, key } of sk.counters.targets) {
+        if (key !== vic.key || !bt.skillRoll(sk, 0.6, 'roll' + id) || !stack(sk, 'layers' + id, 8)) continue;
+        bt.addProp(vic, id, V(bt, sk, id, 1, vic === h ? 'self' : 'ally', h, 7));
+      }
+    },
+  },
   瞋目横矛: {
     damagePhase: 'late',
     onSetup(bt, h, sk) {

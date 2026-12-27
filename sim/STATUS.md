@@ -164,6 +164,7 @@ Skill laws:
 - 太平余响 heals the weakest ally per surviving recipient with 妖术 (1,344/1,344). No heal on 37 lethal or 798 unmarked hits. Four extra heals came from shared damage.
 - 太平余响 starts at 80% each round. Estimate −10 points per target. After 0/1/2/3 full pairs it fired 564/701, 383/637, 142/365 and 21/93 times. Only 25 checks after a lone target.
 - 调和阴阳 stacks by type to ten (125 capped). Each removal restored 3 points (717 deaths, 32 dispels). No two-round expiry observed despite the text.
+- 百战不殆 keeps opening leaders (6,069/6,069). Roll 60% separately per stat up to eight layers. Dual leaders gained one of two rolls 1,507/2,934 times.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
