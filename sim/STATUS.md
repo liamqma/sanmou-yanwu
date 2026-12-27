@@ -155,6 +155,7 @@ Skill laws:
 - 筹策夺锋 attempted a grant on 390/390 cuts and 0/15 capped targets. 智力 gain scales with carried rank (6 at rank 1).
 - 瞋目横矛 uses current holder 武力 W, estimated 0.5 + 2(W/1000)² (1,065/1,454). One success per enemy per round. 增伤 on prior 畏惧 (856/860).
 - 无难之志, 托孤赴义 and 舍生取义 expire on recipient actions (75/75). Rank scaled 无难 and 舍生 连击 but left 无难 倒戈 at 20%.
+- 久砺成锋 caps at 10 layers (441 settlements). Per-layer 连击 ranged from 2% to 5.13% with 智力 (1,809 rank-zero grants).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -176,7 +177,7 @@ Battle flow:
 - 王佐之才 gave 30.5% 奇谋 (9/9 at 智力 300–340). Four refreshed 智力 layers averaged 3.2 at hit time.
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
 - 焰燎江天 protects the highest-智力 teammate (34/34). Redirects 362/727 hits at 50%. Reduction = 0.02822 + 0.028285√(148.13 + current 周瑜 智力), within one basis point on 362/362 at 品级 0.
-- 南疆烈刃 heals on its own 40% roll after a stat cut, including 闭月 (143/474 heals). Neither 闭月 nor 纵马横枪 (489 hits) had critical damage.
+- 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
 - 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.

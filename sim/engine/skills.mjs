@@ -1096,7 +1096,14 @@ Object.assign(HAND, {
   久砺成锋: {
     damagePhase: 'late',
     onAnyDamaged(bt, h, sk, vic) { if (bt.round > 3 || vic.side !== h.side || !bt.chance(0.5)) return; const k = `n@${bt.round}`; if ((sk.counters[k] ?? 0) >= 10) return; sk.counters[k] = (sk.counters[k] ?? 0) + 1; for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.05)]], 1, 10); },
-    onRoundEnd(bt, h, sk) { const n = sk.counters[`n@${bt.round}`] ?? 0; const room = 10 - (sk.counters.total ?? 0); const add = Math.min(n, room); if (add > 0) { sk.counters.total = (sk.counters.total ?? 0) + add; for (const t of bt.allies(h)) bt.addProp(t, P.DOUBLE_RATE, 0.0344 * add); } },
+    onRoundEnd(bt, h, sk) {
+      const n = sk.counters[`n@${bt.round}`] ?? 0;
+      const add = Math.min(n, 10 - (sk.counters.total ?? 0));
+      if (add <= 0) return;
+      sk.counters.total = (sk.counters.total ?? 0) + add;
+      const rate = Math.max(0.02, 0.00501934 * Math.sqrt(452.78 + Math.max(0, h.stat[P.ZL])) - 0.09906);
+      for (const t of bt.allies(h)) bt.addProp(t, P.DOUBLE_RATE, rate * add);
+    },
   },
   云行雨施: {
     takenFactor(bt, h, sk) {
