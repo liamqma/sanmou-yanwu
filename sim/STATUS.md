@@ -271,6 +271,7 @@ Battle flow:
 - 草船借箭 and 刚烈 triggered at depth four or more 212 and 35 times. Longest observed chain nine.
 - A fallen provider cannot start a new hit, recovery or grant. 71 providers died during their own effects, 54 with both teams still alive. Responses by surviving heroes can continue.
 - Evasion, 会心 and 奇谋 use current stats. On 3,580 affected rolls this predicts 975 successes vs 941 observed. Scaling by skill trigger rate predicted 1,096.
+- The last casualty ends combat. In all 874 decisive segments there were no further heals, troop losses, launch attempts or double attacks after the knockout.
 
 ## Open hypotheses
 

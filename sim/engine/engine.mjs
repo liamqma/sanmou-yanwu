@@ -122,6 +122,7 @@ export class Battle {
     this.rand = mulberry32(seed); this.C = constants; this.E = engine; this.logOn = log; this.log = []; this.round = 0; this.depth = 0; this.model = model; this.bonds = []; this.pending = []; this.cur = null;
     this.sides = lineup.sides.map((s, i) => ({ ...s, idx: i, heroes: s.heroes.map((m) => new Hero(s, m, i)) }));
     this.heroes = this.sides.flatMap((s) => s.heroes);
+    this.decided = this.sides.some((s) => s.heroes.every((h) => !h.alive));
     this.result = null;
   }
 
@@ -144,7 +145,7 @@ export class Battle {
     const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1;
     return this.roll(p * r);
   }
-  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (!o.alive && hook !== 'onDeath')) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
+  call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (hook !== 'onDeath' && (!o.alive || this.over()))) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
   harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
@@ -415,11 +416,11 @@ export class Battle {
   }
 
   hit(att, vic, { coef = 1, type = 'phys', cat = 'normal', skill = null, noEvade = false, tab = 2, attackStat = null, extraAttack = null, credit = null, ignoreDef = false, noCrit = false, noRed = false, takenScale = 1 }) {
-    if (!vic.alive || !att.alive || (credit && !credit.alive)) return 0;
+    if (this.over() || !vic.alive || !att.alive || (credit && !credit.alive)) return 0;
     const E = this.E;
     let hitBonus = 0;
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) if (sk.def.onBeforeHit) hitBonus += this.call(o, sk, 'onBeforeHit', att, vic, type, skill) ?? 0;
-    if (!vic.alive || !att.alive || (credit && !credit.alive)) return 0;
+    if (this.over() || !vic.alive || !att.alive || (credit && !credit.alive)) return 0;
     coef *= (noRed ? 1 : F.redScale(skill?.red, this.C)) * (skill ? this.model?.engine?.dmg?.[skill.name] ?? 1 : 1);
     this.incoming(vic);
     if (!noEvade && this.evade(att, vic, tab)) return 0;
@@ -503,6 +504,7 @@ export class Battle {
     }
     const drainBase = dmg;
     dmg = land(vic, dmg);
+    if (this.over()) return dmg;
     if (resisted) this.fire('resistUsed', orig);
     if (forced) this.call(att, forced, 'onForcedCrit', dmg ? beforeCap : 0);
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, skill });
@@ -552,6 +554,7 @@ export class Battle {
   }
 
   desert(vic, dmg, att, skill, cat, tab = 2) {
+    if (this.over()) return;
     if (!vic.alive || !att.alive) return;
     const resisted = this.consumeResist(vic, tab);
     this.lose(vic, dmg, att, skill, cat, tab);
@@ -559,13 +562,20 @@ export class Battle {
   }
 
   lose(vic, dmg, att, skill, cat, tab = 2, crit = false) {
+    if (this.over()) return;
     dmg = Math.min(vic.troops, dmg);
     const wounded = Math.floor(dmg * this.C.WOUND_RATE);
     vic.troops -= dmg; vic.wounded += wounded; vic.dead += dmg - wounded;
     if (att && att.side !== vic.side) { att.totals.damage += dmg; const k = cat === 'normal' ? '普攻' : skill?.name ?? '?'; att.totals.bySkill[k] = (att.totals.bySkill[k] ?? 0) + dmg; att.totals.hitsBySkill[k] = (att.totals.hitsBySkill[k] ?? 0) + 1; }
     if (cat === 'normal') this.emit('SoldierNumLossNormal', { teamId: vic.teamId, heroId: vic.heroId, changeSoldierNum: dmg, resultSoldierNum: vic.troops, srcTeamId: att.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0, srcHeroId: att.heroId }, tab);
     else this.emit('SoldierNumLossByHeroSkill', { teamId: vic.teamId, targetHeroId: vic.heroId, heroId: att?.heroId, skillId: skill?.id ?? 0, skillName: skill?.name, changeSoldierNum: dmg, resultSoldierNum: vic.troops, team2Id: att?.teamId, woundSoldierNum: vic.wounded, overHeadInfoType: crit ? 1 : 0 }, tab);
-    if (vic.troops <= 0) { this.emit('BattleHeroSolderNumToZero', { teamId: vic.teamId, heroId: vic.heroId }, tab); vic.deadRound = this.round; for (const sk of vic.skills) this.call(vic, sk, 'onDeath'); this.release(vic); }
+    if (vic.troops <= 0) {
+      this.decided = this.sides[vic.side].heroes.every((h) => !h.alive);
+      this.emit('BattleHeroSolderNumToZero', { teamId: vic.teamId, heroId: vic.heroId }, tab);
+      vic.deadRound = this.round;
+      for (const sk of vic.skills) this.call(vic, sk, 'onDeath');
+      this.release(vic);
+    }
   }
 
   creditDrain(h, id, healed) {
@@ -595,7 +605,7 @@ export class Battle {
   }
 
   recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round, actor = src) {
-    if (!tgt.alive || (src && !src.alive)) return 0;
+    if (this.over() || !tgt.alive || (src && !src.alive)) return 0;
     if (reason !== 11 && actor?.alive && actor.skills.some((sk) => sk.def.doubleHeal && this.call(actor, sk, 'doubleHeal'))) amount *= 2;
     if (tgt.controlled('断粮')) amount *= this.C.FORBID_HEAL;
     const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
@@ -752,7 +762,7 @@ export class Battle {
     };
     for (let i = 0; i < effects.length; i++) {
       const ef = effects[i];
-      if (!h.alive) return;
+      if (this.over() || !h.alive) return;
       if (ef.chance != null && !this.chance(ef.chance)) continue;
       const reuse = last && (ef.sameTargets || (ef.kind === 'damage' && ef.target === leadingControl));
       const tg = reuse ? last.filter((x) => x.alive) : this.castTargets(h, ef.target);
@@ -775,6 +785,7 @@ export class Battle {
   }
 
   launch(h, sk, cat, repeat = false) {
+    if (this.over()) return;
     h.totals.launches[sk.name] = (h.totals.launches[sk.name] ?? 0) + 1;
     this.emit('SkillLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id, skillName: sk.name }, 2);
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
@@ -793,6 +804,7 @@ export class Battle {
   }
 
   normalAttack(h, allowPursuit = true, counterTarget = null) {
+    if (this.over()) return;
     const v = counterTarget ? this.castTarget(h, counterTarget) : this.normalTarget(h);
     if (!v) return;
     for (const sk of h.skills) this.call(h, sk, 'beforeNormal', v);
@@ -804,6 +816,7 @@ export class Battle {
     for (const sk of h.skills) this.call(h, sk, 'afterNormal', v, damage);
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyNormal', h, v);
     if (allowPursuit) for (const sk of h.skills) {
+      if (this.over()) return;
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
       if (this.skillRoll(sk, p, 'launch', h)) this.launch(h, sk, '追击');
@@ -884,7 +897,7 @@ export class Battle {
       return;
     }
     this.normalAttack(h);
-    if (h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
+    if (!this.over() && h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
   }
 
   turn(h, order) {
@@ -894,7 +907,7 @@ export class Battle {
     this.actor = null;
   }
 
-  over() { return this.sides.some((s) => s.heroes.every((h) => !h.alive)); }
+  over() { return this.decided; }
 
   roundEffects(order, hook) {
     for (const h of order) for (const sk of h.roundSkills) {
