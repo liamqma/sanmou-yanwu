@@ -1703,7 +1703,15 @@ Object.assign(HAND, {
     },
   },
   蓄势待发: { onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'allies_2_other')) bt.addProp(t, P.DMG_DEALT, 0.07); } },
-  舍生取义: { onSetup(bt, h, sk) { const al = bt.allies(h); for (const t of al) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3 * redScale(sk.red)]], 2); if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2); bt.control(h, '缴械', 2); } },
+  舍生取义: {
+    onRoundStart(bt, h, sk) {
+      if (bt.round !== 1) return;
+      const al = bt.allies(h);
+      for (const t of al) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.3 * redScale(sk.red)]], 2);
+      if (al.length) bt.applyState(maxBy(al, (x) => x.stat[1]), '清醒', 2);
+      bt.control(h, '缴械', 2);
+    },
+  },
   空城计: {
     onSetup(bt, h, sk) {
       const rate = V(bt, sk, P.ACTIVE_RATE, -1, 'self', h, 0.12 * sc(h, P.ZL));
