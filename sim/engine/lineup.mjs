@@ -225,8 +225,9 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
       const skills = [...h.skills, ...(grants.get(x.key) ?? [])];
       const transfer = transfers.get(x.key) ?? 0;
       const start = h.troops + transfer;
+      const troops = x.beforeReturn ?? x.troops;
       return {
-        name: h.dbName ?? h.name, start, transfer, troops: x.troops, wounded: x.wounded, dead: start - x.troops - x.wounded,
+        name: h.dbName ?? h.name, start, transfer, troops, wounded: x.wounded, dead: start - troops - x.wounded,
         damage: x.damage, skillDamage: x.damage - normal, normalDamage: normal, healing: x.healing,
         skills: skills.map(({ name, type, granted }) => ({
           name, type, granted, launches: x.launches[name] ?? 0, damage: x.bySkill[name] ?? 0, healing: (x.healBySkill[name] ?? 0) + (drains.get(`${x.key}|${name}`) ?? 0),

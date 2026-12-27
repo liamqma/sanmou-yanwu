@@ -550,6 +550,30 @@ export class Battle {
     return dmg;
   }
 
+  lend(from, to, amount) {
+    if (!amount) return;
+    from.troops -= amount;
+    to.troops += amount;
+    (this.loans ??= []).push({ from: from.key, to: to.key, amount, total: to.troops });
+    this.emit('TroopNumAdd', { teamId: to.teamId, heroId: to.heroId, changeNum: amount, resultNum: to.troops }, 1);
+    this.emit('TroopNumReduce', { teamId: from.teamId, heroId: from.heroId, changeNum: amount, resultNum: from.troops }, 1);
+  }
+
+  settleLoans(heroes) {
+    const units = new Map(heroes.map((h) => [h.key, h]));
+    for (const loan of this.loans) {
+      const from = units.get(loan.from), to = units.get(loan.to);
+      const returned = Math.floor(to.troops * loan.amount / loan.total);
+      if (!returned) continue;
+      to.beforeReturn = to.troops;
+      to.troops -= returned;
+      if (from.troops > 0) {
+        from.beforeReturn = from.troops;
+        from.troops += returned;
+      }
+    }
+  }
+
   transfer(att, vic, amount, skill, cat) {
     if (!att.alive || !vic.alive || this.over()) return;
     this.incoming(vic);
@@ -1015,6 +1039,7 @@ export class Battle {
       winner, rounds: Math.min(this.round, this.E.MAX_ROUNDS), bonds: this.bonds,
       heroes: this.heroes.map((h) => ({ key: h.key, name: h.name, side: h.side, troops: h.troops, wounded: h.wounded, damage: h.totals.damage, healing: h.totals.healing, bySkill: h.totals.bySkill, hitsBySkill: h.totals.hitsBySkill, healBySkill: h.totals.healBySkill, launches: h.totals.launches, normalAttacks: h.totals.normalAttacks, deadRound: h.deadRound ?? null })),
     };
+    if (this.loans) this.settleLoans(this.result.heroes);
     return this.result;
   }
 }

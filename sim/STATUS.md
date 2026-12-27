@@ -107,7 +107,7 @@ Skill laws:
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
-- 保境安民 self + lowest 统率 ally. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank (1,367/2,753). R3–4 heal after caster starts (17/17), transfers 0/27, cap 4 each.
+- 保境安民 self + lowest 统率 ally. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank (1,367/2,753). R3–4 heal after caster starts (17), transfers 0/27, cap 4 each.
 - 刚烈 uses 80% 武力 + 65.5% 统率 (3,599/3,601 within ±5%). 誓死无退 uses ~85% of the striking shield unit’s 统率 term (50/50, 30 proxies).
 - 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
@@ -292,20 +292,21 @@ Battle flow:
 - Evasion, 会心 and 奇谋 use current stats. On 3,580 affected rolls this predicts 975 successes vs 941 observed. Scaling by skill trigger rate predicted 1,096.
 - The last casualty ends combat. In all 874 decisive segments there were no further heals, troop losses, launch attempts or double attacks after the knockout.
 - Transfers allow evasion (41) and responses (988) but no further transfer, 胜敌 or 伏矢. 风袭 requires the victim to survive (0/32 kills).
+- Return floor(left × loan / combined) after the log (7). Forfeit if lender died (2).
 
 ## Open hypotheses
 
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
-- 释权御下 intercepted 234/346. Estimate 40% × (1 + 0.001558 统率) from grants. Reduce 逃兵 and transfer by 30% × (1 + 0.001466 opening 统率), 29/31 within ±5%. More samples needed here and for 定军扬威.
+- 释权御下 intercepts at grant rate (234/346). 逃兵 and transfer cut 30% × (1 + 0.001466 opening 统率), 29/31 within ±5%. Sparse, as for 定军扬威.
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
 - 草船借箭 needs low-troop or high-rank samples.
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
-- 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351 vs 10k starts, no transfers.
+- 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351, 10k starts.
 - 谋而后动 470/838. No gain from 智力 or the last roll.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
