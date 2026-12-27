@@ -106,7 +106,7 @@ Skill laws:
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
-- 保境安民 picks self and lowest 统率 ally post-setup. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank, 1,367/2,753. R3–4 heal after caster starts (17/17 vs 0/18), skip transfers (0/27), max four per target per round.
+- 保境安民 picks self and lowest 统率 ally after setup. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank, 1,367/2,753. R3–4 heal after caster starts (17/17), no transfers (0/27), cap four per target.
 - 刚烈 uses 80% 武力 + 65.5% 统率 (3,599/3,601 within ±5%). 誓死无退 uses ~85% of the striking shield unit’s 统率 term (50/50, 30 proxies).
 - 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
@@ -172,6 +172,7 @@ Skill laws:
 - Scale 洗筋伐髓 and 机变无穷 self buffs by rank (423/423 nonzero within ±5%, one ranked 机变 matchup).
 - 三军夺气 cuts three stats in one layer (180). Dispel one (6), refresh through three actions (16).
 - 蹈锋饮血 fears attackers (3,022, 22 allies), then adds exposure on prior 畏惧 if both survive (2,344).
+- 蹈锋饮血 uses 55% × rank and same-round rolls (3,016/5,280).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -194,7 +195,7 @@ Battle flow:
 - 胜敌益强 counts each hit. 焰燎江天 owner averaged 6.4 智力 layers vs 6.6 simulated.
 - 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
-- 未雨绸缪 gives 抵御 (max 2), 智力-scaled 奇谋 +2 points/type (max 8, 593). Recompute (260), expire on action 2 (177). 明其虚实 mirrors theft (476). It, 围师必阙 and 荐计阻敌 use holder actions (1,006).
+- 未雨绸缪 grants 抵御 (max 2), 智力-scaled 奇谋 +2 points/type (max 8, 593). Refresh (260), two actions (177). 明其虚实 mirrors theft (476). Holder clocks also for 围师必阙 and 荐计阻敌 (1,006).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 failures (223 failed again). Current 智力 and layers predict reduction within 0.1 bp on average (3,583 hits).
 - 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
@@ -242,7 +243,7 @@ Battle flow:
 - New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
 - Ten p13 effects expire on holder actions (1,950/1,950). 驱兽御象 ends by round.
 - 畏惧 refreshes (4,685), replaces on duration change (579, 148 new values).
-- 驱兽御象 triggers on 596/837 attempts. Estimate 50% + 0.081 pt per top stat. Hit two on 336/573. Cut highest (931/932), take 8% reduction (930, 23 evades), max four to round end.
+- 驱兽御象 596/837. Estimate 50% + 0.081 pt per top stat. Hit two on 336/573. Cut highest (931/932), take 8% reduction (930), cap four to round end.
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).

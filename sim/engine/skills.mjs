@@ -1193,7 +1193,9 @@ export const HAND = {
   蹈锋饮血: {
     damagePhase: 'late',
     onDamaged(bt, h, sk, att) {
-      if (!roll(bt, sk, 'n', 4, 0.55)) return;
+      const key = `n@${bt.round}`;
+      if ((sk.counters[key] ?? 0) >= 4 || !bt.skillRoll(sk, 0.55 * redScale(sk.red, bt.C), `roll@${bt.round}`)) return;
+      sk.counters[key] = (sk.counters[key] ?? 0) + 1;
       if (stack(sk, 's', 15)) bt.addProp(h, P.WL, V(bt, sk, P.WL, 1, 'self', h, 5));
       if (!att.alive) return;
       const feared = att.states.has('畏惧');
