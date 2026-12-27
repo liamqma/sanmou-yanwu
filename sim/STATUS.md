@@ -11,7 +11,7 @@ hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at mo
 
 ## Commands
 
-Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report snapshot, defaulting to a sibling `sgmdtx-research`.
+In `sim/` use `OPENSSL_CONF=/dev/null`. `SGMDTX_RESEARCH` defaults to sibling `sgmdtx-research`.
 
     node refit.mjs --through YYYY-MM-DD [--check]    # fit and calibrate on the same snapshot
     node series.mjs --batch FOLDER [--season N] [--seeds 1000] [--input opening|defaults|reconstructed]
@@ -36,12 +36,12 @@ Group legs and rematches. Use `--test-from DATE` or `--reserved` with fitted IDs
 Replay: the dice come from the report (who launched, who was hit, crits), the amounts from the model.
 1. Damage events within ±5% of the report: >= 95% (an event the model cannot predict counts as a miss).
 2. Heal events within ±5%: >= 95%.
-3. Chained replay (troops evolve by the predicted amounts): end troops within 500 of the report for >= 95% of heroes.
+3. Chained replay updates troops. At least 95% of heroes must end within 500.
 
 Forward: only the opening is given (heroes, skills, formation, troop types, base stats, 红度), 200 seeds per report.
 4. Real per-side total damage inside the simulated 5%-95% band: >= 85% of sides (a perfect simulator gives 90%).
 5. Real number of rounds inside the simulated 5%-95% band: >= 90% of battles.
-6. Win / draw / loss: 3-class log-loss at least 0.15 below the base rates, and calibration error (ECE, five bins) <= 0.08.
+6. Three-way log loss ≥0.15 below base rates. Five-bin ECE ≤0.08.
 
 ## Fixed scoreboard through Dec 24 (`cli.mjs --summary`, 200 seeds, * = target met)
 
@@ -57,7 +57,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 | winner right in decisive battles | | 87.2% | 90.9% | 86.8% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
-- Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
+- Eight seed sets. Historical held-out SD 0.010–0.019 log gain, 0.008–0.018 ECE, ~4 coverage points.
 - Training also includes rare skills with only one or two observed battles. Their limits rely partly on descriptions.
 
 ## Confirmed (formula, error, sample)
@@ -178,6 +178,7 @@ Skill laws:
 - 乱世奸雄 chooses top 统率 (38). Heals after same-round failure 196/559, success 55/253.
 - 七进七出 triggers through evade 7 (922), then stops (20). 誓死无退 hit inside two 草船.
 - 旨意 grants 减伤, 破甲 and 看破 together (122). Remove newest layer per hit (111), including redirects (33).
+- 释权御下 lends 40% × (1 + 0.001558 统率). Mean error 1.4 troops (15).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).

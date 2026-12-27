@@ -1437,7 +1437,7 @@ Object.assign(HAND, {
       const front = frontOnly(bt, h).filter((x) => x !== h);
       const to = bt.pick(front.length ? front : others(bt, h));
       if (!to) return;
-      const give = Math.round(0.6 * h.troops);
+      const give = Math.min(h.troops - 1, Math.round(this.share(h) * h.troops));
       h.troops -= give;
       to.troops += give;
       sk.counters.to = to;
@@ -1445,9 +1445,10 @@ Object.assign(HAND, {
       bt.emit('TroopNumAdd', { teamId: to.teamId, heroId: to.heroId, changeNum: give, resultNum: to.troops }, 1);
       bt.emit('TroopNumReduce', { teamId: h.teamId, heroId: h.heroId, changeNum: give, resultNum: h.troops }, 1);
     },
+    share(h) { return 0.4 * (1 + 0.001558 * h.stat[P.TS]); },
     redirect(bt, h, sk) {
       const { to } = sk.counters;
-      return to?.alive && bt.roll(0.4 * (1 + 0.001558 * h.stat[P.TS])) ? { to, factor: 1, canEvade: true } : null;
+      return to?.alive && bt.roll(this.share(h)) ? { to, factor: 1, canEvade: true } : null;
     },
     onRoundStart(bt, h, sk) {
       const { to, edicts } = sk.counters;
