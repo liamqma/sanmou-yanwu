@@ -87,7 +87,7 @@ Skill laws:
 - 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
 - 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
-- 九伐中原: 0.4 + 0.05 per counter (text), 兵刃 and 谋略 alternating per target: 1.009 / 1.025 / 1.035 (n=113 / 160 / 41).
+- 九伐中原 fixes 40% + 5 points per counter (max 9). Count transfers but skip desertions, secondary shares and own hits (699/702). 1–3 volleys 157/412/133, estimate 20/60/20%.
 - For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
 - 怀锋献策 hits twice at 45% + 0.1 point per positive stat gap. 兵刃 adds 文韬 (max 3). 谋略 spends one and gains (6.38% + 0.0071 point × current caster 统率) × rank per layer left (1,373 hits, 62 groups).
 - 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
@@ -247,7 +247,7 @@ Battle flow:
 
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
-- Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
+- Check 九伐中原 higher grades at nine counters.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
 - 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.

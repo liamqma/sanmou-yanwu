@@ -865,8 +865,28 @@ export const HAND = {
     onRoundEnd(bt, h, sk) { const type = byHigher(h); const coef = (0.5 + 0.1 * (sk.counters[`e@${bt.round}`] ?? 0)) * (type === 'mag' ? mag(bt) : 1); for (const v of bt.enemies(h)) bt.hit(h, v, { coef, type, cat: '被动', skill: sk }); },
   },
   九伐中原: {
-    onAnyDealt(bt, h, sk, att) { if (att.side === h.side) { const k = `c@${bt.round}`; sk.counters[k] = Math.min(9, (sk.counters[k] ?? 0) + 1); } },
-    onRoundEnd(bt, h, sk) { const times = 1 + Math.floor(bt.rand() * 3); for (let i = 0; i < times && h.alive; i++) { const coef = 0.4 + 0.05 * (sk.counters[`c@${bt.round}`] ?? 0); for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef, type: 'phys', cat: '指挥', skill: sk }); bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } sk.counters.total = (sk.counters.total ?? 0) + 1; if (sk.counters.total % 3 === 0) { const en = bt.enemies(h); if (en.length) { const v = minBy(en, (x) => x.troops); bt.desert(v, Math.min(v.troops, jiufaDeserters(h.stat[P.WL] + h.stat[P.ZL])), h, sk, '指挥'); } } } },
+    onTransferred(bt, h, sk, att) {
+      if (att.side === h.side) stack(sk, `c@${bt.round}`, 9);
+    },
+    onAnyEachDealt(bt, h, sk, att, vic, dmg, info) {
+      if (info.skill !== sk) this.onTransferred(bt, h, sk, att);
+    },
+    onRoundEnd(bt, h, sk) {
+      const roll = bt.rand();
+      const times = roll < 0.2 ? 1 : roll < 0.8 ? 2 : 3;
+      const coef = 0.4 + 0.05 * (sk.counters[`c@${bt.round}`] ?? 0);
+      for (let i = 0; i < times && h.alive && !bt.over(); i++) {
+        for (const v of bt.targets(h, 'enemy_2')) {
+          bt.hit(h, v, { coef, type: 'phys', cat: '指挥', skill: sk });
+          bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+        }
+        sk.counters.total = (sk.counters.total ?? 0) + 1;
+        if (sk.counters.total % 3 === 0 && h.alive && !bt.over()) {
+          const v = minBy(bt.enemies(h), (x) => x.troops);
+          bt.desert(v, jiufaDeserters(h.stat[P.WL] + h.stat[P.ZL]), h, sk, '指挥');
+        }
+      }
+    },
   },
   僭号天子: {
     onSetup(bt, h, sk) { let top = 0; for (const t of [h, ...others(bt, h)]) { const amt = V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 80); t.jianhao = amt; top = Math.max(top, amt); bt.addProp(t, 3, amt); } sk.counters.left = top; },
@@ -1397,7 +1417,10 @@ Object.assign(HAND, {
         if (!h.alive) break;
         if (!t.alive) continue;
         bt.incoming(t);
-        if (!bt.evade(h, t)) bt.lose(t, amount, h, sk, '指挥');
+        if (!bt.evade(h, t)) {
+          bt.lose(t, amount, h, sk, '指挥');
+          bt.fire('transferred', h);
+        }
       }
     },
   },
