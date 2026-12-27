@@ -250,7 +250,7 @@ Battle flow:
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
-- Loss precedes 岿然不动 (524) and 千机重城 (839). 千机 (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426, equality unseen).
+- Loss before 岿然不动 (524), 千机重城 (839). 千机 (0.402662 + 0.001167 × 统率) × rank. Double below half start (124/124 vs 0/426, equality unseen).
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
@@ -295,7 +295,7 @@ Battle flow:
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
-- 释权御下 and 定军扬威 still need more distinct openings.
+- 释权御下 intercepted 234/346. Estimate 40% × (1 + 0.001558 统率) from troop grants. Only 10 groups. Need more openings here and for 定军扬威.
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
@@ -303,7 +303,7 @@ Battle flow:
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351 vs 10k starts, no transfers.
-- 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
+- 谋而后动 470/838. 智力 and last outcome did not help across groups.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
 ## Missing from the logs, and captures that would settle it

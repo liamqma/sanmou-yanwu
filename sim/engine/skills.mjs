@@ -1433,7 +1433,7 @@ Object.assign(HAND, {
   },
   释权御下: {
     onSetup(bt, h, sk) { const t = bt.pick(frontOnly(bt, h).filter((x) => x !== h).length ? frontOnly(bt, h).filter((x) => x !== h) : others(bt, h)); if (!t) return; const give = Math.round(0.6 * h.troops); h.troops -= give; t.troops += give; sk.counters.to = t.key; sk.counters.zy = 0; bt.emit('TroopNumAdd', { teamId: t.teamId, heroId: t.heroId, changeNum: give, resultNum: t.troops }, 1); bt.emit('TroopNumReduce', { teamId: h.teamId, heroId: h.heroId, changeNum: give, resultNum: h.troops }, 1); },
-    redirect(bt, h, sk) { const t = bt.heroes.find((x) => x.key === sk.counters.to); return t?.alive && bt.chance(0.4) ? { to: t, factor: 1, canEvade: true } : null; },
+    redirect(bt, h, sk) { const t = bt.heroes.find((x) => x.key === sk.counters.to); return t?.alive && bt.roll(0.4 * (1 + 0.001558 * h.stat[P.TS])) ? { to: t, factor: 1, canEvade: true } : null; },
     onRoundStart(bt, h, sk) { sk.counters.zy = (sk.counters.zy ?? 0) + 1 + (bt.chance(0.5) ? 1 : 0); },
     onAnyDamaged(bt, h, sk, vic) { if (vic.key === sk.counters.to && sk.counters.zy > 0) sk.counters.zy--; },
     onRoundEnd(bt, h, sk) { const t = bt.heroes.find((x) => x.key === sk.counters.to); if (!t?.alive) return; for (let i = 0; i < (sk.counters.zy ?? 0); i++) { const [v] = bt.targets(t, 'enemy_1'); if (v) hiHit(bt, t, v, 1.0, sk, '指挥', h); } },
