@@ -143,6 +143,7 @@ Skill laws:
 - 星罗棋布 follows the original formation (76/76). A lone front gained 85% targeting and protection on seven grants. Scale formation effects by 品级 (229/229 within 1%).
 - 每战先登 favors a same-row ally (50 starts). Effects use current 先攻 X at 0.1469 + 0.000246 X (188).
 - 空城计 lowers active chance on both sides (118). In R4 boost highest and protect lowest 智力 (18).
+- 骁勇之姿 scales both grants by rank (28). 掠阵破军 adds 15% × rank + 35% × opening evasion to 破甲 (40).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -224,7 +225,7 @@ Battle flow:
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
-- 权倾朝野 adds a 24.65% 统率 term per 60% hit (857 clean hits). 兵贵神速 adds 80% 先攻 (76/87 within ±5%).
+- 权倾朝野 adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
 - 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
 - Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).

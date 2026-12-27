@@ -865,7 +865,7 @@ export const HAND = {
     },
   },
   掠阵破军: {
-    onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.15)); },
+    onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, 0.15 * redScale(sk.red, bt.C) + 0.35 * h.p(P.EVADE)); },
     onEvade(bt, h, sk) { const k = `e@${bt.round}`; sk.counters[k] = Math.min(5, (sk.counters[k] ?? 0) + 1); },
     onRoundEnd(bt, h, sk) { const type = byHigher(h); const coef = (0.5 + 0.1 * (sk.counters[`e@${bt.round}`] ?? 0)) * (type === 'mag' ? mag(bt) : 1); for (const v of bt.enemies(h)) bt.hit(h, v, { coef, type, cat: '被动', skill: sk }); },
   },
@@ -1601,7 +1601,13 @@ Object.assign(HAND, {
     onSetup(bt, h, sk) { const mates = bt.sample(others(bt, h), 2); sk.counters.mates = mates.map((x) => x.key); for (const t of mates) timed(bt, t, sk.name, [[P.PURSUIT_DMG, V(bt, sk, 64, 1, 'ally', h, 0.2 * sc(h, 3))]], 3); },
     onAnyActEnd(bt, h, sk, actor) { if (bt.round <= 3 && sk.counters.mates?.includes(actor.key) && actor.alive && !actor.disarmed() && bt.chance(Math.min(1, 0.5 * sc(h, 3)))) bt.normalAttack(actor); },
   },
-  骁勇之姿: { onSetup(bt, h) { bt.addProp(h, P.DOUBLE_RATE, 0.6); bt.addProp(h, P.DMG_DEALT, 0.1); } },
+  骁勇之姿: {
+    onSetup(bt, h, sk) {
+      const scale = redScale(sk.red, bt.C);
+      bt.addProp(h, P.DOUBLE_RATE, 0.6 * scale);
+      bt.addProp(h, P.DMG_DEALT, 0.1 * scale);
+    },
+  },
   素衣约俭: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (bt.round > 4 || vic.side !== h.side) return; const c = sk.counters; c.acc = (c.acc ?? 0) + dmg; while (c.acc >= 2000) { c.acc -= 2000; const low = [...bt.allies(h)].sort((a, b) => a.troops - b.troops).slice(0, 2); for (const t of low) { if (stack(sk, `s:${t.key}@${bt.round}`, 4)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.15 * sc(h, 2))]], 1, 4); if (bt.chance(0.5)) resist(bt, t); } } } },
   无当飞军: {
     onSetup(bt, h, sk) {
