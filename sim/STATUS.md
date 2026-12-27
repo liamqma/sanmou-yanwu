@@ -179,7 +179,7 @@ Battle flow:
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
 - 焰燎江天 protects the highest-智力 teammate (34/34). Redirects 362/727 hits at 50%. Reduction = 0.02822 + 0.028285√(148.13 + current 周瑜 智力), within one basis point on 362/362 at 品级 0.
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
-- 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
+- 未雨绸缪 grants one 抵御 (cap two, 515/611). 明其虚实 mirrors both stolen stats (476 pairs). With 围师必阙 and 荐计阻敌 all 1,006 expiring layers followed holder actions.
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
 - 云行雨施 retried 509/856 eligible failures. All logged the first failure, 223 failed again. Current 智力 and layers predict reduction within 0.001 percentage point on average over 3,583 hits.
 - 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).

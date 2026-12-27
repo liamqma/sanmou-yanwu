@@ -377,7 +377,18 @@ export const HAND = {
   青囊急救: { onLaunch(bt, h, sk) { const [t] = bt.castTargets(h, 'ally_lowest'); if (!t) return; dispel(bt, t, 3); healBy(bt, h, t, sk, 2.6); } },
   清风驱疾: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { dispel(bt, t, 1); healBy(bt, h, t, sk, 1.8); } } },
   直谏固政: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { dispel(bt, t, 2); healBy(bt, h, t, sk, 1.8); } for (const v of bt.castTargets(h, 'enemy_all')) untilAction(bt, v, sk.name, [[P.DMG_DEALT, -V(bt, sk, 10, -1, 'enemy', h, 0.24)]], 2); } },
-  明其虚实: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) { timed(bt, v, sk.name, [[2, -V(bt, sk, 2, -1, 'enemy', h, 20)], [3, -V(bt, sk, 3, -1, 'enemy', h, 20)]], 2); timed(bt, h, sk.name, [[2, V(bt, sk, 2, 1, 'self', h, 20)], [3, V(bt, sk, 3, 1, 'self', h, 20)]], 2, 2); bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
+  明其虚实: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive) return;
+        if (!v.alive) continue;
+        const amount = V(bt, sk, P.ZL, -1, 'enemy', h, 20);
+        untilAction(bt, v, sk.name, [[P.ZL, -amount], [P.TS, -amount]], 2);
+        untilAction(bt, h, sk.name, [[P.ZL, amount], [P.TS, amount]], 2, 2);
+        bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 });
+      }
+    },
+  },
   谈笑诛心: {
     onNegativeApplied(bt, h, sk, src, target) {
       if (target.side === h.side || !roll(bt, sk, 'n', 2, 0.6)) return;
@@ -1093,7 +1104,7 @@ export const HAND = {
 };
 
 Object.assign(HAND, {
-  围师必阙: { onLaunch(bt, h, sk) { const tg = [...bt.castTargets(h, 'enemy_2')]; const al = bt.allies(h); const mate = al.length ? maxBy(al, (x) => x.stat[3]) : h; for (const v of tg) { const amt = V(bt, sk, 3, -1, 'enemy', h, 26); timed(bt, v, sk.name, [[3, -amt]], 2); for (const t of new Set([h, mate])) timed(bt, t, sk.name, [[3, amt / 2]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.25 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
+  围师必阙: { onLaunch(bt, h, sk) { const tg = [...bt.castTargets(h, 'enemy_2')]; const al = bt.allies(h); const mate = al.length ? maxBy(al, (x) => x.stat[3]) : h; for (const v of tg) { const amt = V(bt, sk, 3, -1, 'enemy', h, 26); untilAction(bt, v, sk.name, [[3, -amt]], 2); for (const t of new Set([h, mate])) untilAction(bt, t, sk.name, [[3, amt / 2]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.25 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
   刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); untilAction(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
   风袭逍遥: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
@@ -1181,7 +1192,7 @@ const both = (bt, a, v, coef, sk, cat, credit) => { bt.hit(a, v, { coef, type: '
 const frontOnly = (bt, h) => { const al = bt.allies(h); const fr = al.filter((x) => x.front); return fr.length ? fr : al; };
 Object.assign(HAND, {
   坚如磐石: { onLaunch(bt, h, sk) { taunt(bt, h, 2); untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.3]], 2); } },
-  荐计阻敌: { onLaunch(bt, h, sk) { const al = bt.allies(h), en = bt.enemies(h); if (al.length) { const t = bt.castTarget(h, maxBy(al, (x) => x.stat[3]), true); resist(bt, t); for (const k of [1, 2, 4]) timed(bt, t, sk.name, [[k, V(bt, sk, k, 1, t === h ? 'self' : 'ally', h, 40)]], 2); } if (en.length) { const v = bt.castTarget(h, minBy(en, (x) => x.stat[3])); for (const k of [1, 2, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 40)]], 2); } } },
+  荐计阻敌: { onLaunch(bt, h, sk) { const al = bt.allies(h), en = bt.enemies(h); if (al.length) { const t = bt.castTarget(h, maxBy(al, (x) => x.stat[3]), true); resist(bt, t); for (const k of [1, 2, 4]) untilAction(bt, t, sk.name, [[k, V(bt, sk, k, 1, t === h ? 'self' : 'ally', h, 40)]], 2); } if (en.length) { const v = bt.castTarget(h, minBy(en, (x) => x.stat[3])); for (const k of [1, 2, 4]) untilAction(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 40)]], 2); } } },
   诱敌深入: {
     onLaunch(bt, h, sk) {
       taunt(bt, h, 1);
