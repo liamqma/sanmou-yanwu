@@ -36,7 +36,7 @@ const southRate = (gap, red) => {
   return 0.9 * redScale(red) + Math.max(-0.4, Math.min(0.6, bonus));
 };
 const K_XG = 0.0017;
-const GANGLIE_TS_SHARE = 0.655 / 0.8;
+const GANGLIE_TS = { stat: P.TS, attack: (x) => x.a.ts, share: 0.655 / 0.8 };
 const BINGGUI_XG = { stat: P.XG, attack: (x) => x.a.xg, share: 0.8 / 1.8 };
 const QUANQING_TS = { stat: P.TS, attack: (x) => x.a.ts, share: 0.2465 / 0.6 };
 const isLowestTroops = (x) => { for (const h of x.t.heroes.values()) if (h.side === x.victim.side && h.troops > 0 && h.troops < x.victim.troops) return false; return true; };
@@ -118,7 +118,7 @@ export const DAMAGE_RULES = {
   千里突袭: { coef: (x) => (x.seq === 0 ? lin(2.8, K_XG, (y) => diff(y.a.xg, y.v.xg))(x) : 1.0) },
   及锋而试: { coef: (x) => 1.6 * (x.victim.statDownRound === x.round ? 1.3 : 1) },
   弓腰姬: { coef: (x) => { let n = 0; for (const h of x.t.heroes.values()) if (h.side !== x.attacker.side && h.troops > 0 && isFemale(h.name) !== isFemale(x.attacker.name)) n++; return 3.2 * (1 + 0.3 * n); } },
-  刚烈: { also: { attack: (x) => x.a.ts, share: GANGLIE_TS_SHARE } },
+  刚烈: { also: GANGLIE_TS },
   合聚群雄: { type: (x) => (x.attemptIndex % 2 === 0 ? 'phys' : 'mag'), coef: () => 0.75 },
   文治武功: { type: mixed('phys', 'mag'), coef: () => 1.0 },
   烈火张天: { type: mixed('mag', 'phys'), coef: () => 0.9 },
@@ -1189,7 +1189,7 @@ Object.assign(HAND, {
       }
     },
   },
-  刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 1.54, type: 'phys', cat: '被动', skill: sk }); untilAction(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
+  刚烈: { onDamaged(bt, h, sk, att) { if (!att.alive || att === h || !bt.skillRoll(sk, 0.4)) return; bt.hit(h, att, { coef: 0.8, extraAttack: GANGLIE_TS, type: 'phys', cat: '被动', skill: sk }); untilAction(bt, att, sk.name, [[P.DMG_DEALT, -0.3]], 2); } },
   风袭逍遥: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, V(bt, sk, 48, 1, 'self', h, 0.2)); },
     onRoundStart(bt, h) {

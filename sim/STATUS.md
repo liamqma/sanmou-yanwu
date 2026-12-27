@@ -107,7 +107,7 @@ Skill laws:
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
 - 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
 - 保境安民 picks self and lowest 统率 ally after setup. R1–2 reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank, 1,367/2,753. R3–4 heals after caster’s round start (17/17 vs 0/18), no transfers (0/27), four per target per round.
-- 刚烈 replay uses 80% 武力 plus 65.5% 统率 (3,079 hits). Forward still uses 154% 武力.
+- 刚烈 deals 80% 武力 plus 65.5% 统率. Within ±5% on 3,599/3,601 rank-zero hits vs 908 at 154% 武力.
 - 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
 - 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
@@ -286,7 +286,6 @@ Battle flow:
 ## Open hypotheses
 
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
-- Recheck the 刚烈 attack terms in whole battles.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
 - 释权御下 and 定军扬威 still need more distinct openings.
