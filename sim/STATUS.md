@@ -58,7 +58,7 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
 - Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
-- Original train carried 204 skills. Three remain undefined (龙吟四海 2, 弦无虛发 1, 智令从计 1).
+- Training also includes rare skills with only one or two observed battles. Their limits rely partly on descriptions.
 
 ## Confirmed (formula, error, sample)
 
@@ -126,6 +126,7 @@ Skill laws:
 - 临阵突袭 cuts 统率 by 30 before hitting (21 uses). 咏歌尝酒 adds 16 统率 (60 new grants, 116 heals).
 - 长驱直入 gains 30% on lowest troops or 技穷 (19/23, no ties). 大破街亭 gives 5% 破甲 (7 grants) and gains damage on 缴械 (2/16).
 - 虎步连环 had 94 successful and 66 failed control rolls. 乘间投隙 changed target on 31/51 attacks and hit a second hero 13 times.
+- 古之恶来 gives 60% counter and up to five +20% damage, +20 统率 layers (1 battle). 龙吟四海 can trigger itself (18/36), cap four per round in two battles.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -170,8 +171,8 @@ Battle flow:
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate healing R1–3 (323/323, 70 zeroes). From R3 up to 2 hits at 50% × (1 + 1.93 H / (8251 + H)) with team healing H updated per hit. One-round 畏惧 (339/339).
 - 威震华夏 gives +8% active rate (152/152) and +3 points per fearful enemy up to three for two rounds. Controlled targets lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168/168). 万人之敌 stunned 153/534 fearful targets and added 畏惧 to 815/815 survivors.
-- Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
-- All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
+- 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
+- All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
 - 混乱 redirects 主动 and 追击 on selection. 136/344 attacks hit allies, none self. 44/141 casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. No redirection under 清醒 (128).
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).

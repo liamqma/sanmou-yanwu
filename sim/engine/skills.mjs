@@ -601,6 +601,22 @@ export const HAND = {
       if (h.alive && v.alive) bt.control(v, '混乱', 1);
     },
   },
+  古之恶来: {
+    onSetup(bt, h, sk) { bt.addProp(h, P.COUNTER_RATE, 0.6 * redScale(sk.red, bt.C)); },
+    onEachDamaged(bt, h, sk) {
+      untilAction(bt, h, sk.name, [[P.COUNTER_DMG, 0.2], [P.TS, 20]], 2, 5);
+    },
+  },
+  龙吟四海: {
+    onEachDealt(bt, h, sk, v, dmg, info) {
+      if (info.type !== 'phys' || !v.alive || !dmg) return;
+      const key = `roar@${bt.round}`;
+      if ((sk.counters[key] ?? 0) >= 4 || !bt.roll(0.75)) return;
+      sk.counters[key] = (sk.counters[key] ?? 0) + 1;
+      if (v.states.has('畏惧')) bt.hit(h, v, { coef: 1, type: 'phys', cat: '被动', skill: sk });
+      else bt.debuff(v, '畏惧', 2);
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);

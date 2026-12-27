@@ -717,7 +717,7 @@ export class Battle {
     this.emit(counterTarget ? 'FightBack' : 'NormalAttack', {
       teamId: h.teamId, heroId: h.heroId, targetHeroId: v.heroId, targetTeamId: v.teamId,
     }, counterTarget ? 3 : 2);
-    const damage = this.hit(h, v, { coef: counterTarget ? 1.5 : 1, type: 'phys', cat: 'normal', tab: 3 });
+    const damage = this.hit(h, v, { coef: counterTarget ? 1.5 + h.p(P.COUNTER_DMG) : 1, type: 'phys', cat: 'normal', tab: 3 });
     for (const sk of h.skills) this.call(h, sk, 'afterNormal', v, damage);
     for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyNormal', h, v);
     if (allowPursuit) for (const sk of h.skills) {
