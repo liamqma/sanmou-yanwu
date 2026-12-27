@@ -893,7 +893,14 @@ Object.assign(HAND, {
   },
   睿虑合图: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !vic.front) return; for (const t of bt.targets(h, 'ally_2')) if (stack(sk, `s:${t.key}`, 15)) bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.02)); } },
   摧坚克难: { onSetup(bt, h) { bt.addProp(h, P.CRIT_RATE, 0.2); }, onAnyActEnd(bt, h, sk, actor) { if (actor === h) for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.1, type: 'phys', cat: '被动', skill: sk }); } },
-  百里疑城: { onAnyDamaged(bt, h, sk, vic) { if (bt.round <= 4 && vic.side === h.side && bt.chance(0.25)) resist(bt, vic); }, onRoundStart(bt, h, sk) { if (bt.round === 4) { for (const t of bt.allies(h)) bt.addProp(t, 3, V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 40)); for (const v of bt.enemies(h)) bt.debuff(v, '洪水', 2); } } },
+  百里疑城: {
+    onThreat(bt, h, sk, vic) {
+      if (bt.round > 4 || !bt.roll(0.25 * sc(h, P.TS))) return false;
+      resist(bt, vic);
+      return true;
+    },
+    onRoundStart(bt, h, sk) { if (bt.round === 4) { for (const t of bt.allies(h)) bt.addProp(t, 3, V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 40)); for (const v of bt.enemies(h)) bt.debuff(v, '洪水', 2); } },
+  },
   怀锋献策: {
     onSetup(bt, h, sk) {
       const al = others(bt, h); if (!al.length) return;

@@ -392,7 +392,10 @@ export class Battle {
     let hitMul = (1 + hitBonus) * (1 + (this.rand() * 2 - 1) * E.DMG_NOISE);
     if (att.vsStatus && hasActiveStatus(vic)) hitMul *= 1 + att.vsStatus;
     for (const sk of vic.skills) hitMul *= this.call(vic, sk, 'takenFactor', att) ?? 1;
-    for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill, credit ?? att) ?? 1;
+    for (const o of this.sides[vic.side].heroes) if (o.alive) for (const sk of o.skills) {
+      hitMul *= this.call(o, sk, 'takenFactorFor', vic, att, skill, credit ?? att) ?? 1;
+      if (sk.def.onThreat) this.call(o, sk, 'onThreat', vic);
+    }
     let crit = false, forced = null;
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
     if (!noCrit) for (const sk of att.skills) if (this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
