@@ -67,7 +67,7 @@ Core formula:
 - X = max(0, A − 0.6D − offset). Offset 16 for 兵刃 and 26 for 谋略. FLAT = (8.65 + 1.61 × troops/1000) × received category factor. Five-fold ordinary hits within ±5% rose from 94.35% to 98.87% of 21,368.
 - Dealt factor = max(0.05, 1 + p10 + p11 or p12) × (1 + category). Categories p70 普攻, p63 主动, p64 追击, p184 and p190 指挥 and 被动 (992 hits).
 - Dealt floor 0.05 (least squares 0.0514, 81/101 within ±5% vs 0). Positive p10 grants cap at 100% before penalties (15 blocked gains).
-- Taken = (1+t+u+0.4tu)(1+v), t=p13, u=p14 or p15, v=p27, p28 or p29. Median 0.402 (1,778). FLAT × (1+v) fit 436/472 vs 268.
+- Taken = (1+t+u+0.4tu)(1+v), t=p13, u=p14 or p15, v=p27, p28 or p29. Median 0.402 (1,778). FLAT × (1+v) fit 436/472 vs 268. In tuning samples 642 → 868/888 within ±5%.
 - Crit multiplies by fatal/1000. 抵御 shows 71–90% (4,690) and 虚弱 gives ×0.3. Other factors include 闭月 p122 and 固镇襄樊.
 - Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
