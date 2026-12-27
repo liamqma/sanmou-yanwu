@@ -587,9 +587,9 @@ export class Battle {
     }
   }
 
-  recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round) {
+  recover(tgt, amount, src, skill, tab = 2, reason = 6, round = Math.round, actor = src) {
     if (!tgt.alive) return 0;
-    if (reason !== 11 && src?.alive && src.skills.some((sk) => sk.def.doubleHeal && this.call(src, sk, 'doubleHeal'))) amount *= 2;
+    if (reason !== 11 && actor?.alive && actor.skills.some((sk) => sk.def.doubleHeal && this.call(actor, sk, 'doubleHeal'))) amount *= 2;
     if (tgt.controlled('断粮')) amount *= this.C.FORBID_HEAL;
     const amt = Math.max(0, Math.min(tgt.wounded, round(amount)));
     tgt.troops += amt; tgt.wounded -= amt; tgt.totals.healRecv += amt;
@@ -602,8 +602,9 @@ export class Battle {
   }
 
   heal(src, tgt, rate, mode = 'zl', skill = null, tab = 2) {
-    const amount = F.heal({ rate: rate * F.redScale(skill?.red, this.C) * (skill ? this.model?.engine?.heal?.[skill.name] ?? 1 : 1), stats: { wl: src.stat[1], zl: src.stat[2], ts: src.stat[3], xg: src.stat[4] }, mode, healTaken: tgt.p(P.HEAL_TAKEN), troops: src.troops }, this.C);
-    return this.recover(tgt, amount, src, skill, tab, 6, Math.ceil);
+    const actor = skill?.def?.selfRecovery ? tgt : src;
+    const amount = F.heal({ rate: rate * F.redScale(skill?.red, this.C) * (skill ? this.model?.engine?.heal?.[skill.name] ?? 1 : 1), stats: { wl: actor.stat[1], zl: actor.stat[2], ts: actor.stat[3], xg: actor.stat[4] }, mode, healTaken: tgt.p(P.HEAL_TAKEN), troops: actor.troops }, this.C);
+    return this.recover(tgt, amount, src, skill, tab, 6, Math.ceil, actor);
   }
 
   control(tgt, state, rounds) {

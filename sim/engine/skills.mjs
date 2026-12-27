@@ -946,8 +946,9 @@ export const HAND = {
     onAnyActEnd(bt, h, sk, actor) { if (bt.round >= 4 && actor.key === sk.counters.holder && actor.alive) for (const v of bt.targets(actor, 'enemy_all')) bt.hit(actor, v, { coef: 1.285, type: 'phys', cat: '指挥', skill: sk, attackStat: 3, credit: h }); },
   },
   披坚执锐: {
+    selfRecovery: true,
     onSetup(bt, h, sk) { const al = bt.allies(h); const fr = al.filter((x) => x.front); const a = bt.pick(fr.length ? fr : al); sk.counters.pj = a.key; bt.addProp(a, P.PHYS_TAKEN, -0.2); sk.counters.zr = maxBy(al, (x) => x.stat[1]).key; },
-    onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.pj) healBy(bt, actor, actor, sk, 0.8, 'zlts'); },
+    onAnyAct(bt, h, sk, actor) { if (actor.key === sk.counters.pj) healBy(bt, h, actor, sk, 0.8, 'zlts'); },
     onAnyNormal(bt, h, sk, att) { if (att.key === sk.counters.zr && bt.chance(0.5)) { const [v] = bt.targets(att, 'enemy_1'); if (v) bt.hit(att, v, { coef: 1.0, type: 'phys', cat: '指挥', skill: sk, credit: h }); } },
   },
   固镇襄樊: {
