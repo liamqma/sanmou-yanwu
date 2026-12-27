@@ -1,6 +1,6 @@
 import { loadStatic, LOSS_EVENTS } from './load.mjs';
 import * as F from './engine/formulas.mjs';
-import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff } from './engine/skills.mjs';
+import { DAMAGE_RULES, TAKEN_RULES, UNDER_RULES, DEALT_BUFF_RULES, TAKEN_BUFF_RULES, SHARE_BUFF_RULES, HEAL_RULES, isFemale, statusBondRate, hasStatusBuff, wentaoBonus, yunshenFactor, baojingFactor, xionghuScale } from './engine/skills.mjs';
 
 export const hkey = (teamId, heroId) => `${Number(teamId)}_${heroId}`;
 
@@ -118,6 +118,12 @@ export class Tracker {
     const f = e.f;
     this.ambushDebit = null;
     switch (e.name) {
+      case 'BattleHeroSpeedReady':
+        if (!this.openingOrder) {
+          this.openingOrder = new Map();
+          for (let i = 0; i < e.ints.length; i += 2) this.openingOrder.set(hkey(e.ints[i], e.ints[i + 1]), i);
+        }
+        break;
       case 'BattleRound': this.round = f.round; this.actor = null; this.roundBlocks.clear(); this.blockHits.clear(); this.lossByTarget.clear(); this.chainTransfers.clear(); break;
       case 'BattleStartAct': { this.actor = this.hero(f.teamId, f.heroId); if (this.actor) this.actor.acted++; break; }
       case 'BattleRoundActionEnd': this.actor = null; break;
@@ -127,8 +133,12 @@ export class Tracker {
         const exp = prev + sign(e.name) * f.changePropertyValue;
         if (Math.abs(exp - f.resultPropertyValue) > 1) this.issues.push({ i: e.i, kind: 'prop-chain', hero: h.name, prop: f.propertyId, prev, change: sign(e.name) * f.changePropertyValue, result: f.resultPropertyValue });
         h.prop.set(f.propertyId, f.resultPropertyValue);
+        if (f.propertyId === F.PROP.DMG_DEALT && this.parent()?.f.skillId === 201401) h.wudang = sign(e.name) > 0;
         if (e.name === 'HeroPorpertySetDecrease' && f.propertyId === 42 && this.parent()?.f.skillId === 102501) h.shiceReduction = f.changePropertyValue / 10000;
-        if (f.propertyId <= 4 && sign(e.name) > 0) h.lastStatUp = f.propertyId;
+        if (f.propertyId <= 4 && sign(e.name) > 0 && h.statUpRound !== this.round) {
+          h.statUpRound = this.round;
+          h.firstStatUp = f.propertyId;
+        }
         if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
         break;
       }
@@ -161,8 +171,19 @@ export class Tracker {
       case 'BattleHeroSolderNumToZero': { const h = this.hero(f.teamId, f.heroId); if (h) { h.alive = false; h.deadRound = this.round; } break; }
       case 'BuffAdd': { const h = this.hero(f.teamId, f.heroId); if (h) h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: f.skillId, stacks: 1, round: this.round }); break; }
       case 'BuffRefresh': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId); if (x) x.round = this.round; else h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: null, stacks: 1, round: this.round }); } break; }
-      case 'BuffMerge': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId) ?? { src: null, skillId: null, round: this.round }; x.stacks = f.curNum; x.max = f.totalNum; h.buffs.set(f.buffId, x); } break; }
-      case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
+      case 'BuffMerge': {
+        const h = this.hero(f.teamId, f.heroId);
+        if (!h) break;
+        const parent = this.parent();
+        const grant = parent?.f;
+        const source = grant && (this.hero(grant.srcTeamId, grant.srcHeroId) ?? this.hero(grant.teamId, grant.heroId));
+        const x = h.buffs.get(f.buffId) ?? { src: source?.key ?? null, skillId: grant?.skillId ?? null, round: this.round };
+        x.stacks = f.curNum;
+        x.max = f.totalNum;
+        h.buffs.set(f.buffId, x);
+        break;
+      }
+      case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (f.buffId === 2014010) h.wudang = false; if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
       case 'EvadeDamageSuccess': {
         const h = this.hero(f.teamId, f.heroId);
         if (h && f.skillId > 0) {
@@ -253,10 +274,26 @@ export function damageContext(b, i) {
     else if (p.name === 'UnderDamage') ctx.underDamage = p.f;
     else if (p.name === 'DoShareDamage') ctx.share = true;
     else if ((p.name === 'HeroPorpertyDecrease' || p.name === 'HeroPropertyUnChanged') && p.f.propertyId === 71) { }
+    else if (p.name === 'BuffGone' && p.f.buffId === 1025011) {
+      let k = s - 1;
+      while (k >= 0 && ev[k].tab > e.tab) k--;
+      const trigger = ev[k];
+      if (trigger?.tab === e.tab && trigger.name === 'DoTargetSkillTargetBuff' && trigger.f.buffId === 1025011) {
+        ctx.wentao = trigger.f;
+        while (k > 0) {
+          k--;
+          while (k >= 0 && ev[k].tab > e.tab) k--;
+          const cover = ev[k];
+          if (cover?.tab !== e.tab || cover.name !== 'DoTargetSkillTargetBuff' || ![4012010, 210500].includes(cover.f.buffId)) break;
+          if (ev[k + 1].name === 'DamageChange' && ev[k + 1].tab === e.tab + 1) (ctx.wentaoCover ??= []).push(cover.f);
+        }
+      }
+      break;
+    }
     else if (p.name === 'BuffAttrChange') { }
     else if (ctx.split && p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'BuffAdd' && SHARE_BUFF_RULES.some((r) => r.buff === x.f.buffId))) { }
     else if (p.name === 'DoTargetSkillTargetBuff' && sub.some((x) => x.name === 'DamageChange')) {
-      for (const x of sub) if (x.name === 'DamageChange') ctx.damageChange.unshift({ ...x.f, skillId: p.f.skillId, buffId: p.f.buffId });
+      for (const x of sub) if (x.name === 'DamageChange') ctx.damageChange.unshift({ ...x.f, skillId: p.f.skillId, buffId: p.f.buffId, source: hkey(p.f.srcTeamId, p.f.srcHeroId) });
     } else break;
     j = s - 1;
   }
@@ -321,12 +358,12 @@ export function damageInputs(t, e, i) {
     kind, skillId, buffId, key: desertKey && DAMAGE_RULES[desertKey] ? desertKey : key0, skillName: info.name, skillType: info.type,
     attacker, credited, victim, ctx, flags, actual, preChange, share, ambush,
     lossBeforeAbsorb: actual + (ambush > 0 ? ambush - victim.ambush : 0),
-    troops: attacker.troops, victimTroops: victim.troops,
+    troops: attacker.troops, victimTroops: victim.troops, defenderTroops: defender.troops,
     a: { wl: t.stat(attacker, 1), zl: t.stat(attacker, 2), ts: t.stat(attacker, 3), xg: t.stat(attacker, 4) },
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
     ap: (id) => P(attacker, id), vp: (id) => P(defender, id), op: (id) => P(credited ?? attacker, id),
-    counter: F.counter(attacker.troopType, defender.troopType),
+    counter: F.counter(attacker.troopType, defender.troopType, F.C, attacker.wudang, defender.wudang),
     round: t.round,
   };
 }
@@ -334,10 +371,8 @@ export function damageInputs(t, e, i) {
 export function propInputs(inp, type, cat, c = F.C) {
   const { ap, vp } = inp;
   const PR = F.PROP;
-  let dealt = ap(PR.DMG_DEALT);
-  for (const r of DEALT_BUFF_RULES) if (inp.attacker.buffs.has(r.buff) && r.when(inp)) dealt += r.add;
   return {
-    dealt, dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
+    dealt: ap(PR.DMG_DEALT), dealtType: type === 'phys' ? ap(PR.PHYS_DEALT) : ap(PR.MAG_DEALT),
     dealtCat: F.dealtCategory(cat, ap, inp.op),
     taken: vp(PR.DMG_TAKEN), takenType: type === 'phys' ? vp(PR.PHYS_TAKEN) : vp(PR.MAG_TAKEN),
     takenCat: F.takenCategory(cat, vp),
@@ -356,19 +391,41 @@ export function hitMultiplier(inp, c = F.C) {
   const ctx = inp.ctx;
   let hit = 1;
   if (inp.attacker.buffs.has(91910) && hasStatusBuff(inp.defender)) hit *= 1 + statusBondRate(inp.t.st.db.bonds.柱石之臣?.content);
-  if (inp.preChange == null) hit = applyHitEffects(hit, ctx, c);
+  if (inp.preChange == null) {
+    const w = ctx.wentao;
+    if (w && inp.t.hero(w.teamId, w.heroId) === inp.attacker) {
+      const src = inp.t.hero(w.srcTeamId, w.srcHeroId);
+      const ts = src && inp.t.stat(src, F.PROP.TS);
+      if (ts != null) hit *= 1 + wentaoBonus(ts, inp.ap(538), skillRed(src, w.skillId));
+      for (const cover of ctx.wentaoCover ?? []) {
+        if (inp.t.hero(cover.teamId, cover.heroId) !== inp.defender) continue;
+        const owner = inp.t.hero(cover.srcTeamId, cover.srcHeroId);
+        const zl = owner && inp.t.stat(owner, F.PROP.ZL);
+        if (zl == null) continue;
+        const red = skillRed(owner, cover.skillId);
+        hit *= cover.buffId === 4012010 ? yunshenFactor(zl, inp.t.prop(owner, 173) / 10000, red, c) : baojingFactor(zl, red);
+      }
+    }
+    hit = applyHitEffects(hit, ctx, c);
+  }
+  for (const rule of DEALT_BUFF_RULES) {
+    const buff = inp.attacker.buffs.get(rule.buff);
+    if (!buff || !rule.when(inp)) continue;
+    const order = inp.t.openingOrder;
+    if (!ctx.damageChange.length || order?.get(buff.src) < order?.get(ctx.damageChange[0].source)) hit *= rule.factor;
+  }
   const opp = inp.vp(F.PROP.OPP_SEX_TAKEN);
   if (opp && isFemale(inp.attacker.name) !== isFemale(inp.defender.name)) hit *= 1 - opp;
   for (const sk of inp.defender.skills) { const r = TAKEN_RULES[sk.name]; if (r) hit *= r(inp); }
   for (const r of TAKEN_BUFF_RULES) if (inp.defender.buffs.has(r.buff) && r.when(inp)) hit *= r.factor(inp);
+  if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { hit *= r(inp); break; } }
   return hit;
 }
 
 export function damageMultiplier(inp, type, cat, c = F.C, rule = null) {
   const pi = propInputs(inp, type, cat, c);
   if (rule?.takenScale != null) { if (pi.taken < 0) pi.taken *= rule.takenScale; if (pi.takenType < 0) pi.takenType *= rule.takenScale; if (pi.takenCat < 0) pi.takenCat *= rule.takenScale; }
-  let props = F.propMultiplier(pi, c);
-  if (inp.ctx.underDamage && inp.victim !== inp.defender) for (const sk of inp.victim.skills) { const r = UNDER_RULES[sk.name]; if (r) { props *= r(inp); break; } }
+  const props = F.propMultiplier(pi, c);
   return { props, takenCat: pi.takenCat, hit: hitMultiplier(inp, c) };
 }
 
@@ -376,7 +433,8 @@ export function attackDefence(inp, type, c = F.C, rule = null) {
   const A = rule?.attack ? rule.attack(inp) : type === 'phys' ? inp.a.wl : inp.a.zl;
   if (A == null || inp.v.ts == null || (type !== 'phys' && inp.v.zl == null)) return null;
   const pen = inp.ap(type === 'phys' ? F.PROP.ARMOR_PEN : F.PROP.MAG_PEN);
-  return { A, D: rule?.defence ? rule.defence(inp) : F.defence(type, inp.v.zl, inp.v.ts, pen, c) };
+  const D = rule?.defence ? rule.defence(inp) : F.defence(type, inp.v.zl, inp.v.ts, pen, c);
+  return { A, D, type, attackRed: inp.attacker.meta.red, defenceRed: inp.defender.meta.red };
 }
 
 export function damageRule(inp) {
@@ -439,9 +497,10 @@ function predictHit(inp, model) {
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;
   const m = damageMultiplier(inp, type, cat, model.C, rule);
-  const hit = { troops: inp.troops, A: ad.A, D: ad.D, coef, mult: m.props, takenCat: m.takenCat, hit: m.hit, counter: inp.counter };
-  let pred = F.damage(hit, model.C);
-  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
+  const hit = { troops: inp.troops, ...ad, coef, mult: m.props, takenCat: m.takenCat, counter: inp.counter };
+  let raw = F.damage(hit, model.C);
+  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; raw += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
+  const pred = F.resolveHit(raw, m.hit, inp.preChange != null);
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
 }
 
@@ -458,6 +517,7 @@ function recordDrainHit(inp, e, p, c, chained = false) {
     amount = Math.max(chained ? 0 : amount, Math.ceil(hit));
   }
   inp.t.drainHits.set(inp.t.drainKey(inp.attacker), amount);
+  inp.attacker.beforeCap = Math.max(0, amount - (inp.lossBeforeAbsorb - inp.actual));
 }
 
 export function healInputs(t, e, i) {
@@ -501,7 +561,11 @@ export function predictHeal(inp, model) {
     else if (!def || def.rate == null) { const s = F.parseHealSpecs(inp.desc)[0]; def = s ? { rate: s.rate, mode: s.mode } : null; }
     if (!def) return null;
     const rate = def.rate * (rule?.ownRed ? 1 : F.redScale(inp.red, model.C));
-    if (def.mode === 'share') { const last = inp.t.lastLossBy.get(inp.src.key); if (last == null) return null; v = rate * last; }
+    if (def.mode === 'share') {
+      const last = rule?.beforeCap ? inp.src.beforeCap : inp.t.lastLossBy.get(inp.src.key);
+      if (last == null) return null;
+      v = rate * last;
+    }
     else {
       if (Object.values(inp.stats).some((x) => x == null)) return null;
       v = F.heal({ rate, stats: inp.stats, mode: def.mode, healTaken: inp.healTaken, troops: inp.troops }, model.C);
@@ -527,7 +591,8 @@ export function propEventInputs(t, e) {
   if (!tgt || !src) return null;
   const p = e.f.propertyId, sgn = e.name.endsWith('Increase') ? 1 : -1;
   const before = t.prop(tgt, p);
-  const unit = MULT_DISPLAY.has(p) && sgn < 0 ? 1 + before / 10000 : 1;
+  let unit = MULT_DISPLAY.has(p) && sgn < 0 ? 1 + before / 10000 : 1;
+  if (anc.f.skillId === 400501 && p === F.PROP.PHYS_TAKEN && sgn < 0) unit *= xionghuScale(t.st.db.bonds, tgt.meta.dbName);
   if (!(unit > 0.02)) return null;
   const rel = src === tgt ? 'self' : src.side === tgt.side ? 'ally' : 'enemy';
   const stats = [1, 2, 3, 4].map((k) => t.stat(src, k));
@@ -599,7 +664,7 @@ export function chainedReplay(b, model) {
       if (!inp) return;
       events++;
       const vs = S(inp.victim);
-      inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops;
+      inp.troops = S(inp.attacker).troops; inp.victimTroops = vs.troops; inp.defenderTroops = S(inp.defender).troops;
       if (inp.share) inp.share.troops = S(inp.share.owner).troops;
       const p = predictDamage(inp, model);
       recordDrainHit(inp, e, p, model.C, true);

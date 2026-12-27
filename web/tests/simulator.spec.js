@@ -336,33 +336,40 @@ test.describe('simulated battles', () => {
     await expect(page.getByRole('button', { name: `增加${label}红度` })).toBeVisible();
   });
 
-  test('troops transferred in setup are excluded from losses', async ({ page }) => {
-    const team = (...names) => ({ formation: '鱼鳞阵', heroes: names.map((name) => ({ name, skills: [] })) });
-    const setup = {
-      version: 3, mode: 'one', mine: team('徐盛', '赵云', '刘禅'), theirs: team('刘备', '马腾', '田丰'),
-    };
-    await page.goto('/simulate');
-    await page.evaluate((stored) => localStorage.setItem('simulator', JSON.stringify(stored)), setup);
-    await page.reload();
-    await page.getByRole('button', { name: '开始模拟' }).click();
-    await page.getByRole('button', { name: '看一场战报' }).click(SIMULATION);
-    const report = page.getByRole('dialog', { name: '战报' });
-    const heroes = report.getByTestId('report-hero');
-    await expect(heroes.nth(0)).toContainText('开局转入 6,000');
-    await expect(heroes.nth(2)).toContainText('开局转出 6,000');
-    const troops = (await report.getByTestId('report-troops').allTextContents()).slice(0, 3).map((line) => line.split('/').map(Number));
-    expect(troops.map(([, start]) => start)).toEqual([16000, 10000, 4000]);
-    await report.getByRole('tab', { name: '统计' }).click();
-    for (const [slot, [left, start]] of troops.entries()) {
-      const cells = report.getByTestId('report-stat-row').nth(slot).getByRole('cell');
-      expect(left).toBeLessThanOrEqual(start);
-      expect(Number((await cells.nth(1).textContent()).replaceAll(',', ''))).toBe(start - left);
-    }
-    await report.getByRole('tab', { name: '详情' }).click();
-    const formation = report.getByRole('region', { name: '列队布阵' });
-    await expect(formation).toContainText('[徐盛]转入 6,000 兵力，现有 16,000');
-    await expect(formation).toContainText('[刘禅]转出 6,000 兵力，现有 4,000');
-  });
+  for (const { allocation, spread, transfer } of [
+    { allocation: 'default 统率', spread: null, transfer: 5685 },
+    { allocation: '智力', spread: [0, 50, 0, 0], transfer: 5358 },
+  ]) {
+    test(`troops transferred in setup are excluded from losses with 刘禅's ${allocation} allocation`, async ({ page }) => {
+      const team = (...names) => ({ formation: '鱼鳞阵', heroes: names.map((name) => ({ name, skills: [] })) });
+      const setup = {
+        version: 3, mode: 'one', mine: team('徐盛', '赵云', '刘禅'), theirs: team('刘备', '马腾', '田丰'),
+      };
+      setup.mine.heroes[2].spread = spread;
+      await page.goto('/simulate');
+      await page.evaluate((stored) => localStorage.setItem('simulator', JSON.stringify(stored)), setup);
+      await page.reload();
+      await page.getByRole('button', { name: '开始模拟' }).click();
+      await page.getByRole('button', { name: '看一场战报' }).click(SIMULATION);
+      const report = page.getByRole('dialog', { name: '战报' });
+      const heroes = report.getByTestId('report-hero');
+      const amount = transfer.toLocaleString('en-US');
+      await expect(heroes.nth(0)).toContainText(`开局转入 ${amount}`);
+      await expect(heroes.nth(2)).toContainText(`开局转出 ${amount}`);
+      const troops = (await report.getByTestId('report-troops').allTextContents()).slice(0, 3).map((line) => line.split('/').map(Number));
+      expect(troops.map(([, start]) => start)).toEqual([10000 + transfer, 10000, 10000 - transfer]);
+      await report.getByRole('tab', { name: '统计' }).click();
+      for (const [slot, [left, start]] of troops.entries()) {
+        const cells = report.getByTestId('report-stat-row').nth(slot).getByRole('cell');
+        expect(left).toBeLessThanOrEqual(start);
+        expect(Number((await cells.nth(1).textContent()).replaceAll(',', ''))).toBe(start - left);
+      }
+      await report.getByRole('tab', { name: '详情' }).click();
+      const formation = report.getByRole('region', { name: '列队布阵' });
+      await expect(formation).toContainText(`[徐盛]转入 ${amount} 兵力，现有 ${(10000 + transfer).toLocaleString('en-US')}`);
+      await expect(formation).toContainText(`[刘禅]转出 ${amount} 兵力，现有 ${(10000 - transfer).toLocaleString('en-US')}`);
+    });
+  }
 
   test('temporary skills and their damage follow the recipient when the sides swap', async ({ page }) => {
     const team = (...names) => ({ formation: '箕形阵', heroes: names.map((name) => ({ name, skills: [] })) });

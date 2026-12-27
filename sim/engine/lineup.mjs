@@ -196,7 +196,12 @@ function withEffects(turn, known) {
 }
 
 export function battleReport(lineup, { seed = 1, model = null, data = null, constants = C } = {}) {
-  const r = simulate(lineup, { seed, constants, model, data, log: true });
+  const drains = new Map();
+  const onDrain = (hero, skill, amount) => {
+    const key = `${hero}|${skill}`;
+    drains.set(key, (drains.get(key) ?? 0) + amount);
+  };
+  const r = simulate(lineup, { seed, constants, model, data, log: true, onDrain });
   const refs = new Map(lineup.sides.flatMap((s, side) => s.heroes.map((h, slot) => [`${s.teamId}_${h.heroId}`, { side, slot }])));
   const ref = (team, hero) => (team == null || hero == null ? null : refs.get(`${Number(team)}_${hero}`) ?? null);
   const results = new Map(r.heroes.map((h) => [h.key, h]));
@@ -220,11 +225,12 @@ export function battleReport(lineup, { seed = 1, model = null, data = null, cons
       const skills = [...h.skills, ...(grants.get(x.key) ?? [])];
       const transfer = transfers.get(x.key) ?? 0;
       const start = h.troops + transfer;
+      const troops = x.beforeReturn ?? x.troops;
       return {
-        name: h.dbName ?? h.name, start, transfer, troops: x.troops, wounded: x.wounded, dead: start - x.troops - x.wounded,
+        name: h.dbName ?? h.name, start, transfer, troops, wounded: x.wounded, dead: start - troops - x.wounded,
         damage: x.damage, skillDamage: x.damage - normal, normalDamage: normal, healing: x.healing,
         skills: skills.map(({ name, type, granted }) => ({
-          name, type, granted, launches: x.launches[name] ?? 0, damage: x.bySkill[name] ?? 0, healing: x.healBySkill[name] ?? 0,
+          name, type, granted, launches: x.launches[name] ?? 0, damage: x.bySkill[name] ?? 0, healing: (x.healBySkill[name] ?? 0) + (drains.get(`${x.key}|${name}`) ?? 0),
         })),
       };
     }),

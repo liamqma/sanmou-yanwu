@@ -1,17 +1,17 @@
 # Battle simulator — status ledger
 
-Fitted to captured battle reports and measured against them; the site's 模拟对战 page runs `engine/`.
+The 模拟对战 page runs the report-fitted `engine/`.
 
 Fit through 2026-12-20 on 1,092 training reports. The fixed benchmark includes 38 unfitted Dec 24 reports (31 in its train column).
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-26 (round 92).
+Last update on 2026-12-27 (round 239).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
 
 ## Commands
 
-Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report snapshot, defaulting to a sibling `sgmdtx-research`.
+In `sim/` use `OPENSSL_CONF=/dev/null`. `SGMDTX_RESEARCH` defaults to sibling `sgmdtx-research`.
 
     node refit.mjs --through YYYY-MM-DD [--check]    # fit and calibrate on the same snapshot
     node series.mjs --batch FOLDER [--season N] [--seeds 1000] [--input opening|defaults|reconstructed]
@@ -29,213 +29,292 @@ Run in `sim/` with `OPENSSL_CONF=/dev/null`. Set `SGMDTX_RESEARCH` to the report
 
 Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
 
-Keep all legs and rematches together. Evaluate later batches with `--test-from DATE` or isolated unmerged ones with `--reserved` and the fitted training IDs. Use `--stats-through DATE` to fix attribute lookup. Only reconstructed inputs can use later events.
+Group legs and rematches. Use `--test-from DATE` or `--reserved` with fitted IDs. Freeze via `--stats-through DATE`. Only reconstruction sees later events.
 
 ## What "reproduces a report" means (targets, measured on held-out reports)
 
 Replay: the dice come from the report (who launched, who was hit, crits), the amounts from the model.
 1. Damage events within ±5% of the report: >= 95% (an event the model cannot predict counts as a miss).
 2. Heal events within ±5%: >= 95%.
-3. Chained replay (troops evolve by the predicted amounts): end troops within 500 of the report for >= 95% of heroes.
+3. Chained replay updates troops. At least 95% of heroes must end within 500.
 
 Forward: only the opening is given (heroes, skills, formation, troop types, base stats, 红度), 200 seeds per report.
 4. Real per-side total damage inside the simulated 5%-95% band: >= 85% of sides (a perfect simulator gives 90%).
 5. Real number of rounds inside the simulated 5%-95% band: >= 90% of battles.
-6. Win / draw / loss: 3-class log-loss at least 0.15 below the base rates, and calibration error (ECE, five bins) <= 0.08.
+6. Three-way log loss ≥0.15 below base rates. Five-bin ECE ≤0.08.
 
 ## Fixed scoreboard through Dec 24 (`cli.mjs --summary`, 200 seeds, * = target met)
 
 | check | target | train (1,123) | held-out (67) | others (863) |
 |---|---|---|---|---|
-| 1. damage events ±5% | >= 95% | 83.9% | 86.8% | 83.7% |
-| 2. heal events ±5% | >= 95% | 99.3% * | 99.3% * | 99.2% * |
-| 3. end troops within 500 | >= 95% | 92.1% | 90.3% | 92.8% |
-| 4. side damage in band | >= 85% | 86.0% * | 80.3% | 83.8% |
-| 5. rounds in band | >= 90% | 96.6% * | 98.5% * | 95.6% * |
-| 6. log-loss gain over base rates | >= 0.15 | 0.539 * | 0.459 * | 0.552 * |
-| 6. ECE | <= 0.08 | 0.012 * | 0.040 * | 0.009 * |
-| winner right in decisive battles | | 87.2% | 90.9% | 86.8% |
+| 1. damage events ±5% | >= 95% | 99.0% * | 97.6% * | 99.2% * |
+| 2. heal events ±5% | >= 95% | 99.9% * | 99.5% * | 99.9% * |
+| 3. end troops within 500 | >= 95% | 98.6% * | 95.7% * | 98.5% * |
+| 4. side damage in band | >= 85% | 88.0% * | 82.6% | 85.1% * |
+| 5. rounds in band | >= 90% | 97.4% * | 92.5% * | 97.3% * |
+| 6. log-loss gain over base rates | >= 0.15 | 0.583 * | 0.482 * | 0.591 * |
+| 6. ECE | <= 0.08 | 0.006 * | 0.051 * | 0.010 * |
+| winner right in decisive battles | | 88.7% | 90.9% | 88.2% |
 
 - Scoring units, train / held-out / others: damage events 144,772 / 9,602 / 113,052, heal events 65,599 / 4,627 / 50,136, heroes 6,410 / 393 / 4,967, sides 2,192 / 132 / 1,698.
-- Compare eight seed sets. Historical held-out SD 0.010–0.019 for log-loss gain, 0.008–0.018 for ECE, ~4 points for coverage.
-- Original train carried 204 skills. Three remain undefined (龙吟四海 2, 弦无虛发 1, 智令从计 1).
+- Eight seed sets. Historical held-out SD 0.010–0.019 log gain, 0.008–0.018 ECE, ~4 coverage points.
+- With just 1–2 samples, use text for uncertain limits.
 
 ## Confirmed (formula, error, sample)
 
 Core formula:
-- `dmg = ceil((R * [sqrt(min(troops, 9100)) + 0.1242 * max(0, A - D)] * coef * M * counter + coef * FLAT) * hit)`, `R = 2.66 * (A + 167.4) / (D + 167.4)`. FLAT is (9.06 + 1.415 * troops / 1000) times the received category multiplier.
-- Dealt: `max(0.05, 1 + p10 + p11|p12) * (1 + category)`, category = p70 普攻 / p63 主动 / p64 追击 / p184|p190 指挥、被动. Additive sum: loss 0.54 vs 1.07-1.11 for the alternatives (n=992); category: 主动 73% -> 82% within ±5% (n=228), 追击 82% -> 94% (n=33).
-- Dealt floor 0.05 (`DEALT_FLOOR`, `propMultiplier` in `engine/formulas.mjs`): 101 train hits in 3 reports of one chain, 0 -> 81 within ±5%, real / predicted 1.51 -> 1.028; least squares 0.0514 with FLAT unscaled. Sums of 0.30-0.58 need no floor (57 clean hits, all within ±5%).
-- Taken (round 45). With t = p13, u = p14 or p15 and v = p27, p28 or p29, M includes (1 + t + u + 0.4tu)(1 + v). On 1,778 clean normals the median interaction was 0.402 and 822 → 1,687 were within 5%. Applying 1 + v to FLAT too gave 436/472, up from 268. A reduction r adds r × (1 + current p13) to p13.
-- Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
-- Counter x1.152 / x0.853 (盾>弓>枪>骑>盾). 谋略: A = 智力, D = (智力 * (1 - 看破) + 统率)/2, coefficient = text x 1.191. 兵刃: D = 统率 * (1 - 破甲). "无视统率": D = 0 (闭月 ±0.8%, n=24; 纵马横枪 ±1.8%, n=23; levels still off, x1.27 and x0.92).
+- Use ceil on base damage before hit factors, then again after (6,583/6,588 critical hits). Base = R × (√min(troops,9025) + .111 X min(1,X/191)) × coef × M × counter + coef × FLAT. R = 2.61(A+171)/(D+171) before 红度.
+- X = max(0, A − 0.6D − offset). Offset 16 for 兵刃 and 26 for 谋略. FLAT = (8.65 + 1.61 × troops/1000) × received category factor. Five-fold ordinary hits within ±5% rose from 94.35% to 98.87% of 21,368.
+- Dealt factor = max(0.05, 1 + p10 + p11 or p12) × (1 + category). Categories p70 普攻, p63 主动, p64 追击, p184 and p190 指挥 and 被动 (992 hits).
+- Dealt floor 0.05 (least squares 0.0514, 81/101 within ±5% vs 0). Positive p10 grants cap at 100% before penalties (15 blocked gains).
+- Taken = (1+t+u+0.4tu)(1+v), t=p13, u=p14 or p15, v=p27, p28 or p29. Median 0.402 (1,778). FLAT × (1+v) fit 436/472 vs 268. In tuning samples 642 → 868/888 within ±5%.
+- Crit × fatal/1000. 抵御 71–90% (4,690), 虚弱 ×0.3. 闭月 p122 precedes round one (106). 舍生取义 applies before the first action in round one (57/57).
+- Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
-- Proxy hits use the executor's stats, properties and troops (dispersion 1.2% vs 41%, 天下骁锐 n=123).
+- Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
-- "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
-- 红度 is in the report summary (`evolutionNum` hero, `orderLevel` skill, `enlighten` innate skill; drafted cards 0). Hero allocation points = 50 + 10 per level (810 heroes). Skill values x(1 + 0.03 per level): property amounts exactly (胜敌益强, 运智铺谋), damage for carried skills.
-- 品级 (`enlighten`) and hero 红度 (`evolutionNum`): dealt x(1 + 0.01 * (品级 + 红度)), taken x(1 - 0.01 * (品级 + 红度)), separate factors. Train normal attacks (n=12,469): slope per level 0.65-1.33% -> at most 0.33% for all four.
-- Adding levels to p10 or p13 left 1.3–1.9 points of bias. Separate factors stay flat. Healing varies <0.5% by level.
-- For missing stats, replay and forward use the same player's hero in train, then the same hero's mode at that 红度, then the database with all points on the top stat. Pooling levels gave 330 智力 for 310 on 红度 0 诸葛亮.
-- Left-out players, 991 train stats: 895 within 1 point (was 872); no such sample: database 40 of 43 (mode 31). 3 stats change (2 train, 1 held-out): 草船借箭 ±5% 316 -> 359 of 448 train, 153 -> 193 of 259 held-out; 忘私相助 held-out heals 131 -> 165 of 165.
-- Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
+- Many stat bonuses fit linear estimates. Default text × (1 + 0.0011 × stat) for unknown scaling (four fitted slopes 0.0011–0.0014).
+- Hero 红度 grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级. Carried rank uses orderLevel. Typical scaling 3% per rank.
+- R adds 3 per attacker 红度 to A, 6 per defender 红度 to D. 品级 gives +1% dealt, −1% taken. 99.73% within ±5% vs 97.08% (1,129 hits, 49 other groups).
+- For missing stats prefer the same player and hero in train, then the mode at that 红度, then database stats with points on the highest stat.
+- Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
+- Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
+- Stats stayed nonnegative over 115,824 changes, 802 cuts reached zero and 301 had no effect there. Restore the actual loss (158 checks).
+- 连击 caps at 100%. Remove only the amount granted (six clipped 无难 and 托孤 grants).
+- Use origin troops. Round 0 already includes both transfer entries (30 differences in 5,946 slots).
 
 Skill laws:
-- Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 difference k=0.0017 for 威震塞外 (14/12).
-- 统率差: 围师必阙 k = 0.0029 (107), 兵动若神 k = 0.0020 (40).
-- 焰燎江天: 0.52 + 0.07 per 迟滞 stack, 40% of the victim's damage reduction ignored: 1.035 ±3.0% (n=262).
-- 迟滞 (3018013) subtracts 400 each from p184 and p190 per layer. The owner's 指挥 and 被动 damage scales by 1 + p184 or p190, except FLAT. 主动, 追击, normals and fixed amounts stay unchanged (23 skills, 433 hits).
-- 迟滞 renews all layers (350 grants, cap 9). Expiry at holder action +2 (33/47), caster death (10), 青囊急救 (4).
-- 九伐中原: 0.4 + 0.05 per counter (text), 兵刃 and 谋略 alternating per target: 1.009 / 1.025 / 1.035 (n=113 / 160 / 41).
-- 谋而后动: 0.40 * (1 + 0.03 * 红度) + step * (round - 1), step 0.11 / 0.13 / 0.14 at 红度 0 / 2 / 5 (n=1129): 62% -> 82% within ±5%; repeat chance 54.5% (text 50%, 158 of 290 rolls).
-- 怀锋献策: each of the target's two strikes is a 兵刃 hit then a 谋略 hit, 0.5 * (1 + k * own stat difference), k = 0.0017 武力 / 0.0022 智力. 施策: a 兵刃 hit gives 文韬 (max 3), a 谋略 hit spends one for a 武略 layer (max 5) of +16.3% 破甲 and 看破 (p48 / p49), cleared after the strikes.
-- 合聚群雄 rolls 武力, 智力, 先攻. Each pair deals 75% 兵刃 then 75% 谋略 by loss order within the trigger, including 援护. All 8 会心 came first and all 6 奇谋 second. Train ±5% 295/316.
-- Resolve mixed attacks per target in text order. 援护 counts for the protected hero. Evaded hits count.
-- Train: 177 hits, 12 battles, 89 -> 146 within ±5%; 兵刃 / 谋略 hits 0.997 ±0.8% / 0.997 ±1.4%, 0.976 ±0.7% / 0.991 ±1.2%, 0.924 ±1.7% / 1.025 ±3.8%, 烈火张天 1.010 ±1.3% / 1.006 ±1.6%. Held-out 38 -> 76 of 84 hits, others 5 -> 10 of 11.
-- 庇佑 (凤仪淑慎) uses only the holder’s defence. Each living teammate gets `ceil(0.33 * hit)`, the holder the rest. A teammate's 伏兵 absorbs half its share. Exact on 27/27 splits.
-- 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
-- 庇佑 triggers once per round in rounds 1–3 on the first enemy hit above 8% of current troops (24/266, boundary 7.93–8.03%).
-- 诛凶殄逆 gives `min(1000, ceil(125.2 + 0.405 * 武力 + 0.001193 * 武力^2 + 0.11 * lost))` 逃兵 using current 武力 and the target’s loss since setup including the 150% hit. Exact 48/48 train, 14/14 held-out, 3/3 others.
-- Apply after 5 凶逆 layers including this trigger (48/48 survivors vs 0/147 below five).
-- 子午奇谋's 流血 (2023013): at the holder's action 0.6 x layers (p154, max 5) 兵刃, gone at its action 2 rounds after the last layer; 狂骨 9 / 15 hit every holder at once (2023016). ±5%: 21.4 -> 72.7% (n=1,133), 6.4 -> 66.8% (n=187).
-- 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
-- 火烧连营's 焚烧 (3008011): at the holder's action 0.6 x layers (p129, max 5) 谋略, gone after 2 ticks since the last layer (86 of 86); a launch hits every holder of 火攻 or 焚烧 (920 of 922). ±5%: 12.2 -> 65.9% (n=980).
-- 火烧连营 extra layer at 0.4 × (1 + 0.0011 智力), 536/922. 风助火势 gives both states to all enemies, 1,283/1,291.
+- 威震塞外 multiplies both hits by 1 + 0.0017 × 先攻 gap (29 hits), physical first (18/18). 智破千军 boosted one target in 21/40 casts.
+- 围师必阙 shares 统率 with the highest ally before each hit. 180% × (1 + 0.0029 × 统率 gap) fits 1,141/1,188 vs 268 at 325%. 兵动若神 uses 0.0020 (40).
+- 焰燎江天 (247/590 ally innate hits) applies 迟滞 before damage to all survivors (214/214 trios at rank 0, text 2–3). 52% + 7 points/layer, ignore 40% reduction.
+- 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
+- 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
+- 九伐中原 uses 40% + 5 points/count (max 9). Include transfers, skip desertions, shares and own hits (699/702). Volleys 157/412/133 ≈ 20/60/20%.
+- For elapsed rounds r, 谋而后动 = (40% + 12% × r) × rank factor (4,010/4,087 within ±5%). 铁骑横冲 = 400% − 25% × r (38/39).
+- 怀锋献策 hits twice at 45% + 0.1 pt per positive gap. 兵刃 adds 文韬 (cap 3). 谋略 spends one, +rank × (6.38% + 0.0071 pt × 统率) per layer left (1,373 hits, 62 groups).
+- 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
+- 太平授道 uses the first stat raised that round (924/930 vs 870 within ±5%).
+- Mixed attacks in text order put 146/177 hits within ±5% vs 89 before. Held-out 76/84, others 10/11.
+- 庇佑 uses holder defence and gives ceil(0.33 × hit) to each living teammate, remainder to holder. 伏兵 absorbs half a share (27/27).
+- A split is one hit. Further hits on the holder before BuffGone also split.
+- R1–3 prepare one 庇佑 per round for an enemy hit above 8% of current troops. One unused chance can carry (22/122 activations in R4–6).
+- 诛凶殄逆 逃兵 min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)), W 武力 now, L lost since setup incl. hit (48/48).
+- At five 凶逆 layers, 48/48 survivors lost troops vs 0/147 below. No extra vulnerability at cap (135/1,158). Dispel one layer per removal (48 凶逆 and 21 迟滞).
+- 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
+- 子午奇谋 needs allied 畏惧 against foes (3,434), even refreshed (1,644) or nested (966). 流血 1,351/4,092.
+- 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
+- 火烧连营 40% × (1 + 0.0011 智力) layers (536/922). 风助火势 gave both states (1,283/1,291). Cuts (739) refresh to action two (328), dispel one (3).
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
-- 暗渡阴平 (engine): the 伏兵 goes to the caster and to the fewest-troops other ally (41 of 41 grants, 15 train battles; the caster was the side's lowest in 30), its 逃兵 counts for the caster (217 of 217). Forward train damage 21,080 -> 31,479 for 38,618.
-- 南疆烈刃's heal (buff 4006013): `ceil(hit * (0.201 + 0.0046006 * 武力^0.638) * (1 + 0.03 * 红度))`, the caster's current 武力, x0.3 inside the ceil under 断粮. Train 386 -> 592 of 604 within ±5%, all 592 exact; held-out 91 -> 143 of 148, others 11 -> 31 of 35.
-- This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
-- 保境安民 (engine): rounds 3-4 heal the carrier and the teammate lowest in 统率 at round 1, each on its own losses, 4 a round (124 train heals, 11 sides: 61 / 63, third hero 0). Train 24,906 -> 31,786 for 32,025, held-out 6,292 -> 10,173 for 10,898.
-- 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
-- 连环计: freeze loss and 智力 Z, ceil(0.25 × (1 + 0.0011 Z) × loss) for both targets (1,548 triggers, 33 evades). 太平授道 uses the raised stat.
-- Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
-- Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
+- 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
+- 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
+- 保境安民 self + lowest 统率 ally. R1–2 cut (0.0254 + 0.013655√(137.4 + 智力)) × rank (1,367/2,753). R3–4 heal after caster starts (17), transfers 0/27, cap 4 each.
+- 刚烈 uses 80% 武力 + 65.5% 统率 (3,599/3,601 within ±5%). 誓死无退 uses ~85% of the striking shield unit’s 统率 term (50/50, 30 proxies).
+- 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
+- 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
+- 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
+- 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
+- 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
+- 上智为间 adds 150% on active 混乱 (10/10 vs 0/109), then applies 混乱 if both live (117/117).
+- 不屈意志 prevented all 67 first lethal ordinary hits with an ally alive. Lose 10 points of chance per save across rounds. Of 304 saves, 122 followed a redirect. Two first fatal desertions bypassed it.
+- 岿然不动 heals the weakest ally at (3 + 据守 layers)/5, cap 3. Weights 0.6 智力 and 0.8 统率. Exact 202/202 vs 22 before.
+- 风急雨晦 targets self (129/129) then a same-row ally if possible (120/120 outside 混乱). One or two consecutive effects cycle through healing, 技穷 immunity (7 blocks) and +10% active chance.
+- 保境安民 and 云身 can reduce a 文韬 hit before the layer ends. Accounting for both gave 162/163 within ±5% vs 0.
+- 诱敌深入 expires at round end (81/81). Current troops and 先攻 predicted all 94 grants to within one soldier in five folds.
+- 逃兵 spends 抵御 (141/141), without reducing loss (137/137 known amounts). Transfers did not spend it (0/202).
+- 及锋而试 raises 兵刃 before both hits and adds 30 points against stat cuts (411/500). 横扫千军 adds 8 points after pursuit (68 grants, cap 5).
+- 烈火张天 applies 火攻, then 90% 谋略 and 90% 兵刃 per target (433 in 156 launches).
+- 忘私相助 heals living teammates before damage (6,269 heals, none self), even before evades (15/30) and lethal hits (23/47).
+- 万军辟易 gains 50% if absent last round after R1 (21/41) and hits the weakest on even rounds (24/24). 恃勇克敌 hits highest 武力 (83) then conditionally the weakest (37).
+- 临阵突袭 cuts 统率 by 30 before hitting (21 uses). 咏歌尝酒 adds 16 统率 (60 new grants, 116 heals).
+- 长驱直入 gains 30% on lowest troops or 技穷 (19/23, no ties). 大破街亭 gives 5% 破甲 (7 grants) and gains damage on 缴械 (2/16).
+- 虎步连环 had 94 successful and 66 failed control rolls. 乘间投隙 changed target on 31/51 attacks and hit a second hero 13 times.
+- 古之恶来 gives 60% counter and up to five +20% damage, +20 统率 layers (1 battle). 龙吟四海 can trigger itself (18/36), cap four per round in two battles.
+- 弦无虛发 spends charges on extra attacks with pursuits before the original pursuit (3/3 in one battle). Chance 90% and cap 10 from text.
+- 智令从计 favors highest 武力 (5 rounds). Two pursuit responses used the executor’s 武力 at 140% 谋略 for the caster (384/368 predicted, 387/369 observed).
+- 乘虚而入 gained about 30% on three weakened targets and added 虚弱 to nine others.
+- 武烈破虏 lowers 统率 and stuns before 250% 兵刃 plus a 100% 统率 attack term (8/8 within ±5%, three reports).
+- 趁火打劫 hits with 谋略 then 兵刃 and adds 混乱 on 火攻 (12 hits, 4 new cases). No unburned targets observed.
+- 无当飞军 ignores only adverse counters (137/137 normals). Volleys use 统率 at 110% + 25 points per layer (125/128 within ±5%).
+- Counting distinct enemy penalty sources gave 400/444, 165/181 and 82/103 within ±5% on 纵马横枪, 出其不意 and 黄天当立.
+- 南疆烈刃 and 雄护南疆 add (G + max(0,G−4000))/20000 to scaled 90%, clamped to −40…60 points, G = original target troops minus executor troops (5,057/5,080 and 3,050/3,056 within ±5%). 雄护 protection ×1.5 for 夷族 (986/986).
+- 雄护南疆 followed individual innate stat cuts (3,364, including enemy self-cuts). Two cuts triggered twice on 505/3,144 occasions.
+- Every third 九伐中原 volley removes round(201.9 + 0.2872 S + 0.001502 S²) troops from the weakest enemy (390/390), S = 武力 + 智力.
+- 闭月 grants the strongest 武力 teammate a bonus through the next action (391). Retaliate at 60% ignoring defence without critical damage (833 hits).
+- 盾 attacking a protected 无当飞军 archer loses its advantage (294/294 within ±5% vs 13).
+- 棋局 goes to lowest 统率 with two fronts (69/69). Against the front, ×1.16 on the whole hit gave 1,656/1,660 within ±5% vs 1,528 at the listed ×1.20.
+- 星罗棋布 follows the original formation (76/76). A lone front gained 85% targeting and protection on seven grants. Scale formation effects by 品级 (229/229 within 1%).
+- 每战先登 favors a same-row ally (50 starts). Effects use current 先攻 X at 0.1469 + 0.000246 X (188).
+- 空城计 lowers active chance on both sides (118). In R4 boost highest and protect lowest 智力 (18).
+- 骁勇之姿 scales both grants by rank (28). 掠阵破军 adds 15% × rank + 35% × opening evasion to 破甲 (40).
+- 僭号天子 starts with self (193). 玉玺 goes to highest-统率 teammate (153/153) and uses 袁术’s 统率 for the grant (167).
+- 避其锐气 grants 26% × rank for four rounds (1,273 grants, 12 at five red).
+- Track 刚烈 per holder (4,340/11,099). 草船借箭 splits the last roll by dealing or taking damage (2,331/4,834), sharing the cap.
+- 刚烈 answered other allies on 16/41 friendly hits across nine groups.
+- 洗筋伐髓 has separate successive rolls for healing and reduction (1,184 actions, both triggered 365 times).
+- 黄天惑心 cuts damage by 16% × rank (605/605). Temporary grants count as zero rank (212).
+- 筹策夺锋 renews layers together. All 446 natural action expiries restored the applied amounts.
+- 筹策夺锋 attempted a grant on 390/390 cuts and 0/15 capped targets. 智力 gain scales with carried rank (6 at rank 1).
+- 瞋目横矛 uses current holder 武力 W, estimated 0.5 + 2(W/1000)² (1,065/1,454). One success per enemy per round. 增伤 on prior 畏惧 (856/860).
+- 无难之志, 托孤赴义 and 舍生取义 expire on recipient actions (75/75). Rank scaled 无难 and 舍生 连击 but left 无难 倒戈 at 20%.
+- 久砺成锋 caps at 10 layers (441 settlements). Per-layer 连击 ranged from 2% to 5.13% with 智力 (1,809 rank-zero grants).
+- 流风回雪 heals ally then self from caster stats (740/740 exact). 洛神 guarantees the first eligible skill crit (317/317 including 53 proxy hits).
+- 威名显赫, 苦肉计 and 铁骑横冲 expire at the second action (200/200). 铁骑 scales 20% 会心 by rank (24), 威名 keeps 30% 倒戈 (269).
+- Credit 披坚执锐 to its owner (320/320). Use recipient stats and troops (210/211 vs 3 uncapped) and recipient doubling (one).
+- 制霸江东 heals self, then a random ally including self (6/22 doubles outside 混乱). 同舟共济 requires a different ally (736/736).
+- 释权御下 lets the recipient evade after redirection (31/60 with evasion, 0/174 without). All observed dodges were by 赵云.
+- 太平余响 heals the weakest ally per surviving recipient with 妖术 (1,344/1,344). No heal on 37 lethal or 798 unmarked hits. Four extra heals came from shared damage.
+- 太平余响 starts at 80% each round. Estimate −10 points per target. After 0/1/2/3 full pairs it fired 564/701, 383/637, 142/365 and 21/93 times. Only 25 checks after a lone target.
+- 调和阴阳 stacks by type to ten (125 capped). Each removal restored 3 points (717 deaths, 32 dispels). No two-round expiry observed despite the text.
+- 百战不殆 keeps opening leaders (6,069/6,069). Roll 60% separately per stat up to eight layers. Dual leaders gained one of two rolls 1,507/2,934 times.
+- 风袭逍遥 grants 清醒 for one action. Estimate 60% + 0.68 × lost fraction (159/198, rank 0).
+- 践墨随敌 cuts the actual attacker (1,928/3,197). Estimate max(50, 17.21 + 2.593√(133.3 + stat)) × rank. Dispel latest pair (9/9).
+- 运筹帷幄 cuts four stats equally down to zero (664 layers). Refresh to third action start (194). Dispel oldest first (3 decisive cases).
+- 随机应变 rolls twice (272/712). Dual leaders hit twice 27/161. Refresh damage, recheck highest stat (2 switches).
+- Scale 洗筋伐髓 and 机变无穷 self buffs by rank (423/423 nonzero within ±5%, one ranked 机变 matchup).
+- 三军夺气 cuts three stats in one layer (180). Dispel one (6), refresh through three actions (16).
+- 蹈锋饮血 fears attackers (3,022, 22 allies), then adds exposure on prior 畏惧 if both survive (2,344).
+- 蹈锋饮血 uses 55% × rank and same-round rolls (3,016/5,280).
+- 践墨随敌 60% × rank (128/190 ranked hits).
+- 乱世奸雄 chooses top 统率 (38). Heals after same-round failure 196/559, success 55/253.
+- 七进七出 triggers through evade 7 (922), then stops (20). 誓死无退 hit inside two 草船.
+- 旨意 grants 减伤, 破甲 and 看破 together (122). Remove newest layer per hit (111), including redirects (33).
+- 释权御下 lends 40% × (1 + 0.001558 统率). Mean error 1.4 troops (15).
+- 攻其不备 checks active 技穷 before refreshing. 震慑 first on 16/16 at rank 0 vs 0/3 with 清醒. Text gives 50%.
 
 Battle flow:
-- Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
-- A repeat creates a nested SkillLaunch. 谋而后动 repeated on 158/290 rolls (207800, failures logged), 诛凶殄逆 on 41/63 (4032011). None repeated again (0/199) or after a deciding hit (0/3).
-- 巧策引锋's after-pursuit trigger fires on a repeat too (21 of 36; first 33 of 62), 拔刀相向 gains no stack (0 of 2). Engine (`repeat`): launches per hero, train 3.71 -> 4.07 (reports 4.18), held-out 3.51 -> 3.84 (3.96), others 2.32 -> 2.50 (2.47).
-- Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower heroes’ gains (18/18 train sides). After setup, 98.6% of 2,125 / 556 stats were within 1 point.
-- Bonds affect members. Of 61 texts, 52 have parsed effects and 3 modify camp bonuses. Troop pairs affect the whole team (枪 +2.1% dealt, −1.4% taken).
-- Within each side, 先攻 ordered 2,896/2,905 pairs. Speed varies per side per round. Back-row picks were 40% with one front, 22% with two (n=2,600, also 506 skill picks). A 受击率 mark takes 85%.
-- 天下骁锐 strikes from round 2. A new 鸩毒 layer renews duration. Count triggers toward per-round limits. 苦肉计 uses the highest-智力 ally.
-- 调和阴阳 (round 22, 38 train battles): the carrier and one random ally each trigger up to 3 times a round, at 35.0% of the damage events taken while triggers remain (529 of 1,513); the engine shared 3 between them.
-- On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
-- 调和阴阳's heal rate is 0.25 + 0.10 per female hero on the carrier's side, the carrier and fallen ones included (1,030 of 1,150 train heals, 88 battles; 33 of 35 with a fallen one). Train ±5% 19.1 -> 81.4% (#209301), 40.2 -> 86.7% (#209302).
-- 建计举人 doubles a heal when a BuffAdd of it sits just under the heal (357 train heals, 49 of them 调和阴阳); replay and fit read the flag. Train heals ±5% 88.7 -> 90.3%.
-- 横征暴敛 heals once per negative effect its carrier's own skills put on an enemy (new, refreshed or a full stack renewed, each target), at most 10 a round (164 of 1,224 train carrier-rounds at 10, none above; 5,207 heals, 206 carriers).
-- 横征暴敛 refreshes all −10% layers when a new one lands (max 4). Train healing rose from 227,061 to 633,919 against 626,862 reported.
-- Renewing a timed state refreshes duration (刚烈 1,424 adds, 2,783 refreshes, 4,258 triggers).
-- Use opening information for forecasts. Reconstructed stats can use later property changes.
-- Identify hero variants by innate skill (孙坚 / 孙坚2, 祝融夫人 / 祝融).
-- Front cells 2, 5, 8. Fallback allocation puts all points on the highest stat (136/183 cases).
-- Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
-- Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
-- 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
-- 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
-- 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
-- Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).
-- 云行雨施 rerolls failed teammate active launches with 云身 (512/859).
-- Round 30, 携民渡江 (35 train battles): 统率 +8.54 + 0.0727 x 智力 at setup; round end heals all at 1.0, then the ally lowest before that heal loses one negative effect (115 of 181) and is healed at 0.9. Forward heal 0 -> 16.4万 (reports 16.3万).
-- Round 30, 诡道玄机 (47): one 90% roll (232 of 270), a teammate first (front 147 of 214), then an enemy; 混乱 still counts two round starts later (59 of 208 refreshes); own-side hits x0.4. Forward heal 0 -> 7.6万 (7.2万).
-- Round 30, 慎思笃行 (10): each innate hit of a teammate adds a layer (438 of 443, cap 5); at round end every holder hits at 0.2 + 0.2 x layers with +10% crit chance a layer (81 of 81). Forward damage 0 -> 6.1万 (5.8万).
-- Round 30, 虎踞江东 (28, all two 主动): per learned 主动 +0.07 x (0.8611 + 0.001038 x top stat) launch rate and -0.05 x (0.8535 + 0.001105 x top stat) 兵刃 taken, team-wide; launches 380 of 507 (text alone 297).
-- Rewritten on 2026-12-09 (`REWRITTEN`, `load.mjs`: older reports stay out of the skill's fit and calibration); counts: train; held-out. 潜师袭远: a layer per two damage events of an innate skill made by its holder, per round (159 of 161 carrier-rounds; 135 of 136); the four-layer bonus ends at the ally's own action start next round, a round later if it had acted (29 of 37; 27 of 33).
-- 百里疑城: round 4 gives every living ally 统率 +40 (21 of 21; 24 of 24). 睹事知机: a launch adds a layer, each non-normal hit the holder survives spends one (287 of 287; 478 of 478). 任人择势: both team-mates 会心 and 奇谋 +80%, -10% a critical hit, eight times (193 of 193; 109 of 109).
-- 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives -5% × K taken, then +20% × K dealt past four. They expire at the holder’s action after two rounds and one round respectively (86/86 train, 243/243 held-out).
-- Round 31, 穷追不舍 (9 train sides): first in its holder's act, each enemy holding a control or 火攻-type state is rolled alone at 60% (48 of 81; 0 of 38 without one), 120% 兵刃. Forward damage 0 -> 1.02万 (reports 1.01万).
-- Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
-- Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
-- Round 32. Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × redScale × (1 + p31)). Weight the rounded parts, apply 断粮 and doubling, ceil, then cap at wounded. 披坚执锐 uses the recipient’s stats and troops. 御敌临前 pairs 智力 with 先攻.
-- The same weights recur in five folds by battle. With both stats observed, 12,344/12,344 uncapped dual-stat heals are exact. Train attribute heals within ±5% rose from 29,065 to 33,375 of 33,586. 淑懿之德 matches 300% on 430/430 uncapped heals (text 166.6%). 建计举人 doubling is replay-only.
-- Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
-- The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).
-- Round 34. Seven controls and five abnormal states expired at the holder’s action start in 4,141/4,141 cases. Applied for N rounds at R, they end at R+N, or R+N+1 if the holder already finished acting (828 cases). 潜龙在渊 and 以静制动 keep their round limits.
-- Refresh keeps the original timer and source only if more than N+1 action starts remain (710/710 unmasked). Otherwise restart from this application. This explains 2,159/2,159 unmasked duration changes. The action clock covers 4,809/4,809 断粮 blocks, round ends 3,545.
-- 恩威并行 reduces damage on innate healing R1–3 (323/323, 70 zeroes). From R3 up to 2 hits at 50% × (1 + 1.93 H / (8251 + H)) with team healing H updated per hit. One-round 畏惧 (339/339).
-- 威震华夏 +8% active rate (152/152), +3% per fearful enemy (max 3, two rounds each). On controlled hits (171/171 vs 0/240) lose ceil(203 + 0.3204 W + 0.001625 W²), 武力 W (168/168). 万人之敌 震慑 153/534 with 畏惧, then two rounds of 畏惧 (815/815 survivors, 15 evades). Only zero red.
-- Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
-- All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
-- Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
-- Round 38. 文武双全 deals 220% 谋略 then 220% 兵刃 per launch (7/7 奇谋 first, 39/39 会心 second). The order resets on 45 nested casts, advances on 18 opening evades followed by a hit and counts a shared hit once. Train ±5% 560 → 1,051 of 1,301.
-- 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
-- Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
-- Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
-- Round 42. 倒戈/攻心 use the executor’s hit in the same trigger after sharing, before 伏兵 and troop limits. Round up at p56/p57 and again after 断粮 (120/120). Train ±5% 17,864 → 19,150 of 19,232.
-- Full mixed teams without confusion or marks keep row weights for both draws. Front picks 6,949/11,022 allies (6,983 expected), 4,607/7,962 enemies (4,625 expected).
-- 运智铺谋 (round 44). Each magic hit rolls 50% until success. Of 223 successes in 441 clean chances, 91 came after a miss. All 528 grants produced one extra normal attack, none twice per hero per round.
-- 太平余响 (round 49). The share grows with current 智力, with a floor of 40% and no extra red scaling. Fit on 1,024 uncapped heals. Held-back train battles gave 1,534/1,539 exact, all within one. Apply 断粮 before rounding up.
-- 烈火焚营 (round 50). Both 风暴 IDs give ×1.3 once on the three random strikes (452, median 1.314), absent on the initial volley (442, median 1.013).
+- Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
+- 诛凶殄逆 repeats 260/341 (estimate 50% + 0.081 pt per 武力). 算无遗策 317/462. Both in order (8), recursive 0/577. 决堰倾涛 responds (25).
+- 巧策引锋 scales with 智力. Separate normal (238/432) and pursuit rolls (254/454, repeats included). Dispel oldest (39/39). 拔刀相向 gains on attempts (0/88 repeats).
+- Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
+- Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
+- Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
+- 天下骁锐 R2+. 鸩毒 renews per layer. Caps count successes. 苦肉计 uses top 智力 ally, 60% 兵刃 vs self, 220% 谋略 vs foes (254/265). Alone, cut only (6/6).
+- 调和阴阳 35% for self and one ally, cap three each per round. Weaken attacker or refresh, heal before hit (1,544/4,494, 88 evades).
+- Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
+- 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
+- 建计举人 doubles before 断粮 and cap (442/749). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).
+- 横征暴敛 in rounds only (5,807), even renewals or allies (160). After 子午奇谋 (667). None pre-round with 权御九锡 (4).
+- Cap 10/round. Stack −10% up to four before healing. Rank fits 245/245 within ±5%.
+- Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
+- Innate skills distinguish variants such as 孙坚 and 孙坚2.
+- Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
+- 王佐之才 gave 30.5% 奇谋 (9/9 at 300–340 智力). +10 智力 (117), cap four (213), ends at second action (10).
+- 胜敌益强 counts each hit. 焰燎江天 owner averaged 6.4 智力 layers vs 6.6 simulated.
+- 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
+- 南疆烈刃 heals on its own 40% roll after a stat cut (31% after success, 42% after failure, 12,760 hits). 闭月 healed 143/474. No crit damage for 闭月 or 纵马横枪 (489 hits).
+- 未雨绸缪 grants 抵御 (max 2), 智力-scaled 奇谋 +2 points/type (max 8, 593). Refresh (260), two actions (177). 明其虚实 mirrors theft (476). Holder clocks also for 围师必阙 and 荐计阻敌 (1,006).
+- 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
+- 云行雨施 retries on 509/856 failures (223 fail again). 智力 and layers predict reduction within 0.1 bp (3,583 hits).
+- 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
+- 诡道玄机 rolls once (232/270), hits ally (147/214 front) and foe. 混乱 lasts two starts (59/208 refreshes). Friendly hits ×0.4.
+- 慎思笃行 stacks on teammate innate hits (438/443, cap 5). End round attack 20% + 20 points per layer with +10% crit per layer (81/81).
+- 虎踞江东 grants the team 7% × (0.8611 + 0.001038 × top stat) launch and 5% × (0.8535 + 0.001105 × top stat) 兵刃 protection per learned 主动 (380/507 launches).
+- Exclude pre-Dec 9 rewrites. 潜师袭远 counts pairs of own innate hits each round (159/161), never 合聚群雄. Max lasts one own or two outside actions (39).
+- 百里疑城 grants 抵御 R1–4 (363/1,177), +40 统率 R4 (21). 睹事知机 stacks on launch, spends per surviving non-normal hit (287). 任人择势 +80% 会心/奇谋, −10 per crit (193).
+- 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
+- 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
+- 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
+- 奇门遁甲 counts abnormal states only. Per kind +25 points to 250% damage (cap 5), +8 to 25% 震慑 (55/121).
+- Heal (90 + .0025704(max(20,x)+10)² + 1.8 troops^0.3) × rate × rank × (1+p31), weight, double, 断粮, ceil, wound cap. 披坚执锐 uses target. 御敌临前 智力 and 先攻.
+- Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
+- 鹰视狼顾 fills gaps (1,742), then refills 抵御 (846). Spent 抵御 counts. Extra draw scales with rank (237/303 at rank 1+, mostly rank 2).
+- Layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
+- 7 controls and 5 ailments end on holder action N if applied on own turn, N+1 otherwise (4,141).
+- Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
+- 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
+- 威震华夏 +8% (219), +3 per fearful foe up to 3 for two actions (176). Controlled foes lose ceil(203 + .3204 W + .001625 W²), W 武力 (168). 万人之敌 stunned 153/534, feared 815.
+- 兵动若神 on first hit per round and new net +60 统率 peaks (1,017 orders, 62 on debuff expiry).
+- All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
+- 混乱 主动/追击 hit allies 136/344 (never self), repeat target 44/141 casts. Heals 50/86 to foes, 6 self. 清醒 blocked 128.
+- 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
+- 柱石之臣 adds 8% once to the executor’s whole hit against active abnormal states (27/27 pairs). 清醒 masks controls only.
+- DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). Absorb min(pool, floor(hit/2)) before troop cap. Retaliate on survival (1,947) but never death (17).
+- 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
+- 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
+- No replacement. One mark 85%, else max(12.5, weight × min(1, troop fraction / 0.88)). Log loss .97549 → .95973 (23,126 normals).
+- 运智铺谋 50% per magic hit until success, even inside 草船 (472).
+- 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).
+- 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.
 - 以静制动 (round 53). Roll for an ally each round. Both alive, 139/345 switched. One left, 54/54 protected.
-- 荼蘼心计 (round 54). Stick with the highest opening 智力 ally for all 611 hits and 252 extra attack rolls. No transfer on death.
-- 水淹七军 (round 57). Apply 洪水 first. Survivors rolled 技穷 and 缴械 separately (137 both, 84 and 76 single, 36 neither).
-- A caster killed mid-launch added no further hits or controls from the same skill in 42/42 cases. Stop 水淹七军, 十面埋伏 and 经天纬地 after the fatal response.
-- 谈笑诛心 (round 59). Text 60% per debuff, max twice a round. 101/186 hits switched target. Calibration saturates the roll, suggesting missing triggers.
-- 神速奔袭 (round 60). All 155 actions (6 outside first place) raised 武力 by 40% of 先攻. Gain damage and crit per live enemy, then hit that enemy (414 hits, 11 evades). Gains expire on next action.
-- 悲愤诗 (round 61). Heal every target at 120%, then the front at 50% (188/188 front, 0/207 back). All 395 received a 抵御 roll.
-- 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
-- Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3%. Train 645/645 changes (one 枪 team), pairs 4,715/4,715.
-- 临机制胜 rolls after controls and abnormalities (475/709), up to four successes per round. Every fourth heals all survivors (105/106 groups, one battle ended).
-- 决水破敌 checks 洪水 after each hit or evade. Of 351 targets, 3 fell, 197 gained 洪水 for two rounds, 151 took a 60% follow-up attempt.
-- For p13, scale each new effect by 1 minus existing effects of its sign (国色 adds 20 points). Retain the applied value until removal (9,191/9,191 within 2 bp given prior state).
-- Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
-- 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
-- 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
-- 勇冠贲育: ceil(193.5 + 0.331 Z + 0.002917 Z²) deserters (智力 Z, 65/65 at 0 red), then magic at 360% vs back (10/11 within 5%) or 440% vs front (49/50).
+- 荼蘼心计 keeps the highest opening 智力 ally (611 hits). Each layer adds 3 points to both 谋略 damage and the 70% coefficient (189 grants, 513/518 within ±5%).
+- 水淹七军 applies 洪水 before independent 技穷 and 缴械 rolls (137 both, 84 and 76 single).
+- A caster killed mid-launch added no more hits or controls from that skill in 42/42 cases.
+- 谈笑诛心 in rounds only (64/64), 60% per debuff, cap two. 101/186 switched target.
+- 神速奔袭 gains 武力 equal to 40% of 先攻 (155). Gain damage and crit and strike only slower targets (687/687 vs 0/4).
+- 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
+- All-target order uses weighted draws without replacement. Slot order in 18.6% of 6,403 hits and 18.8% of 1,182 heals on trios.
+- Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3% (645/645, pairs 4,715/4,715).
+- 临机制胜 rolls after ailments (475/709), cap four per round. Every fourth heals survivors (105/106).
+- 决水破敌 checks 洪水 even on evasion (197 new, 151 follow-up attempts, 3 deaths).
+- New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
+- Ten p13 effects expire on holder actions (1,950/1,950). 驱兽御象 ends by round.
+- 畏惧 refreshes (4,685), replaces on duration change (579, 148 new values).
+- 驱兽御象 596/837. Estimate 50% + 0.081 pt per top stat. Hit two on 336/573. Cut highest (931/932), take 8% reduction (930), cap four to round end.
+- 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
-- 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
-- On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
-- 决堰倾涛 snapshots vulnerability on round 3 (105/105 within 1%). Weakness until round end after hits (167/1,163), estimated 8% + 0.91 points per live layer.
-- 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
-- 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
-- 潜龙在渊 grows the higher of 武力 and 智力 by 4 × red scale on damage for three rounds (1,022 gains, cap 8). Hits at 340/380/420% in rounds 4/6/8, replay within 5% from 293 to 474 of 625.
-- 疾行侧击 triggers twice (939 attempts in 472 casts). 十二奇策 targets two or three (28/21 full-team casts) and favors missing states (125 new). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
-- 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
-- For 权倾朝野 add one 24.65% 统率 term to each 60% hit (median of 857 clean hits). Within 5% rose from 455 to 873/939. 兵贵神速 uses its 80% 先攻 term in replay too (24 to 76/87).
-- 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
-- 洞若观火 heals a front ally and grants 清醒 (13/13 with one living front). 淑懿之德 heals on the next two actions (552/552) and stops after (49/49). 来好息师 heals all surviving front allies at round end (28 targets in 15 rounds).
-- Forward evasion gains apply to the unfilled share of the chance. Of 72 fixed grants (56 七进七出, 13 长坂怀主, 3 妖武), 72 match to 1 bp with stacking vs 12 without.
-- From S3, 魏武雄姿, 仁义昭烈 and 承业制衡 need a matching camp bonus (103 grants). Add 5% of base stats with three in camp, 2.5% with two or depleted (1,208/1,208).
+- 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
+- Loss before 岿然不动 (524), 千机重城 (839). 千机 (0.402662 + 0.001167 × 统率) × rank. Double below half start (124/124 vs 0/426, equality unseen).
+- 决堰倾涛 fixes exposure R3 (105). Weakness to round end (167/1,163, ~8% + 0.91 pt/layer).
+- 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
+- 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
+- 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
+- 疾行侧击 rolls twice (939/472 casts). 十二奇策 picks 2–3 (28/21), favors missing states (125). 辕门射戟 follows the normal target (53, 4 guarded, 1 dead).
+- 金城汤池 80% −8 points/round (292/354 R1, 20/65 R8).
+- 权倾朝野 takes 统率 from foes then allies, gains the sum once (182), adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
+- 千机重城 uses recipient 智力 (P10–90 0.493–0.544, 276 hits, text 40%).
+- 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
+- Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
+- From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
-- Carry the original lineup into draw continuations for camp and bond eligibility. With full openers, camp tiers matched 183/183 and active bonds 86/86. Troop-type bonuses use survivors.
-- 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
-- 皇思淑仁 grants evasion to two or three (39 and 46 clean casts), lasting two actions (24/24 unrefreshed). Chance 60% × (1 + 0.000535 智力) estimated on 322/473 opportunities at grade 0.
-- 乐不思蜀 protects self and one ally (240 targets in 122 casts). Attempts weakness on back row first (42/42 visible with a choice), using base 30% without troop scaling (44/122 attempts).
-- 威震华夏 uses 180% physical damage per target. Of 446 clean hits, 369 were within 5% at 180%, none at 160%, before calibration.
-- 太平授道 excludes the caster from both effects (no grant to 130 casters, no roll in 257 live caster-rounds with stat gains). The other allies got 253 grants, 2 duplicates suppressed.
-- Clearing a stat penalty can trigger 太平授道. With enemies alive, allies rolled in 662/662 rounds with a stat gain (397 successes), including 170/170 on recovery.
+- Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
+- 固若金汤 +20% 统率 (80). R2+ taunt 2–3 (740/765), ~60% × (1 + 0.00162 统率).
+- 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
+- 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
+- 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
+- 太平授道 grants before setup (253/129). 固若金汤 once (89). No self-grant or self-roll (257 rounds).
+- Removing a stat cut counts for 太平授道 (170/170). Rolls after 662/662 eligible rounds with gains (397 successes).
+- 倒戈 and 攻心 credit the granting skill. Exact in 523/523 single-source reports and 14/31 with proportional splits.
+- Of 850 starts, 77 launched immediately. 破阵驰围 skips R1 (16/16). 冲锐巧变 spends a skip on successful preparation (46/46). 黄天 50% + 道法自然 20% gives 70% per game confirmation (11/12).
+- Effective 技穷 or 震慑 immediately canceled 28 and 8 preparations. Seven masked controls left preparation intact.
+- 拔刀相向 responds to preparation (57/57), release (48/48) and 云身 retries (43/43).
+- Apply a paired control before the next hit. 料事如神 and 断戈夺锋 had 349 and 94 new controls after the matching hit, 162 and 45 before the next target.
+- 懿德芳姿 lowers the executor’s highest stat by 5 up to five times per stat (685 triggers, 113 proxies). 苦肉计 cuts active damage taken by 12% once after friendly damage (2).
+- 枭鸾同谋 grants a missing layout (117) or replenishes 抵御 (119), once per member per round.
+- Count distinct live stat penalties and marks for 纵马横枪, 出其不意 and 黄天当立 (462, 188 and 103 hits). Count each grant source once.
+- At 50% active chance, next success was 616/988 after failure and 375/932 after success. Estimated correction strength 0.22 (five folds 0.210–0.235). Keep the previous ordinary roll per skill through retries.
+- Track successive rolls separately for 建计举人, 忘私相助, 雄护, 协防 and 迟滞. Split 保境 by recipient (self protection after failure/success 60.42%/40.69%).
+- At each round boundary use current initiative (17,181 opening and 4,810 closing pairs). Within a hero, passive first then slot (2,401/2,401 setup pairs).
+- Innate and crit reactions precede drain (603 and 966). 连环 follows drain (223), then ordinary reactions in setup order (8,457/8,457), then 草船 (934).
+- 南疆烽沏 reduces damage at R1 start, 6% per surviving 夷族 if the bond was active (765).
+- Action-start effects follow current initiative (1,149 pairs), stopping on actor death (112).
+- 草船借箭 and 刚烈 triggered at depth four or more 212 and 35 times. Longest observed chain nine.
+- A fallen provider cannot start a new hit, recovery or grant. 71 providers died during their own effects, 54 with both teams still alive. Responses by surviving heroes can continue.
+- Evasion, 会心 and 奇谋 use current stats. On 3,580 affected rolls this predicts 975 successes vs 941 observed. Scaling by skill trigger rate predicted 1,096.
+- The last casualty ends combat. In all 874 decisive segments there were no further heals, troop losses, launch attempts or double attacks after the knockout.
+- Transfers allow evasion (41) and responses (988) but no further transfer, 胜敌 or 伏矢. 风袭 requires the victim to survive (0/32 kills).
+- Return floor(left × loan / combined) after the log (7). Forfeit if lender died (2).
 
 ## Open hypotheses
 
-- What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
-- Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
-- Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
-- 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.
-- 闭月's round-end strike uses the highest 武力 ally (34).
-- Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
-- 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
-- 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
-- 暗渡阴平's 伏兵 lasts from the grant to the holder's own action two rounds later (65 of 68 BuffGone), in the engine the next round only: 80 of 345 train 逃兵 (9,634 troops) fall outside. Rounds 6-8 simulate 84 for 57. Its calibrated scales act on nothing.
-- Hits on 祝融夫人 read 0.87-0.95 of the model in 10 train battles (244 direct hits, every source, all at hero 红度 5) and 0.97-1.03 in 27 of the other 28, but one 红度-5 lineup reads 1.000 in two battles: an unlogged reduction of about 9%, cause open.
-- 迟滞: p184 and p190 always move together (which is 指挥 and which 被动 is assumed); every train owner is at 红度 0 (the engine applies 3% per level); a proxy hit's p63 / p64 still come from the executor; the engine's 青囊急救 does not remove the layers.
-- 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
-- Mixed-type hits: 7 威震塞外 hits through a 不屈意志 guard read 0.82-0.88 of the model; 折节学问 (3 train hits, unpredicted; 2 read 1.00-1.02 as 谋略 first) and 趁火打劫 have no rule; no train case of a first hit that kills or of a guard that evades.
-- 九伐中原 alternates per victim in the replay (measured): 25 of 849 hits (5 battles, 23 where 援护 moved a hit) change type under the order inside the trigger, 1 -> 10 of them within ±5%.
-- 合聚群雄 谋略 hits by an executor with 胜敌益强 below 8 智力 stacks read 1.053 of the model (n=17); against it, 1.039 at 8 stacks (n=6) and 1.008 for 兵刃 hits below 8 武力 stacks (n=8).
-- 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
-- 九伐中原's third strike is the same kind of loss (measured): `200.2 + 0.2923 * S + 0.0014986 * S^2`, S = 武力 + 智力 (457-1,043), fits 53 amounts with rms 0.24; the linear law in the code reads 0.93-1.05 (52 of 53 within ±5%).
-- 诛凶殄逆's repeat is kept at the text's 50%; the reports read 64% (41 of 63 train, 12 of 19 held-out). With `0.5 * (1 + 0.0011 * 武力)` in a copy its events go from 181.5 to 205.5 (233 real) and its forward gap from -29k to -16k.
-- At 5 凶逆 layers, 0/26 train triggers add further vulnerability. Engine still adds 432 per layer vs observed 474 to 393.
-- 南疆烈刃 and 太平余响 use actual loss. All 12 南疆烈刃 outliers were kills, suggesting uncapped damage (249 healed on a loss of 21).
-- 保境安民 (engine): the rounds 1-2 part (50% chance of -20% taken for the same two heroes, buff 210500) is not modelled; 2 of 42 hero-rounds heal fewer times than min(4, losses); "others": one carrier, 0 healed in the report, 1,125 simulated.
-- 谋而后动 527 repeats in 947 chances. 算无遗策 repeats trigger 决堰倾涛 (10/11), currently missing.
-- 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力.
+- The game meaning of FLAT and the exact troop cap near 9,025 remain open.
+- Check 九伐中原 higher grades at nine counters.
+- Verify 星罗棋布 in other formations at high grades.
+- 释权御下 intercepts at grant rate (234/346). 逃兵 and transfer cut 30% × (1 + 0.001466 opening 统率), 29/31 within ±5%. Sparse, as for 定军扬威.
+- Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
+- Check residual damage on high-red 祝融夫人 with other sources of reduction.
+- 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
+- 草船借箭 needs low-troop or high-rank samples.
+- Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
+- 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
+- 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351, 10k starts.
+- 谋而后动 470/838. No gain from 智力 or the last roll.
+- Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
 ## Missing from the logs, and captures that would settle it
 
 - Unlogged random factors include ±1.1% per hit and 伏兵四起 at 100–140%.
-- Stat allocation of a hero without a stat event (73 of 883 heroes): the total is known from 红度, the split is not.
+- Without a stat event (73/883 heroes), 红度 gives total points only.
 - In a standalone continuation, original camp size and bonds can be ambiguous.
 - "受X影响" laws need two or more distinct stat values per skill.
 - Need higher-red text for 九伐中原, 草船借箭, 南疆烈刃 and 鹰视狼顾.

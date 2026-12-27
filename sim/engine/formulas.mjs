@@ -1,14 +1,18 @@
 export const C = {
-  K0: 2.66,
-  C: 167.4,
-  EXC: 0.1242,
-  TROOP_CAP: 9100,
-  F0: 9.06,
-  F1: 1.415,
+  K0: 2.61,
+  C: 171,
+  EXC: 0.111,
+  EXC_DEF: 0.6,
+  EXC_OFFSET: 16,
+  MAG_EXC_OFFSET: 26,
+  EXC_RAMP: 191,
+  TROOP_CAP: 9025,
+  F0: 8.65,
+  F1: 1.61,
   COUNTER_ADV: 1.152,
   COUNTER_DIS: 0.853,
   MAG_DEF_ZL: 0.5,
-  MAG_SCALE: 1.191,
+  MAG_SCALE: 1.2,
   PEN_K: 1,
   FLAT_COEF: 1,
   FLAT_COUNTER: 0,
@@ -18,14 +22,14 @@ export const C = {
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
   HEAL_TROOPS: 1.28,
   FORBID_HEAL: 0.3,
-  RESIST_ROUND: 0.75,
+  RESIST_ROUND: 0.5,
   AMBUSH_SHARE: 0.5,
   WOUND_RATE: 0.85,
   STAT_K: 0.0011,
   RED_STEP: 0.03,
   RED_ALLOC: 10,
   GRADE_DEALT: 0.01, GRADE_TAKEN: 0.01,
-  RED_DEALT: 0.01, RED_TAKEN: 0.01,
+  RED_ATTACK: 3, RED_DEFENCE: 6,
   LEVEL_MODE: 'mul',
 };
 
@@ -34,11 +38,11 @@ export function redScale(red, c = C) {
 }
 
 export function levelDealt(h, c = C) {
-  return c.GRADE_DEALT * (h?.grade ?? 0) + c.RED_DEALT * (h?.red ?? 0);
+  return c.GRADE_DEALT * (h?.grade ?? 0);
 }
 
 export function levelTaken(h, c = C) {
-  return c.GRADE_TAKEN * (h?.grade ?? 0) + c.RED_TAKEN * (h?.red ?? 0);
+  return c.GRADE_TAKEN * (h?.grade ?? 0);
 }
 
 export const PROP = {
@@ -51,7 +55,7 @@ export const PROP = {
   EVADE: 42, ARMOR_PEN: 48, MAG_PEN: 49,
   ACTIVE_RATE: 52, LIFESTEAL_PHYS: 56, LIFESTEAL_MAG: 57,
   ACTIVE_DMG: 63, PURSUIT_DMG: 64, PURSUIT_RATE: 65,
-  NORMAL_DMG: 70, RESIST_LAYERS: 71, COUNTER_RATE: 73, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, COMMAND_DMG: 184, PASSIVE_DMG: 190, HIT_RATE: 191,
+  NORMAL_DMG: 70, RESIST_LAYERS: 71, COUNTER_DMG: 72, COUNTER_RATE: 73, DOUBLE_RATE: 74, OPP_SEX_TAKEN: 122, COMMAND_DMG: 184, PASSIVE_DMG: 190, HIT_RATE: 191,
 };
 
 export function takenUnit(net, exposure, positive) {
@@ -74,16 +78,19 @@ export function takenCategory(cat, victim) {
   return 0;
 }
 
-export function statRatio(A, D, c = C) {
-  return c.K0 * (A + c.C) / (D + c.C);
+export function statRatio(A, D, c = C, { attackRed = 0, defenceRed = 0 } = {}) {
+  return c.K0 * (A + c.C + c.RED_ATTACK * attackRed) / (D + c.C + c.RED_DEFENCE * defenceRed);
 }
 
-export function troopTerm(A, D, troops, c = C) {
-  return Math.sqrt(Math.max(0, Math.min(troops, c.TROOP_CAP))) + c.EXC * Math.max(0, A - D);
+export function troopTerm(A, D, troops, c = C, type = 'phys') {
+  const offset = type === 'mag' ? c.MAG_EXC_OFFSET : c.EXC_OFFSET;
+  const excess = Math.max(0, A - c.EXC_DEF * D - offset);
+  const bonus = c.EXC * excess * Math.min(1, excess / c.EXC_RAMP);
+  return Math.sqrt(Math.max(0, Math.min(troops, c.TROOP_CAP))) + bonus;
 }
 
-export function scaledBase(A, D, troops, c = C) {
-  return statRatio(A, D, c) * troopTerm(A, D, troops, c);
+export function scaledBase(A, D, troops, c = C, hit = {}) {
+  return statRatio(A, D, c, hit) * troopTerm(A, D, troops, c, hit.type);
 }
 
 export function flat(troops, c = C, takenCat = 0) {
@@ -94,15 +101,22 @@ export function ambushAbsorption(damage, pool, c = C) {
   return Math.min(pool, Math.floor(damage * c.AMBUSH_SHARE));
 }
 
-export function counter(attType, vicType, c = C) {
+export function counter(attType, vicType, c = C, ignoreDisadvantage = false, ignoreAdvantage = false) {
   const d = ((vicType - attType) % 4 + 4) % 4;
-  return d === 1 ? c.COUNTER_ADV : d === 3 ? c.COUNTER_DIS : 1;
+  if (d === 1 && !ignoreAdvantage) return c.COUNTER_ADV;
+  if (d === 3 && !ignoreDisadvantage) return c.COUNTER_DIS;
+  return 1;
 }
 
 export function damage(o, c = C) {
-  const scaled = scaledBase(o.A, o.D, o.troops, c) * o.coef * o.mult * (o.counter ?? 1);
+  const scaled = scaledBase(o.A, o.D, o.troops, c, o) * o.coef * o.mult * (o.counter ?? 1);
   const fl = flat(o.troops, c, o.takenCat) * (c.FLAT_COEF ? o.coef : 1) * (c.FLAT_COUNTER ? (o.counter ?? 1) : 1);
   return (scaled + fl) * (o.hit ?? 1);
+}
+
+export function resolveHit(raw, factor, beforeChange = false) {
+  const amount = Math.ceil(raw) * factor;
+  return beforeChange ? amount : Math.ceil(amount);
 }
 
 export function propMultiplier(m, c = C) {
