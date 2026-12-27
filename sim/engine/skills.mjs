@@ -743,7 +743,12 @@ export const HAND = {
     },
   },
   轻装驰援: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) { resist(bt, t); untilAction(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 2); } } },
-  避其锐气: { onSetup(bt, h, sk) { for (const t of [h, ...bt.sampleAllies(h, 1, true)]) timed(bt, t, sk.name, [[P.DMG_TAKEN, -0.26]], 4); } },
+  避其锐气: {
+    onSetup(bt, h, sk) {
+      const rate = 0.26 * redScale(sk.red, bt.C);
+      for (const t of [h, ...bt.sampleAllies(h, 1, true)]) timed(bt, t, sk.name, [[P.DMG_TAKEN, -rate]], 4);
+    },
+  },
   折冲御侮: {
     onSetup(bt, h, sk) { for (const t of bt.sampleAllies(h, 2)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.24)]], 3); },
     onRoundStart(bt, h, sk) { if (bt.round === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 3.6); },

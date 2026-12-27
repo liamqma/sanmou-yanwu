@@ -145,6 +145,7 @@ Skill laws:
 - 空城计 lowers active chance on both sides (118). In R4 boost highest and protect lowest 智力 (18).
 - 骁勇之姿 scales both grants by rank (28). 掠阵破军 adds 15% × rank + 35% × opening evasion to 破甲 (40).
 - 僭号天子 starts with self (193). 玉玺 goes to highest-统率 teammate (153/153) and uses 袁术’s 统率 for the grant (167).
+- 避其锐气 grants 26% × rank for four rounds (1,273 grants, 12 at five red).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -213,7 +214,7 @@ Battle flow:
 - 临机制胜 rolls after ailments (475/709), cap four per round. Every fourth heals survivors (105/106).
 - 决水破敌 checks 洪水 even on evasion (197 new, 151 follow-up attempts, 3 deaths).
 - New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
-- Ten timed p13 effects expire on holder actions (1,950/1,950), counting the first action after an outside cast as turn one. 驱兽御象 expires at round end.
+- Ten p13 effects expire on holder actions (1,950/1,950). 驱兽御象 ends by round.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
 - 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
