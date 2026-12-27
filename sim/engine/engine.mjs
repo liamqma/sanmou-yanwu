@@ -139,7 +139,11 @@ export class Battle {
     sk.counters[slot] = 0.22 * (p - Number(success)) / Math.max(p, 1 - p);
     return success;
   }
-  chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.roll(p * r); }
+  chance(p, kind) {
+    if (kind === 'crit' || kind === 'evade') return this.roll(p);
+    const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1;
+    return this.roll(p * r);
+  }
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (!o.alive && hook !== 'onDeath')) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
