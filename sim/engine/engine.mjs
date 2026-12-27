@@ -4,6 +4,7 @@ import { DAMAGE_BONDS, skillDef, PROB_FIX, statusBondRate, hasActiveStatus } fro
 
 export { FORMATIONS, FRONT_POS };
 const P = F.PROP;
+const DAMAGE_HOOKS = ['onEachDealt', 'onAnyEachDealt', 'onDamaged', 'onDealt', 'onAnyDealt', 'onAnyDamaged', 'onEachDamaged'];
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -305,9 +306,15 @@ export class Battle {
     }
     for (const s of this.sides) this.applyBonds(s);
     for (const h of order) for (const sk of h.skills) if (sk.def.onGrant) this.call(h, sk, 'onGrant');
+    this.reactions = { innate: [], critical: [], transfer: [], ordinary: [], either: [], late: [], last: [] };
     for (const h of order) {
       h.roundSkills = [...h.skills].sort((a, b) => Number(b.type === '被动') - Number(a.type === '被动'));
-      for (const sk of h.roundSkills) this.call(h, sk, 'onSetup');
+      for (const sk of h.roundSkills) {
+        for (const hook of DAMAGE_HOOKS) {
+          if (sk.def[hook]) this.reactions[sk.def.damagePhase ?? 'ordinary'].push({ h, sk, hook });
+        }
+        this.call(h, sk, 'onSetup');
+      }
     }
   }
 
@@ -477,6 +484,9 @@ export class Battle {
     if (resisted) this.fire('resistUsed', orig);
     if (forced) this.call(att, forced, 'onForcedCrit', dmg ? beforeCap : 0);
     if (crit) for (const sk of att.skills) this.call(att, sk, 'onCrit', vic, dmg, { type, cat, skill });
+    const info = { type, cat, skill, crit };
+    this.react(this.reactions.innate, att, vic, dmg, info);
+    if (crit) this.react(this.reactions.critical, att, vic, dmg, info);
     const drainId = type === 'phys' ? P.LIFESTEAL_PHYS : P.LIFESTEAL_MAG;
     const ls = att.p(drainId);
     if (ls > 0 && att.alive && dmg > 0) {
@@ -484,20 +494,39 @@ export class Battle {
       if (healed) this.creditDrain(att, drainId, healed);
     }
     this.bondDamaged(vic, att);
-    const info = { type, cat, skill, crit };
-    for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onEachDealt', vic, dmg, info);
-    this.fire('anyEachDealt', att, vic, dmg, info);
+    this.react(this.reactions.transfer, att, vic, dmg, info);
+    this.react(this.reactions.ordinary, att, vic, dmg, info);
+    this.react(this.reactions.either, att, vic, dmg, info);
+    this.react(this.reactions.late, att, vic, dmg, info);
     this.depth++;
-    if (this.depth <= 3) {
-      for (const sk of vic.skills) if (vic.alive) this.call(vic, sk, 'onDamaged', att, dmg, info);
-      for (const sk of att.skills) if (att.alive) this.call(att, sk, 'onDealt', vic, dmg, info);
-      for (const o of this.heroes) if (o.alive) for (const sk of o.skills) { this.call(o, sk, 'onAnyDealt', att, vic, dmg, info); this.call(o, sk, 'onAnyDamaged', vic, att, dmg, info); }
-    }
     if (att.alive && att.damageBonds) for (const bond of att.damageBonds) this.call(att, bond, 'onDealt', type);
-    if (dmg > 0 && vic.alive) for (const sk of vic.skills) if (sk.def.onEachDamaged) this.call(vic, sk, 'onEachDamaged', att, dmg, info);
     this.depth--;
+    this.react(this.reactions.last, att, vic, dmg, info);
     if (opened) vic.sharing = null;
     return dmg;
+  }
+
+  react(effects, att, vic, dmg, info) {
+    for (const { h, sk, hook } of effects) {
+      if (!h.alive) continue;
+      if (hook === 'onEachDealt') {
+        if (h === att) this.call(h, sk, hook, vic, dmg, info);
+      } else if (hook === 'onAnyEachDealt') {
+        this.call(h, sk, hook, att, vic, dmg, info);
+      } else if (hook === 'onEachDamaged') {
+        if (h !== vic || !dmg) continue;
+        this.depth++;
+        this.call(h, sk, hook, att, dmg, info);
+        this.depth--;
+      } else if (this.depth < 3) {
+        this.depth++;
+        if (hook === 'onDamaged' && h === vic) this.call(h, sk, hook, att, dmg, info);
+        if (hook === 'onDealt' && h === att) this.call(h, sk, hook, vic, dmg, info);
+        if (hook === 'onAnyDealt') this.call(h, sk, hook, att, vic, dmg, info);
+        if (hook === 'onAnyDamaged') this.call(h, sk, hook, vic, att, dmg, info);
+        this.depth--;
+      }
+    }
   }
 
   desert(vic, dmg, att, skill, cat, tab = 2) {
