@@ -148,6 +148,7 @@ Skill laws:
 - 避其锐气 grants 26% × rank for four rounds (1,273 grants, 12 at five red).
 - Track 刚烈 per holder (4,340/11,099). 草船借箭 splits the last roll by dealing or taking damage (2,331/4,834), sharing the cap.
 - 刚烈 answered other allies on 16/41 friendly hits across nine groups.
+- 洗筋伐髓 has separate successive rolls for healing and reduction (1,184 actions, both triggered 365 times).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -228,7 +229,7 @@ Battle flow:
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
-- 金城汤池 starts at 80% and loses 8 points each round. Train grants in rounds 1/4/8 were 292/354, 182/311, 20/65.
+- 金城汤池 starts at 80%, losing 8 points per round (292/354 in R1, 20/65 in R8).
 - 权倾朝野 adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
 - 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
 - 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).

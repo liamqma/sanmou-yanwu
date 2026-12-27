@@ -756,7 +756,10 @@ export const HAND = {
   胜敌益强: { onEachDealt(bt, h, sk, v, dmg, info) { const k = info.type === 'phys' ? 1 : 2; if (stack(sk, 's' + k, 8)) bt.addProp(h, k, V(bt, sk, k, 1, 'self', h, 16)); } },
   洗筋伐髓: {
     onRoundStart(bt, h, sk) { if (stack(sk, 'd', 3)) bt.addProp(h, P.DMG_DEALT, 0.1); },
-    onAct(bt, h, sk) { if (bt.chance(0.55)) healBy(bt, h, h, sk, 2.0, 'max'); if (bt.chance(0.55)) untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.2]], 1); },
+    onAct(bt, h, sk) {
+      if (bt.skillRoll(sk, 0.55, 'healBias')) healBy(bt, h, h, sk, 2.0, 'max');
+      if (bt.skillRoll(sk, 0.55, 'reductionBias')) untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -0.2]], 1);
+    },
   },
   天下骁锐: {
     onAnyNormal(bt, h, sk, att) { if (att.side === h.side && (att.troopType === 3 || att.troopType === 4)) { sk.counters[att.key] = sk.counters[att.key] ?? 0; if (sk.counters[att.key] < 6) { sk.counters[att.key]++; bt.addProp(att, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', att, 0.05)); } } },
