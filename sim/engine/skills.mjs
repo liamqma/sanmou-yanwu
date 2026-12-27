@@ -660,6 +660,15 @@ export const HAND = {
       }
     },
   },
+  乘虚而入: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'enemy_1');
+      if (!v) return;
+      const held = v.states.has('虚弱');
+      bt.hit(h, v, { coef: 2.8 * (held ? 1.3 : 1), type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (!held && h.alive && v.alive && bt.roll(0.8)) bt.control(v, '虚弱', 1);
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);
