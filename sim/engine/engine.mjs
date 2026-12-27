@@ -131,11 +131,11 @@ export class Battle {
   pick(list) { return list[Math.floor(this.rand() * list.length)]; }
   sample(list, n) { const a = [...list]; const out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(this.rand() * a.length), 1)[0]); return out; }
   roll(p) { return this.rand() < p; }
-  skillRoll(sk, rate, actor) {
+  skillRoll(sk, rate, slot = 'rollBias', actor = null) {
     const p = Math.max(0, Math.min(1, rate));
-    const adjusted = p + (sk.rollBias ?? 0) * Math.min(p, 1 - p);
-    const success = this.chance(adjusted, 'launch', actor, sk);
-    sk.rollBias = 0.22 * (p - Number(success)) / Math.max(p, 1 - p);
+    const adjusted = p + (sk.counters[slot] ?? 0) * Math.min(p, 1 - p);
+    const success = actor ? this.chance(adjusted, 'launch', actor, sk) : this.roll(adjusted);
+    sk.counters[slot] = 0.22 * (p - Number(success)) / Math.max(p, 1 - p);
     return success;
   }
   chance(p) { const r = this.cur && p < 1 ? this.model?.engine?.rate?.[this.cur.name] ?? 1 : 1; return this.roll(p * r); }
@@ -747,7 +747,7 @@ export class Battle {
     if (allowPursuit) for (const sk of h.skills) {
       if (sk.type !== '追击' || !h.alive) continue;
       const p = (sk.prob ?? 0) / 100 + h.p(P.PURSUIT_RATE);
-      if (this.skillRoll(sk, p, h)) this.launch(h, sk, '追击');
+      if (this.skillRoll(sk, p, 'launch', h)) this.launch(h, sk, '追击');
       else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 3);
     }
     if (counterTarget || !damage || !h.alive || !v.alive || v.side === h.side) return;
@@ -768,7 +768,7 @@ export class Battle {
 
   attemptActive(h, sk, retry = false) {
     const p = (sk.prob ?? 0) / 100 + h.p(P.ACTIVE_RATE) + (sk.rateBonus ?? 0);
-    const ok = retry ? this.chance(p, 'launch', h, sk) : this.skillRoll(sk, p, h);
+    const ok = retry ? this.chance(p, 'launch', h, sk) : this.skillRoll(sk, p, 'launch', h);
     this.fire('activeAttempt', h, sk);
     if (!h.alive || this.over()) return;
     if (ok) {

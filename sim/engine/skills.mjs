@@ -804,7 +804,7 @@ export const HAND = {
   忘私相助: {
     onIncoming(bt, h, sk) {
       const mates = others(bt, h);
-      if (mates.length && bt.roll(0.5)) for (const t of mates) healBy(bt, h, t, sk, 0.5, 'zlts');
+      if (mates.length && bt.skillRoll(sk, 0.5)) for (const t of mates) healBy(bt, h, t, sk, 0.5, 'zlts');
     },
   },
   风急雨晦: {
@@ -893,14 +893,14 @@ export const HAND = {
     onSetup(bt, h, sk) { const al = others(bt, h); if (al.length) sk.counters.partner = maxBy(al, (x) => x.stat[2]).key; },
     redirect(bt, h, sk) {
       const p = bt.heroes.find((x) => x.key === sk.counters.partner);
-      if (!p?.alive || !bt.roll(0.5)) return null;
+      if (!p?.alive || !bt.skillRoll(sk, 0.5, 'redirectBias')) return null;
       const rate = 0.02822 + 0.028285 * Math.sqrt(148.13 + Math.max(0, h.stat[P.ZL]));
       return { to: p, factor: Math.max(0, 1 - rate) };
     },
     onBeforeHit(bt, h, sk, att, vic, type, skill) {
       if (att.key !== sk.counters.partner || type !== 'mag' || skill !== att.skills[0]) return;
       const key = `n@${bt.round}`;
-      if ((sk.counters[key] ?? 0) >= 2 || !bt.roll(0.42)) return;
+      if ((sk.counters[key] ?? 0) >= 2 || !bt.skillRoll(sk, 0.42, 'slowBias')) return;
       sk.counters[key] = (sk.counters[key] ?? 0) + 1;
       for (const v of bt.enemies(h)) slow(bt, h, sk, v);
       for (const v of bt.enemies(h)) {
@@ -949,7 +949,7 @@ export const HAND = {
       }
     },
     onStatDown(bt, h, sk, vic) {
-      if (vic.side === h.side || !vic.alive || !bt.roll(0.35 + 0.000328 * h.stat[P.TS])) return;
+      if (vic.side === h.side || !vic.alive || !bt.skillRoll(sk, 0.35 + 0.000328 * h.stat[P.TS])) return;
       const a = maxBy(bt.allies(h), (x) => x.stat[1]);
       const gap = isYi(bt.data.bonds, a.dbName) ? vic.troops - a.troops : 0;
       bt.hit(a, vic, { coef: southRate(gap, sk.red), noRed: true, type: 'phys', cat: '指挥', skill: sk, credit: h });
@@ -1015,7 +1015,7 @@ Object.assign(HAND, {
   },
   保境安民: {
     takenFactorFor(bt, h, sk, vic) {
-      if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.roll(0.5)) return 1;
+      if (bt.round > 2 || (vic !== h && vic.key !== sk.counters.mate) || !bt.skillRoll(sk, 0.5, vic === h ? 'selfBias' : 'mateBias')) return 1;
       return baojingFactor(h.stat[P.ZL], sk.red);
     },
     onRoundStart(bt, h, sk) { if (bt.round === 1) { const o = others(bt, h); sk.counters.mate = o.length ? minBy(o, (x) => x.stat[3]).key : null; } },
@@ -1250,7 +1250,7 @@ Object.assign(HAND, {
   },
   每战先登: { onSetup(bt, h, sk) { const same = others(bt, h).filter((x) => x.front === h.front); const mate = bt.pick(same.length ? same : others(bt, h)); for (const t of [h, mate].filter(Boolean)) { bt.addProp(t, 4, 30); bt.addProp(t, P.DMG_DEALT, 0.14); bt.addProp(t, P.DMG_TAKEN, -0.14); if (h.front) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.042], [P.DMG_TAKEN, -0.042]], 2); } } },
   建计举人: {
-    doubleHeal(bt, h) { return bt.roll(0.3 + 0.63 * Math.max(0, h.p(P.MAGCRIT_RATE))); },
+    doubleHeal(bt, h, sk) { return bt.skillRoll(sk, 0.3 + 0.63 * Math.max(0, h.p(P.MAGCRIT_RATE))); },
     onSetup(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.MAGCRIT_RATE, V(bt, sk, 36, 1, t === h ? 'self' : 'ally', h, 0.15)); bt.addProp(t, P.MAG_PEN, V(bt, sk, 49, 1, t === h ? 'self' : 'ally', h, 0.15)); } },
   },
   恩威并行: {

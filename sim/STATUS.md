@@ -211,7 +211,7 @@ Battle flow:
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
 - On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
-- 决堰倾涛 snapshots vulnerability on round 3 (105/105 within 1%). Weakness until round end after hits (167/1,163), estimated 8% + 0.91 points per live layer.
+- 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on all 32 eligible hits (incl. magic) in one battle. Up to eight steps of 2 points per round, restored at round end. Heal from own fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit on counters, at most five per round. 50% scales with 武力. Successful normals including counters grant up to six 5% physical reductions for two actions.
 - 潜龙在渊 raises the higher attack stat by 4 × rank through R3 (1,022, cap 8). Hits 340/380/420% in R4/6/8.
@@ -239,6 +239,7 @@ Battle flow:
 - 枭鸾同谋 grants a missing layout (117) or replenishes 抵御 (119), once per member per round.
 - Count distinct live stat penalties and marks for 纵马横枪, 出其不意 and 黄天当立 (462, 188 and 103 hits). Count each grant source once.
 - At 50% active chance, next success was 616/988 after failure and 375/932 after success. Estimated correction strength 0.22 (five folds 0.210–0.235). Keep the previous ordinary roll per skill through retries.
+- Track successive rolls separately for 建计举人, 忘私相助, 雄护, 协防 and 迟滞. Split 保境 by recipient (self protection after failure/success 60.42%/40.69%).
 
 ## Open hypotheses
 
