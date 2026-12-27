@@ -159,6 +159,7 @@ Skill laws:
 - 流风回雪 heals ally then self from caster stats (740/740 exact). 洛神 guarantees the first eligible skill crit (317/317 including 53 proxy hits).
 - 威名显赫, 苦肉计 and 铁骑横冲 expire at the second action (200/200). 铁骑 scales 20% 会心 by rank (24), 威名 keeps 30% 倒戈 (269).
 - Credit 披坚执锐 to its owner (320/320). Use recipient stats and troops (210/211 vs 3 uncapped) and recipient doubling (one).
+- 制霸江东 heals self, then a random ally including self (6/22 doubles outside 混乱). 同舟共济 requires a different ally (736/736).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).

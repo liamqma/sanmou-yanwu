@@ -197,7 +197,11 @@ export function generic(skill) {
   while ((m = reH.exec(d))) {
     const t = m[1];
     const target = /全体/.test(t) ? 'ally_all' : /随机两人|两名/.test(t) ? 'ally_2' : /自身和/.test(t) ? 'self_and_ally' : /自身/.test(t) ? 'self' : /最低|其/.test(t) ? 'ally_lowest' : 'ally_1';
-    push(m.index, { kind: 'heal', target, rate: Number(m[2]) / 100, mode: healMode(m[3]) });
+    const heal = { kind: 'heal', rate: Number(m[2]) / 100, mode: healMode(m[3]) };
+    if (t === '自身和己方随机单体') {
+      push(m.index, { ...heal, target: 'self' });
+      push(m.index + 0.1, { ...heal, target: 'ally_1' });
+    } else push(m.index, { ...heal, target });
   }
   const reC = new RegExp(`(?:有?(\\d+)%概率)?[^，。；]{0,10}?(?:施加|使[^，。；]{0,10}?)(${CONTROL.join('|')})[^。；]{0,14}?持续(\\d)回合`, 'g');
   while ((m = reC.exec(d))) {
