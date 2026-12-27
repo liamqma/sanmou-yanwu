@@ -266,6 +266,7 @@ const dispel = (bt, t, n) => {
     const x = bt.pick(kinds);
     if (x.state) { t.removeState(x.state); continue; }
     const gone = t.buffs.filter((b) => b.name === x.name && foreign(b));
+    if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW) gone.length = 1;
     t.buffs = t.buffs.filter((b) => !gone.includes(b));
     for (const b of gone) b.undo?.();
   }
@@ -402,7 +403,22 @@ export const HAND = {
       healBy(bt, h, actor, sk, 3);
     },
   },
-  诛凶殄逆: { repeat: (bt) => bt.chance(0.5), onLaunch(bt, h, sk) { const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2); for (const v of bt.castTargets(h, en)) { v.xiongni = Math.min(5, (v.xiongni ?? 0) + 1); bt.addProp(v, P.DMG_TAKEN, V(bt, sk, 13, 1, 'enemy', h, 0.03)); bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (v.xiongni >= 5 && v.alive) bt.desert(v, xiongniDeserters(h.stat[1], v.maxStart - v.troops), h, sk, '主动', 3); } } },
+  诛凶殄逆: {
+    repeat: (bt) => bt.chance(0.5),
+    onLaunch(bt, h, sk) {
+      const en = [...bt.enemies(h)].sort((a, b) => a.stat[3] - b.stat[3]).slice(0, 2);
+      for (const v of bt.castTargets(h, en)) {
+        if (!h.alive) break;
+        const layers = v.buffs.filter((b) => b.tag === '凶逆' && b.owner === h).length;
+        if (layers < 5) {
+          const rate = V(bt, sk, P.DMG_TAKEN, 1, 'enemy', h, 0.03);
+          bt.addBuff(v, { name: sk.name, tag: '凶逆', undo: bt.addProp(v, P.DMG_TAKEN, rate) });
+        }
+        bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 });
+        if (layers >= 4 && v.alive) bt.desert(v, xiongniDeserters(h.stat[1], v.maxStart - v.troops), h, sk, '主动', 3);
+      }
+    },
+  },
   鸩饮毒弑: {
     onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) v.poison = { n: Math.min(5, (v.poison?.n ?? 0) + 1), by: h, sk, until: bt.round + 1 }; for (const t of bt.castTargets(h, 'ally_all')) t.poisoner = { sk, until: bt.round + 1 }; },
     onAnyDealt(bt, h, sk, att, vic) { const p = att.poisoner; if (p && p.sk === sk && bt.round <= p.until && vic.poison && vic.alive && bt.chance(0.5)) { vic.poison.n = Math.min(5, vic.poison.n + 1); vic.poison.until = bt.round + 1; } },
