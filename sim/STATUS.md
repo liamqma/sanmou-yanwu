@@ -156,6 +156,7 @@ Skill laws:
 - 瞋目横矛 uses current holder 武力 W, estimated 0.5 + 2(W/1000)² (1,065/1,454). One success per enemy per round. 增伤 on prior 畏惧 (856/860).
 - 无难之志, 托孤赴义 and 舍生取义 expire on recipient actions (75/75). Rank scaled 无难 and 舍生 连击 but left 无难 倒戈 at 20%.
 - 久砺成锋 caps at 10 layers (441 settlements). Per-layer 连击 ranged from 2% to 5.13% with 智力 (1,809 rank-zero grants).
+- 流风回雪 heals ally then self from caster stats (740/740 exact). 洛神 guarantees the first eligible skill crit (317/317 including 53 proxy hits).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -206,7 +207,7 @@ Battle flow:
 - 柱石之臣 adds 8% once to the executor’s whole hit against active abnormal states (27/27 pairs). 清醒 masks controls only.
 - DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568). 伏兵 absorbs min(pool, floor(hit/2)) before troop cap. Retaliates on survival 1,947/1,947 and on death 0/17.
 - 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
-- 倒戈 and 攻心 use the executor’s hit after sharing, before 伏兵 or troop limits.
+- 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
 - 运智铺谋 rolls 50% per magic hit until successful (223/441 clean opportunities).
 - 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).

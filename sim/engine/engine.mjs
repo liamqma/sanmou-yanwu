@@ -442,7 +442,9 @@ export class Battle {
     let crit = false, forced = null;
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
     for (const sk of att.skills) if (sk.def.critRoll && this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
-    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate, 'crit')))) {
+    const gift = noCrit || cat === 'normal' ? -1 : att.buffs.findIndex((b) => b.tag === '洛神');
+    if (gift >= 0) att.buffs.splice(gift, 1);
+    if (!noCrit && (forced || gift >= 0 || (critRate > 0 && this.chance(critRate, 'crit')))) {
       crit = true;
       const factor = E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG);
       hitMul *= factor;

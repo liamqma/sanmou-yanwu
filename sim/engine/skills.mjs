@@ -1060,7 +1060,21 @@ export const HAND = {
       for (const t of al.length ? [h, minBy(al, (x) => x.troops)] : [h]) bt.grantAmbush(t, h, sk, pool, { actions: 2 });
     },
   },
-  流风回雪: { onRoundStart(bt, h, sk) { healBy(bt, h, h, sk, 1.4); const al = others(bt, h); if (!al.length) return; const bk = al.filter((x) => !x.front); const t = bt.pick(bk.length ? bk : al); healBy(bt, t, t, sk, 1.4); timed(bt, t, sk.name, [[P.DMG_DEALT, 0.25]], 1); } },
+  流风回雪: {
+    onRoundStart(bt, h, sk) {
+      const mates = others(bt, h);
+      if (mates.length) {
+        const back = mates.filter((x) => !x.front);
+        const t = bt.pick(back.length ? back : mates);
+        untilAction(bt, t, sk.name, [[P.DMG_DEALT, 0.25]], 1);
+        healBy(bt, h, t, sk, 1.4);
+        const gift = t.buffs.find((b) => b.tag === '洛神');
+        if (gift) gift.actions = 2;
+        else bt.addBuff(t, { name: sk.name, tag: '洛神', actions: 2 });
+      }
+      healBy(bt, h, h, sk, 1.4);
+    },
+  },
   国色: { onRoundStart(bt, h, sk) { for (const v of bt.targets(h, 'enemy_2')) untilAction(bt, v, sk.name, [[P.DMG_TAKEN, 0.2, 'fixed']], 1); for (const t of bt.targets(h, 'ally_2')) healBy(bt, h, t, sk, 1.8); } },
   奇正相生: { onRoundStart(bt, h, sk) { if (bt.round >= 2 && bt.chance(0.65)) for (const t of bt.targets(h, 'ally_2')) healBy(bt, h, t, sk, 1.5); }, onRoundEnd(bt, h, sk) { if (bt.round >= 2 && bt.chance(0.65)) for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.5 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
   蹈锋饮血: { damagePhase: 'late', onDamaged(bt, h, sk, att) { if (!roll(bt, sk, 'n', 4, 0.55)) return; if (stack(sk, 's', 15)) bt.addProp(h, 1, V(bt, sk, 1, 1, 'self', h, 5)); if (att.alive && att.side !== h.side) { if (att.states.has('畏惧')) untilAction(bt, att, sk.name, [[P.DMG_TAKEN, 0.08 * redScale(sk.red)]], 2, 2); bt.debuff(att, '畏惧', 2); } } },
