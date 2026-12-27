@@ -908,13 +908,17 @@ export const HAND = {
   },
   驱兽御象: {
     onActiveAttempt(bt, h, sk, actor) {
-      if (actor !== h || !roll(bt, sk, 'n', 2, 0.5)) return;
-      const rate = 0.08 * redScale(sk.red);
-      for (const v of sampleEnemies(bt, h, 1 + (bt.chance(0.5) ? 1 : 0))) {
+      if (actor !== h) return;
+      const top = Math.max(h.stat[P.WL], h.stat[P.ZL], h.stat[P.TS], h.stat[P.XG]);
+      if (!roll(bt, sk, 'n', 2, 0.5 + 0.00081 * top)) return;
+      const scale = redScale(sk.red, bt.C);
+      const rate = 0.08 * scale;
+      const cut = Math.max(0.06, 0.018166 + 0.00324165 * Math.sqrt(140.88 + top)) * scale;
+      for (const v of sampleEnemies(bt, h, 1 + Number(bt.roll(336 / 573)))) {
         if (!h.alive || bt.over()) break;
         if (v.alive) {
           const k = [1, 2, 3, 4].reduce((a, i) => (v.stat[i] > v.stat[a] ? i : a), 1);
-          bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -0.07 * v.stat[k]) });
+          bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, k, -cut * v.stat[k]) });
         }
         if (v.alive) timed(bt, v, sk.name, [[P.DMG_TAKEN, rate]], 1, 4);
         if (!h.alive) break;

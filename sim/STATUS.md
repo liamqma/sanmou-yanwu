@@ -105,10 +105,10 @@ Skill laws:
 - 火烧连营 gains a layer at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291.
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
 - 暗渡阴平 costs ceil(troops/10) (271), grants ceil(rest/10) 伏兵 to self and weakest ally (533). Ends on second action (373) or source death (29).
-- 南疆烈刃 heals from damage after 伏兵 but before troop cap (135 kill outliers in 5,592 heals). Share = (0.201 + 0.0046006 × current 武力^0.638) × rank. Apply 断粮 before ceil.
+- 南疆烈刃 heals post-伏兵 pre-cap (135/5,592 kill outliers). Share (0.201 + 0.0046006 × 武力^0.638) × rank. 断粮 before ceil.
 - 保境安民 covers self and lowest opening 统率 ally. R1–2 reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank within 1 bp on 1,367/2,753 procs. R3–4 heal on loss, max 4/round.
 - 刚烈 replay uses 80% 武力 plus 65.5% 统率 (3,079 hits). Forward still uses 154% 武力.
-- 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
+- 连环计 grants 27.72–28.40% 看破 (52 segments). Marks persist. Only odd rounds transfer ceil(0.25 × (1 + 0.0011 智力) × loss) on hit (1,460/1,460).
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
 - 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
@@ -239,7 +239,7 @@ Battle flow:
 - New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
 - Ten p13 effects expire on holder actions (1,950/1,950). 驱兽御象 ends by round.
 - 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
-- 驱兽御象 takes 8% damage reduction per target before attacking (930 pairs, including 23 evades). Up to four layers expire at round end.
+- 驱兽御象 triggers on 596/837 attempts. Estimate 50% + 0.081 pt per top stat. Hit two on 336/573. Cut highest (931/932), take 8% reduction (930, 23 evades), max four to round end.
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 adds 30% 倒戈, 6% physical damage per normal (59, max six) and a 200% strike every third (20, one delayed).
