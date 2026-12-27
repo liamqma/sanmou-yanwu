@@ -215,7 +215,7 @@ Battle flow:
 - 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
 - 神速奔袭 gains 武力 equal to 40% of 先攻 (155). Gain damage and crit and strike only slower targets (687/687 vs 0/4).
 - 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
-- 临机制胜, 驱兽御象 and 星罗棋布 (round 62) used formation weights for 898/1,492 front picks vs 719 expected from uniform draws.
+- Draw all-target effects without replacement using position and troops. Only 18.6% of 6,403 three-target hits and 18.8% of 1,182 heals followed slot order.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3% (645/645, pairs 4,715/4,715).
 - 临机制胜 rolls after ailments (475/709), cap four per round. Every fourth heals survivors (105/106).
 - 决水破敌 checks 洪水 even on evasion (197 new, 151 follow-up attempts, 3 deaths).

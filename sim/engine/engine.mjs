@@ -652,6 +652,8 @@ export class Battle {
   }
   sampleByRow(en, n) { const left = [...en]; const out = []; while (left.length && out.length < n) { const v = this.pickByRow(left); out.push(v); left.splice(left.indexOf(v), 1); } return out; }
 
+  targetOrder(pool) { return pool.length > 1 ? this.sampleByRow(pool, pool.length) : pool; }
+
   sampleAllies(h, n, skipSelf = false) {
     const team = this.allies(h);
     const pool = skipSelf ? team.filter((v) => v !== h) : team;
@@ -710,7 +712,7 @@ export class Battle {
   targets(h, spec) {
     const en = this.enemies(h), al = this.allies(h);
     switch (spec) {
-      case 'enemy_all': return en;
+      case 'enemy_all': return this.targetOrder(en);
       case 'enemy_1': return this.sampleByRow(en, 1);
       case 'enemy_2': return this.sampleFormation(h, en, 2) ?? this.sampleByRow(en, 2);
       case 'enemy_3': return this.sampleByRow(en, 3);
@@ -719,7 +721,7 @@ export class Battle {
       case 'enemy_stat_1_max': case 'enemy_stat_2_max': case 'enemy_stat_3_max': case 'enemy_stat_4_max': { const k = Number(spec[11]); return en.length ? [en.reduce((a, b) => (b.stat[k] > a.stat[k] ? b : a))] : []; }
       case 'self': return [h];
       case 'attack_target': return h.lastTarget?.alive ? [h.lastTarget] : this.sampleByRow(en, 1);
-      case 'ally_all': return al;
+      case 'ally_all': return this.targetOrder(al);
       case 'ally_1': return this.sample(al, 1);
       case 'ally_2': return this.sampleAllies(h, 2);
       case 'ally_lowest': return al.length ? [al.reduce((a, b) => (b.troops < a.troops ? b : a))] : [];

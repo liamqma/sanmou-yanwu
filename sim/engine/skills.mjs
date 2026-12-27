@@ -404,7 +404,7 @@ export const HAND = {
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
   来好息师: {
     onRoundEnd(bt, h, sk) {
-      for (const t of bt.allies(h)) if (t.front) healBy(bt, h, t, sk, 0.9);
+      for (const t of bt.targetOrder(bt.allies(h).filter((x) => x.front))) healBy(bt, h, t, sk, 0.9);
     },
   },
   洞若观火: {
@@ -750,7 +750,7 @@ export const HAND = {
   },
   折冲御侮: {
     onSetup(bt, h, sk) { for (const t of bt.sampleAllies(h, 2)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.24)]], 3); },
-    onRoundStart(bt, h, sk) { if (bt.round === 4) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 3.6); },
+    onRoundStart(bt, h, sk) { if (bt.round === 4) for (const t of bt.targets(h, 'ally_all')) healBy(bt, h, t, sk, 3.6); },
   },
   同舟共济: { onAct(bt, h, sk) { for (const t of bt.targets(h, 'self_and_ally')) healBy(bt, h, t, sk, 0.9, 'zlts'); } },
   胜敌益强: { onEachDealt(bt, h, sk, v, dmg, info) { const k = info.type === 'phys' ? 1 : 2; if (stack(sk, 's' + k, 8)) bt.addProp(h, k, V(bt, sk, k, 1, 'self', h, 16)); } },
@@ -795,7 +795,7 @@ export const HAND = {
     },
     onRoundEnd(bt, h, sk) { for (const t of bt.allies(h).filter((x) => x.front)) healBy(bt, h, t, sk, 0.5); },
   },
-  木牛流马: { onRoundStart(bt, h, sk) { if (bt.round % 2 === 1) for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.25)]], 1); else for (const t of bt.allies(h)) healBy(bt, h, t, sk, 2.2); } },
+  木牛流马: { onRoundStart(bt, h, sk) { if (bt.round % 2 === 1) for (const t of bt.allies(h)) timed(bt, t, sk.name, [[P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.25)]], 1); else for (const t of bt.targets(h, 'ally_all')) healBy(bt, h, t, sk, 2.2); } },
   步步为营: { onRoundStart(bt, h, sk) { const p = Math.min(1, 0.6 + 0.1 * (bt.round - 1)); for (const t of [h, ...bt.sampleAllies(h, 1, true)]) if (bt.chance(p)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.24)]], 1); } },
   七进七出: {
     onSetup(bt, h, sk) { bt.addProp(h, P.EVADE, V(bt, sk, 42, 1, 'self', h, 0.35)); },
@@ -813,7 +813,7 @@ export const HAND = {
         const gain = amount();
         for (const k of [P.WL, P.TS]) if (h.alive) bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, k, gain) });
       }
-      for (const v of bt.enemies(h)) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk });
+      for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef: southRate(v.troops - h.troops, sk.red), noRed: true, type: 'phys', cat: '被动', skill: sk });
     },
     critRoll(bt, h, sk, vic, type) { return type === 'phys' && vic.statDowns > 0 && bt.chance(0.4); },
     onForcedCrit(bt, h, sk, beforeCap) { const al = bt.allies(h); if (al.length) bt.recover(minBy(al, (x) => x.troops), nanjiangHealShare(h.stat[1]) * redScale(sk.red) * beforeCap, h, sk, 2, 6, Math.ceil); },
@@ -860,7 +860,7 @@ export const HAND = {
   },
   屯田令: {
     onSetup(bt, h, sk) { for (const t of bt.heroes) timed(bt, t, sk.name, [[P.DMG_DEALT, -0.35]], 3); },
-    onRoundStart(bt, h, sk) { for (const t of bt.allies(h)) { bt.addProp(t, P.HEAL_TAKEN, 0.1); healBy(bt, h, t, sk, 1.0); } },
+    onRoundStart(bt, h, sk) { for (const t of bt.targets(h, 'ally_all')) { bt.addProp(t, P.HEAL_TAKEN, 0.1); healBy(bt, h, t, sk, 1.0); } },
   },
   驱兽御象: {
     onActiveAttempt(bt, h, sk, actor) {
@@ -882,7 +882,7 @@ export const HAND = {
   掠阵破军: {
     onSetup(bt, h, sk) { bt.addProp(h, P.ARMOR_PEN, 0.15 * redScale(sk.red, bt.C) + 0.35 * h.p(P.EVADE)); },
     onEvade(bt, h, sk) { const k = `e@${bt.round}`; sk.counters[k] = Math.min(5, (sk.counters[k] ?? 0) + 1); },
-    onRoundEnd(bt, h, sk) { const type = byHigher(h); const coef = (0.5 + 0.1 * (sk.counters[`e@${bt.round}`] ?? 0)) * (type === 'mag' ? mag(bt) : 1); for (const v of bt.enemies(h)) bt.hit(h, v, { coef, type, cat: '被动', skill: sk }); },
+    onRoundEnd(bt, h, sk) { const type = byHigher(h); const coef = (0.5 + 0.1 * (sk.counters[`e@${bt.round}`] ?? 0)) * (type === 'mag' ? mag(bt) : 1); for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef, type, cat: '被动', skill: sk }); },
   },
   九伐中原: {
     onTransferred(bt, h, sk, att) {
@@ -931,7 +931,7 @@ export const HAND = {
       const ts = h.stat[P.TS];
       bt.addProp(t, P.DMG_DEALT, (0.1223 + ts * (0.0002127 - 0.00000004216 * ts)) * redScale(sk.red, bt.C));
     },
-    onAnyActEnd(bt, h, sk, actor) { if (bt.round >= 4 && actor.key === sk.counters.holder && actor.alive) for (const v of bt.enemies(actor)) bt.hit(actor, v, { coef: 1.285, type: 'phys', cat: '指挥', skill: sk, attackStat: 3, credit: h }); },
+    onAnyActEnd(bt, h, sk, actor) { if (bt.round >= 4 && actor.key === sk.counters.holder && actor.alive) for (const v of bt.targets(actor, 'enemy_all')) bt.hit(actor, v, { coef: 1.285, type: 'phys', cat: '指挥', skill: sk, attackStat: 3, credit: h }); },
   },
   披坚执锐: {
     onSetup(bt, h, sk) { const al = bt.allies(h); const fr = al.filter((x) => x.front); const a = bt.pick(fr.length ? fr : al); sk.counters.pj = a.key; bt.addProp(a, P.PHYS_TAKEN, -0.2); sk.counters.zr = maxBy(al, (x) => x.stat[1]).key; },
@@ -954,7 +954,8 @@ export const HAND = {
       if (!mates.length) return;
       const a = maxBy(mates, (x) => x.stat[P.WL]);
       untilAction(bt, a, sk.name, [[P.PHYS_DEALT, 0.15 * redScale(sk.red)]], 1);
-      for (const v of sk.counters[`a@${bt.round}`] ?? []) {
+      const attackers = [...(sk.counters[`a@${bt.round}`] ?? [])].filter((v) => v.alive);
+      for (const v of bt.targetOrder(attackers)) {
         if (!a.alive || !h.alive || bt.over()) return;
         if (v.alive) bt.hit(a, v, { coef: 0.6, type: 'phys', cat: '被动', skill: sk, ignoreDef: true, noCrit: true, credit: h });
       }
@@ -975,8 +976,8 @@ export const HAND = {
       const key = `n@${bt.round}`;
       if ((sk.counters[key] ?? 0) >= 2 || !bt.skillRoll(sk, 0.42, 'slowBias')) return;
       sk.counters[key] = (sk.counters[key] ?? 0) + 1;
-      for (const v of bt.enemies(h)) slow(bt, h, sk, v);
-      for (const v of bt.enemies(h)) {
+      for (const v of bt.targets(h, 'enemy_all')) slow(bt, h, sk, v);
+      for (const v of bt.targets(h, 'enemy_all')) {
         if (!h.alive) break;
         const n = slowed(v).length;
         if (n) bt.hit(h, v, { coef: (0.52 + 0.07 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk, takenScale: 0.6 });
@@ -999,7 +1000,7 @@ export const HAND = {
         if (!t.alive) break;
         const fire = t === h && ++c.selfGrants === 10;
         bt.addProp(t, P.TS, amt);
-        if (fire) for (const v of bt.enemies(h)) bt.hit(h, v, { coef: bingdongRate(h.stat[P.TS] - v.stat[P.TS]), type: 'phys', cat: '指挥', skill: sk });
+        if (fire) for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef: bingdongRate(h.stat[P.TS] - v.stat[P.TS]), type: 'phys', cat: '指挥', skill: sk });
       }
     },
     onEachDamaged(bt, h, sk) { if (sk.counters.orders < 10 && perRound(bt, sk, 'first', 1) && !bt.over()) this.order(bt, h, sk); },
@@ -1103,7 +1104,7 @@ Object.assign(HAND, {
   狂风大作: { onRoundStart(bt, h, sk) {
     if (bt.round === 2 || bt.round === 4) for (const t of bt.heroes) if (t.alive) bt.debuff(t, '风暴', 2);
     if (!bt.chance(0.6)) return;
-    if (bt.round % 2 === 1) for (const v of bt.enemies(h)) bt.hit(h, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk });
+    if (bt.round % 2 === 1) for (const v of bt.targets(h, 'enemy_all')) bt.hit(h, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk });
     else { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 2.8 * mag(bt), type: 'mag', cat: '指挥', skill: sk }); }
   } },
   巧利天灾: { onLaunch(bt, h, sk) { for (const v of bt.heroes) { if (v === h || !v.alive) continue; bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (v.side === h.side || !v.alive) continue; for (const [st, ctl] of [['火攻', '混乱'], ['洪水', '缴械'], ['风暴', '技穷']]) if (v.states.has(st) && bt.chance(0.35)) bt.control(v, ctl, 1); } } },
@@ -1168,7 +1169,7 @@ Object.assign(HAND, {
   },
   太平授道: {
     onGrant(bt, h) { const GRANT = { 1: '斩将夺旗', 2: '黄天惑心', 3: '固若金汤', 4: '兵贵神速' }; for (const t of others(bt, h)) { const k = [1, 2, 3, 4].reduce((a, i) => (t.stat[i] > t.stat[a] ? i : a), 1); const g = bt.grantSkill?.(t, GRANT[k]); if (g) bt.emit('BattleHeroGrantedSkill', { teamId: t.teamId, giverHeroId: h.heroId, targetHeroId: t.heroId, skillId: g.id, skillName: g.name, skillType: g.type }, 1); } },
-    onAnyStatUp(bt, h, sk, who, stat) { if (who === h || who.side !== h.side || !who.alive || bt.round < 1) return; const k = `u:${who.key}@${bt.round}`; if (sk.counters[k]) return; sk.counters[k] = 1; if (bt.chance(Math.min(1, 0.5 * (1 + C.STAT_K * h.stat[2])))) for (const v of bt.enemies(who)) bt.hit(who, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h, attackStat: stat }); },
+    onAnyStatUp(bt, h, sk, who, stat) { if (who === h || who.side !== h.side || !who.alive || bt.round < 1) return; const k = `u:${who.key}@${bt.round}`; if (sk.counters[k]) return; sk.counters[k] = 1; if (bt.chance(Math.min(1, 0.5 * (1 + C.STAT_K * h.stat[2])))) for (const v of bt.targets(who, 'enemy_all')) bt.hit(who, v, { coef: 1.0 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h, attackStat: stat }); },
   },
   岿然不动: {
     onResistUsed(bt, h, sk, who) { if (who.side !== h.side) return; sk.counters.used = (sk.counters.used ?? 0) + 1; const k = `g@${bt.round}`; if (sk.counters.used % 2 === 0 && (sk.counters[k] ?? 0) < 3) { sk.counters[k] = (sk.counters[k] ?? 0) + 1; for (const t of bt.allies(h)) bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, 3, V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 24)) }); } },
@@ -1188,7 +1189,7 @@ Object.assign(HAND, {
     },
     onRoundEnd(bt, h, sk) {
       const coef = dragonRate(bt.round);
-      if (coef) for (const v of bt.enemies(h)) hiHit(bt, h, v, coef, sk, '指挥');
+      if (coef) for (const v of bt.targets(h, 'enemy_all')) hiHit(bt, h, v, coef, sk, '指挥');
     },
   },
   以静制动: {
@@ -1333,7 +1334,7 @@ Object.assign(HAND, {
     },
     onResistOverflow(bt, h, sk, who) {
       if (who.side !== h.side || bt.depth > 2) return;
-      for (const v of bt.enemies(who)) {
+      for (const v of bt.targets(who, 'enemy_all')) {
         if (!h.alive || !who.alive) break;
         bt.hit(who, v, { coef: 0.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h });
       }
@@ -1404,7 +1405,7 @@ Object.assign(HAND, {
         held.until = bt.round + 2;
         if (held.layers.length < cap) held.layers.push(bt.addProp(h, P.ACTIVE_RATE, rate));
       };
-      const enemies = bt.enemies(h);
+      const enemies = bt.targets(h, 'enemy_all');
       add('base', 0.08, 1);
       for (const v of enemies) if (v.states.has('畏惧')) add('extra', 0.03, 3);
       for (const v of bt.castTargets(h, enemies)) {
@@ -1491,7 +1492,7 @@ Object.assign(HAND, {
       h.buffs = h.buffs.filter((b) => b.name !== sk.name);
       for (const b of old) b.undo();
       bt.addBuff(h, { name: sk.name, undo: bt.addProp(h, 1, 0.4 * h.stat[4]) });
-      for (const v of bt.enemies(h)) {
+      for (const v of bt.targets(h, 'enemy_all')) {
         if (!h.alive) break;
         if (!v.alive || h.stat[P.XG] <= v.stat[P.XG]) continue;
         const rate = V(bt, sk, P.DMG_DEALT, 1, 'self', h, 0.0384 + 0.00009 * h.stat[4]);
@@ -1583,7 +1584,7 @@ Object.assign(HAND, {
       sk.counters.total = (sk.counters.total ?? 0) + 1;
       const restore = sk.counters.total % 4 === 0;
       for (const v of sampleEnemies(bt, h, 2)) bt.hit(h, v, { coef: 0.6 * mag(bt), type: 'mag', cat: '指挥', skill: sk });
-      if (restore && h.alive && !bt.over()) for (const t of bt.allies(h)) healBy(bt, h, t, sk, 0.4);
+      if (restore && h.alive && !bt.over()) for (const t of bt.targets(h, 'ally_all')) healBy(bt, h, t, sk, 0.4);
     },
   },
   子午奇谋: {
@@ -1680,7 +1681,8 @@ Object.assign(HAND, {
       if (stack(sk, key, 3)) timed(bt, vic, sk.name, [[P.DMG_TAKEN, 0.04]], 1, 3);
     },
     onRoundEnd(bt, h, sk) {
-      for (const v of bt.enemies(h)) {
+      const marked = bt.enemies(h).filter((v) => sk.counters[`f:${v.key}@${bt.round}`]);
+      for (const v of bt.targetOrder(marked)) {
         const n = sk.counters[`f:${v.key}@${bt.round}`] ?? 0;
         if (n) bt.hit(h, v, { coef: fushiRate(n), attackStat: P.TS, type: 'phys', cat: '指挥', skill: sk });
       }
@@ -1728,7 +1730,7 @@ const cleanse = (bt, t) => {
 Object.assign(HAND, {
   携民渡江: {
     onSetup(bt, h, sk) { const v = (8.536 + 0.07271 * h.stat[2]) * redScale(sk.red); for (const t of bt.allies(h)) bt.addProp(t, 3, v); },
-    onRoundEnd(bt, h, sk) { const al = bt.allies(h); const low = minBy(al, (x) => x.troops); for (const t of al) bt.heal(h, t, 1.0, 'zl', sk); cleanse(bt, low); bt.heal(h, low, 0.9, 'zl', sk); },
+    onRoundEnd(bt, h, sk) { const al = bt.allies(h); const low = minBy(al, (x) => x.troops); for (const t of bt.targetOrder(al)) bt.heal(h, t, 1.0, 'zl', sk); cleanse(bt, low); bt.heal(h, low, 0.9, 'zl', sk); },
   },
   诡道玄机: {
     takenFactorFor(bt, h, sk, vic, att) { return att.side === vic.side ? 0.4 : 1; },
