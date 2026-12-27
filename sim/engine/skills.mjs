@@ -37,6 +37,8 @@ const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 export const DAMAGE_RULES = {
+  '301901|3019015': { type: higher, coef: () => 1.2 },
+  '202201|2022032': { type: higher, coef: () => 1.6 },
   '20260|202601': { type: () => 'mag', coef: (x) => 0.8 * (x.defender.buffs.has(90003) || x.defender.buffs.has(90010) ? 1.3 : 1) },
   '20980|209801': { coef: (x) => enweiRate(x.t.teamHealingDone[x.attacker.side]) },
   '20850|208501': { type: higher, coef: (x) => dragonRate(x.round) },

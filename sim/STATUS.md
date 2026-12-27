@@ -71,7 +71,7 @@ Core formula:
 - Whole-hit multipliers: crit x fatal/1000, 抵御 x(1 - (rate - 0.75)/100), 虚弱 x0.3, 闭月 p122, 固镇襄樊 x0.655 / x0.825 on odd rounds (n=106).
 - Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
-- Proxy hits use the executor's stats, properties and troops (dispersion 1.2% vs 41%, 天下骁锐 n=123).
+- Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
 - "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
 - Hero 红度 (evolutionNum) grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级 (enlighten), carried rank uses orderLevel. Typical skill scaling 1 + 0.03 per rank.

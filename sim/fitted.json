@@ -1198,24 +1198,24 @@
    "skillType": "指挥",
    "type": "mag",
    "typeSrc": "description",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": null,
-   "ratio": null,
-   "useText": false,
-   "coef": 1.9253,
-   "n": 330,
+   "expect": 1,
+   "ratio": 0.9915,
+   "useText": true,
+   "coef": 0.9915,
+   "n": 254,
    "nEvents": 509,
-   "disp": 0.0174,
+   "disp": 0.0145,
    "descCoef": null,
    "skillId": 202201,
    "altType": {
-    "coef": 2.2606,
-    "disp": 0.3307
+    "coef": 1.0031,
+    "disp": 0.0119
    },
    "red": {
-    "1": 1.0215,
-    "2": 1.0612
+    "1": 1.0311,
+    "2": 1.0733
    }
   },
   "20850|208501": {
@@ -2505,20 +2505,20 @@
    "skillType": "指挥",
    "type": "phys",
    "typeSrc": "crit-event",
-   "rule": false,
+   "rule": true,
    "direct": false,
-   "expect": 1.2,
-   "ratio": 1.8415,
-   "useText": false,
-   "coef": 2.2098,
-   "n": 188,
+   "expect": 1,
+   "ratio": 0.9982,
+   "useText": true,
+   "coef": 0.9982,
+   "n": 42,
    "nEvents": 207,
-   "disp": 0.2039,
+   "disp": 0.0073,
    "descCoef": 1.2,
    "skillId": 301901,
    "altType": {
-    "coef": 1.4506,
-    "disp": 0.0116
+    "coef": 1.0022,
+    "disp": 0.0085
    }
   },
   "101701|1017010": {
