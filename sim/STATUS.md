@@ -107,7 +107,7 @@ Skill laws:
 - This curve covers 武力 157–563 (33 battles, red 0–2). A linear share gave 360/592 exact.
 - 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
 - 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
-- 连环计: freeze loss and 智力 Z, ceil(0.25 × (1 + 0.0011 Z) × loss) for both targets (1,548 triggers, 33 evades). 太平授道 uses the raised stat.
+- 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
 - 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).

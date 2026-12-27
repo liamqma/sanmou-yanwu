@@ -1096,9 +1096,14 @@ Object.assign(HAND, {
     },
   },
   连环计: {
-    onSetup(bt, h, sk) { bt.addProp(h, P.MAG_PEN, 0.2); },
+    onSetup(bt, h, sk) { bt.addProp(h, P.MAG_PEN, V(bt, sk, P.MAG_PEN, 1, 'self', h, 0.2)); },
+    marked(v, h) { return v.buffs.some((b) => b.tag === '连环' && b.owner === h); },
+    onRoundStart(bt, h, sk) {
+      if (bt.round % 2 === 0) return;
+      for (const v of bt.enemies(h)) if (!this.marked(v, h)) bt.addBuff(v, { name: sk.name, tag: '连环' });
+    },
     onAnyDamaged(bt, h, sk, vic, att, dmg, info) {
-      if (bt.round % 2 !== 1 || !vic.alive || vic.side === h.side || info.skill === sk || dmg <= 0) return;
+      if (bt.round % 2 !== 1 || !vic.alive || info.skill === sk || dmg <= 0 || !this.marked(vic, h)) return;
       const amount = chainDamage(dmg, h.stat[2]);
       for (const t of others(bt, vic)) {
         if (!h.alive) break;
