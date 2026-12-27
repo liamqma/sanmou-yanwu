@@ -224,7 +224,6 @@ const timed = (bt, h, name, changes, duration, max = 1, clock = 'rounds') => {
 };
 const untilAction = (bt, h, name, changes, rounds, max = 1) =>
   timed(bt, h, name, changes, rounds + Number(h !== bt.actor), max, 'actions');
-const lasting = (bt, f) => { bt.unowned = true; try { f(); } finally { bt.unowned = false; } };
 const maxBy = (list, f) => list.reduce((a, b) => (f(b) > f(a) ? b : a));
 const minBy = (list, f) => list.reduce((a, b) => (f(b) < f(a) ? b : a));
 const stack = (sk, key, max) => { sk.counters[key] = sk.counters[key] ?? 0; if (sk.counters[key] >= max) return false; sk.counters[key]++; return true; };
@@ -1323,7 +1322,12 @@ Object.assign(HAND, {
   },
   凤仪淑慎: {
     lateAct: true,
-    onSetup(bt, h, sk) { for (const t of bt.allies(h)) if (isFemale(t.name)) { lasting(bt, () => timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 3)); t.blessed = sk; } },
+    onSetup(bt, h, sk) {
+      for (const t of bt.allies(h)) if (isFemale(t.name)) {
+        timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.2)]], 3);
+        t.blessed = sk;
+      }
+    },
     onRoundStart(bt, h, sk) { if (bt.round <= 3) for (const t of bt.allies(h)) if (t.blessed === sk) t.blessReady = true; if (bt.round === 3) for (const t of bt.allies(h)) if (isFemale(t.name)) bt.addProp(t, P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.15)); },
     shareRate(bt, h, sk, vic, dmg) { if (vic.blessed !== sk || !vic.blessReady || dmg <= 0.08 * vic.troops) return 0; vic.blessReady = false; return 0.33; },
     onAnyAct(bt, h, sk, actor) { if (bt.round >= 3 && actor.side === h.side && isFemale(actor.name)) { const [v] = bt.targets(actor, 'enemy_1'); if (v) hiHit(bt, actor, v, 1.2, sk, '指挥', h); } },

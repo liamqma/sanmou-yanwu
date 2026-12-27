@@ -93,9 +93,9 @@ Skill laws:
 - 合聚群雄 hits at 75% 兵刃 then 75% 谋略. Count evades and use the original target for mixed hits (49/49 changed types within ±5%, 九伐中原 55/55).
 - 太平授道 uses the first stat raised that round (924/930 vs 870 within ±5%).
 - Mixed attacks in text order put 146/177 hits within ±5% vs 89 before. Held-out 76/84, others 10/11.
-- 庇佑 (凤仪淑慎) uses only the holder’s defence. Each living teammate gets `ceil(0.33 * hit)`, the holder the rest. A teammate's 伏兵 absorbs half its share. Exact on 27/27 splits.
-- 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
-- 庇佑 triggers once per round in rounds 1–3 on the first enemy hit above 8% of current troops (24/266, boundary 7.93–8.03%).
+- 庇佑 uses holder defence and gives ceil(0.33 × hit) to each living teammate, remainder to holder. 伏兵 absorbs half a share (27/27).
+- A split is one hit. Further hits on the holder before BuffGone also split.
+- R1–3 prepare one 庇佑 per round for an enemy hit above 8% of current troops. One unused chance can carry (22/122 activations in R4–6).
 - 诛凶殄逆 removes min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)) troops for current 武力 W and enemy loss L since setup including this hit (48/48).
 - At five 凶逆 layers, 48/48 survivors lost troops vs 0/147 below. No extra vulnerability at cap (135/1,158). Dispel one layer per removal (48 凶逆 and 21 迟滞).
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
@@ -158,7 +158,7 @@ Battle flow:
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
 - 天下骁锐 strikes from round 2. New 鸩毒 layers renew duration. Count successful triggers toward per-round limits. 苦肉计 uses the highest-智力 ally for 60% 兵刃 on the caster and 220% 谋略 on enemies (254/265 within ±5%).
 - 调和阴阳 has separate limits of three for self and one ally per round (529/1,513 eligible hits).
-- On death, effects on others ended in 6,401/6,555 cases, including 调和阴阳 layers. 庇佑’s 20% reduction stays.
+- Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals at 25% plus 10 points per woman on the side, including the caster and fallen allies (1,030/1,150 heals).
 - 建计举人 doubled 442/749 own heals and one granted self-heal. Estimated chance 30% + 0.63 × current 奇谋 across 45 groups, before 断粮 and the wound cap. High 奇谋 is sparse.
 - 横征暴敛 heals per applied or renewed enemy debuff, up to 10 per round (5,207 heals, 164/1,224 rounds at cap).
@@ -264,9 +264,7 @@ Battle flow:
 - Recheck the 刚烈 attack terms in whole battles.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
-- Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
-- 庇佑's -20% (buff 3019010) is never removed in the reports (text: 3 rounds): hits on holders in rounds 4+ read 0.998 of the model that keeps it (n=69, 6 train battles; 1.32 if ended). The engine ends it after round 3.
-- 庇佑, not in the train sample: the skill's 红度 above 0; 援护 or a DamageChange on a shared hit; a single living teammate (the formula leaves 67% to the holder); a dead owner (the engine then stops the trigger).
+- 释权御下 and 定军扬威 still need more distinct openings.
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.

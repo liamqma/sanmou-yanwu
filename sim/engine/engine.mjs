@@ -144,7 +144,6 @@ export class Battle {
   negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
 
   harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
-  owner() { return this.unowned ? null : this.curOwner ?? null; }
   owned(h, revert, harmful = false) {
     const name = harmful && this.cur?.name;
     if (name) {
@@ -162,7 +161,7 @@ export class Battle {
       }
       revert();
     };
-    const o = this.owner();
+    const o = this.curOwner;
     if (o && o !== h && !this.inDebuff) o.given.push(undo);
     return undo;
   }
@@ -205,7 +204,7 @@ export class Battle {
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     else if (id === P.EVADE && delta > 0) d *= Math.max(0, 1 - cur);
     const drain = id === P.LIFESTEAL_PHYS || id === P.LIFESTEAL_MAG;
-    const grant = drain && d > 0 ? { id, source: this.owner() ?? h, skill: this.cur?.isBond ? null : this.cur, weight: Math.round(d * 10000) } : null;
+    const grant = drain && d > 0 ? { id, source: this.curOwner ?? h, skill: this.cur?.isBond ? null : this.cur, weight: Math.round(d * 10000) } : null;
     if (grant) (h.drainGrants ??= new Set()).add(grant);
     if (exposure) h.exposure += d;
     h.prop.set(id, cur + d);
@@ -247,7 +246,7 @@ export class Battle {
       state.actions = rounds + Number(h !== this.actor);
       if (name === '虚弱') delete state.rounds;
     }
-    state.owner = this.owner();
+    state.owner = this.curOwner;
     h.states.set(name, state);
     if ((name === '震慑' || name === '技穷') && h.controlled(name)) {
       for (const sk of h.skills) if (sk.prepared) {
@@ -284,7 +283,7 @@ export class Battle {
   }
   hasNegative(h) { return this.negativeCount(h) > 0; }
   addBuff(h, { name, rounds = 0, actions = 0, undo = null, tag = null }) {
-    const o = this.owner();
+    const o = this.curOwner;
     h.buffs.push({ name, rounds, actions, undo, tag, owner: o === h ? null : o });
   }
 
