@@ -962,7 +962,26 @@ export const HAND = {
     },
   },
   百战不殆: { onAnyDamaged(bt, h, sk, vic) { if (vic.side !== h.side || !bt.chance(0.6)) return; const al = bt.allies(h); for (const k of [3, 2, 1]) if (al.length && maxBy(al, (x) => x.stat[k]) === vic) { const c = `${vic.key}:${k}`; sk.counters[c] = sk.counters[c] ?? 0; if (sk.counters[c] < 8) { sk.counters[c]++; bt.addProp(vic, k, V(bt, sk, k, 1, vic === h ? 'self' : 'ally', h, 7)); } } } },
-  瞋目横矛: { damagePhase: 'late', onSetup(bt, h, sk) { const al = bt.allies(h); const fr = al.filter((x) => x.front); sk.counters.holder = bt.pick(fr.length ? fr : al).key; }, onAnyDealt(bt, h, sk, att, vic) { if (att.key !== sk.counters.holder || !vic.alive) return; const k = `${vic.key}@${bt.round}`; if (sk.counters[k]) return; if (bt.chance(0.5)) { sk.counters[k] = 1; if (vic.states.has('畏惧')) bt.addProp(att, P.PHYS_DEALT, 0.03); bt.debuff(vic, '畏惧', 1); } } },
+  瞋目横矛: {
+    damagePhase: 'late',
+    onSetup(bt, h, sk) {
+      const al = bt.allies(h);
+      const fr = al.filter((x) => x.front);
+      sk.counters.holder = bt.pick(fr.length ? fr : al).key;
+    },
+    onAnyDealt(bt, h, sk, att, vic) {
+      if (att.key !== sk.counters.holder || att.side === vic.side || !att.alive || !vic.alive) return;
+      const key = `${vic.key}@${bt.round}`;
+      if (sk.counters[key] || !bt.roll(Math.min(1, 0.5 + 2 * (Math.max(0, att.stat[P.WL]) / 1000) ** 2))) return;
+      sk.counters[key] = 1;
+      const feared = vic.states.has('畏惧');
+      bt.debuff(vic, '畏惧', 1);
+      if (feared && h.alive && att.alive && vic.alive) {
+        const amount = 37.27 + 12.508 * Math.sqrt(142.43 + Math.max(0, att.stat[P.WL])) + 6 * (sk.red ?? 0);
+        bt.addProp(att, P.PHYS_DEALT, amount / 10000);
+      }
+    },
+  },
   焰燎江天: {
     onSetup(bt, h, sk) { const al = others(bt, h); if (al.length) sk.counters.partner = maxBy(al, (x) => x.stat[2]).key; },
     redirect(bt, h, sk) {

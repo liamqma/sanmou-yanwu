@@ -99,7 +99,7 @@ Skill laws:
 - 诛凶殄逆 removes min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)) troops for current 武力 W and enemy loss L since setup including this hit (48/48).
 - At five 凶逆 layers, 48/48 survivors lost troops vs 0/147 below. No extra vulnerability at cap (135/1,158). Dispel one layer per removal (48 凶逆 and 21 迟滞).
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
-- 子午奇谋 (engine): layer roll 33% (1,351 of 4,092, text 30%, flat in 武力); 畏惧 refreshed by 蹈锋饮血 / 瞋目横矛 triggers it (1,644 of 4,092), so do hits inside its own (966). Forward train 561,964 -> 1,450,642 for 1,562,637.
+- 子午奇谋 layers on 1,351/4,092 hits, including 畏惧 refreshes (1,644) and nested hits (966).
 - 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
 - 火烧连营 gains a layer at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291.
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
@@ -152,6 +152,7 @@ Skill laws:
 - 黄天惑心 cuts damage by 16% × rank (605/605). Temporary grants count as zero rank (212).
 - 筹策夺锋 renews layers together. All 446 natural action expiries restored the applied amounts.
 - 筹策夺锋 attempted a grant on 390/390 cuts and 0/15 capped targets. 智力 gain scales with carried rank (6 at rank 1).
+- 瞋目横矛 uses current holder 武力 W, estimated 0.5 + 2(W/1000)² (1,065/1,454). One success per enemy per round. 增伤 on prior 畏惧 (856/860).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -278,7 +279,6 @@ Battle flow:
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
 - 谋而后动 repeated in 470/838 rolls. Neither 智力 nor the preceding result improved prediction across groups.
 - Recheck 太平余响 on fatal hits.
-- 瞋目横矛 triggered on 1,354/1,881 eligible hits, from 149/276 at low 武力 to 83/83 at high 武力.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
 ## Missing from the logs, and captures that would settle it
