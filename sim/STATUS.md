@@ -106,7 +106,7 @@ Skill laws:
 - 暗渡阴平 costs ceil(troops/10) (271/271), then gives ceil(remaining/10) 伏兵 (533/533) to self and the weakest teammate. Expires on the second action (373) or source death (29).
 - 南疆烈刃 heals from damage after 伏兵 but before troop cap (135 kill outliers in 5,592 heals). Share = (0.201 + 0.0046006 × current 武力^0.638) × rank. Apply 断粮 before ceil.
 - 保境安民 protects self and lowest opening 统率 ally. R1–2 roll 50% per hit (1,367/2,753). Reduction (0.0254 + 0.013655√(137.4 + 智力)) × rank (all within 1 bp). R3–4 heal on losses up to four times per round.
-- 刚烈 "额外受统率影响": 0.8 x the 武力 hit + 0.655 x the same hit with 统率 as attack (0.653 / 0.656 for 102301 / 800126, 3,079 clean train hits); refit gives the text 0.798 / 0.800 ±2%. Train 19.1% -> 76.2% within ±5% (n=3,683).
+- 刚烈 replay uses 80% 武力 plus 65.5% 统率 (3,079 hits). Forward still uses 154% 武力.
 - 连环计 grants 看破 (27.72–28.40%, 52 segments). Marks persist. Odd rounds alone transfer (1,460/1,460) at ceil(0.25 × (1 + 0.0011 智力) × loss), both fixed on hit.
 - 固镇襄樊 on odd rounds takes 82.5% from front executors and 65.5% from back (897 clean hits). 闭月 reduces only opposite-sex attacks.
 - 不屈意志 multiplies the whole redirected hit by max(0, 0.5 − 0.00041 × current 周泰 统率). Within ±5% on 602/636 vs 76 using a fixed reduction.
@@ -146,6 +146,7 @@ Skill laws:
 - 骁勇之姿 scales both grants by rank (28). 掠阵破军 adds 15% × rank + 35% × opening evasion to 破甲 (40).
 - 僭号天子 starts with self (193). 玉玺 goes to highest-统率 teammate (153/153) and uses 袁术’s 统率 for the grant (167).
 - 避其锐气 grants 26% × rank for four rounds (1,273 grants, 12 at five red).
+- Track 刚烈 per holder (4,340/11,099). 草船借箭 splits the last roll by dealing or taking damage (2,331/4,834), sharing the cap.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -258,7 +259,7 @@ Battle flow:
 ## Open hypotheses
 
 - The game meaning of FLAT and the exact troop cap near 9,025 remain open.
-- Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
+- Recheck the 刚烈 attack terms in whole battles.
 - Check 九伐中原 higher grades at nine counters.
 - Verify 星罗棋布 in other formations at high grades.
 - Engine definitions still simplified: 释权御下, 定军扬威; 凤仪淑慎 only for the length of its -20%.
@@ -267,7 +268,7 @@ Battle flow:
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
-- 草船借箭 195 matched 329/359 train, 193 held-out. Ratio to text 1.005–1.152 under 1,500 troops (25 zero red), 1.058–1.094 at red 1 (13 sides).
+- 草船借箭 at low troops or high rank needs more observations.
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
