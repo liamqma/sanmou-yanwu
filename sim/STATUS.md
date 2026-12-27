@@ -100,7 +100,7 @@ Skill laws:
 - 诛凶殄逆 removes min(1000, ceil(125.2 + 0.405 W + 0.001193 W² + 0.11 L)) troops for current 武力 W and enemy loss L since setup including this hit (48/48).
 - At five 凶逆 layers, 48/48 survivors lost troops vs 0/147 below. No extra vulnerability at cap (135/1,158). Dispel one layer per removal (48 凶逆 and 21 迟滞).
 - 子午奇谋 ticks at action start for 60% 兵刃 per 流血 layer (cap 5, 1,133 hits), ending two actions after renewal. 狂骨 9 and 15 hit all holders (187).
-- 子午奇谋 layers on 1,351/4,092 hits, including 畏惧 refreshes (1,644) and nested hits (966).
+- 子午奇谋 needs allied 畏惧 against foes (3,434), even refreshed (1,644) or nested (966). 流血 1,351/4,092.
 - 火烧连营 ticks 60% 谋略 per 焚烧 layer for two actions (86/86). A cast hits all 火攻 and 焚烧 holders (920/922).
 - 火烧连营 gains layers at 40% × (1 + 0.0011 智力), 536/922. 风助火势 applied both states on 1,283/1,291. Extra cuts (739) refresh to second action (328), dispel one (3).
 - 逃兵 uses damageSourceHeroId −1, credited to caster (11/11). Replay key `skill|buff|逃兵`.
@@ -171,6 +171,7 @@ Skill laws:
 - 随机应变 rolls twice (272/712). Dual leaders hit twice 27/161. Refresh damage, recheck highest stat (2 switches).
 - Scale 洗筋伐髓 and 机变无穷 self buffs by rank (423/423 nonzero within ±5%, one ranked 机变 matchup).
 - 三军夺气 cuts three stats in one layer (180). Dispel one (6), refresh through three actions (16).
+- 蹈锋饮血 fears attackers (3,022, 22 allies), then adds exposure on prior 畏惧 if both survive (2,344).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -200,8 +201,8 @@ Battle flow:
 - 诡道玄机 rolls once (232/270), hits ally (147/214 front) and foe. 混乱 lasts two starts (59/208 refreshes). Friendly hits ×0.4.
 - 慎思笃行 stacks on teammate innate hits (438/443, cap 5). End round attack 20% + 20 points per layer with +10% crit per layer (81/81).
 - 虎踞江东 grants the team 7% × (0.8611 + 0.001038 × top stat) launch and 5% × (0.8535 + 0.001105 × top stat) 兵刃 protection per learned 主动 (380/507 launches).
-- Exclude pre-rewrite Dec 9 skills. 潜师袭远 gains a layer per two innate hits per round (159/161). Exclude proxies like 合聚群雄. Max buff expires after one own or two outside actions (39).
-- 百里疑城 grants 抵御 R1–4 before hits (363/1,177), +40 统率 R4 (21). 睹事知机 adds a layer on launch, spends one per surviving non-normal hit (287). 任人择势 +80% 会心 and 奇谋, −10 points per crit (193).
+- Exclude pre-Dec 9 rewrites. 潜师袭远 counts pairs of own innate hits each round (159/161), never 合聚群雄. Max lasts one own or two outside actions (39).
+- 百里疑城 grants 抵御 R1–4 (363/1,177), +40 统率 R4 (21). 睹事知机 stacks on launch, spends per surviving non-normal hit (287). 任人择势 +80% 会心/奇谋, −10 per crit (193).
 - 旋略勇进 uses K = 1 + 0.8 × ally 连击率. Each layer gives −5% × K taken for two actions and +20% × K dealt past four for one (86/86).
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
@@ -213,7 +214,7 @@ Battle flow:
 - Seven controls and five abnormalities expire at the holder’s action start. Count N starts for duration N during the holder’s action, N+1 otherwise (4,141 expirations).
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
-- 威震华夏 +8% (219) and +3 points per fearful foe (max 3) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) troops at 武力 W (168). 万人之敌 stunned 153/534, added 畏惧 to 815 survivors.
+- 威震华夏 +8% (219) and +3 per fearful foe (max 3) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168). 万人之敌 stunned 153/534, feared 815.
 - 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
 - 混乱 redirects 主动 and 追击. Allies took 136/344 hits, none self. 44/141 casts repeated a target. Of 86 heals, 50 hit foes, 6 self. No redirection under 清醒 (128).

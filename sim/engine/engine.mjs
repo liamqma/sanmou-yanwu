@@ -294,7 +294,7 @@ export class Battle {
       this.inDebuff = false;
       if (eff[0] <= 4 && eff[1] < 0) this.statDown(v);
     }
-    this.fire('stateApplied', v, name);
+    this.fire('stateApplied', v, name, this.curOwner);
     return true;
   }
   negativeCount(h) {
