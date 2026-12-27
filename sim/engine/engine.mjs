@@ -338,7 +338,7 @@ export class Battle {
     const resisted = this.consumeResist(vic, tab);
     hitMul *= 1 - resisted;
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
-    const input = { troops: att.troops, A, D, coef, mult, takenCat, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) };
+    const input = { troops: att.troops, A, D, type, coef, mult, takenCat, hit: hitMul, counter: att.noCounter >= this.round ? 1 : F.counter(att.troopType, vic.troopType, this.C) };
     let raw = F.damage(input, this.C);
     if (extraAttack) raw += F.damage({ ...input, A: att.stat[extraAttack.stat], coef: coef * extraAttack.share }, this.C);
     let dmg = Math.max(1, Math.ceil(raw));
