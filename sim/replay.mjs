@@ -497,9 +497,10 @@ function predictHit(inp, model) {
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;
   const m = damageMultiplier(inp, type, cat, model.C, rule);
-  const hit = { troops: inp.troops, ...ad, coef, mult: m.props, takenCat: m.takenCat, hit: m.hit, counter: inp.counter };
-  let pred = F.damage(hit, model.C);
-  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
+  const hit = { troops: inp.troops, ...ad, coef, mult: m.props, takenCat: m.takenCat, counter: inp.counter };
+  let raw = F.damage(hit, model.C);
+  if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; raw += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
+  const pred = F.resolveHit(raw, m.hit, inp.preChange != null);
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
 }
 

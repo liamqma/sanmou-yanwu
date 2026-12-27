@@ -385,7 +385,7 @@ export class Battle {
     if (layers < 1) return 0;
     const rate = this.E.RESIST_MIN + this.rand() * (this.E.RESIST_MAX - this.E.RESIST_MIN);
     vic.prop.set(P.RESIST_LAYERS, layers - 1);
-    this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.round(rate * 100) }, tab);
+    this.emit('ResistEffect', { teamId: vic.teamId, heroId: vic.heroId, resist: 1, resistRate: Math.ceil(rate * 100) }, tab);
     return rate;
   }
 
@@ -421,7 +421,8 @@ export class Battle {
       takenCat,
       levelDealt: F.levelDealt(att, this.C), levelTaken: F.levelTaken(vic, this.C),
     }, this.C);
-    let hitMul = (1 + hitBonus) * (1 + (this.rand() * 2 - 1) * E.DMG_NOISE);
+    const noise = 1 + (this.rand() * 2 - 1) * E.DMG_NOISE;
+    let hitMul = 1 + hitBonus;
     if (att.vsStatus && hasActiveStatus(vic)) hitMul *= 1 + att.vsStatus;
     for (const o of this.sides[att.side].heroes) if (o.alive) for (const sk of o.skills) {
       if (sk.def.dealtFactor) hitMul *= this.call(o, sk, 'dealtFactor', att, vic, type);
@@ -434,14 +435,19 @@ export class Battle {
     let crit = false, forced = null;
     const critRate = att.p(type === 'phys' ? P.CRIT_RATE : P.MAGCRIT_RATE);
     for (const sk of att.skills) if (sk.def.critRoll && this.call(att, sk, 'critRoll', vic, type, cat)) forced = sk;
-    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate, 'crit')))) { crit = true; hitMul *= E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG); this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: 1500 }, tab); }
+    if (!noCrit && (forced || (critRate > 0 && this.chance(critRate, 'crit')))) {
+      crit = true;
+      const factor = E.CRIT_DMG + att.p(type === 'phys' ? P.CRIT_DMG : P.MAGCRIT_DMG);
+      hitMul *= factor;
+      this.emit('FatalEffect', { teamId: att.teamId, heroId: att.heroId, damageType: type === 'phys' ? 1 : 2, fatal: Math.trunc(factor * 1000) }, tab);
+    }
     const resisted = this.consumeResist(vic, tab);
     hitMul *= 1 - resisted;
     if (att.controlled('虚弱')) hitMul *= 1 - E.WEAK;
-    const input = { troops: att.troops, A, D, type, attackRed: att.red, defenceRed: vic.red, coef, mult, takenCat, hit: hitMul, counter: F.counter(att.troopType, vic.troopType, this.C, !!att.wudang, !!vic.wudang) };
+    const input = { troops: att.troops, A, D, type, attackRed: att.red, defenceRed: vic.red, coef, mult, takenCat, hit: noise, counter: F.counter(att.troopType, vic.troopType, this.C, !!att.wudang, !!vic.wudang) };
     let raw = F.damage(input, this.C);
     if (extraAttack) raw += F.damage({ ...input, A: att.stat[extraAttack.stat], coef: coef * extraAttack.share }, this.C);
-    let dmg = Math.max(1, Math.ceil(raw));
+    let dmg = Math.max(1, F.resolveHit(raw, hitMul));
     const orig = vic;
     let prot = null;
     for (const sk of vic.skills) if (!prot) prot = this.call(vic, sk, 'redirect', att, dmg) ?? null;

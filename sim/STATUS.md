@@ -63,12 +63,12 @@ Forward: only the opening is given (heroes, skills, formation, troop types, base
 ## Confirmed (formula, error, sample)
 
 Core formula:
-- Base = R × (√min(troops,9025) + .111 X min(1,X/191)) × coef × M × counter + coef × FLAT. R = 2.61(A+171)/(D+171).
+- Use ceil on base damage before hit factors, then again after (6,583/6,588 critical hits). Base = R × (√min(troops,9025) + .111 X min(1,X/191)) × coef × M × counter + coef × FLAT. R = 2.61(A+171)/(D+171) before 红度.
 - X = max(0, A − 0.6D − offset). Offset 16 for 兵刃 and 26 for 谋略. FLAT = (8.65 + 1.61 × troops/1000) × received category factor. Five-fold ordinary hits within ±5% rose from 94.35% to 98.87% of 21,368.
 - Dealt factor = max(0.05, 1 + p10 + p11 or p12) × (1 + category). Categories p70 普攻, p63 主动, p64 追击, p184 and p190 指挥 and 被动 (992 hits).
 - Dealt floor 0.05. In 3 reports of one chain, 81/101 hits within ±5% vs 0 without the floor. Least squares 0.0514. All 57 tests at 0.30–0.58 fit without a floor.
 - Taken factor = (1 + t + u + 0.4tu)(1 + v), t = p13, u = p14 or p15, v = p27, p28 or p29. Median interaction 0.402 on 1,778 normals. Applying (1 + v) to FLAT gave 436/472 vs 268 within ±5%.
-- Whole-hit factors include crit × fatal/1000, 抵御, 虚弱 ×0.3, 闭月 p122, 固镇襄樊 ×0.655 or ×0.825 on odd rounds (106).
+- Crit multiplies by fatal/1000. 抵御 shows 71–90% (4,690) and 虚弱 gives ×0.3. Other factors include 闭月 p122 and 固镇襄樊.
 - Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
 - Proxy attacks use executor stats and troops (天下骁锐, 123 hits). The higher of 武力 and 智力 gave 202/207 and 451/509 within ±5% for 凤仪淑慎 and 星罗棋布.

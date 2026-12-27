@@ -22,7 +22,7 @@ export const C = {
   HEAL2_ZL: 0.698, HEAL2_TS: 0.898, HEAL2_B: -51.1,
   HEAL_TROOPS: 1.28,
   FORBID_HEAL: 0.3,
-  RESIST_ROUND: 0.75,
+  RESIST_ROUND: 0.5,
   AMBUSH_SHARE: 0.5,
   WOUND_RATE: 0.85,
   STAT_K: 0.0011,
@@ -112,6 +112,11 @@ export function damage(o, c = C) {
   const scaled = scaledBase(o.A, o.D, o.troops, c, o) * o.coef * o.mult * (o.counter ?? 1);
   const fl = flat(o.troops, c, o.takenCat) * (c.FLAT_COEF ? o.coef : 1) * (c.FLAT_COUNTER ? (o.counter ?? 1) : 1);
   return (scaled + fl) * (o.hit ?? 1);
+}
+
+export function resolveHit(raw, factor, beforeChange = false) {
+  const amount = Math.ceil(raw) * factor;
+  return beforeChange ? amount : Math.ceil(amount);
 }
 
 export function propMultiplier(m, c = C) {
