@@ -146,9 +146,9 @@ export class Battle {
     return this.roll(p * r);
   }
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (hook !== 'onDeath' && (!o.alive || this.over()))) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
-  negative(v) {
+  negative(v, applied = false) {
     const src = this.curOwner;
-    if (!src || this.inNegative || !v.alive) return;
+    if (!src || this.inNegative || (!v.alive && !applied)) return;
     this.inNegative = true;
     try {
       if (src.side === v.side) {
@@ -281,12 +281,13 @@ export class Battle {
   }
   debuff(v, name, rounds) {
     if (!v.alive || (this.curOwner && !this.curOwner.alive)) return false;
-    this.negative(v);
+    const fear = name === '畏惧';
+    if (!fear) this.negative(v);
     const prior = v.states.get(name);
-    if (name === '畏惧' && prior && prior.duration !== rounds) v.removeState(name);
+    if (fear && prior && prior.duration !== rounds) v.removeState(name);
     const fresh = !v.states.has(name);
     if (!this.applyState(v, name, rounds)) return false;
-    if (name === '畏惧') v.states.get(name).duration = rounds;
+    if (fear) v.states.get(name).duration = rounds;
     const eff = STATUS_EFFECT[name];
     if (fresh && eff) {
       this.inDebuff = true;
@@ -295,6 +296,7 @@ export class Battle {
       if (eff[0] <= 4 && eff[1] < 0) this.statDown(v);
     }
     this.fire('stateApplied', v, name, this.curOwner);
+    if (fear && this.curOwner?.alive) this.negative(v, true);
     return true;
   }
   negativeCount(h) {

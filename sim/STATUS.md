@@ -185,8 +185,8 @@ Battle flow:
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
 - 建计举人 doubles before 断粮 and cap (442/749). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).
-- 横征暴敛 stacks before healing on applied or renewed debuffs (5,807), even on allies (160). Cap 10 per round.
-- Refresh four −10% layers. Rank scaling fits 245/245 within ±5%.
+- 横征暴敛 triggers for debuffs (5,807), even renewed or allied (160). After 子午奇谋 on 畏惧 (667/667).
+- Cap 10/round. Stack −10% up to four before healing. Rank fits 245/245 within ±5%.
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
@@ -241,7 +241,7 @@ Battle flow:
 - 决水破敌 checks 洪水 even on evasion (197 new, 151 follow-up attempts, 3 deaths).
 - New p13 effects scale with unused share of the same sign. 国色 adds 20 points. Retain each applied amount (9,191/9,191 within 2 bp).
 - Ten p13 effects expire on holder actions (1,950/1,950). 驱兽御象 ends by round.
-- 畏惧 changes duration by removing and reapplying the layer (579/579, 148 changed magnitude). Same duration only refreshes (4,685).
+- 畏惧 refreshes (4,685), replaces on duration change (579, 148 new values).
 - 驱兽御象 triggers on 596/837 attempts. Estimate 50% + 0.081 pt per top stat. Hit two on 336/573. Cut highest (931/932), take 8% reduction (930, 23 evades), max four to round end.
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
