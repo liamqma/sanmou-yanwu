@@ -264,7 +264,7 @@ Battle flow:
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
-- 固若金汤 adds 20% 统率 (80/80). From R2 taunt 2–3 enemies (131/141 full teams).
+- 固若金汤 +20% 统率 (80/80). R2+ taunt 2–3 for 2 actions. 740/765 at estimated 60% × (1 + 0.00162 统率).
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).

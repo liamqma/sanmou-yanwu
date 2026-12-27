@@ -1927,7 +1927,7 @@ Object.assign(HAND, {
   固若金汤: {
     onSetup(bt, h, sk) { bt.addProp(h, P.TS, 0.2 * h.stat[P.TS] * redScale(sk.red)); },
     onRoundStart(bt, h) {
-      if (bt.round < 2 || !bt.chance(Math.min(1, 0.6 * sc(h, P.TS)))) return;
+      if (bt.round < 2 || !bt.roll(0.6 * (1 + 0.00162 * h.stat[P.TS]))) return;
       for (const v of sampleEnemies(bt, h, 2 + Number(bt.roll(0.5)))) {
         if (bt.control(v, '嘲讽', 2)) v.taunter = h;
       }
