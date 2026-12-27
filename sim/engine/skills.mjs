@@ -45,7 +45,9 @@ const chainDamage = (loss, zl) => Math.ceil(0.25 * (1 + C.STAT_K * zl) * loss);
 const dragonRate = (round) => ({ 4: 3.4, 6: 3.8, 8: 4.2 })[round];
 const weizhenDeserters = (wl) => Math.ceil(203 + 0.3204 * wl + 0.001625 * wl * wl);
 const xinjiRate = (layers) => 0.7 + 0.03 * layers;
+const fushiRate = (layers) => 1.1 + 0.25 * layers;
 export const DAMAGE_RULES = {
+  '201401|2014012': { type: () => 'phys', attack: (x) => x.a.ts, coef: (x) => fushiRate(stacksOn(x, 2014011)) },
   '101701|1017010': { type: () => 'mag', coef: (x) => xinjiRate(x.attacker.buffs.get(1017012)?.stacks ?? 0) },
   '301201|3012011': { type: (x) => x.defender === x.credited ? 'phys' : 'mag', coef: (x) => x.defender === x.credited ? 0.6 : 2.2 },
   '101901|1019010': { direct: (x) => x.a.zl == null ? null : yongguanDeserters(x.a.zl) },
@@ -1480,9 +1482,25 @@ Object.assign(HAND, {
   骁勇之姿: { onSetup(bt, h) { bt.addProp(h, P.DOUBLE_RATE, 0.6); bt.addProp(h, P.DMG_DEALT, 0.1); } },
   素衣约俭: { onAnyDamaged(bt, h, sk, vic, att, dmg) { if (bt.round > 4 || vic.side !== h.side) return; const c = sk.counters; c.acc = (c.acc ?? 0) + dmg; while (c.acc >= 2000) { c.acc -= 2000; const low = [...bt.allies(h)].sort((a, b) => a.troops - b.troops).slice(0, 2); for (const t of low) { if (stack(sk, `s:${t.key}@${bt.round}`, 4)) timed(bt, t, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, t === h ? 'self' : 'ally', h, 0.15 * sc(h, 2))]], 1, 4); if (bt.chance(0.5)) resist(bt, t); } } } },
   无当飞军: {
-    onSetup(bt, h, sk) { for (const t of bt.allies(h)) if (t.troopType === 2) { timed(bt, t, sk.name, [[P.DMG_DEALT, V(bt, sk, 10, 1, t === h ? 'self' : 'ally', h, 0.14 * sc(h, 3))]], 3); t.noCounter = 3; t.wudang = sk; } },
-    onAnyDealt(bt, h, sk, att, vic) { if (bt.round > 3 || att.wudang !== sk || !vic.alive || !bt.chance(Math.min(1, 0.35 * sc(h, 3)))) return; const k = `f:${vic.key}@${bt.round}`; if (stack(sk, k, 3)) timed(bt, vic, sk.name, [[P.DMG_TAKEN, 0.04]], 1, 3); },
-    onRoundEnd(bt, h, sk) { for (const v of bt.enemies(h)) { const n = sk.counters[`f:${v.key}@${bt.round}`] ?? 0; if (n > 0) bt.hit(h, v, { coef: 1.0 * (1 + 0.25 * n) * sc(h, 3), type: 'phys', cat: '指挥', skill: sk }); } },
+    onSetup(bt, h, sk) {
+      for (const t of bt.allies(h)) if (t.troopType === 2) {
+        const value = V(bt, sk, P.DMG_DEALT, 1, t === h ? 'self' : 'ally', h, 0.14 * sc(h, P.TS));
+        const undo = bt.addProp(t, P.DMG_DEALT, value);
+        t.wudang = sk;
+        bt.addBuff(t, { name: sk.name, actions: 4, undo() { t.wudang = null; undo(); } });
+      }
+    },
+    onAnyDealt(bt, h, sk, att, vic) {
+      if (att.wudang !== sk || !vic.alive || !bt.chance(0.35 * sc(h, P.TS))) return;
+      const key = `f:${vic.key}@${bt.round}`;
+      if (stack(sk, key, 3)) timed(bt, vic, sk.name, [[P.DMG_TAKEN, 0.04]], 1, 3);
+    },
+    onRoundEnd(bt, h, sk) {
+      for (const v of bt.enemies(h)) {
+        const n = sk.counters[`f:${v.key}@${bt.round}`] ?? 0;
+        if (n) bt.hit(h, v, { coef: fushiRate(n), attackStat: P.TS, type: 'phys', cat: '指挥', skill: sk });
+      }
+    },
   },
   骁勇无前: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { if (!h.alive) return; bt.hit(h, v, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive) bt.hit(v, h, { coef: 1, type: 'phys', cat: 'normal', tab: 3 }); if (v.alive && h.alive && h.stat[1] > v.stat[1]) bt.hit(h, v, { coef: 1.0, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } } },
   乱世奸雄: {

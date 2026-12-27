@@ -58,7 +58,7 @@ export function collectSamples(model) {
       if (inp.kind !== 'normal') { const d = calib.get(inp.key); if (!d) return; type = d.type; coef = d.descCoef; cat = inp.skillType; }
       const A = type === 'phys' ? inp.a.wl : inp.a.zl;
       if (A == null || inp.v.ts == null || inp.v.zl == null) return;
-      const d = ((inp.victim.troopType - inp.attacker.troopType) % 4 + 4) % 4;
+      const d = inp.counter === 1 ? 0 : ((inp.victim.troopType - inp.attacker.troopType) % 4 + 4) % 4;
       const pi = propInputs(inp, type, cat, model.C);
       const extra = damageMultiplier(inp, type, cat, model.C).props / Math.max(1e-9, F.propMultiplier(pi, model.C));
       rows.push({ type, A, attackRed: inp.attacker.meta.red, defenceRed: inp.defender.meta.red, vts: inp.v.ts, vzl: inp.v.zl, troops: inp.troops, coef, pi, extra, hit: hitMultiplier(inp, model.C), adv: d === 1 ? 1 : d === 3 ? -1 : 0,

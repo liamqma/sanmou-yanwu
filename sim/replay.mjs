@@ -127,6 +127,7 @@ export class Tracker {
         const exp = prev + sign(e.name) * f.changePropertyValue;
         if (Math.abs(exp - f.resultPropertyValue) > 1) this.issues.push({ i: e.i, kind: 'prop-chain', hero: h.name, prop: f.propertyId, prev, change: sign(e.name) * f.changePropertyValue, result: f.resultPropertyValue });
         h.prop.set(f.propertyId, f.resultPropertyValue);
+        if (f.propertyId === F.PROP.DMG_DEALT && this.parent()?.f.skillId === 201401) h.wudang = sign(e.name) > 0;
         if (e.name === 'HeroPorpertySetDecrease' && f.propertyId === 42 && this.parent()?.f.skillId === 102501) h.shiceReduction = f.changePropertyValue / 10000;
         if (f.propertyId <= 4 && sign(e.name) > 0) h.lastStatUp = f.propertyId;
         if (f.propertyId <= 4 && sign(e.name) < 0) h.statDownRound = this.round;
@@ -162,7 +163,7 @@ export class Tracker {
       case 'BuffAdd': { const h = this.hero(f.teamId, f.heroId); if (h) h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: f.skillId, stacks: 1, round: this.round }); break; }
       case 'BuffRefresh': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId); if (x) x.round = this.round; else h.buffs.set(f.buffId, { src: hkey(f.srcTeamId, f.srcHeroId), skillId: null, stacks: 1, round: this.round }); } break; }
       case 'BuffMerge': { const h = this.hero(f.teamId, f.heroId); if (h) { const x = h.buffs.get(f.buffId) ?? { src: null, skillId: null, round: this.round }; x.stacks = f.curNum; x.max = f.totalNum; h.buffs.set(f.buffId, x); } break; }
-      case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
+      case 'BuffGone': { const h = this.hero(f.teamId, f.heroId); if (h) { h.buffs.delete(f.buffId); if (f.buffId === 2014010) h.wudang = false; if (h.ambushBuff === f.buffId) h.ambush = 0; } break; }
       case 'EvadeDamageSuccess': {
         const h = this.hero(f.teamId, f.heroId);
         if (h && f.skillId > 0) {
@@ -342,7 +343,7 @@ export function damageInputs(t, e, i) {
     defender,
     v: { wl: t.stat(defender, 1), zl: t.stat(defender, 2), ts: t.stat(defender, 3), xg: t.stat(defender, 4) },
     ap: (id) => P(attacker, id), vp: (id) => P(defender, id), op: (id) => P(credited ?? attacker, id),
-    counter: F.counter(attacker.troopType, defender.troopType),
+    counter: F.counter(attacker.troopType, defender.troopType, F.C, attacker.wudang),
     round: t.round,
   };
 }
