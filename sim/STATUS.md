@@ -135,7 +135,7 @@ Battle flow:
 - Front cells 2, 5, 8. Fallback allocation puts all points on the highest stat (136/183 cases).
 - Round 19. 王佐之才 gave 30.5% 奇谋 (9/9, 智力 300–340). Its four refreshed 智力 layers averaged 3.2 at hit time in seven battles. Its share of damage was 21.0% in reports and 22.0% in simulation.
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
-- 焰燎江天 follows the partner’s innate skill only (804/804). It fired on 247/590 eligible rolls, flat at 300–480 智力. At 奇谋 0.30, 8/48 were critical.
+- 焰燎江天 protects the highest-智力 teammate (34/34). Redirects 362/727 hits at 50%. Reduction = 0.02822 + 0.028285√(148.13 + current 周瑜 智力), within one basis point on 362/362 at 品级 0.
 - 南疆烈刃 heals on its own 40% crit roll against any attribute cut. With other 会心 bonuses, 187 hits gave 103 crits and 74 heals. Without them 2,117 hits gave 785 of each.
 - 明其虚实 takes ~31 智力 and 统率 (517 new, 264 renewed), 未雨绸缪 grants 1 抵御 (cap 2, 515/611), 威名显赫 30% 倒戈 (216 new).
 - Round 29: 经天纬地 adds a control state on 267 of 344 hits; 清风驱疾 / 直谏固政 heal two random allies (1,725 heals, 883 launches) and dispel 1 / 2 negative effects; 青囊急救 dispels stat cuts too (176).

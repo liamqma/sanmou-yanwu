@@ -508,7 +508,12 @@ export const HAND = {
   瞋目横矛: { onSetup(bt, h, sk) { const al = bt.allies(h); const fr = al.filter((x) => x.front); sk.counters.holder = bt.pick(fr.length ? fr : al).key; }, onAnyDealt(bt, h, sk, att, vic) { if (att.key !== sk.counters.holder || !vic.alive) return; const k = `${vic.key}@${bt.round}`; if (sk.counters[k]) return; if (bt.chance(0.5)) { sk.counters[k] = 1; if (vic.states.has('畏惧')) bt.addProp(att, P.PHYS_DEALT, 0.03); bt.debuff(vic, '畏惧', 1); } } },
   焰燎江天: {
     onSetup(bt, h, sk) { const al = others(bt, h); if (al.length) sk.counters.partner = maxBy(al, (x) => x.stat[2]).key; },
-    redirect(bt, h, sk, att) { const p = bt.heroes.find((x) => x.key === sk.counters.partner); return p?.alive && bt.chance(0.5) ? { to: p, factor: 0.6 } : null; },
+    redirect(bt, h, sk) {
+      const p = bt.heroes.find((x) => x.key === sk.counters.partner);
+      if (!p?.alive || !bt.roll(0.5)) return null;
+      const rate = 0.02822 + 0.028285 * Math.sqrt(148.13 + Math.max(0, h.stat[P.ZL]));
+      return { to: p, factor: Math.max(0, 1 - rate) };
+    },
     onAnyDealt(bt, h, sk, att, vic, dmg, info) { if (att.key !== sk.counters.partner || info.type !== 'mag' || info.skill !== att.skills[0] || !h.alive || bt.depth > 3) return; if ((sk.counters[`n@${bt.round}`] ?? 0) >= 2 || !bt.chance(0.42)) return; sk.counters[`n@${bt.round}`] = (sk.counters[`n@${bt.round}`] ?? 0) + 1; for (const v of bt.sample(bt.enemies(h), 2 + (bt.chance(0.5) ? 1 : 0))) slow(bt, h, sk, v); for (const v of bt.enemies(h)) { const n = slowed(v).length; if (n) bt.hit(h, v, { coef: (0.505 + 0.09 * n) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
   },
   兵动若神: {
