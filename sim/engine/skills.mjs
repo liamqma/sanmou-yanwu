@@ -1207,7 +1207,7 @@ export const HAND = {
   拔刀相向: { onActiveAttempt(bt, h, sk, actor) { if (actor !== h || !stack(sk, 's', 5)) return; const k = [1, 2, 3, 4].reduce((a, i) => (h.stat[i] > h.stat[a] ? i : a), 1); bt.addProp(h, k, 10); bt.addProp(h, P.DMG_DEALT, V(bt, sk, 10, 1, 'self', h, 0.07)); } },
   践墨随敌: {
     onDamaged(bt, h, sk, att) {
-      if (bt.round > 3 || !att.alive || !bt.skillRoll(sk, 0.6)) return;
+      if (bt.round > 3 || !att.alive || !bt.skillRoll(sk, 0.6 * redScale(sk.red, bt.C))) return;
       if (att.buffs.filter((b) => b.tag === sk.name).length >= 3) return;
       const drop = (stat) => -Math.max(50, 17.21 + 2.593 * Math.sqrt(133.3 + h.stat[stat])) * redScale(sk.red, bt.C);
       const wl = bt.addProp(att, P.WL, drop(P.ZL));

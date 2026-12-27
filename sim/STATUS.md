@@ -173,6 +173,7 @@ Skill laws:
 - 三军夺气 cuts three stats in one layer (180). Dispel one (6), refresh through three actions (16).
 - 蹈锋饮血 fears attackers (3,022, 22 allies), then adds exposure on prior 畏惧 if both survive (2,344).
 - 蹈锋饮血 uses 55% × rank and same-round rolls (3,016/5,280).
+- 践墨随敌 60% × rank (128/190 ranked hits).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -197,7 +198,7 @@ Battle flow:
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).
 - 未雨绸缪 grants 抵御 (max 2), 智力-scaled 奇谋 +2 points/type (max 8, 593). Refresh (260), two actions (177). 明其虚实 mirrors theft (476). Holder clocks also for 围师必阙 and 荐计阻敌 (1,006).
 - 经天纬地 applied control on 267/344 hits. 清风驱疾 and 直谏固政 heal two allies and dispel one or two effects. 青囊急救 also dispels stat cuts (176).
-- 云行雨施 retried 509/856 failures (223 failed again). Current 智力 and layers predict reduction within 0.1 bp on average (3,583 hits).
+- 云行雨施 retries on 509/856 failures (223 fail again). 智力 and layers predict reduction within 0.1 bp (3,583 hits).
 - 携民渡江 adds 8.54 + 0.0727 × 智力 to 统率. End round heals 100% for all, then dispel one effect and heal 90% for the weakest before the first heal (115/181).
 - 诡道玄机 rolls once (232/270), hits ally (147/214 front) and foe. 混乱 lasts two starts (59/208 refreshes). Friendly hits ×0.4.
 - 慎思笃行 stacks on teammate innate hits (438/443, cap 5). End round attack 20% + 20 points per layer with +10% crit per layer (81/81).
@@ -225,7 +226,7 @@ Battle flow:
 - 施策 reduces the credited hero’s innate hit by opening 统率 (14.99–16.03% in 112 casts). Ends on source death (13/13).
 - 倒戈 and 攻心 use damage after shares, before 伏兵 and troop limits. Round up before and after 断粮 (120/120).
 - Draw without replacement. One mark gets 85%. Otherwise use max(12.5, position weight × min(1, troop fraction / 0.88)). Log loss 0.97549 → 0.95973 on 23,126 normals.
-- 运智铺谋 rolls 50% per magic hit until successful (223/441 clean opportunities).
+- 运智铺谋 rolls 50% per magic hit until success (223/441).
 - 太平余响 uses current 智力, minimum 40%, without added rank scaling (1,024 uncapped heals, 1,534/1,539 across other train battles).
 - 烈火焚营 gets ×1.3 once for either 风暴 on random strikes (452) and no bonus on the opening volley (442).
 - Full 抵御 grants led to 千机重城 volleys 198/198 times vs 0/1,345 otherwise. Holders executed 475/475 hits.
@@ -296,7 +297,7 @@ Battle flow:
 - Simultaneous 伏兵 sources remain unobserved. Assume a shared cap of 1,500 and consume in grant order.
 - Check residual damage on high-red 祝融夫人 with other sources of reduction.
 - 迟滞 labels for p184 and p190 remain uncertain. All 周瑜 samples were 品级 0.
-- 草船借箭 at low troops or high rank needs more observations.
+- 草船借箭 needs low-troop or high-rank samples.
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fitted only at zero red, enemy starting at 10,000 without transfers and 武力 121–351.
