@@ -150,6 +150,7 @@ Skill laws:
 - 刚烈 answered other allies on 16/41 friendly hits across nine groups.
 - 洗筋伐髓 has separate successive rolls for healing and reduction (1,184 actions, both triggered 365 times).
 - 黄天惑心 cuts damage by 16% × rank (605/605). Temporary grants count as zero rank (212).
+- 筹策夺锋 renews layers together. All 446 natural action expiries restored the applied amounts.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -239,7 +240,7 @@ Battle flow:
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
 - 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
-- 皇思淑仁 grants evasion to two or three (39 and 46 clean casts), lasting two actions (24/24 unrefreshed). Chance 60% × (1 + 0.000535 智力) estimated on 322/473 opportunities at grade 0.
+- 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 uses 180% physical damage per target. Of 446 clean hits, 369 were within 5% at 180%, none at 160%, before calibration.
 - 太平授道 gives skills to teammates before setup (253 grants in 129 casts). 固若金汤 applies once (89 grants). No self-grant or self-roll in 257 live caster-rounds.

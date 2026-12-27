@@ -1115,7 +1115,7 @@ Object.assign(HAND, {
       const m = bt.castTarget(h, bestMage, true);
       for (const v of bt.castTargets(m, 'enemy_all')) bt.hit(m, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '主动', skill: sk, credit: h, tab: 3 });
     } },
-  筹策夺锋: { prepare: true, onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[2, 0.08 * h.stat[2]]], 2, 99); const tg = [...bt.castTargets(h, 'enemy_2')]; for (const v of tg) { const amt = V(bt, sk, 10, -1, 'enemy', h, 0.06); timed(bt, v, sk.name, [[P.DMG_DEALT, -amt]], 2, 2); timed(bt, h, sk.name, [[P.DMG_DEALT, amt]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.0 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
+  筹策夺锋: { prepare: true, onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[2, 0.08 * h.stat[2]]], 2, 99); const tg = [...bt.castTargets(h, 'enemy_2')]; for (const v of tg) { const amt = V(bt, sk, 10, -1, 'enemy', h, 0.06); untilAction(bt, v, sk.name, [[P.DMG_DEALT, -amt]], 2, 2); untilAction(bt, h, sk.name, [[P.DMG_DEALT, amt]], 2, 2); } for (const v of tg) bt.hit(h, v, { coef: 3.0 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
 });
 
 const ABNORMAL = new Set(['畏惧', '洪水', '火攻', '风暴', '妖术']);
