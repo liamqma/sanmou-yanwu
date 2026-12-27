@@ -223,7 +223,7 @@ Battle flow:
 - 勇冠贲育 first removes ceil(193.5 + 0.331 Z + 0.002917 Z²) at 智力 Z in either row (65/65 at rank 0). Then 440% vs front, 360% vs rear.
 - 兵贵神速 gives +30 先攻 first (46/46), refreshed for two actions. One hit combines 180% 武力 and 80% 先攻 (70/81 within 5% given the state).
 - 勇冠三军 grants 30% 倒戈, +6% physical damage after each normal attack (59 layers, cap six) and a 200% strike every third (20 strikes, one delayed).
-- On hit resolve troop loss before 岿然不动 (524) and 千机重城 (839). Scale 千机 buffs with 统率 (782/782 within 1%). Grants on 550/737 actions, estimated (0.402662 + 0.001167 × 统率) × red scale, grades 0–1.
+- Resolve loss before 岿然不动 (524) and 千机重城 (839). 千机 grants on 550/737 actions at (0.402662 + 0.001167 × 统率) × rank. Double below half starting troops (124/124 vs 0/426 above, exact half unseen).
 - 决堰倾涛 fixes exposure in R3 (105/105). Weakness lasts to round end (167/1,163, about 8% + 0.91 points per layer).
 - 顾盼生姿 eroded on 32/32 hits including magic in one battle, eight 2-point steps per round. Heal from fourth turn.
 - 缮甲厉兵 counters after pursuit (16/19), no pursuit, cap five. 50% scales with 武力. Normals grant six 5% physical reductions for two actions.
@@ -231,7 +231,7 @@ Battle flow:
 - 疾行侧击 rolls twice (939/472 casts). 十二奇策 targets 2–3 (28/21) and favors missing states (125). 辕门射戟 follows the normal target (53 direct, 4 guarded, 1 dead).
 - 金城汤池 starts at 80%, losing 8 points per round (292/354 in R1, 20/65 in R8).
 - 权倾朝野 adds 24.65% 统率 per 60% hit (857). 兵贵神速 adds 80% 先攻 (76/87).
-- 千机重城 volleys use the shield recipient’s 智力. Among 276 clean hits, coefficient p10–90 was 0.493–0.544 vs 0.409–0.840 with 统率. In-game text says 40%. Within 5% rose from 146 to 298/398.
+- 千机重城 volleys use recipient 智力 (coefficient P10–90 0.493–0.544, 276 hits, listed 40%).
 - 洞若观火 heals and clears a front ally (13/13). 淑懿之德 heals for two actions (552/552). 来好息师 heals surviving front allies at round end (28/15 rounds).
 - Evasion gains apply to the unfilled chance (72/72 within one basis point vs 12 without stacking).
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).

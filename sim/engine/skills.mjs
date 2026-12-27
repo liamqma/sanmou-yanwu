@@ -1306,7 +1306,10 @@ Object.assign(HAND, {
     onAnyAct(bt, h, sk, actor) {
       if (actor.side !== h.side || !actor.alive) return;
       const rate = (0.402662 + 0.001167 * h.stat[P.TS]) * redScale(sk.red);
-      if (bt.roll(rate)) resist(bt, actor);
+      if (!bt.roll(rate)) return;
+      const extra = actor.troops * 2 < actor.maxStart;
+      resist(bt, actor);
+      if (extra && h.alive && actor.alive && !bt.over()) resist(bt, actor);
     },
     onResistUsed(bt, h, sk, who) {
       if (!who.alive || who.side !== h.side) return;
