@@ -67,7 +67,7 @@ Core formula:
 - X = max(0, A − 0.6D − offset). Offset 16 for 兵刃 and 26 for 谋略. FLAT = (8.65 + 1.61 × troops/1000) × received category factor. Five-fold ordinary hits within ±5% rose from 94.35% to 98.87% of 21,368.
 - Dealt factor = max(0.05, 1 + p10 + p11 or p12) × (1 + category). Categories p70 普攻, p63 主动, p64 追击, p184 and p190 指挥 and 被动 (992 hits).
 - Dealt floor 0.05 (least squares 0.0514, 81/101 within ±5% vs 0). Positive p10 grants cap at 100% before penalties (15 blocked gains).
-- Taken factor = (1 + t + u + 0.4tu)(1 + v), t = p13, u = p14 or p15, v = p27, p28 or p29. Median interaction 0.402 on 1,778 normals. Applying (1 + v) to FLAT gave 436/472 vs 268 within ±5%.
+- Taken = (1+t+u+0.4tu)(1+v), t=p13, u=p14 or p15, v=p27, p28 or p29. Median 0.402 (1,778). FLAT × (1+v) fit 436/472 vs 268.
 - Crit multiplies by fatal/1000. 抵御 shows 71–90% (4,690) and 虚弱 gives ×0.3. Other factors include 闭月 p122 and 固镇襄樊.
 - Counter ×1.152 / ×0.853 (盾>弓>枪>骑>盾). 谋略 uses 智力, D = (智力 × (1 − 看破) + 统率)/2 and text × 1.2. 兵刃 uses 武力 and D = 统率 × (1 − 破甲). Ignoring defence sets D to 0.
 - Of 104 coefficients, 67 agree with text within 2%, 48 within 1%. Keep text within 3%.
@@ -179,6 +179,7 @@ Skill laws:
 - 七进七出 triggers through evade 7 (922), then stops (20). 誓死无退 hit inside two 草船.
 - 旨意 grants 减伤, 破甲 and 看破 together (122). Remove newest layer per hit (111), including redirects (33).
 - 释权御下 lends 40% × (1 + 0.001558 统率). Mean error 1.4 troops (15).
+- 攻其不备 checks active 技穷 before refreshing. 震慑 first on 16/16 at rank 0 vs 0/3 with 清醒. Text gives 50%.
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -187,7 +188,7 @@ Battle flow:
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
-- 天下骁锐 from R2. 鸩毒 renews per layer. Round caps count successes. 苦肉计 uses highest-智力 ally for 60% 兵刃 on self, 220% 谋略 on foes (254/265 within ±5%). Alone it only reduces damage taken (6/6).
+- 天下骁锐 R2+. 鸩毒 renews per layer. Caps count successes. 苦肉计 uses top 智力 ally, 60% 兵刃 vs self, 220% 谋略 vs foes (254/265). Alone, cut only (6/6).
 - 调和阴阳 35% for self and one ally, cap three each per round. Weaken attacker or refresh, heal before hit (1,544/4,494, 88 evades).
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
@@ -214,7 +215,7 @@ Battle flow:
 - 穷追不舍 rolls 60% per enemy with a control or burn-type effect at action start (48/81 vs 0/38 without), for 120% 兵刃.
 - 斩将夺旗 adds 80% against 断粮 before renewal (117, no follow-up on kills). 白衣渡江 and 计袭粮仓 also strike before renewal (25/50 and 3/15).
 - 奇门遁甲 counts abnormal states only. Per kind +25 points to 250% damage (cap 5), +8 to 25% 震慑 (55/121).
-- Heal ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank × (1 + p31)). Weight, double, 断粮, ceil, cap at wounded. 披坚执锐 uses target stats and troops. 御敌临前 智力 and 先攻.
+- Heal (90 + .0025704(max(20,x)+10)² + 1.8 troops^0.3) × rate × rank × (1+p31), weight, double, 断粮, ceil, wound cap. 披坚执锐 uses target. 御敌临前 智力 and 先攻.
 - Dual-stat heals exact (12,344 uncapped with known stats). 淑懿之德 300% (430/430, text 166.6%). 御敌临前 reduction scales with 先攻, floor 20% (235/235 at ≤180).
 - 鹰视狼顾 fills gaps (1,742), then refills 抵御 (846). Spent 抵御 counts. Extra draw scales with rank (237/303 at rank 1+, mostly rank 2).
 - Layouts give 清醒 (287/287), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 or 奇谋 +15%.
@@ -242,7 +243,7 @@ Battle flow:
 - 谈笑诛心 rolls 60% per debuff, cap two per round. 101/186 hits switched target. Check missing triggers.
 - 神速奔袭 gains 武力 equal to 40% of 先攻 (155). Gain damage and crit and strike only slower targets (687/687 vs 0/4).
 - 悲愤诗 heals all at 120%, then the front at 50% (188/188 vs 0/207 back). All 395 received a 抵御 roll.
-- Draw all-target effects without replacement using position and troops. Only 18.6% of 6,403 three-target hits and 18.8% of 1,182 heals followed slot order.
+- All-target order uses weighted draws without replacement. Slot order in 18.6% of 6,403 hits and 18.8% of 1,182 heals on trios.
 - Three of one troop type give 盾 −5% taken, 弓 +5% dealt, 枪 +3%/−2%, 骑 +2%/−3% (645/645, pairs 4,715/4,715).
 - 临机制胜 rolls after ailments (475/709), cap four per round. Every fourth heals survivors (105/106).
 - 决水破敌 checks 洪水 even on evasion (197 new, 151 follow-up attempts, 3 deaths).

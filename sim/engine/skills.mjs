@@ -587,6 +587,17 @@ export const HAND = {
       }
     },
   },
+  攻其不备: {
+    onLaunch(bt, h, sk) {
+      const [v] = bt.castTargets(h, 'attack_target');
+      if (!v) return;
+      const silenced = v.controlled('技穷');
+      bt.hit(h, v, { coef: 2.8, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+      if (!h.alive || !v.alive || bt.over()) return;
+      if (silenced && bt.roll(0.5)) bt.control(v, '震慑', 1);
+      bt.control(v, '技穷', 1);
+    },
+  },
   计袭粮仓: {
     onLaunch(bt, h, sk) {
       const [v] = bt.castTargets(h, 'attack_target');
