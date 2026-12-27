@@ -398,7 +398,7 @@ export const HAND = {
     },
   },
   未雨绸缪: { onLaunch(bt, h, sk) { resist(bt, h); timed(bt, h, sk.name, [[P.MAGCRIT_RATE, V(bt, sk, 36, 1, 'self', h, 0.08)], [P.MAGCRIT_DMG, V(bt, sk, 38, 1, 'self', h, 0.08)]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } },
-  威名显赫: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
+  威名显赫: { onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[P.LIFESTEAL_PHYS, 0.3]], 2); for (const v of bt.castTargets(h, 'enemy_2')) bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); } },
   经天纬地: { prepare: true, onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 2.6 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (v.alive && bt.chance(0.8)) { const state = bt.pick(RANDOM_CONTROL); if (bt.control(v, state, 2) && state === '嘲讽') v.taunter = h; } } } },
   十面埋伏: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 1.5, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (!h.alive) return; if (bt.chance(0.75)) bt.control(v, '断粮', 1); } } },
   斩将夺旗: { onLaunch(bt, h, sk) { const [v] = bt.castTargets(h, 'enemy_stat_3_min'); if (!v) return; const had = v.states.has('断粮'); bt.hit(h, v, { coef: 2.2, type: 'phys', cat: '主动', skill: sk, tab: 3 }); if (had) bt.hit(h, v, { coef: 0.8, type: 'phys', cat: '主动', skill: sk, tab: 3 }); bt.control(v, '断粮', 2); } },
@@ -1667,7 +1667,7 @@ Object.assign(HAND, {
     },
   },
   定军扬威: { onLaunch(bt, h, sk) { const v = bt.castTarget(h, h.lastTarget); if (!v?.alive) return; for (const k of [4, 1]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -V(bt, sk, k, -1, 'enemy', h, 18)) }); bt.hit(h, v, { coef: 1.8, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
-  铁骑横冲: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.CRIT_RATE, 0.2]], 2); const v = bt.castTarget(h, h.lastTarget); const c = chargeRate(bt.round); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
+  铁骑横冲: { onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2); const v = bt.castTarget(h, h.lastTarget); const c = chargeRate(bt.round); if (v?.alive && c > 0) bt.hit(h, v, { coef: c, type: 'phys', cat: '追击', skill: sk, tab: 3 }); } },
 });
 
 const sc = (h, stat) => 1 + C.STAT_K * h.stat[stat];
@@ -1778,7 +1778,7 @@ Object.assign(HAND, {
 });
 
 Object.assign(HAND, {
-  苦肉计: { onLaunch(bt, h, sk) { timed(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.3 * sc(h, 3))]], 2); const al = others(bt, h); const m = al.length ? bt.castTarget(h, maxBy(al, (x) => x.stat[2])) : h; if (m !== h) bt.hit(m, h, { coef: 0.6, type: 'phys', cat: '主动', skill: sk, tab: 3, credit: h }); for (const v of bt.castTargets(m, 'enemy_2')) { bt.hit(m, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3, credit: h }); bt.debuff(v, '火攻', 2); } } },
+  苦肉计: { onLaunch(bt, h, sk) { untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, 13, -1, 'self', h, 0.3 * sc(h, 3))]], 2); const al = others(bt, h); const m = al.length ? bt.castTarget(h, maxBy(al, (x) => x.stat[2])) : h; if (m !== h) bt.hit(m, h, { coef: 0.6, type: 'phys', cat: '主动', skill: sk, tab: 3, credit: h }); for (const v of bt.castTargets(m, 'enemy_2')) { bt.hit(m, v, { coef: 2.2 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3, credit: h }); bt.debuff(v, '火攻', 2); } } },
   烈火焚营: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { bt.hit(h, v, { coef: 0.8 * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); bt.debuff(v, '火攻', 2); } for (let i = 0; i < 3 && h.alive; i++) { const [v] = bt.castTargets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: 0.8 * (v.states.has('风暴') ? 1.3 : 1) * mag(bt), type: 'mag', cat: '主动', skill: sk, tab: 3 }); } } },
   风助火势: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_all')) { const storm = v.states.has('风暴'), fire = v.states.has('火攻'); bt.control(v, '风暴', 1); bt.control(v, '火攻', 1); if (storm) timed(bt, v, sk.name, [[1, -V(bt, sk, 1, -1, 'enemy', h, 20 * sc(h, 1))]], 1); if (fire) timed(bt, v, sk.name, [[2, -20 * sc(h, 2) * redScale(sk.red)]], 1); } } },
 });

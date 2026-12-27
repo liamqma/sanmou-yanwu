@@ -157,6 +157,7 @@ Skill laws:
 - 无难之志, 托孤赴义 and 舍生取义 expire on recipient actions (75/75). Rank scaled 无难 and 舍生 连击 but left 无难 倒戈 at 20%.
 - 久砺成锋 caps at 10 layers (441 settlements). Per-layer 连击 ranged from 2% to 5.13% with 智力 (1,809 rank-zero grants).
 - 流风回雪 heals ally then self from caster stats (740/740 exact). 洛神 guarantees the first eligible skill crit (317/317 including 53 proxy hits).
+- 威名显赫, 苦肉计 and 铁骑横冲 expire at the second action (200/200). 铁骑 scales 20% 会心 by rank (24), 威名 keeps 30% 倒戈 (269).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -245,7 +246,7 @@ Battle flow:
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
-- 固若金汤 adds 20% 统率 at setup (80/80, no red). Taunt two or three enemies from round 2 (131/141 full enemy teams).
+- 固若金汤 adds 20% 统率 (80/80). From R2 taunt 2–3 enemies (131/141 full teams).
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
