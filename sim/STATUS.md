@@ -187,7 +187,7 @@ Battle flow:
 - Formation, camp, troop bonuses and bonds precede skills in 先攻 order. 兵动若神 sees its own and slower gains (18/18).
 - Bonds apply to members. Troop pairs affect the side (枪 +2.1% dealt, −1.4% taken).
 - Within-side 先攻 held for 28,225 pairs. Compare leaders with fresh draws spanning 70 each (20,029 trials, fit 69.92). Order Brier 0.787 → 0.706.
-- 天下骁锐 from R2. 鸩毒 renews per layer. Round caps count successes. 苦肉计 uses highest-智力 ally for 60% 兵刃 on self, 220% 谋略 on foes (254/265 within ±5%).
+- 天下骁锐 from R2. 鸩毒 renews per layer. Round caps count successes. 苦肉计 uses highest-智力 ally for 60% 兵刃 on self, 220% 谋略 on foes (254/265 within ±5%). Alone it only reduces damage taken (6/6).
 - 调和阴阳 35% for self and one ally, cap three each per round. Weaken attacker or refresh, heal before hit (1,544/4,494, 88 evades).
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
@@ -222,7 +222,7 @@ Battle flow:
 - Refresh changes source and duration unless more than N+1 actions remain (710/710). Action timing matched 4,809/4,809 断粮 blocks vs 3,545 using round ends.
 - 恩威并行 reduces damage on innate heals R1–3 (323/323). It and 惩前毖后 add H/(9000+H) to 50% and 90% for team healing dealt H (224/224 and 1,021/1,038 within ±5%).
 - 威震华夏 +8% (219) and +3 per fearful foe (max 3) for two actions (176). Controlled foes lose ceil(203 + 0.3204 W + 0.001625 W²) at 武力 W (168). 万人之敌 stunned 153/534, feared 815.
-- 兵动若神 gains orders on the first hit per round and new 60-point peaks in net 统率 gain (1,017/1,017, 62 on debuff expiry).
+- 兵动若神 on first hit per round and new net +60 统率 peaks (1,017 orders, 62 on debuff expiry).
 - All 178 strikes followed the tenth self grant, 105 before the last teammate’s. 260% plus 统率 difference gave 307/415 within ±5%.
 - 混乱 主动/追击 hit allies 136/344 (never self), repeat target 44/141 casts. Heals 50/86 to foes, 6 self. 清醒 blocked 128.
 - 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
