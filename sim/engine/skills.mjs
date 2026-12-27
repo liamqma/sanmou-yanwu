@@ -617,6 +617,16 @@ export const HAND = {
       else bt.debuff(v, '畏惧', 2);
     },
   },
+  弦无虛发: {
+    onRoundStart(bt, h, sk) { if (bt.roll(0.9)) stack(sk, 'charges', 10); },
+    onBlockedNormal(bt, h, sk) { if (bt.roll(0.9)) stack(sk, 'charges', 10); },
+    afterNormal(bt, h, sk, v, damage) {
+      if (!damage || !sk.counters.charges) return;
+      const n = sk.counters.charges;
+      sk.counters.charges = 0;
+      for (let i = 0; i < n && h.alive && !bt.over(); i++) bt.normalAttack(h);
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);

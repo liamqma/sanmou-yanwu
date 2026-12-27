@@ -790,7 +790,11 @@ export class Battle {
         if (this.over()) return;
       }
     }
-    if (!h.alive || h.disarmed()) return;
+    if (!h.alive) return;
+    if (h.disarmed()) {
+      for (const sk of h.skills) this.call(h, sk, 'onBlockedNormal');
+      return;
+    }
     this.normalAttack(h);
     if (h.alive && h.p(P.DOUBLE_RATE) > 0 && this.chance(h.p(P.DOUBLE_RATE))) { this.emit('NormalAttackDouble', { teamId: h.teamId, heroId: h.heroId }, 2); this.normalAttack(h); }
   }
