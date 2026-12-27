@@ -184,8 +184,8 @@ Battle flow:
 - Off-owner effects ended on source death in 6,401/6,555 cases. 凤仪淑慎 reduction ends with R3 (60) or earlier source death (3).
 - 调和阴阳 heals 25% + 10 points per woman including caster and dead allies (1,030/1,150).
 - 建计举人 doubles before 断粮 and cap (442/749). Estimate 30% + 0.63 × 奇谋 (45 groups, sparse high).
-- 横征暴敛 stacks before healing on a debuff or renewal (5,807), max 10 per round.
-- Refresh all four −10% layers together. Scale by rank (245/245 nonzero within ±5%).
+- 横征暴敛 stacks before healing on applied or renewed debuffs (5,807), even on allies (160). Cap 10 per round.
+- Refresh four −10% layers. Rank scaling fits 245/245 within ±5%.
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.

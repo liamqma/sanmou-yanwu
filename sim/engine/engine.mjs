@@ -146,7 +146,18 @@ export class Battle {
     return this.roll(p * r);
   }
   call(o, sk, hook, ...args) { const f = sk.def[hook]; if (!f || (hook !== 'onDeath' && (!o.alive || this.over()))) return undefined; const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = o; try { return f.call(sk.def, this, o, sk, ...args); } finally { this.cur = prev; this.curOwner = prevOwner; } }
-  negative(v) { const src = this.curOwner; if (!src || this.inNegative || !v.alive || src.side === v.side) return; this.inNegative = true; try { this.fire('negativeApplied', src, v); } finally { this.inNegative = false; } }
+  negative(v) {
+    const src = this.curOwner;
+    if (!src || this.inNegative || !v.alive) return;
+    this.inNegative = true;
+    try {
+      if (src.side === v.side) {
+        for (const sk of src.skills) this.call(src, sk, 'onNegativeApplied', src, v);
+      } else this.fire('negativeApplied', src, v);
+    } finally {
+      this.inNegative = false;
+    }
+  }
 
   harmful(id, delta) { return HARM_UP.has(id) ? delta > 0 : delta < 0; }
   owned(h, revert, harmful = false) {
