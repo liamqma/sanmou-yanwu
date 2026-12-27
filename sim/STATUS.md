@@ -75,7 +75,7 @@ Core formula:
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
 - Many stat bonuses fit linear estimates. Default text × (1 + 0.0011 × stat) for unknown scaling (four fitted slopes 0.0011–0.0014).
 - Hero 红度 grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级. Carried rank uses orderLevel. Typical scaling 3% per rank.
-- In R add 3 per attacker 红度 to A and 6 per defender 红度 to D. Separate 品级 multipliers 1 + 1% dealt and 1 − 1% taken. Across 49 other groups, 99.73% of 1,129 hits within ±5% vs 97.08%.
+- R adds 3 per attacker 红度 to A, 6 per defender 红度 to D. 品级 gives +1% dealt, −1% taken. 99.73% within ±5% vs 97.08% (1,129 hits, 49 other groups).
 - For missing stats prefer the same player and hero in train, then the mode at that 红度, then database stats with points on the highest stat.
 - Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
 - Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
@@ -83,8 +83,8 @@ Core formula:
 - 连击 caps at 100%. Remove only the amount granted (six clipped 无难 and 托孤 grants).
 
 Skill laws:
-- 威震塞外 uses 1 + 0.0017 × 先攻 difference on both hits (29 clean hits). All 18 targets took 兵刃 before 谋略. 智破千军 boosted one of two targets on 21/40 launches.
-- 围师必阙 splits 统率 with the highest-统率 teammate, excluding self, before each hit. 180% × (1 + 0.0029 × 统率 gap) gave 1,141/1,188 within ±5% vs 268 at 325%. 兵动若神 uses 0.0020 (40).
+- 威震塞外 multiplies both hits by 1 + 0.0017 × 先攻 gap (29 hits), physical first (18/18). 智破千军 boosted one target in 21/40 casts.
+- 围师必阙 shares 统率 with the highest ally before each hit. 180% × (1 + 0.0029 × 统率 gap) fits 1,141/1,188 vs 268 at 325%. 兵动若神 uses 0.0020 (40).
 - 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
 - 迟滞 renews through nine layers (699/699 changes, 37 at cap). Removals at holder action (56), dispel (21) or caster death (89).
@@ -167,6 +167,7 @@ Skill laws:
 - 百战不殆 keeps opening leaders (6,069/6,069). Roll 60% separately per stat up to eight layers. Dual leaders gained one of two rolls 1,507/2,934 times.
 - 风袭逍遥 grants 清醒 for one action. Estimate 60% + 0.68 × lost fraction (159/198, rank 0).
 - 践墨随敌 cuts the actual attacker (1,928/3,197). Estimate max(50, 17.21 + 2.593√(133.3 + stat)) × rank. Dispel latest pair (9/9).
+- 运筹帷幄 cuts four stats equally down to zero (664 layers). Refresh to third action start (194). Dispel oldest first (3 decisive cases).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -185,7 +186,7 @@ Battle flow:
 - Refresh through the latest application. Action expiry matched 刚烈 553/554, 黄天惑心 267/267 and 直谏固政 38/38.
 - Innate skills distinguish variants such as 孙坚 and 孙坚2.
 - Front cells 2, 5, 8. Formation previews give 60/20/20 for one front, 40/40/20 for two, 33/34/33 in 一字阵.
-- 王佐之才 gave 30.5% 奇谋 (9/9 at 智力 300–340). Four refreshed 智力 layers averaged 3.2 at hit time.
+- 王佐之才 gave 30.5% 奇谋 (9/9 at 300–340 智力). +10 智力 (117), four layers (213 capped), expires at own second start (10).
 - Count every hit for stat gains. 胜敌益强 on a 焰燎江天 owner held 6.4 智力 layers at hit time vs 6.6 simulated.
 - 焰燎江天 shields the top-智力 ally (34/34) at 50% (362/727). Reduction 0.02822 + 0.028285√(148.13 + 周瑜 智力), within 1 bp at rank 0.
 - 南疆烈刃 heals on its own roll after a stat cut, even on 闭月 (143/474). No crit damage for 闭月 or 纵马横枪 (489 hits).

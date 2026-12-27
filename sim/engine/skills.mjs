@@ -287,7 +287,7 @@ export const DAMAGE_BONDS = {
 
 const clearBuffs = (t, gone) => {
   if (gone[0]?.tag === '践墨随敌') gone = gone.slice(-1);
-  else if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
+  else if (gone[0]?.tag === '运筹帷幄' || gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
   t.buffs = t.buffs.filter((b) => !gone.includes(b));
   for (const b of gone) b.undo?.();
 };
@@ -421,7 +421,23 @@ export const HAND = {
       for (const v of tg) if (bt.chance(0.25 + 0.08 * counts.get(v))) bt.control(v, '震慑', 1);
     } },
   穷追不舍: { onAct(bt, h, sk) { for (const v of bt.enemies(h)) if (hasActiveStatus(v) && bt.chance(0.6)) bt.hit(h, v, { coef: 1.2, type: 'phys', cat: '被动', skill: sk }); } },
-  运筹帷幄: { onLaunch(bt, h, sk) { for (const v of bt.castTargets(h, 'enemy_2')) for (const k of [1, 2, 3, 4]) timed(bt, v, sk.name, [[k, -V(bt, sk, k, -1, 'enemy', h, 25)]], 2, 2); } },
+  运筹帷幄: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        const held = v.buffs.filter((b) => b.tag === sk.name);
+        const actions = 2 + Number(v !== bt.actor);
+        for (const b of held) b.actions = actions;
+        const stats = [P.WL, P.ZL, P.TS, P.XG];
+        if (held.length >= 2) {
+          for (const _ of stats) bt.negative(v);
+          continue;
+        }
+        const amount = V(bt, sk, P.XG, -1, 'enemy', h, 25);
+        const undo = stats.map((id) => bt.addProp(v, id, -amount));
+        bt.addBuff(v, { name: sk.name, tag: sk.name, actions, undo() { for (const drop of undo) drop(); } });
+      }
+    },
+  },
   无难之志: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'allies_2_other')) untilAction(bt, t, sk.name, [[P.DOUBLE_RATE, 0.45 * redScale(sk.red)], [P.LIFESTEAL_PHYS, 0.2]], 2); } },
   任人唯贤: { onLaunch(bt, h, sk) { for (const t of bt.castTargets(h, 'ally_2')) timed(bt, t, sk.name, [[P.DMG_DEALT, 0.15], [P.TS, 25]], 2); } },
   来好息师: {
@@ -1583,7 +1599,7 @@ Object.assign(HAND, {
   陷阵蹈难: { onRoundStart(bt, h, sk) { if (bt.round !== 3 && bt.round !== 5) return; for (const v of bt.enemies(h)) { for (const k of [2, 3]) bt.addBuff(v, { name: sk.name, rounds: 2, undo: bt.addProp(v, k, -30) }); bt.hit(h, v, { coef: 3.4, type: 'phys', cat: '被动', skill: sk }); } } },
   王佐之才: {
     onSetup(bt, h, sk) { bt.addProp(h, P.MAGCRIT_RATE, V(bt, sk, 36, 1, 'self', h, 0.2)); },
-    onEachDealt(bt, h, sk, v, dmg, info) { if (info.type !== 'mag' || !bt.chance(0.5)) return; const held = h.buffs.filter((b) => b.tag === sk.name); for (const b of held) b.rounds = 2; if (held.length < 4) bt.addBuff(h, { name: sk.name, rounds: 2, tag: sk.name, undo: bt.addProp(h, 2, 10) }); },
+    onEachDealt(bt, h, sk, v, dmg, info) { if (info.type === 'mag' && bt.chance(0.5)) untilAction(bt, h, sk.name, [[P.ZL, 10]], 2, 4); },
   },
   虎啸生威: { onActiveLaunched(bt, h, sk, actor) { if (actor !== h || !perRound(bt, sk, 'n', 1) || !bt.chance(0.4)) return; for (const v of bt.targets(h, 'enemy_2')) { bt.hit(h, v, { coef: 2.6, type: 'phys', cat: '被动', skill: sk }); bt.control(v, '虚弱', 1); } } },
   锦帆渠魁: { onSetup(bt, h, sk) { bt.addProp(h, P.NORMAL_DMG, V(bt, sk, 70, 1, 'self', h, 1.4)); }, beforeNormal(bt, h, sk) { if (stack(sk, `s@${Math.ceil(bt.round / 2)}`, 4)) bt.addBuff(h, { name: sk.name, rounds: 2, undo: bt.addProp(h, 1, 10) }); } },
@@ -1838,7 +1854,7 @@ Object.assign(HAND, {
 const cleanse = (bt, t) => {
   const st = [...t.states.keys()].find((k) => k !== '清醒' && t.states.get(k).actions);
   if (st) { t.removeState(st); return; }
-  const harm = (b) => { if (b.tag === '践墨随敌') return true; const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
+  const harm = (b) => { if (b.tag === '践墨随敌' || b.tag === '运筹帷幄') return true; const [, id, neg] = (b.tag ?? '').split('|'); return neg != null && bt.harmful(Number(id), neg === 'true' ? -1 : 1); };
   const first = t.buffs.find(harm);
   if (!first) return;
   const gone = t.buffs.filter((b) => b.name === first.name && harm(b));
