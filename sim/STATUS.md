@@ -176,6 +176,7 @@ Skill laws:
 - 践墨随敌 60% × rank (128/190 ranked hits).
 - 乱世奸雄 chooses top 统率 (38). Heals after same-round failure 196/559, success 55/253.
 - 七进七出 triggers through evade 7 (922), then stops (20). 誓死无退 hit inside two 草船.
+- 旨意 grants 减伤, 破甲 and 看破 together (122). Remove newest layer per hit (111), including redirects (33).
 
 Battle flow:
 - Launch chance uses text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 uses 70% (49/71).
@@ -264,7 +265,7 @@ Battle flow:
 - From S3 the three ruler bonds need a matching camp (103). Add 5% base stats with three, 2.5% with two or depleted (1,208/1,208).
 - 长坂怀主 grants evasion (13), 秋波送情 reduces normal and pursuit damage (4 each), 骁龙飞将 grants both drains (2 each).
 - Draws retain camp (183/183) and bonds (86/86). Troop bonuses use survivors.
-- 固若金汤 +20% 统率 (80/80). R2+ taunt 2–3 for 2 actions. 740/765 at estimated 60% × (1 + 0.00162 统率).
+- 固若金汤 +20% 统率 (80). R2+ taunt 2–3 (740/765), ~60% × (1 + 0.00162 统率).
 - 皇思淑仁 grants evasion to 2–3 (39/46) for two actions (24/24), 60% × (1 + 0.000535 智力) at 品级 0 (322/473).
 - 乐不思蜀 protects self and one ally (240/122 casts). Back row weakness first (42/42), 30% unscaled (44/122).
 - 威震华夏 deals 180% 兵刃 (369/446 within ±5% vs 0 at 160%).
@@ -303,7 +304,7 @@ Battle flow:
 - Recheck 折节学问 mixed attacks, especially with 援护. The early sample contained only three hits.
 - 文韬 above 品级 1 and its interaction with overlapping protection lack samples.
 - 诛凶殄逆 逃兵 fit at rank 0, 武力 121–351 vs 10k starts, no transfers.
-- 谋而后动 470/838. 智力 and last outcome did not help across groups.
+- 谋而后动 470/838. No gain from 智力 or the last roll.
 - Target rates decline with losses. No distinct step was resolved at half troops (2,503 nearby picks). 一字阵 has just 148 free picks.
 
 ## Missing from the logs, and captures that would settle it
