@@ -114,6 +114,7 @@ Skill laws:
 - 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
 - 上智为间 adds 150% on active 混乱 (10/10 vs 0/109), then applies 混乱 if both live (117/117).
 - 不屈意志 prevented all 67 first lethal ordinary hits with an ally alive. Lose 10 points of chance per save across rounds. Of 304 saves, 122 followed a redirect. Two first fatal desertions bypassed it.
+- 岿然不动 heals the weakest ally at (3 + 据守 layers)/5, cap 3. Weights 0.6 智力 and 0.8 统率. Exact 202/202 vs 22 before.
 
 Battle flow:
 - Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
@@ -150,7 +151,7 @@ Battle flow:
 - Round 31, 穷追不舍 (9 train sides): first in its holder's act, each enemy holding a control or 火攻-type state is rolled alone at 60% (48 of 81; 0 of 38 without one), 120% 兵刃. Forward damage 0 -> 1.02万 (reports 1.01万).
 - Round 31, 斩将夺旗 (56): a target already holding 断粮 from any source takes a separate 80% hit (x0.367 of the main, n=117; none after a kill), then 断粮 is renewed. Forward damage 24.8万 -> 31.3万 (35.8万).
 - Round 31, 奇门遁甲 (45): 250% + 25 points per kind of state on the target, cap 5 (n=110), 震慑 at 25% + 8 per kind (55 of 121). Replay within ±5% 34 -> 97 of 125; its engine scale 1.288 -> 1.082.
-- Round 32. Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × redScale × (1 + p31)). Weight the rounded parts, apply 断粮 and doubling, ceil, then cap at wounded. 披坚执锐 uses the recipient’s stats and troops. 御敌临前 pairs 智力 with 先攻.
+- Each stat x heals ceil((90 + 0.0025704 × (max(20, x) + 10)² + 1.8 × troops^0.3) × rate × rank factor × (1 + p31)). Weight rounded parts, apply doubling and 断粮, ceil and cap at wounded. 披坚执锐 uses recipient stats and troops. 御敌临前 pairs 智力 with 先攻.
 - Dual-stat heals were exact on 12,344/12,344 uncapped samples with known stats. 淑懿之德 uses 300% (430/430, text 166.6%).
 - Round 33. 鹰视狼顾 drew a missing layout 1,891/1,891 times. It drew twice on 1,145/1,657 launches (50% scaled by 智力). 抵御 still counts at zero layers. With eight layouts, all 911 draws replenished 抵御 up to two layers, 710 adding one. Separate grants in 48 battles remain unmodelled.
 - The other seven are 清醒 (287/287 controls masked, still recorded), 看破 +20%, 谋伤 +8%, 攻心 +10%, 统率 +20, 智力 +20 and 奇谋 +15%. Train first-cast count fell from 2.75 to 1.98 (reports 1.97, 40 seeds).

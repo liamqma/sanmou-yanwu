@@ -123,7 +123,10 @@ export const SHARE_BUFF_RULES = [
   { buff: 3019011, rate: 0.33 },
 ];
 
+const kuiranMode = { zl: 0.6, ts: 0.8 };
+const kuiranRate = (layers) => (3 + Math.min(3, layers)) / 5;
 export const HEAL_RULES = {
+  '20990|209902': { mode: kuiranMode, rateOf: (x) => kuiranRate(x.t.prop(x.src, 298) / 10000) },
   '402401|4024012': { ownRed: true, share: (x) => (x.stats.zl == null ? null : taipingHealShare(x.stats.zl)) },
   '400601|4006013': { share: (x) => (x.stats.wl == null ? null : nanjiangHealShare(x.stats.wl)) },
   '20930|209301': { mode: 'zl', rateOf: (x) => yinyangRate([...x.t.heroes.values()].filter((h) => h.side === x.src.side).map((h) => h.name)) },
@@ -638,7 +641,7 @@ Object.assign(HAND, {
   },
   岿然不动: {
     onResistUsed(bt, h, sk, who) { if (who.side !== h.side) return; sk.counters.used = (sk.counters.used ?? 0) + 1; const k = `g@${bt.round}`; if (sk.counters.used % 2 === 0 && (sk.counters[k] ?? 0) < 3) { sk.counters[k] = (sk.counters[k] ?? 0) + 1; for (const t of bt.allies(h)) bt.addBuff(t, { name: sk.name, rounds: 1, undo: bt.addProp(t, 3, V(bt, sk, 3, 1, t === h ? 'self' : 'ally', h, 24)) }); } },
-    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) bt.heal(h, minBy(al, (x) => x.troops), 0.6 * (1 + 0.2 * (sk.counters[`g@${bt.round}`] ?? 0)), 'zlts', sk); },
+    onRoundEnd(bt, h, sk) { const al = bt.allies(h); if (al.length) bt.heal(h, minBy(al, (x) => x.troops), kuiranRate(sk.counters[`g@${bt.round}`] ?? 0), kuiranMode, sk); },
   },
   调和阴阳: {
     onSetup(bt, h, sk) { sk.counters.mate = bt.sampleAllies(h, 1, true)[0]?.key; },
