@@ -1072,13 +1072,14 @@ export const HAND = {
       if (actor.side !== h.side) return;
       const k = `n@${bt.round}`, n = sk.counters[k] ?? 0;
       if (!bt.chance(Math.max(0, 0.8 - 0.1 * n))) return;
-      sk.counters[k] = n + 1;
+      const targets = bt.targets(h, 'enemy_2');
+      sk.counters[k] = n + targets.length;
       const afterLoss = (target, lost) => {
         if (!lost || !target.alive || !target.states.has('妖术') || !h.alive) return;
         const ally = minBy(bt.allies(h), (x) => x.troops);
         bt.recover(ally, taipingHealShare(h.stat[2]) * lost, h, sk, 2, 6, Math.ceil);
       };
-      for (const v of bt.targets(h, 'enemy_2')) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, afterLoss });
+      for (const v of targets) bt.hit(h, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, afterLoss });
     },
   },
   暗渡阴平: {
