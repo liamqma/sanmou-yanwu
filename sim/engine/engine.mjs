@@ -249,7 +249,8 @@ export class Battle {
     }
     for (const s of this.sides) this.applyBonds(s);
     const order = [...this.heroes].sort((a, b) => b.stat[4] - a.stat[4] || a.side - b.side || a.slot - b.slot);
-    for (const h of order) for (const sk of [...h.skills]) this.call(h, sk, 'onSetup');
+    for (const h of order) for (const sk of h.skills) if (sk.def.onGrant) this.call(h, sk, 'onGrant');
+    for (const h of order) for (const sk of h.skills) this.call(h, sk, 'onSetup');
   }
 
   applyBonds(s) {
@@ -451,7 +452,6 @@ export class Battle {
     const sk = { id: this.data.skillId(name) ?? 0, name, type: info.type, prob: info.prob, desc: info.desc, granted: true };
     const obj = { ...sk, def: skillDef(sk), prepared: false, counters: {} };
     h.skills.push(obj);
-    this.call(h, obj, 'onSetup');
     return obj;
   }
 
