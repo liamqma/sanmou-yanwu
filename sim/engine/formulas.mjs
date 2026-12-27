@@ -29,7 +29,7 @@ export const C = {
   RED_STEP: 0.03,
   RED_ALLOC: 10,
   GRADE_DEALT: 0.01, GRADE_TAKEN: 0.01,
-  RED_DEALT: 0.01, RED_TAKEN: 0.01,
+  RED_ATTACK: 3, RED_DEFENCE: 6,
   LEVEL_MODE: 'mul',
 };
 
@@ -38,11 +38,11 @@ export function redScale(red, c = C) {
 }
 
 export function levelDealt(h, c = C) {
-  return c.GRADE_DEALT * (h?.grade ?? 0) + c.RED_DEALT * (h?.red ?? 0);
+  return c.GRADE_DEALT * (h?.grade ?? 0);
 }
 
 export function levelTaken(h, c = C) {
-  return c.GRADE_TAKEN * (h?.grade ?? 0) + c.RED_TAKEN * (h?.red ?? 0);
+  return c.GRADE_TAKEN * (h?.grade ?? 0);
 }
 
 export const PROP = {
@@ -78,8 +78,8 @@ export function takenCategory(cat, victim) {
   return 0;
 }
 
-export function statRatio(A, D, c = C) {
-  return c.K0 * (A + c.C) / (D + c.C);
+export function statRatio(A, D, c = C, { attackRed = 0, defenceRed = 0 } = {}) {
+  return c.K0 * (A + c.C + c.RED_ATTACK * attackRed) / (D + c.C + c.RED_DEFENCE * defenceRed);
 }
 
 export function troopTerm(A, D, troops, c = C, type = 'phys') {
@@ -89,8 +89,8 @@ export function troopTerm(A, D, troops, c = C, type = 'phys') {
   return Math.sqrt(Math.max(0, Math.min(troops, c.TROOP_CAP))) + bonus;
 }
 
-export function scaledBase(A, D, troops, c = C, type = 'phys') {
-  return statRatio(A, D, c) * troopTerm(A, D, troops, c, type);
+export function scaledBase(A, D, troops, c = C, hit = {}) {
+  return statRatio(A, D, c, hit) * troopTerm(A, D, troops, c, hit.type);
 }
 
 export function flat(troops, c = C, takenCat = 0) {
@@ -107,7 +107,7 @@ export function counter(attType, vicType, c = C) {
 }
 
 export function damage(o, c = C) {
-  const scaled = scaledBase(o.A, o.D, o.troops, c, o.type) * o.coef * o.mult * (o.counter ?? 1);
+  const scaled = scaledBase(o.A, o.D, o.troops, c, o) * o.coef * o.mult * (o.counter ?? 1);
   const fl = flat(o.troops, c, o.takenCat) * (c.FLAT_COEF ? o.coef : 1) * (c.FLAT_COUNTER ? (o.counter ?? 1) : 1);
   return (scaled + fl) * (o.hit ?? 1);
 }

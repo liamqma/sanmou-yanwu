@@ -61,7 +61,7 @@ export function collectSamples(model) {
       const d = ((inp.victim.troopType - inp.attacker.troopType) % 4 + 4) % 4;
       const pi = propInputs(inp, type, cat, model.C);
       const extra = damageMultiplier(inp, type, cat, model.C).props / Math.max(1e-9, F.propMultiplier(pi, model.C));
-      rows.push({ type, A, vts: inp.v.ts, vzl: inp.v.zl, troops: inp.troops, coef, pi, extra, hit: hitMultiplier(inp, model.C), adv: d === 1 ? 1 : d === 3 ? -1 : 0,
+      rows.push({ type, A, attackRed: inp.attacker.meta.red, defenceRed: inp.defender.meta.red, vts: inp.v.ts, vzl: inp.v.zl, troops: inp.troops, coef, pi, extra, hit: hitMultiplier(inp, model.C), adv: d === 1 ? 1 : d === 3 ? -1 : 0,
         pen: inp.ap(type === 'phys' ? F.PROP.ARMOR_PEN : F.PROP.MAG_PEN), actual: inp.preChange ?? inp.actual, kind: inp.kind, key: inp.key, flags: inp.flags });
     }, { statLookup: model.statLookup });
   }
@@ -72,7 +72,7 @@ export function predictRow(r, c) {
   const D = F.defence(r.type, r.vzl, r.vts, r.pen, c);
   const counter = r.adv === 1 ? c.COUNTER_ADV : r.adv === -1 ? c.COUNTER_DIS : 1;
   const coef = r.coef * (r.type === 'mag' ? c.MAG_SCALE : 1);
-  return F.damage({ troops: r.troops, A: r.A, D, type: r.type, coef, mult: F.propMultiplier(r.pi, c) * r.extra, hit: r.hit, counter }, c);
+  return F.damage({ troops: r.troops, A: r.A, D, type: r.type, attackRed: r.attackRed, defenceRed: r.defenceRed, coef, mult: F.propMultiplier(r.pi, c) * r.extra, hit: r.hit, counter }, c);
 }
 
 const NAMES = ['K0', 'C', 'EXC', 'F0', 'F1', 'COUNTER_ADV', 'COUNTER_DIS', 'MAG_SCALE', 'TROOP_CAP'];

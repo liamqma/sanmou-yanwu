@@ -74,12 +74,11 @@ Core formula:
 - Proxy hits use the executor's stats, properties and troops (dispersion 1.2% vs 41%, 天下骁锐 n=123).
 - Wounded += floor(0.85 × loss) matched 16,955/16,955 events.
 - "受X影响" property values are linear in the source stat (±5% 81.4% / 82.9%). Default where nothing is fitted: text * (1 + 0.0011 * stat), the median slope of four fitted laws (0.0011-0.0014); a source train never fitted falls back to the description.
-- 红度 is in the report summary (`evolutionNum` hero, `orderLevel` skill, `enlighten` innate skill; drafted cards 0). Hero allocation points = 50 + 10 per level (810 heroes). Skill values x(1 + 0.03 per level): property amounts exactly (胜敌益强, 运智铺谋), damage for carried skills.
-- 品级 (`enlighten`) and hero 红度 (`evolutionNum`): dealt x(1 + 0.01 * (品级 + 红度)), taken x(1 - 0.01 * (品级 + 红度)), separate factors. Train normal attacks (n=12,469): slope per level 0.65-1.33% -> at most 0.33% for all four.
-- Adding levels to p10 or p13 left 1.3–1.9 points of bias. Separate factors stay flat. Healing varies <0.5% by level.
+- Hero 红度 (evolutionNum) grants 50 + 10 per rank to allocate (810 heroes). Innate rank uses 品级 (enlighten), carried rank uses orderLevel. Typical skill scaling 1 + 0.03 per rank.
+- In R add 3 per attacker 红度 to A and 6 per defender 红度 to D. Separate 品级 multipliers 1 + 1% dealt and 1 − 1% taken. Across 49 other groups, 99.73% of 1,129 hits within ±5% vs 97.08%.
 - For missing stats, replay and forward use the same player's hero in train, then the same hero's mode at that 红度, then the database with all points on the top stat. Pooling levels gave 330 智力 for 310 on 红度 0 诸葛亮.
-- Left-out players, 991 train stats: 895 within 1 point (was 872); no such sample: database 40 of 43 (mode 31). 3 stats change (2 train, 1 held-out): 草船借箭 ±5% 316 -> 359 of 448 train, 153 -> 193 of 259 held-out; 忘私相助 held-out heals 131 -> 165 of 165.
-- Innate skills grow by their own 红度 steps, fitted per level with >= 8 train hits (九伐中原 x1.06 / 1.13 / 1.32 at 1 / 2 / 3, 草船借箭 x1.04 at 1, 南疆烈刃 x1.09 / 1.10).
+- Left-out players gave 895/991 stats within 1 point. Without samples the database gave 40/43 vs 31 for pooled mode.
+- Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
 
 Skill laws:
 - Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 difference k=0.0017 for 威震塞外 (14/12).
@@ -213,7 +212,7 @@ Battle flow:
 
 ## Open hypotheses
 
-- What FLAT and the 9100 cap are in game terms; whether the cap is exactly 9000 (fits give 8970-9120).
+- The game meaning of FLAT and the exact troop cap near 9,025 remain open.
 - Engine, 刚烈: the hit stays a flat 1.54 x 武力 (the replay law still costs 0.005 / 0.007 log-loss gain, train / others); depth guard removed: 刚烈 answers 刚烈 at level 3 in 55 of 158, level 4 in 15 of 55.
 - Innate skills' 红度 steps have no law; 九伐中原 at the 9-counter cap reads 1.11 at levels 2 and 3 against 0.95 expected.
 - 星罗棋布 formation boost = 0.577 + 0.00183 * 智力 (雁形阵 only). 僭号天子's amount follows the caster's current 统率.

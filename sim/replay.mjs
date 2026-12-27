@@ -376,7 +376,8 @@ export function attackDefence(inp, type, c = F.C, rule = null) {
   const A = rule?.attack ? rule.attack(inp) : type === 'phys' ? inp.a.wl : inp.a.zl;
   if (A == null || inp.v.ts == null || (type !== 'phys' && inp.v.zl == null)) return null;
   const pen = inp.ap(type === 'phys' ? F.PROP.ARMOR_PEN : F.PROP.MAG_PEN);
-  return { A, D: rule?.defence ? rule.defence(inp) : F.defence(type, inp.v.zl, inp.v.ts, pen, c) };
+  const D = rule?.defence ? rule.defence(inp) : F.defence(type, inp.v.zl, inp.v.ts, pen, c);
+  return { A, D, type, attackRed: inp.attacker.meta.red, defenceRed: inp.defender.meta.red };
 }
 
 export function damageRule(inp) {
@@ -439,7 +440,7 @@ function predictHit(inp, model) {
   const ad = attackDefence(inp, type, model.C, rule);
   if (!ad) return null;
   const m = damageMultiplier(inp, type, cat, model.C, rule);
-  const hit = { troops: inp.troops, A: ad.A, D: ad.D, type, coef, mult: m.props, takenCat: m.takenCat, hit: m.hit, counter: inp.counter };
+  const hit = { troops: inp.troops, ...ad, coef, mult: m.props, takenCat: m.takenCat, hit: m.hit, counter: inp.counter };
   let pred = F.damage(hit, model.C);
   if (rule?.also) { const A2 = rule.also.attack(inp); if (A2 == null) return null; pred += F.damage({ ...hit, A: A2, coef: coef * rule.also.share }, model.C); }
   return { pred, type, coef, mult: m.props, hit: m.hit, A: ad.A, D: ad.D };
