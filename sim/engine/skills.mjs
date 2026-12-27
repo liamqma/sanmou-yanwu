@@ -285,6 +285,12 @@ export const DAMAGE_BONDS = {
   },
 };
 
+const clearBuffs = (t, gone) => {
+  if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW || gone[0]?.name === '调和阴阳') gone.length = 1;
+  t.buffs = t.buffs.filter((b) => !gone.includes(b));
+  for (const b of gone) b.undo?.();
+};
+
 const dispel = (bt, t, n) => {
   for (let i = 0; i < n; i++) {
     const foreign = (b) => b.owner && b.owner.side !== t.side;
@@ -293,9 +299,7 @@ const dispel = (bt, t, n) => {
     const x = bt.pick(kinds);
     if (x.state) { t.removeState(x.state); continue; }
     const gone = t.buffs.filter((b) => b.name === x.name && foreign(b));
-    if (gone[0]?.tag === '凶逆' || gone[0]?.tag === SLOW) gone.length = 1;
-    t.buffs = t.buffs.filter((b) => !gone.includes(b));
-    for (const b of gone) b.undo?.();
+    clearBuffs(t, gone);
   }
 };
 const RANDOM_CONTROL = ['断粮', '断粮', '断粮', '混乱', '混乱', '混乱', '缴械', '缴械', '技穷', '技穷', '嘲讽', '嘲讽', '震慑', '虚弱'];
@@ -1266,7 +1270,7 @@ Object.assign(HAND, {
     onBeforeHit(bt, h, sk, att, vic, type) {
       if ((vic !== h && vic.key !== sk.counters.mate) || !att.alive || !vic.alive) return;
       if (!roll(bt, sk, `n:${vic.key}`, 3, 0.35)) return;
-      if (stack(sk, `s:${att.key}:${type}`, 10)) bt.addProp(att, type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03);
+      timed(bt, att, sk.name, [[type === 'phys' ? P.PHYS_DEALT : P.MAG_DEALT, -0.03]], 0, 10);
       bt.heal(h, vic, yinyangRate(bt.sides[h.side].heroes.map((x) => x.name)), 'zl', sk);
     },
   },
@@ -1814,8 +1818,7 @@ const cleanse = (bt, t) => {
   const first = t.buffs.find(harm);
   if (!first) return;
   const gone = t.buffs.filter((b) => b.name === first.name && harm(b));
-  t.buffs = t.buffs.filter((b) => !gone.includes(b));
-  for (const b of gone) b.undo?.();
+  clearBuffs(t, gone);
 };
 Object.assign(HAND, {
   携民渡江: {
