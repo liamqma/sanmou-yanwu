@@ -78,7 +78,7 @@ class Hero {
     this.maxTroops = m.maxTroops ?? 10000; this.troops = m.troops; this.wounded = 0; this.dead = 0;
     this.baseStats = m.stats;
     this.stat = { 1: m.stats[0], 2: m.stats[1], 3: m.stats[2], 4: m.stats[3] };
-    this.prop = new Map(); this.exposure = 0;
+    this.prop = new Map(); this.exposure = 0; this.dealtBonus = 0;
     this.buffs = []; this.states = new Map(); this.given = []; this.statDowns = 0;
     this.ambush = 0;
     this.skills = m.skills.map((s) => ({ ...s, prob: PROB_FIX[s.name] ?? s.prob, def: skillDef(s), prepared: false, counters: {} }));
@@ -203,6 +203,10 @@ export class Battle {
     if (id === P.DMG_TAKEN && mode !== 'fixed' && mode !== 'weaken') d *= F.takenUnit(cur, h.exposure, exposure);
     else if (TAKEN_PROPS.has(id) && delta < 0) d *= Math.max(0, 1 + cur);
     else if (id === P.EVADE && delta > 0) d *= Math.max(0, 1 - cur);
+    if (id === P.DMG_DEALT && d > 0) {
+      d = Math.min(d, Math.max(0, 1 - h.dealtBonus));
+      h.dealtBonus += d;
+    }
     const drain = id === P.LIFESTEAL_PHYS || id === P.LIFESTEAL_MAG;
     const grant = drain && d > 0 ? { id, source: this.curOwner ?? h, skill: this.cur?.isBond ? null : this.cur, weight: Math.round(d * 10000) } : null;
     if (grant) (h.drainGrants ??= new Set()).add(grant);
@@ -211,6 +215,7 @@ export class Battle {
     return this.owned(h, () => {
       if (grant) h.drainGrants.delete(grant);
       if (exposure) h.exposure -= d;
+      if (id === P.DMG_DEALT && d > 0) h.dealtBonus -= d;
       h.prop.set(id, h.p(id) - d);
     }, harmful);
   }
