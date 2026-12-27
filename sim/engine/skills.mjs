@@ -639,6 +639,27 @@ export const HAND = {
       if (v) bt.hit(actor, v, { coef: 1.4 * mag(bt), type: 'mag', cat: '指挥', skill: sk, credit: h, attackStat: P.WL });
     },
   },
+  威震塞外: {
+    onLaunch(bt, h, sk) {
+      const rate = V(bt, sk, P.EVADE, 1, 'self', h, 0.24 * sc(h, P.XG));
+      untilAction(bt, h, sk.name, [[P.EVADE, rate]], 2);
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        const coef = 1.4 * Math.max(0.1, 1 + K_XG * (h.stat[P.XG] - v.stat[P.XG]));
+        bt.hit(h, v, { coef, type: 'phys', cat: '追击', skill: sk, tab: 3 });
+        if (h.alive && v.alive) bt.hit(h, v, { coef: coef * mag(bt), type: 'mag', cat: '追击', skill: sk, tab: 3 });
+      }
+    },
+  },
+  智破千军: {
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_2')) {
+        if (!h.alive || bt.over()) break;
+        const boost = bt.roll(0.35 * sc(h, P.ZL)) ? 1.2 : 1;
+        bt.hit(h, v, { coef: 1.8 * boost * mag(bt), type: 'mag', cat: '追击', skill: sk, tab: 3 });
+      }
+    },
+  },
   势如破竹: {
     onLaunch(bt, h, sk) {
       untilAction(bt, h, sk.name, [[P.CRIT_RATE, 0.2 * redScale(sk.red, bt.C)]], 2);

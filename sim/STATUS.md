@@ -81,7 +81,7 @@ Core formula:
 - Innate damage by rank needs ≥8 train hits per step. Rates differ by skill.
 
 Skill laws:
-- Replay extra factor 1 + kX. Troop difference k=5.7e-5 for 南疆烈刃 (275) and 雄护南疆 (62). 先攻 difference k=0.0017 for 威震塞外 (14/12).
+- 威震塞外 uses 1 + 0.0017 × 先攻 difference on both hits (29 clean hits). All 18 targets took 兵刃 before 谋略. 智破千军 boosted one of two targets on 21/40 launches.
 - 统率差: 围师必阙 k = 0.0029 (107), 兵动若神 k = 0.0020 (40).
 - 焰燎江天 triggered on 247/590 eligible partner innate hits. Before that hit, apply 迟滞 to all survivors (214/214 with three alive, text says 2–3). Deal 52% + 7 points per layer and ignore 40% of damage reduction.
 - 迟滞 subtracts 400 from p184 and p190 per layer. Only 指挥 and 被动 damage changes, excluding FLAT (433 hits).
