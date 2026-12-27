@@ -91,7 +91,7 @@ Skill laws:
 - 怀锋献策: each of the target's two strikes is a 兵刃 hit then a 谋略 hit, 0.5 * (1 + k * own stat difference), k = 0.0017 武力 / 0.0022 智力. 施策: a 兵刃 hit gives 文韬 (max 3), a 谋略 hit spends one for a 武略 layer (max 5) of +16.3% 破甲 and 看破 (p48 / p49), cleared after the strikes.
 - 合聚群雄 rolls 武力, 智力, 先攻. Each pair deals 75% 兵刃 then 75% 谋略 by loss order within the trigger, including 援护. All 8 会心 came first and all 6 奇谋 second. Train ±5% 295/316.
 - Resolve mixed attacks per target in text order. 援护 counts for the protected hero. Evaded hits count.
-- Train: 177 hits, 12 battles, 89 -> 146 within ±5%; 兵刃 / 谋略 hits 0.997 ±0.8% / 0.997 ±1.4%, 0.976 ±0.7% / 0.991 ±1.2%, 0.924 ±1.7% / 1.025 ±3.8%, 烈火张天 1.010 ±1.3% / 1.006 ±1.6%. Held-out 38 -> 76 of 84 hits, others 5 -> 10 of 11.
+- Mixed attacks in text order put 146/177 hits within ±5% vs 89 before. Held-out 76/84, others 10/11.
 - 庇佑 (凤仪淑慎) uses only the holder’s defence. Each living teammate gets `ceil(0.33 * hit)`, the holder the rest. A teammate's 伏兵 absorbs half its share. Exact on 27/27 splits.
 - 庇佑 in the log: DoTargetSkillTargetBuff 3019012, per teammate DoShareDamage and its loss, the holder's loss, BuffGone 3019011; every hit on the holder before BuffGone is shared, and the three losses are one hit for the order inside a trigger.
 - 庇佑 triggers once per round in rounds 1–3 on the first enemy hit above 8% of current troops (24/266, boundary 7.93–8.03%).
@@ -111,6 +111,8 @@ Skill laws:
 - Fitted against the description: 围师必阙 3.25 (text 180%), 刚烈 1.54 in the engine only (80%), 固镇襄樊 34.5% / 17.5% (30% / 15%), 星罗棋布 +24% against the front row (20%), 云行雨施 x0.62.
 - Hypotheses include 上兵伐谋 1.296 + 0.105 per round (n=39), 玉玺 using the holder’s 统率, 惩前毖后 +8.5% per 1,000 team healing (cap +66.7%) and 不屈意志 ×0.405 near 275 统率. Batches 3–4 use default scaling and unscaled trigger rates.
 - 势如破竹 grants or refreshes +20% 会心 before damage (205/205 at rank 0). Expires at the second subsequent action (79/79).
+- 五雷轰顶 retargets each hit (61/69 switched). +40% on 洪水 (107/107 vs 0/226).
+- 上智为间 adds 150% on active 混乱 (10/10 vs 0/109), then applies 混乱 if both live (117/117).
 
 Battle flow:
 - Launch rate = text + p52 (主动) or p65 (追击), 2,435/3,802 vs 2,385 expected. 旋略勇进 49/71 uses 70%. Roll after each normal attack including extras (366/364).
@@ -158,7 +160,7 @@ Battle flow:
 - Round 36. 兵动若神 gains one order on the first hit each round and one per new 60-point peak in net 统率 gain since setup (1,017/1,017 increases, 62 on debuff expiry, 283/283 final counts).
 - All 178 strikes followed the holder’s tenth boost, 105 before the last teammate’s. With 260% and the 统率 difference, 307/415 comparable hits were within ±5% (48 at 530%).
 - Round 37. 混乱 redirects 主动 and 追击 at selection. All 148 attacks kept their target count, 136/344 picks hit allies, none hit self and 44/141 multi-target casts repeated a target. Of 86 heals, 50 went to enemies and 6 to self. None of 128 casts with 清醒 showed redirection.
-- Round 38. 文武双全 deals 220% 谋略 then 220% 兵刃 per launch (7/7 奇谋 first, 39/39 会心 second). The order resets on 45 nested casts, advances on 18 opening evades followed by a hit and counts a shared hit once. Train ±5% 560 → 1,051 of 1,301.
+- 文武双全 deals 220% 谋略 then 220% 兵刃 (7/7 奇谋 first, 39/39 会心 second).
 - 柱石之臣 (91910) adds 8% once to the executor’s whole hit vs active control or any of five other abnormal states. 清醒 masks controls only (27/27 normal pairs, median ×1.084).
 - Round 40. DamageChange precedes crit, 抵御, 虚弱 and 伏兵 (568 hits). 伏兵 absorbs min(prior pool, floor(hit/2)) before troop capping, including 8 friendly hits. It retaliates against the executor on survival (1,947/1,947), never on death (0/17). Train within ±5% 971 → 1,805 of 2,475.
 - Round 41. 施策 reduces hits from the credited hero’s innate skill, including proxy hits. The reduction uses opening 统率 (14.99–16.03% in 112 casts) and ends on the source’s death (13/13). Train ±5% 354 → 1,299 of 1,653.
@@ -236,7 +238,7 @@ Battle flow:
 ## Missing from the logs, and captures that would settle it
 
 - Unlogged random factors include ±1.1% per hit and 伏兵四起 at 100–140%.
-- Stat allocation of a hero without a stat event (73 of 883 heroes): the total is known from 红度, the split is not.
+- Without a stat event (73/883 heroes), 红度 gives total points only.
 - In a standalone continuation, original camp size and bonds can be ambiguous.
 - "受X影响" laws need two or more distinct stat values per skill.
 - Need higher-red text for 九伐中原, 草船借箭, 南疆烈刃 and 鹰视狼顾.
