@@ -593,7 +593,13 @@ export class Battle {
     if (sk.def.onLaunch) this.call(h, sk, 'onLaunch');
     else { const prev = this.cur, prevOwner = this.curOwner; this.cur = sk; this.curOwner = h; this.runEffects(h, sk, sk.def.effects ?? [], cat); this.cur = prev; this.curOwner = prevOwner; }
     if (cat === '追击') for (const s2 of h.skills) this.call(h, s2, 'afterPursuit', sk);
-    if (!repeat && h.alive && !this.over() && this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);
+    if (cat === '主动' && !this.over()) this.fire('activeLaunched', h, sk);
+    if (repeat || !h.alive || this.over()) return;
+    if (this.call(h, sk, 'repeat')) this.launch(h, sk, cat, true);
+    if (cat === '主动' && h.alive && !this.over() && h.skills.some((s) => this.call(h, s, 'repeatActive', sk))) {
+      this.emit('SkillDoubleLaunch', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2);
+      this.launch(h, sk, cat, true);
+    }
   }
 
   normalAttack(h, allowPursuit = true, counterTarget = null) {
@@ -641,7 +647,12 @@ export class Battle {
     if (!h.states.has('无法主动') && !h.controlled('技穷')) {
       for (const sk of h.skills) {
         if (sk.type !== '主动' || !h.alive) continue;
-        if (sk.prepared) { sk.prepared = false; this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); continue; }
+        if (sk.prepared) {
+          sk.prepared = false;
+          this.launch(h, sk, '主动');
+          if (this.over()) return;
+          continue;
+        }
         const p = (sk.prob ?? 0) / 100 + h.p(P.ACTIVE_RATE) + (sk.rateBonus ?? 0);
         let ok = this.chance(p, 'launch', h, sk);
         if (!ok) for (const o of this.allies(h)) for (const s2 of o.skills) if (!ok && o !== h && this.call(o, s2, 'reroll', h, sk)) ok = this.chance(p);
@@ -649,7 +660,7 @@ export class Battle {
         if (!h.alive) return;
         if (ok) {
           if (this.beginPreparation(h, sk)) sk.prepared = true;
-          else { this.launch(h, sk, '主动'); for (const o of this.heroes) if (o.alive) for (const s2 of o.skills) this.call(o, s2, 'onActiveLaunched', h, sk); }
+          else this.launch(h, sk, '主动');
         } else this.emit('SkillLaunchFailed', { teamId: h.teamId, heroId: h.heroId, skillId: sk.id }, 2);
         if (this.over()) return;
       }

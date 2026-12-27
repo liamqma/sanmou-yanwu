@@ -620,7 +620,7 @@ Object.assign(HAND, {
     onRoundStart(bt, h, sk) { if (bt.round === 1) { const o = others(bt, h); sk.counters.mate = o.length ? minBy(o, (x) => x.stat[3]).key : null; } },
     onAnyDamaged(bt, h, sk, vic) { if (bt.round >= 3 && bt.round <= 4 && (vic === h || vic.key === sk.counters.mate) && perRound(bt, sk, vic.key, 4)) healBy(bt, h, vic, sk, 0.8); },
   },
-  算无遗策: { onSetup(bt, h, sk) { const al = others(bt, h); for (const t of new Set([h, al.length ? maxBy(al, (x) => x.stat[2]) : h])) bt.addProp(t, P.ACTIVE_RATE, 0.06); }, onActiveLaunched(bt, h, sk, actor, launched) { if (actor !== h || sk.counters.busy || !bt.chance(0.7)) return; sk.counters.busy = true; bt.launch(h, launched, '主动'); sk.counters.busy = false; } },
+  算无遗策: { onSetup(bt, h, sk) { const al = others(bt, h); for (const t of new Set([h, al.length ? maxBy(al, (x) => x.stat[2]) : h])) bt.addProp(t, P.ACTIVE_RATE, 0.06); }, repeatActive: (bt) => bt.chance(0.7) },
   机变无穷: { onDealt(bt, h, sk, v, dmg, info) { if (info.skill !== h.skills[0] || !roll(bt, sk, 'n', 4, Math.min(1, 0.6 * (1 + C.STAT_K * h.stat[2])))) return; timed(bt, h, sk.name, [[P.MAG_DEALT, 0.1]], 1, 4); const [t] = bt.targets(h, 'enemy_1'); if (t) bt.hit(h, t, { coef: 0.6 * mag(bt), type: 'mag', cat: '被动', skill: sk }); } },
   上兵伐谋: { onRoundStart(bt, h, sk) { const [v] = bt.targets(h, 'enemy_1'); if (v) bt.hit(h, v, { coef: (1.296 + 0.105 * (bt.round - 1)) * mag(bt), type: 'mag', cat: '指挥', skill: sk }); } },
   狂风大作: { onRoundStart(bt, h, sk) {
