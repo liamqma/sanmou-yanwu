@@ -185,4 +185,28 @@ test.describe('Initial Setup', () => {
     }
     await expect(page.getByText('初始战法 (2/8)')).toBeVisible();
   });
+
+  test('pinyin typed with v, or with ue for üe, finds the names that hold ü', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByText('初始武将 (0/4)')).toBeVisible({ timeout: 30000 });
+
+    const heroes = page.getByLabel('输入武将名或拼音...');
+    for (const typed of ['lv', 'lü']) {
+      await heroes.fill(typed);
+      for (const hero of ['吕布', '吕蒙', '吕玲绮']) {
+        await expect(page.getByRole('option', { name: hero, exact: true })).toBeVisible();
+      }
+    }
+    await heroes.fill('');
+
+    const skills = page.getByLabel('输入战法名或拼音...');
+    for (const typed of ['xuanlve', 'xuanlue', 'ruilv']) {
+      await skills.fill(typed);
+      await expect(page.getByRole('option')).toHaveCount(1);
+    }
+    await skills.fill('xuanlue');
+    await expect(page.getByRole('option', { name: '旋略勇进', exact: true })).toBeVisible();
+  });
 });
