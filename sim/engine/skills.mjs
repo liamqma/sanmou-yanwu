@@ -1,7 +1,7 @@
 import { PROP as P, C, healMode, redScale } from './formulas.mjs';
 import { FORMATIONS, FRONT_POS as FRONT } from './formations.mjs';
 
-const FEMALE = new Set(['甘夫人', '小乔', '大乔', '张春华', '步练师', '祝融夫人', '祝融', '貂蝉', '甄洛', '张宁', '黄月英', '王异', '马云禄', '糜夫人', '关银屏', '吴国太', '蔡文姬', '卞夫人', '孙尚香', '邹氏']);
+const FEMALE = new Set(['甘夫人', '小乔', '大乔', '张春华', '步练师', '祝融夫人', '祝融', '貂蝉', '甄洛', '张宁', '黄月英', '王异', '马云禄', '糜夫人', '关银屏', '吴国太', '蔡文姬', '卞夫人', '孙尚香', '邹氏', '吕玲绮']);
 export const isFemale = (name) => FEMALE.has(name);
 export const yinyangRate = (names) => 0.25 + 0.1 * names.filter(isFemale).length;
 const ambushHolder = (x) => { const p = x.t.parent(); return p ? x.t.hero(p.f.teamId, p.f.heroId) : x.credited; };

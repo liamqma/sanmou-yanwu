@@ -66,6 +66,7 @@ ADDITIVE_CATALOG_VERSION_MIGRATIONS = frozenset(
         ("6327a2e0643c", "ed3db0590240"),
         ("ed3db0590240", "cb0948fb0edf"),
         ("cb0948fb0edf", "6803e1bfb4ca"),
+        ("6803e1bfb4ca", "761216b70d80"),
     }
 )
 
