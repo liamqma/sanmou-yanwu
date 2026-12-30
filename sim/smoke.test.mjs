@@ -9,7 +9,7 @@ import { hasReports, loadAll, loadDatabase } from './load.mjs';
 import { loadEngineModel, loadModel } from './model.mjs';
 import { engineData, lineupFromBattle, simulate } from './lineup.mjs';
 import { replayBattle, chainedReplay } from './replay.mjs';
-import { battleReport, buildLineup, parseSide, simulateMany, sampleBattle } from './engine/lineup.mjs';
+import { battleReport, buildLineup, parseSide, simulateMany, sampleBattle, skillNotes } from './engine/lineup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENGINE_DIR = path.join(HERE, 'engine');
@@ -18,6 +18,12 @@ const SPEC = {
   sides: [
     side('雁形阵', ['姜维', '胜敌益强', '惩前毖后'], ['钟会', '指点乾坤', '蓄势待发'], ['甄洛', '知人善任', '避其锐气']),
     side('箕形阵', ['貂蝉', '天下骁锐', '同舟共济'], ['祝融', '锐不可当', '十面埋伏'], ['朱儁', '运筹帷幄', '挫锐折锋']),
+  ],
+};
+const S19 = {
+  sides: [
+    side('箕形阵', ['张辽2', '战而弥勇', '势如破竹'], ['吕玲绮', '威名显赫', '破阵驰围'], ['诸葛亮2', '雾笼山河', '奇正相生']),
+    SPEC.sides[1],
   ],
 };
 const model = loadEngineModel();
@@ -44,8 +50,8 @@ test('a lineup typed by name gives the same result for the same seed', () => {
   assert.ok(sampleBattle(lineup, { seed: 3, model, data, constants: model.C }).log.length > 0);
 });
 
-test('a battle report adds up: troops follow its lines and dead troops are what is neither left nor wounded', () => {
-  const lineup = build(SPEC);
+for (const [cards, spec] of [['earlier cards', SPEC], ['the S19 cards', S19]]) test(`a battle report with ${cards} adds up: troops follow its lines and dead troops are what is neither left nor wounded`, () => {
+  const lineup = build(spec);
   for (const seed of [1, 2, 3, 4, 5]) {
     const report = battleReport(lineup, { seed, model, data, constants: model.C });
     assert.ok(report.rounds >= 1 && report.rounds <= 8);
@@ -84,6 +90,17 @@ test('a battle report adds up: troops follow its lines and dead troops are what 
     }
     assert.ok(lines.some((line) => line.kind === 'effect'));
   }
+});
+
+test('the S19 skills act in battles typed by name', () => {
+  const lineup = build(S19);
+  assert.deepEqual(skillNotes(lineup), { none: [], generic: [] });
+  const seen = new Set();
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const report = battleReport(lineup, { seed, model, data, constants: model.C });
+    for (const line of report.log.flatMap((round) => round.turns.flatMap((turn) => turn.lines))) if (line.skill) seen.add(`${line.kind} ${line.skill}`);
+  }
+  for (const effect of ['launch 雁门逐猎', 'loss 雁门逐猎', 'loss 红缨破阵', 'heal 红缨破阵', 'heal 雾笼山河', 'launch 战而弥勇', 'heal 战而弥勇']) assert.ok(seen.has(effect), effect);
 });
 
 test('lineups by name: 红度 adds allocation points, unknown names are rejected', () => {
