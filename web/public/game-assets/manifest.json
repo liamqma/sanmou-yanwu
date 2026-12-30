@@ -520,6 +520,16 @@
       "path": "/game-assets/heroes/jiang_qin2.png",
       "quality": "orange",
       "type": "hero"
+    },
+    "张辽2": {
+      "path": "/game-assets/heroes/zhang_liao2.png",
+      "quality": "orange",
+      "type": "hero"
+    },
+    "吕玲绮": {
+      "path": "/game-assets/heroes/lv_ling_qi.png",
+      "quality": "orange",
+      "type": "hero"
     }
   },
   "tactics": {
@@ -1950,6 +1960,30 @@
       "quality": "orange",
       "type": "tactic",
       "tacticType": "被动"
+    },
+    "雁门逐猎": {
+      "path": "/game-assets/tactics/yan_men_zhu_lie.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
+    },
+    "红缨破阵": {
+      "path": "/game-assets/tactics/hong_ying_po_zhen.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "被动"
+    },
+    "雾笼山河": {
+      "path": "/game-assets/tactics/wu_long_shan_he.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "指挥"
+    },
+    "战而弥勇": {
+      "path": "/game-assets/tactics/zhan_er_mi_yong.png",
+      "quality": "orange",
+      "type": "tactic",
+      "tacticType": "追击"
     }
   }
 }

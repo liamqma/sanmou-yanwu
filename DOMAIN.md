@@ -27,12 +27,12 @@ Facts the code cannot express. Rules for agents are in [AGENTS.md](AGENTS.md).
 - Community uploads are closed. `data/web-upload/` and the `/contributors`
   leaderboard are frozen.
 - A new season's cards come from the game and the official site. Hero stats
-  are level-50 values without allocated points or bonuses (level 5 plus
-  45 × growth, decimals kept) and skill text is the level-10 text. For a
-  `low → high` level range record the high value; keep probabilities,
-  durations, stack counts and scaling clauses as written. Then read each new
-  description into `data/lineup_teacher.json`: its tags, and a condition
-  where the text states a dependency or a conflict.
+  are level-50 values without allocated points or bonuses (level 5 as shown,
+  less the whole part of 5 × growth, plus 50 × growth, decimals kept) and
+  skill text is the level-10 text: the high end of each `low → high` range,
+  other numbers and clauses as written. Then read each new description into
+  `data/lineup_teacher.json`: its tags, and a condition where the text
+  states a dependency or a conflict.
 - A new season changes `catalog_version`. The weekly job then needs the exact
   old-to-new pair in `ADDITIVE_CATALOG_VERSION_MIGRATIONS`, or a reset that
   discards history. A pair that is not purely additive is safe only when the
