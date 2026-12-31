@@ -282,6 +282,7 @@ export class Battle {
   }
   debuff(v, name, rounds) {
     if (!v.alive || (this.curOwner && !this.curOwner.alive)) return false;
+    for (const o of this.allies(v)) for (const sk of o.skills) if (this.call(o, sk, 'preventState', v, name)) return false;
     const fear = name === '畏惧';
     if (!fear) this.negative(v);
     const prior = v.states.get(name);
@@ -305,6 +306,7 @@ export class Battle {
     for (const state of h.states.keys()) if (state !== '清醒' && state !== '无法普攻' && state !== '无法主动') count++;
     if (h.buffs.some((b) => b.tag === '连环')) count++;
     if (h.buffs.some((b) => b.tag === '睹事知机')) count++;
+    if (h.buffs.some((b) => b.tag === '逐猎')) count++;
     return count;
   }
   hasNegative(h) { return this.negativeCount(h) > 0; }
@@ -882,7 +884,7 @@ export class Battle {
     }, counterTarget ? 3 : 2);
     const damage = this.hit(h, v, { coef: counterTarget ? 1.5 + h.p(P.COUNTER_DMG) : 1, type: 'phys', cat: 'normal', tab: 3 });
     for (const sk of h.skills) this.call(h, sk, 'afterNormal', v, damage);
-    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyNormal', h, v);
+    for (const o of this.heroes) if (o.alive) for (const sk of o.skills) this.call(o, sk, 'onAnyNormal', h, v, damage);
     if (allowPursuit) for (const sk of h.skills) {
       if (this.over()) return;
       if (sk.type !== '追击' || !h.alive) continue;

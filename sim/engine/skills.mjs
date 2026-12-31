@@ -2082,6 +2082,73 @@ Object.assign(HAND, {
   },
 });
 
+const marks = (v, h, tag) => v.buffs.filter((b) => b.tag === tag && b.owner === h);
+Object.assign(HAND, {
+  雁门逐猎: {
+    repeat: (bt, h, sk) => bt.chance(0.5 * sc(h, P.WL) * redScale(sk.red, bt.C)),
+    onLaunch(bt, h, sk) {
+      for (const v of bt.castTargets(h, 'enemy_all')) {
+        const actions = 2 + Number(v !== bt.actor);
+        for (const b of marks(v, h, '逐猎')) b.actions = actions;
+        bt.addBuff(v, { name: sk.name, tag: '逐猎', actions });
+      }
+    },
+    onAnyNormal(bt, h, sk, att, v, damage) {
+      const layers = marks(v, h, '逐猎').length;
+      if (!damage || !v.alive || !layers || !perRound(bt, sk, v.key, 2)) return;
+      bt.hit(h, v, { coef: 2 + 0.3 * layers, type: 'phys', cat: '追击', skill: sk });
+    },
+  },
+  红缨破阵: {
+    onSetup(bt, h, sk) { sk.counters.bonus = 0.1 * sc(h, P.WL) * redScale(sk.red, bt.C); },
+    dealtFactor(bt, h, sk, att, vic) { return att === h && isFemale(vic.name) !== isFemale(h.name) ? 1 + sk.counters.bonus : 1; },
+    onEachDealt(bt, h, sk, v, dmg, info) {
+      if (info.type !== 'phys' || v.side === h.side || !v.alive || !stack(sk, `s@${bt.round}`, 8)) return;
+      const amount = Math.min(v.stat[P.WL], V(bt, sk, P.WL, 1, 'self', h, 20));
+      bt.addBuff(v, { name: sk.name, rounds: 1, undo: bt.addProp(v, P.WL, -amount) });
+      if (h.alive) bt.addBuff(h, { name: sk.name, rounds: 1, undo: bt.addProp(h, P.WL, amount) });
+    },
+    onRoundEnd(bt, h, sk) {
+      const women = bt.sides[h.side].heroes.filter((t) => t !== h && isFemale(t.name)).length;
+      const share = 0.2 * redScale(sk.red, bt.C) + 0.1 * women;
+      for (const v of bt.targets(h, 'enemy_all')) {
+        if (!h.alive || bt.over()) return;
+        const before = v.troops;
+        bt.desert(v, weizhenDeserters(h.stat[P.WL]), h, sk, '被动');
+        const al = bt.allies(h);
+        if (al.length) bt.recover(minBy(al, (t) => t.troops), share * (before - v.troops), h, sk, 2, 6, Math.ceil);
+      }
+    },
+  },
+  雾笼山河: {
+    onSetup(bt, h, sk) { for (const t of others(bt, h)) bt.addBuff(t, { name: sk.name, tag: '大雾', rounds: 4 }); },
+    fog(bt, h, sk, t) { return marks(t, h, '大雾').length > 0 && bt.chance(0.3 * sc(t, P.ZL) * redScale(sk.red, bt.C)); },
+    preventState(bt, h, sk, t, name) { return CONTROL_STATES.includes(name) && this.fog(bt, h, sk, t); },
+    onActiveLaunched(bt, h, sk, actor, launched) {
+      for (let i = 0; i <= Number(!!launched.def.prepare); i++) {
+        if (!h.alive || !actor.alive || bt.over()) return;
+        if (!this.fog(bt, h, sk, actor)) continue;
+        healBy(bt, h, actor, sk, 1);
+        untilAction(bt, actor, sk.name, [[P.DMG_TAKEN, -V(bt, sk, P.DMG_TAKEN, -1, 'ally', h, 0.1)]], 2, 3);
+      }
+    },
+  },
+  战而弥勇: {
+    onLaunch(bt, h, sk) {
+      const v = bt.castTarget(h, h.lastTarget);
+      if (!v?.alive) return;
+      const rate = 0.04 * sc(h, P.WL);
+      untilAction(bt, v, sk.name, [[P.DMG_TAKEN, V(bt, sk, P.DMG_TAKEN, 1, 'enemy', h, rate)]], 2, 5);
+      if (h.alive) untilAction(bt, h, sk.name, [[P.DMG_TAKEN, -V(bt, sk, P.DMG_TAKEN, -1, 'self', h, rate)]], 2, 5);
+    },
+    onAnyDamaged(bt, h, sk, vic, att, dmg) {
+      const layers = marks(vic, h, `${sk.name}|${P.DMG_TAKEN}|false`).length;
+      if (!dmg || !layers) return;
+      bt.recover(minBy(bt.allies(h), (t) => t.troops), (0.08 + 0.08 * layers) * redScale(sk.red, bt.C) * dmg, h, sk, 2, 6, Math.ceil);
+    },
+  },
+});
+
 const NOOP = { effects: [], noop: true };
 
 export const PROB_FIX = { 旋略勇进: 70 };

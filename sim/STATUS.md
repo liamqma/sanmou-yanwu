@@ -4,7 +4,7 @@ The 模拟对战 page runs the report-fitted `engine/`.
 
 Fit through 2026-12-20 on 1,092 training reports. The fixed benchmark includes 38 unfitted Dec 24 reports (31 in its train column).
 Own reports use sha1 mod 5, merged tournaments mod 2. Unmerged tournaments are scored as new.
-Last update on 2026-12-27 (round 239).
+Last update on 2026-12-31 (round 239).
 
 Keep this file short: one or two lines per confirmed rule (formula, error, sample size), one line per open
 hypothesis or "Tried, no gain" entry, no per-round narrative. A round adds at most 5 lines.
@@ -27,7 +27,7 @@ In `sim/` use `OPENSSL_CONF=/dev/null`. `SGMDTX_RESEARCH` defaults to sibling `s
     node load.mjs --dump <id>
     node --test
 
-Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Use 孙坚2, 皇甫嵩2, 诸葛亮2 or 周瑜2 for alternate cards.
+Hero: `名字[@盾|弓|枪|骑][+武力|智力|统率|先攻][*红度][^品级]:战法1,战法2`. Innate rank follows 品级. Both carried ranks are separate. Second cards end in 2, as 张辽2.
 
 Group legs and rematches. Use `--test-from DATE` or `--reserved` with fitted IDs. Freeze via `--stats-through DATE`. Only reconstruction sees later events.
 
@@ -319,3 +319,4 @@ Battle flow:
 - "受X影响" laws need two or more distinct stat values per skill.
 - Need higher-red text for 九伐中原, 草船借箭, 南疆烈刃 and 鹰视狼顾.
 - Order and target choice: no event shows the roll.
+- No report holds 雁门逐猎, 红缨破阵, 雾笼山河 or 战而弥勇: text only, 威震华夏 逃兵 curve.
